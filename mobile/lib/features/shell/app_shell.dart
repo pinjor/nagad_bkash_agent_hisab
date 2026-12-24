@@ -4,17 +4,18 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/hisab_controller.dart';
 import '../../core/theme/hisab_colors.dart';
+import '../../core/widgets/hisab_icon.dart';
 import 'page_chrome.dart';
 
-typedef _NavItem = ({String to, String label, IconData icon, IconData active});
+typedef _NavItem = ({String to, String label, String icon});
 
 // Web Shell.tsx `items`.
 const List<_NavItem> _items = [
-  (to: '/', label: 'হোম', icon: Icons.home_outlined, active: Icons.home),
-  (to: '/entry', label: 'নতুন হিসাব', icon: Icons.add, active: Icons.add),
-  (to: '/people', label: 'খাতা', icon: Icons.people_outline, active: Icons.people),
-  (to: '/reports', label: 'রিপোর্ট', icon: Icons.insights_outlined, active: Icons.insights),
-  (to: '/settings', label: 'সেটিংস', icon: Icons.settings_outlined, active: Icons.settings),
+  (to: '/', label: 'হোম', icon: 'house'),
+  (to: '/entry', label: 'নতুন হিসাব', icon: 'plus'),
+  (to: '/people', label: 'খাতা', icon: 'users'),
+  (to: '/reports', label: 'রিপোর্ট', icon: 'chart-no-axes-combined'),
+  (to: '/settings', label: 'সেটিংস', icon: 'settings'),
 ];
 
 /// Top bar (title · note · status, name chip) and bottom navigation, as the web's Shell.tsx.
@@ -25,12 +26,6 @@ class AppShell extends ConsumerWidget {
 
   /// Called from the name chip's লগ আউট.
   final Future<void> Function(WidgetRef ref)? onLogout;
-
-  int get _index {
-    final i = _items.indexWhere((item) => item.to == location);
-    if (i >= 0) return i;
-    return location == '/employees' ? 4 : 0;
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -91,11 +86,11 @@ class AppShell extends ConsumerWidget {
                       itemBuilder: (_) => const [PopupMenuItem(value: 'logout', child: Text('লগ আউট'))],
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
-                        decoration: BoxDecoration(color: HisabColors.secondary, borderRadius: BorderRadius.circular(40)),
+                        decoration: BoxDecoration(color: HisabColors.accent, borderRadius: BorderRadius.circular(40)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           CircleAvatar(
                             radius: 16,
-                            backgroundColor: HisabColors.accent,
+                            backgroundColor: HisabColors.faceTint,
                             child: Text(face,
                                 style: const TextStyle(fontWeight: FontWeight.w700, color: HisabColors.primary)),
                           ),
@@ -111,16 +106,75 @@ class AppShell extends ConsumerWidget {
             ],
           ),
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          backgroundColor: HisabColors.card,
-          indicatorColor: HisabColors.accent,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          onDestinationSelected: (i) => context.go(_items[i].to),
-          destinations: [
-            for (final item in _items)
-              NavigationDestination(icon: Icon(item.icon), selectedIcon: Icon(item.active), label: item.label),
-          ],
+        bottomNavigationBar: _MainNav(location: location),
+      ),
+    );
+  }
+}
+
+/// The web's `.mobile-nav`: five equal cells; the open one (path === item.to) gets the
+/// accent fill and bold primary text. Other paths, such as /employees, mark none.
+class _MainNav extends StatelessWidget {
+  const _MainNav({required this.location});
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('main-nav'),
+      decoration: const BoxDecoration(
+        color: HisabColors.card,
+        border: Border(top: BorderSide(color: HisabColors.border)),
+      ),
+      padding: const EdgeInsets.fromLTRB(2, 6, 2, 6),
+      child: SafeArea(
+        top: false,
+        child: Row(children: [
+          for (final item in _items) Expanded(child: _NavCell(item: item, active: item.to == location)),
+        ]),
+      ),
+    );
+  }
+}
+
+class _NavCell extends StatelessWidget {
+  const _NavCell({required this.item, required this.active});
+  final _NavItem item;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final colour = active ? HisabColors.primary : HisabColors.foreground;
+    return Semantics(
+      button: true,
+      selected: active,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(5),
+        onTap: () => context.go(item.to),
+        child: Container(
+          key: Key('nav-${item.to}'),
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+          decoration: active
+              ? BoxDecoration(color: HisabColors.accent, borderRadius: BorderRadius.circular(5))
+              : null,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            HisabIcon(item.icon, size: 22, color: colour),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                item.label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.2,
+                  color: colour,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ),
+          ]),
         ),
       ),
     );

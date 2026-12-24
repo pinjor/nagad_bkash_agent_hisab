@@ -5,6 +5,8 @@ import 'package:hisab360/app.dart';
 import 'package:hisab360/core/hisab_controller.dart';
 import 'package:hisab360/core/ledger/ledger_view.dart';
 import 'package:hisab360/core/money.dart';
+import 'package:hisab360/core/theme/hisab_colors.dart';
+import 'package:hisab360/core/widgets/hisab_icon.dart';
 import 'package:hisab360/features/shell/app_shell.dart';
 import 'package:hisab360/features/shell/page_chrome.dart';
 
@@ -43,15 +45,52 @@ void main() {
   testWidgets('shows the 5 bottom items', (t) async {
     await pumpShell(t, stateWith());
     for (final label in ['হোম', 'নতুন হিসাব', 'খাতা', 'রিপোর্ট', 'সেটিংস']) {
-      expect(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)), findsOneWidget, reason: label);
+      expect(find.descendant(of: find.byKey(const Key('main-nav')), matching: find.text(label)), findsOneWidget, reason: label);
     }
   });
 
   testWidgets('tapping a bottom item navigates', (t) async {
     await pumpShell(t, stateWith());
-    await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('খাতা')));
+    await t.tap(find.descendant(of: find.byKey(const Key('main-nav')), matching: find.text('খাতা')));
     await t.pumpAndSettle();
     expect(find.text('কার কাছে কত ধার'), findsOneWidget);
+  });
+
+  Text navLabel(WidgetTester t, String s) =>
+      t.widget<Text>(find.descendant(of: find.byKey(const Key('main-nav')), matching: find.text(s)));
+  Color? navFill(WidgetTester t, String to) =>
+      (t.widget<Container>(find.byKey(Key('nav-$to'))).decoration as BoxDecoration?)?.color;
+
+  testWidgets('bottom bar uses the web icons and marks only the open tab (styles.css .mobile-nav a.active)', (t) async {
+    await pumpShell(t, stateWith(), at: '/people');
+    final icons = t
+        .widgetList<HisabIcon>(find.descendant(of: find.byKey(const Key('main-nav')), matching: find.byType(HisabIcon)))
+        .map((i) => i.name);
+    expect(icons, ['house', 'plus', 'users', 'chart-no-axes-combined', 'settings']);
+    expect(navLabel(t, 'খাতা').style!.color, HisabColors.primary);
+    expect(navLabel(t, 'খাতা').style!.fontWeight, FontWeight.w700);
+    expect(navFill(t, '/people'), HisabColors.accent);
+    expect(navLabel(t, 'হোম').style!.color, HisabColors.foreground);
+    expect(navLabel(t, 'হোম').style!.fontWeight, isNot(FontWeight.w700));
+    expect(navFill(t, '/'), isNull);
+  });
+
+  testWidgets('no tab is marked on /employees, as on the web', (t) async {
+    await pumpShell(t, stateWith(), at: '/employees');
+    for (final to in ['/', '/entry', '/people', '/reports', '/settings']) {
+      expect(navFill(t, to), isNull, reason: to);
+    }
+    expect(navLabel(t, 'সেটিংস').style!.color, HisabColors.foreground);
+  });
+
+  testWidgets('name chip is an accent pill with a primary-tint face (styles.css .name-chip)', (t) async {
+    await pumpShell(t, stateWith());
+    final pill = t.widget<Container>(
+      find.descendant(of: find.byKey(const Key('name-chip')), matching: find.byType(Container)).first,
+    );
+    expect((pill.decoration as BoxDecoration).color, HisabColors.accent);
+    final face = t.widget<CircleAvatar>(find.descendant(of: find.byKey(const Key('name-chip')), matching: find.byType(CircleAvatar)));
+    expect(face.backgroundColor, HisabColors.faceTint);
   });
 
   test('title and subtitle per route (Shell.tsx pageTitle/pageNote)', () {

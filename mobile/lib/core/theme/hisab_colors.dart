@@ -41,6 +41,9 @@ class HisabColors {
   /// --muted-foreground: oklch(.42 .028 165)
   static const Color mutedForeground = Color(0xFF3F5249);
 
+  /// .balance-face: color-mix(primary 16%, white).
+  static const Color faceTint = Color(0xFFD6E4DF);
+
   /// --accent: #f4f4f4
   static const Color accent = Color(0xFFF4F4F4);
 

@@ -8,7 +8,7 @@ import * as lucide from 'lucide-react';
 const names = [
   'ArrowDownLeft', 'ArrowUpRight', 'ArrowRight', 'Plus', 'HandCoins', 'LockKeyhole', 'Check', 'Undo2', 'Pencil',
   'ChevronDown', 'ChevronRight', 'Search', 'SlidersHorizontal', 'X', 'User', 'Phone', 'Lock', 'Eye', 'EyeOff',
-  'Store', 'Languages', 'UserPlus', 'LogOut', 'Smartphone',
+  'Store', 'Languages', 'UserPlus', 'LogOut', 'Smartphone', 'House', 'Users', 'ChartNoAxesCombined', 'Settings',
 ];
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([a-zA-Z])([0-9])/g, '$1-$2').toLowerCase();
 const out = 'mobile/assets/icons';
