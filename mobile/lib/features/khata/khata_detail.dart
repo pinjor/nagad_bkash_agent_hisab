@@ -11,6 +11,7 @@ import '../../core/theme/hisab_theme.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/pocket_mark.dart';
 import '../../core/widgets/taka_field.dart';
+import 'khata_fact.dart';
 import 'khata_logic.dart';
 
 /// One person's page (People.tsx `khata-detail`): who, then each loan with its facts,
@@ -156,18 +157,22 @@ class _KhataDetailState extends ConsumerState<KhataDetail> {
           ),
           Column(
             children: [
-              _Fact('মোট ছিল', taka(loan.principalPaisa, d)),
-              _Fact('পকেট', pocketById(loan.pocketId).nameBn, leading: PocketMark(pocketId: loan.pocketId, size: 20)),
-              _Fact('কবে খোলা', bnStamp(loan.openedAt)),
-              _Fact('কবে ফেরত আশা', loan.dueAt != null ? bnStamp(loan.dueAt!) : 'দিন ঠিক নেই'),
-              _Fact('কে লিখেছে', wrote(loan.writer)),
+              KhataFact('মোট ছিল', taka(loan.principalPaisa, d)),
+              KhataFact(
+                'পকেট',
+                pocketById(loan.pocketId).nameBn,
+                leading: PocketMark(pocketId: loan.pocketId, size: 20),
+              ),
+              KhataFact('কবে খোলা', bnStamp(loan.openedAt)),
+              KhataFact('কবে ফেরত আশা', loan.dueAt != null ? bnStamp(loan.dueAt!) : 'দিন ঠিক নেই'),
+              KhataFact('কে লিখেছে', wrote(loan.writer)),
             ],
           ),
           const Text('যা হয়েছে', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           Column(
             children: [
               for (final e in loan.events)
-                _Fact(
+                KhataFact(
                   e.type == 'open' ? (lend ? 'শুরুতে দিয়েছি' : 'শুরুতে নিয়েছি') : _backLabel(loan.direction),
                   taka(e.amountPaisa, d),
                   note: '${bnStamp(e.at)} · ${wrote(e.writer)}',
@@ -195,69 +200,3 @@ class _KhataDetailState extends ConsumerState<KhataDetail> {
 }
 
 String _backLabel(String direction) => direction == 'lend' ? 'ফেরত পেয়েছি' : 'ফেরত দিয়েছি';
-
-/// `.khata-fact` / `.khata-story li`: label (with an optional [note] under it) and value.
-class _Fact extends StatelessWidget {
-  const _Fact(this.label, this.value, {this.leading, this.note});
-  final String label, value;
-  final Widget? leading;
-  final String? note;
-
-  @override
-  Widget build(BuildContext context) {
-    final story = note != null;
-    return Container(
-      constraints: BoxConstraints(minHeight: story ? 52 : 44),
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: HisabColors.border)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
-              children: [
-                Text(
-                  label,
-                  style: story
-                      ? const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)
-                      : const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: HisabColors.mutedForeground),
-                ),
-                if (story)
-                  Text(
-                    note!,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: HisabColors.mutedForeground,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Flexible(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  if (leading != null) ...[leading!, const SizedBox(width: 4)],
-                  Flexible(
-                    child: Text(
-                      value,
-                      textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
