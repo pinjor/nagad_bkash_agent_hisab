@@ -1,0 +1,193 @@
+import 'package:flutter/material.dart';
+
+import '../../core/api/models.dart';
+import '../../core/dates.dart';
+import '../../core/money.dart';
+import '../../core/theme/hisab_colors.dart';
+import '../../core/widgets/hisab_icon.dart';
+import '../../core/widgets/taka_field.dart' show FieldLabel;
+import '../../core/widgets/tone_dot.dart';
+
+const staffHint = TextStyle(fontSize: 15, color: HisabColors.mutedForeground);
+const staffValue = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
+const _font = TextStyle(fontFamily: 'NotoSansBengali', fontFamilyFallback: ['HindSiliguri']);
+
+/// A bordered card with an optional heading (`.loan-card`, `.profile-card`).
+class StaffCard extends StatelessWidget {
+  const StaffCard({super.key, this.title, required this.child});
+  final String? title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: HisabColors.card,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: HisabColors.border),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        if (title != null) Text(title!, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        child,
+      ],
+    ),
+  );
+}
+
+/// `.stat-grid`: two columns of label (with an optional tone dot) over a value.
+class StatTiles extends StatelessWidget {
+  const StatTiles({super.key, required this.tiles});
+
+  /// (tone or '', label, value).
+  final List<(String, String, String)> tiles;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final width = (box.maxWidth - 12) / 2;
+      return Wrap(
+        spacing: 12,
+        runSpacing: 10,
+        children: [
+          for (final (tone, label, value) in tiles)
+            SizedBox(
+              width: width,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Row(
+                    children: [
+                      if (tone.isNotEmpty) ...[ToneDot(tone), const SizedBox(width: 6)],
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: HisabColors.mutedForeground),
+                        ),
+                      ),
+                    ],
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// `.profile-row`: icon, a starred label over its value or field, then its buttons.
+class EditRow extends StatelessWidget {
+  const EditRow({super.key, required this.icon, required this.label, required this.value, required this.actions});
+  final String icon, label;
+  final Widget value;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      HisabIcon(icon, size: 22, color: HisabColors.primary),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 2,
+          children: [FieldLabel(label, weight: FontWeight.w700), value],
+        ),
+      ),
+      const SizedBox(width: 6),
+      ...actions,
+    ],
+  );
+}
+
+/// A small outlined button with an icon or a short word.
+class SquareButton extends StatelessWidget {
+  const SquareButton({super.key, this.tip, required this.onTap, required this.child});
+  final String? tip;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(40, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        foregroundColor: HisabColors.foreground,
+        side: const BorderSide(color: HisabColors.border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        textStyle: _font.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
+      onPressed: onTap,
+      child: child,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(left: 6),
+      child: tip == null ? button : Tooltip(message: tip, child: button),
+    );
+  }
+}
+
+/// ✕ `বন্ধ করুন` next to an open field.
+class FieldCloseButton extends StatelessWidget {
+  const FieldCloseButton({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'বন্ধ করুন',
+    onPressed: onTap,
+    icon: const HisabIcon('x', size: 18, color: HisabColors.mutedForeground),
+  );
+}
+
+/// `.staff-card`: the name, `phone · যোগ <stamp>`, and four stats.
+class StaffListCard extends StatelessWidget {
+  const StaffListCard({super.key, required this.member, required this.digits, required this.onTap});
+  final StaffMember member;
+  final Digits digits;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = member;
+    return Material(
+      color: HisabColors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: HisabColors.border),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              Text(m.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}', style: staffHint),
+              StatTiles(tiles: [
+                ('', 'হিসাব', '${formatNumber(m.txnCount, digits)}টি'),
+                ('', 'ঢুকিয়েছে', taka(m.cashInPaisa, digits)),
+                ('', 'বের করেছে', taka(m.cashOutPaisa, digits)),
+                ('', 'ধার', '${formatNumber(m.lendCount + m.borrowCount, digits)}টি'),
+              ]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

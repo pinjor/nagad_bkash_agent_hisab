@@ -5,36 +5,8 @@ import '../../core/money.dart';
 import '../../core/theme/hisab_colors.dart';
 import '../../core/theme/hisab_theme.dart';
 import '../../core/widgets/hisab_icon.dart';
+import '../../core/widgets/tone_dot.dart';
 import 'report_logic.dart';
-
-/// `.tone.<tone>`: the 10 px colour dot before a stat label.
-class ToneDot extends StatelessWidget {
-  const ToneDot(this.tone, {super.key});
-  final String tone;
-
-  static const _colours = {
-    'in': HisabColors.cash,
-    'out': HisabColors.destructive,
-    'cash': HisabColors.cash,
-    'bkash': HisabColors.bkash,
-    'nagad': HisabColors.nagad,
-    'rocket': HisabColors.rocket,
-    'flexi': HisabColors.flexi,
-    'pharma': HisabColors.pharma,
-    'lend': HisabColors.owed,
-    'borrow': HisabColors.held,
-    'repay-in': HisabColors.cash,
-    'repay-out': HisabColors.destructive,
-    'mobile': HisabColors.phone,
-  };
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 10,
-    height: 10,
-    decoration: BoxDecoration(color: _colours[tone], shape: BoxShape.circle),
-  );
-}
 
 /// The colour of a stat amount (`.money-gave` / `.money-took`).
 Color? moneyColour(MoneyTone tone) => switch (tone) {

@@ -10,6 +10,12 @@ void main() {
     expect(bnStamp('2026-12-31T23:59:00.000Z'), '১ জানু, ৫:৫৯ AM');
   });
 
+  test('bnStamp and bnTime give empty text for a missing or bad time', () {
+    expect(bnStamp(''), '');
+    expect(bnStamp('not a date'), '');
+    expect(bnTime(''), '');
+  });
+
   test('short months', () {
     const short = ['জানু', 'ফেব', 'মার্চ', 'এপ্রি', 'মে', 'জুন', 'জুল', 'আগ', 'সেপ', 'অক্টো', 'নভে', 'ডিসে'];
     for (var m = 1; m <= 12; m++) {

@@ -42,13 +42,19 @@ DateTime _parseYmd(String ymd) {
 }
 
 /// Day, short month and time: `২৪ ডিসে, ১০:৩০ AM` (People.tsx / Employees.tsx `stamp`).
+/// '' for a missing or bad time, so one bad row can't break a screen.
 String bnStamp(String iso) {
-  final d = _dhaka(DateTime.parse(iso));
+  final at = DateTime.tryParse(iso);
+  if (at == null) return '';
+  final d = _dhaka(at);
   return '${_bn(d.day)} ${_short[d.month - 1]}, ${_clock(d)}';
 }
 
 /// Time only: `১০:৩০ AM` (Reports.tsx `stamp`).
-String bnTime(String iso) => _clock(_dhaka(DateTime.parse(iso)));
+String bnTime(String iso) {
+  final at = DateTime.tryParse(iso);
+  return at == null ? '' : _clock(_dhaka(at));
+}
 
 /// A report day's title: `২৪ ডিসেম্বর, ২০২৬` (Reports.tsx `dayTitle`).
 String bnDayTitle(String ymd) {

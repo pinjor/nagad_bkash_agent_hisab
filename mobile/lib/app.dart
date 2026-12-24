@@ -5,6 +5,7 @@ import 'core/theme/hisab_theme.dart';
 import 'core/update/version_gate.dart';
 import 'features/auth/session_actions.dart';
 import 'features/auth/session_gate.dart';
+import 'features/employees/employees_screen.dart';
 import 'features/entry/entry_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/khata/khata_screen.dart';
@@ -12,7 +13,6 @@ import 'features/reports/report_logic.dart';
 import 'features/reports/reports_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/app_shell.dart';
-import 'features/shell/placeholder_page.dart';
 
 /// `/reports?pocket=&kind=&range=`, read as the web route's validateSearch does. The key
 /// makes a new query start a fresh screen (web: the effect that resets on `initial`).
@@ -39,7 +39,7 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
             GoRoute(path: '/people', pageBuilder: (c, s) => _page(s, const KhataScreen())),
             GoRoute(path: '/reports', pageBuilder: (c, s) => _page(s, _reports(s.uri))),
             GoRoute(path: '/settings', pageBuilder: (c, s) => _page(s, const SettingsScreen())),
-            GoRoute(path: '/employees', pageBuilder: (c, s) => _page(s, const PlaceholderPage('কর্মচারী'))),
+            GoRoute(path: '/employees', pageBuilder: (c, s) => _page(s, const EmployeesScreen())),
           ],
         ),
       ],

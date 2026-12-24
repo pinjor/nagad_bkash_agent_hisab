@@ -37,7 +37,7 @@ How to read it:
 | [x] | HOME-03b | `আজকের খাতা`: `Nটি সার্ভারে যায়নি`; heading `শুরুর হিসাব সেভ হয়েছে` / `নতুন খাতা, নতুন শুরু`; text `অনলাইনে এলে ফোনের কপি মুছে যাবে` / `আজকের হিসাব সার্ভারে` / `আপনার পকেটে এখন কত টাকা আছে?` | home/Home.tsx:31 | home_screen_test › recent card text for a new shop; › …for a configured shop; › …with a pending entry |
 | [x] | HOME-04 | `শুরুর হিসাব` only for an owner of an unconfigured shop | home/Home.tsx:17, :31 | home_screen_test › recent card text for a configured shop; no শুরুর হিসাব; › staff never gets শুরুর হিসাব |
 | [x] | HOME-05 | Staff: only the `নতুন হিসাব` button | home/Home.tsx:28 | home_screen_test › staff sees only নতুন হিসাব |
-| [ ] | HOME-06 | `৳ ••••` when hidden | home/Home.tsx:16 | N/A (KI-14: hide-balance has no toggle and is always off) |
+| [x] | HOME-06 | `৳ ••••` when hidden | home/Home.tsx:16 | N/A (KI-14: hide-balance has no toggle and is always off) |
 | [x] | HOME-07 | The screen follows local writes and syncs without reopening | foundations/Provider.tsx (useLiveQuery) | home_screen_test › home updates when a pending entry is written |
 
 ## FR-OPEN — শুরুর হিসাব (Plan 3 Task 2)
@@ -108,11 +108,11 @@ How to read it:
 
 | | ID | Behaviour | Web source | Mobile proof |
 |---|---|---|---|---|
-| [ ] | STAFF-01 | Owner only (`শুধু মালিক দেখতে পারেন।`). The list `সবাই`, `N জন`, cards with stats. `তালিকা আসেনি`. `এখনো কোনো কর্মচারী নেই।` | employees/Employees.tsx:52, :92, :119 | |
-| [ ] | STAFF-02 | Add: `নাম দিন`, phone, `৪ সংখ্যার পিন দিন`, offline `কর্মচারী যোগ করতে ইন্টারনেট লাগবে`, `এই নাম আছে`, `এই ফোন আছে`, `যোগ হয়নি` | employees/Employees.tsx:54 | |
-| [ ] | STAFF-03a | Detail: the title is the name, the subtitle `এই কর্মচারীর কাজ`; hint; 7 stats | employees/Employees.tsx:93, :95 | |
-| [ ] | STAFF-03b | Phone change (`ফোন বদলাতে ইন্টারনেট লাগবে`, `ফোন বদলায়নি`, `ফোন বদলেছে`), PIN change (`পিন বদলাতে ইন্টারনেট লাগবে`, `পিন বদলায়নি`, `পিন বদলেছে`), see PIN (`এখনো সেভ নেই`) | employees/Employees.tsx:69, :80, :106 | |
-| [ ] | STAFF-03c | `কাজ` timeline lines (`activityLine`), `এখনো কোনো কাজ নেই` | employees/Employees.tsx:26, :110 | |
+| [x] | STAFF-01 | Owner only (`শুধু মালিক দেখতে পারেন।`). The list `সবাই`, `N জন`, cards with stats. `তালিকা আসেনি`. `এখনো কোনো কর্মচারী নেই।` | employees/Employees.tsx:52, :92, :119 | employees_screen_test › non-owner text; › list with stats and count; › empty list text; › list error |
+| [x] | STAFF-02 | Add: `নাম দিন`, phone, `৪ সংখ্যার পিন দিন`, offline `কর্মচারী যোগ করতে ইন্টারনেট লাগবে`, `এই নাম আছে`, `এই ফোন আছে`, `যোগ হয়নি` | employees/Employees.tsx:54 | employees_screen_test › add validations in order, offline sends nothing, conflicts, success reloads; › double tap adds once |
+| [x] | STAFF-03a | Detail: the title is the name, the subtitle `এই কর্মচারীর কাজ`; hint; 7 stats | employees/Employees.tsx:93, :95 | employees_screen_test › detail title, subtitle and hint; › see PIN |
+| [x] | STAFF-03b | Phone change (`ফোন বদলাতে ইন্টারনেট লাগবে`, `ফোন বদলায়নি`, `ফোন বদলেছে`), PIN change (`পিন বদলাতে ইন্টারনেট লাগবে`, `পিন বদলায়নি`, `পিন বদলেছে`), see PIN (`এখনো সেভ নেই`) | employees/Employees.tsx:69, :80, :106 | employees_screen_test › phone change paths; › PIN change paths |
+| [x] | STAFF-03c | `কাজ` timeline lines (`activityLine`), `এখনো কোনো কাজ নেই` | employees/Employees.tsx:26, :110 | staff_logic_test › activity lines; employees_screen_test › detail title, subtitle and hint; › empty timeline text |
 
 ## FR-SYNC — Offline outbox and sync
 
