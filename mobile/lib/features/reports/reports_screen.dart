@@ -1,0 +1,178 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/api/models.dart';
+import '../../core/money.dart';
+import '../../core/providers.dart';
+import '../../core/theme/hisab_colors.dart';
+import '../../core/widgets/finder.dart';
+import '../../core/widgets/hisab_sheet.dart';
+import '../shell/page_chrome.dart';
+import 'report_cards.dart';
+import 'report_filter_sheet.dart';
+import 'report_logic.dart';
+import 'report_parts.dart';
+import 'report_stats.dart';
+
+/// রিপোর্ট (web Reports.tsx). [initial] comes from `/reports?pocket=&kind=&range=`; a
+/// pocket or kind there opens the focused view.
+class ReportsScreen extends ConsumerStatefulWidget {
+  const ReportsScreen({super.key, this.initial = const ReportFilter()});
+  final ReportFilter initial;
+
+  @override
+  ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
+}
+
+class _ReportsScreenState extends ConsumerState<ReportsScreen> {
+  late ReportFilter filter = widget.initial;
+  late final bool focused = widget.initial.pocket.isNotEmpty || widget.initial.kind.isNotEmpty;
+  bool finding = false;
+  final _query = TextEditingController();
+  List<ReportDay> server = const [];
+  List<PendingLine> pending = const [];
+  String error = '';
+  String openDate = '', dayStat = '';
+  StreamSubscription<void>? _changes;
+  int _fetches = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _query.addListener(() => setState(() => filter = filter.copyWith(query: _query.text)));
+    _changes = ref.read(localStoreProvider).changes().listen((_) => _loadLocal());
+    unawaited(_loadLocal());
+    unawaited(_fetch());
+  }
+
+  @override
+  void dispose() {
+    _changes?.cancel();
+    _query.dispose();
+    super.dispose();
+  }
+
+  /// Web `local` (useLiveQuery): the phone's rows, re-read on every local change.
+  Future<void> _loadLocal() async {
+    final snap = await ref.read(localStoreProvider).snapshot();
+    if (mounted) setState(() => pending = pendingReportLines(snap));
+  }
+
+  /// Web fetch effect: while online, on open and on every filter change.
+  Future<void> _fetch() async {
+    if (!ref.read(hisabControllerProvider).online) return;
+    final ticket = ++_fetches;
+    final f = filter;
+    try {
+      final days = await ref
+          .read(hisabApiProvider)
+          .reportDays(range: f.range, kind: f.kind, pocket: f.pocket, from: f.from, to: f.to);
+      if (mounted && ticket == _fetches) {
+        setState(() {
+          server = days;
+          error = '';
+        });
+      }
+    } catch (_) {
+      if (mounted && ticket == _fetches) {
+        setState(() => error = 'রিপোর্ট আসেনি');
+      }
+    }
+  }
+
+  void _setFilter(ReportFilter next) {
+    final refetch = next.range != filter.range ||
+        next.kind != filter.kind ||
+        next.pocket != filter.pocket ||
+        next.from != filter.from ||
+        next.to != filter.to;
+    setState(() => filter = next);
+    if (refetch) unawaited(_fetch());
+  }
+
+  void _toggleSearch() => setState(() {
+    finding = !finding;
+    _query.clear();
+  });
+
+  Future<void> _openFilter() => showHisabSheet<void>(
+    context,
+    builder: (_) => ReportFilterSheet(initial: filter, onChanged: _setFilter),
+  );
+
+  void _openDay(String date, String stat) => setState(() {
+    openDate = date;
+    dayStat = stat;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(hisabControllerProvider.select((s) => s.online), (was, now) {
+      if (was != now) unawaited(_fetch());
+    });
+    final s = ref.watch(hisabControllerProvider);
+    final digits = s.digits;
+    final historyOnly = s.role == 'employee';
+    final days = mergeReportDays(server, pending, filter);
+    final listed = searchDays(days, filter.query, digits);
+    final lines = [for (final d in listed) ...d.lines];
+    final chosen = days.where((d) => d.date == openDate).firstOrNull;
+    String count(int n) => '${formatNumber(n, digits)}টি হিসাব';
+
+    if (focused) {
+      final title = filter.pocket.isNotEmpty
+          ? pocketText(filter.pocket)
+          : (reportKinds.where((k) => k.$1 == filter.kind).firstOrNull?.$2 ?? 'হিসাব');
+      return ReportPage(children: [
+        PageChrome(
+          onBack: () => context.go('/'),
+          child: ReportSection(title: title, children: [
+            ReportHint(count(lines.length)),
+            if (lines.isEmpty) const ReportEmpty('এই ফিল্টারে কোনো হিসাব নেই।'),
+            HisabCards(items: lines, digits: digits),
+          ]),
+        ),
+      ]);
+    }
+
+    return ReportPage(children: [
+      FinderBar(
+        finding: finding,
+        filterOn: filter.on,
+        onSearch: _toggleSearch,
+        onFilter: _openFilter,
+        filterKey: const Key('report-filter'),
+      ),
+      if (finding)
+        TextField(
+          key: const Key('report-search'),
+          controller: _query,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'দিন, নাম, পকেট, টাকা'),
+        ),
+      if (error.isNotEmpty) Text(error, style: const TextStyle(color: HisabColors.destructive, fontWeight: FontWeight.w600)),
+      if (!s.online) const ReportHint('অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।'),
+      if (chosen != null)
+        PageChrome(
+          onBack: () => _openDay('', ''),
+          child: DayDetail(day: chosen, filter: filter, stat: dayStat, digits: digits, historyOnly: historyOnly),
+        )
+      else ...[
+        if (!historyOnly)
+          ReportSection(title: 'এই সময়ে', children: [
+            ReportTable(items: lines, digits: digits),
+            ReportHint('${rangeLabel(filter)} · ${kindText(filter.kind)} · ${pocketText(filter.pocket)} · ${count(lines.length)}'),
+          ]),
+        ReportSection(title: 'দিন ধরে', children: [
+          if (days.isEmpty) const ReportEmpty('এই ফিল্টারে কোনো হিসাব নেই।'),
+          if (days.isNotEmpty && listed.isEmpty) const ReportEmpty('কিছু মেলেনি।'),
+          for (final day in listed)
+            DayCard(day: day, digits: digits, showStats: !historyOnly, onOpen: (stat) => _openDay(day.date, stat)),
+        ]),
+      ],
+    ]);
+  }
+}

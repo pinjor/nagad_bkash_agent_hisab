@@ -61,7 +61,7 @@ How to read it:
 | [x] | ENTRY-04b | `সেভ করুন` writes the entry, resets the form, shows `হিসাব সেভ হয়েছে` / `kind · pocket · taka`, and syncs | entry/Entry.tsx:52 | entry_screen_test › save writes one CASH_IN with its leg, resets, shows the popup and syncs; double tap saves once; Bangla digits typed in phone and amount |
 | [x] | ENTRY-05 | `ব্যবহারযোগ্য ব্যালেন্স: ৳ …` is the total of all pockets | entry/Entry.tsx:101 | entry_screen_test › ব্যবহারযোগ্য ব্যালেন্স shows the total of all pockets |
 | [x] | ENTRY-06 | The entry date is today in Dhaka (the web uses the device date, KI-06) | db.ts queueEntry | local_store_test › queueEntry CASH_IN writes a positive leg; entry_screen_test › save writes one CASH_IN … (date = dhakaToday) |
-| [ ] | ENTRY-07 | No edit or delete of a saved entry (KI-11) | — | manual |
+| [x] | ENTRY-07 | No edit or delete of a saved entry (KI-11) | — | inspection: no edit or void anywhere in the app; report cards (report_cards.dart) and khata detail have no edit/delete action |
 
 ## FR-KHATA — খাতা (Plan 3 Tasks 4–6)
 
@@ -83,14 +83,14 @@ How to read it:
 
 | | ID | Behaviour | Web source | Mobile proof |
 |---|---|---|---|---|
-| [ ] | REP-01 | Filters: range (আজ, ৭ দিন, ৩০ দিন, সব, custom dates), type, pocket. Default 7 days. `সব মুছুন` | reports/Reports.tsx:30, :79 | |
-| [ ] | REP-02 | Owner: `এই সময়ে` table with its hint; 13 stats in web order, ধার net of repayments | reports/Reports.tsx:137, :157, :193 | |
-| [ ] | REP-03 | `দিন ধরে` day cards; a stat tap narrows the day detail; back closes | reports/Reports.tsx:133, :186, :202 | |
-| [ ] | REP-04 | Search (`দিন, নাম, পকেট, টাকা`) across date, type, pocket, phone, party, writer, time, amount | reports/Reports.tsx:123 | |
-| [ ] | REP-05 | Staff: `আগের হিসাব`, lines only, no totals | reports/Reports.tsx:78 | app_shell_test › employee home and reports titles (title) |
-| [ ] | REP-06 | Pending lines merged first. Offline: `অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।` and pending only. Error `রিপোর্ট আসেনি` | reports/Reports.tsx:98, :112, :114, :185 | |
-| [ ] | REP-07 | Focused view from a home tap: the pocket or kind title, `Nটি হিসাব`, cards; back goes home | reports/Reports.tsx:165, :167 | |
-| [ ] | REP-08 | Day-card label and amount never overlap (KI-12 fix) | reports/Reports.tsx:202 | |
+| [x] | REP-01 | Filters: range (আজ, ৭ দিন, ৩০ দিন, সব, custom dates), type, pocket. Default 7 days. `সব মুছুন` | reports/Reports.tsx:30, :79 | reports_screen_test › default request is range=7, kind and pocket empty; › filter sheet chips, custom dates, সব মুছুন resets to 7 days; report_logic_test › range precedence and windows |
+| [x] | REP-02 | Owner: `এই সময়ে` table with its hint; 13 stats in web order, ধার net of repayments | reports/Reports.tsx:137, :157, :193 | reports_screen_test › owner sees এই সময়ে with hint; staff sees lines only; report_logic_test › 13 stats in order with dhar net of repayments |
+| [x] | REP-03 | `দিন ধরে` day cards; a stat tap narrows the day detail; back closes | reports/Reports.tsx:133, :186, :202 | reports_screen_test › day card opens detail; stat tap narrows; back closes |
+| [x] | REP-04 | Search (`দিন, নাম, পকেট, টাকা`) across date, type, pocket, phone, party, writer, time, amount | reports/Reports.tsx:123 | reports_screen_test › search finds lines and says কিছু মেলেনি।; report_logic_test › search by day title keeps whole day; by amount keeps matching lines |
+| [x] | REP-05 | Staff: `আগের হিসাব`, lines only, no totals | reports/Reports.tsx:78 | app_shell_test › employee home and reports titles (title); reports_screen_test › staff sees lines only |
+| [x] | REP-06 | Pending lines merged first. Offline: `অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।` and pending only. Error `রিপোর্ট আসেনি` | reports/Reports.tsx:98, :112, :114, :185 | reports_screen_test › offline message and pending lines only, no request; › server error shows রিপোর্ট আসেনি; › a pending entry written while open appears without reopening; report_logic_test › merge puts pending first… |
+| [x] | REP-07 | Focused view from a home tap: the pocket or kind title, `Nটি হিসাব`, cards; back goes home | reports/Reports.tsx:165, :167 | reports_screen_test › focused pocket view from /reports?pocket=BKASH&kind=&range=all; back goes home; › focused kind view with nothing… |
+| [x] | REP-08 | Day-card label and amount never overlap (KI-12 fix) | reports/Reports.tsx:202 | reports_screen_test › no overflow at 320 wide (stat amount on its own line, shrinks to fit; visual check at 390 and 320 dp) |
 
 ## FR-SET — সেটিংস (Plan 3 Task 9)
 

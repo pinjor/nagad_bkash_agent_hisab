@@ -89,10 +89,13 @@ class FilterSection extends StatelessWidget {
 
 /// `.filter-row`: chips, the chosen one filled. [value] null = none chosen.
 class ChoiceRow extends StatelessWidget {
-  const ChoiceRow({super.key, required this.items, required this.value, required this.onChanged});
+  const ChoiceRow({super.key, required this.items, required this.value, required this.onChanged, this.leading});
   final List<(String, String)> items;
   final String? value;
   final ValueChanged<String> onChanged;
+
+  /// An optional mark before a chip's label (the pocket chips' PocketMark).
+  final Widget? Function(String id)? leading;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -117,12 +120,21 @@ class ChoiceRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Center(
                   widthFactor: 1,
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: id == value ? HisabColors.primaryForeground : HisabColors.foreground,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      ?leading?.call(id),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: id == value ? HisabColors.primaryForeground : HisabColors.foreground,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
