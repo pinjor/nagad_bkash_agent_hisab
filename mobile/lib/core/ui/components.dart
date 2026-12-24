@@ -308,22 +308,27 @@ Future<bool> showConfirmSheet(
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: Hx.s3),
                 child: Row(children: [
-                  Flexible(child: Text(lines[i].label, style: Hx.label)),
+                  Expanded(flex: 2, child: Text(lines[i].label, style: Hx.label)),
                   const SizedBox(width: Hx.s3),
+                  // Values line up on the right edge.
                   Expanded(
-                    child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      if (lines[i].pocketId != null) ...[
-                        PocketMark(pocketId: lines[i].pocketId!, size: 20),
-                        const SizedBox(width: 6),
-                      ],
-                      Flexible(
-                        child: Text(lines[i].value,
-                            textAlign: TextAlign.right,
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 2,
-                            style: Hx.bodyStrong),
-                      ),
-                    ]),
+                    flex: 3,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        if (lines[i].pocketId != null) ...[
+                          PocketMark(pocketId: lines[i].pocketId!, size: 20),
+                          const SizedBox(width: 6),
+                        ],
+                        Flexible(
+                          child: Text(lines[i].value,
+                              textAlign: TextAlign.right,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 2,
+                              style: Hx.bodyStrong),
+                        ),
+                      ]),
+                    ),
                   ),
                 ]),
               ),

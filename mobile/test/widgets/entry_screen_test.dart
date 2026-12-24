@@ -167,4 +167,15 @@ void main() {
     await _openSheet(t);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('confirm sheet values line up on the right', (t) async {
+    await pumpApp(t, location: '/entry', cache: sampleCache(pockets: {'CASH': 100000}));
+    await _fill(t);
+    await _openSheet(t);
+    final sheet = t.getRect(_sheet);
+    for (final v in ['টাকা ঢুকেছে', '01711111111', '৳ ১,০০০']) {
+      final r = t.getRect(find.descendant(of: _sheet, matching: find.text(v)).last);
+      expect(sheet.right - r.right, lessThan(60), reason: v); // sheet padding + line padding only
+    }
+  });
 }
