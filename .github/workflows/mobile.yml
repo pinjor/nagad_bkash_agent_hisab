@@ -37,7 +37,14 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --release --dart-define-from-file=env/prod.json
+      # CI has no upload key, so this bundle is debug-signed: it proves the release
+      # build works, but only an owner-signed bundle goes to Google Play.
+      - run: flutter build appbundle --release --dart-define-from-file=env/prod.json
       - uses: actions/upload-artifact@v4
         with:
           name: hisab360-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hisab360-aab
+          path: mobile/build/app/outputs/bundle/release/app-release.aab
