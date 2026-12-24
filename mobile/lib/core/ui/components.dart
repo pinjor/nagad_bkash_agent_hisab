@@ -272,6 +272,9 @@ Future<bool> showConfirmSheet(
   String confirm = 'সেভ করুন',
   Key? confirmKey,
 }) async {
+  // Drop the keyboard first: otherwise closing the sheet hands focus back to the
+  // last field and the keyboard pops up again over the form.
+  FocusManager.instance.primaryFocus?.unfocus();
   final ok = await showModalBottomSheet<bool>(
     context: context,
     useRootNavigator: true,

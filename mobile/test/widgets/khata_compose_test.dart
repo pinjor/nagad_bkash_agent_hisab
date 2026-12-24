@@ -210,4 +210,13 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('পেছনে on the loan confirm sheet does not bring the keyboard back', (t) async {
+    await _open(t);
+    await _toSummary(t);
+    await tapOn(t, _inSheet('পেছনে'));
+    await t.pumpAndSettle();
+    expect(_sheet, findsNothing);
+    expect(FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<EditableText>(), isNull);
+  });
 }

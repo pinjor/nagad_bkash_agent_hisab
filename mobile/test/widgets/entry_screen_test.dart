@@ -178,4 +178,14 @@ void main() {
       expect(sheet.right - r.right, lessThan(60), reason: v); // sheet padding + line padding only
     }
   });
+
+  testWidgets('পেছনে on the confirm sheet does not bring the keyboard back', (t) async {
+    await pumpApp(t, location: '/entry', cache: sampleCache(pockets: {'CASH': 100000}));
+    await _fill(t); // leaves the amount field focused
+    await _openSheet(t);
+    await tapOn(t, _inSheet('পেছনে'));
+    await t.pumpAndSettle();
+    expect(_sheet, findsNothing);
+    expect(FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<EditableText>(), isNull);
+  });
 }
