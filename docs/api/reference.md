@@ -90,7 +90,7 @@ curl -s -X POST $H/api/register -H 'content-type: application/json' \
 
 ```sh
 curl -s $H/api/me -H "authorization: Bearer $T"
-# {"id":"…","shop_id":"…","name":"লিটন","phone":"01936469616","role":"admin","shop_name":"Liton Enterprise","pin":"1234"}
+# {"id":"…","shop_id":"…","name":"লিটন","phone":"01711111111","role":"admin","shop_name":"Liton Enterprise","pin":"1234"}
 
 curl -s -X POST $H/api/pin/check -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"pin":"1234"}'
 # {"ok":true} or 400 {"error":"bad_pin"}
@@ -119,10 +119,10 @@ curl -s $H/api/today -H "authorization: Bearer $T"
 # {"sale_paisa":25000100,"cash_out_paisa":0,"lend_paisa":100100,"borrow_paisa":1000000,"txn_count":12}
 
 curl -s $H/api/entries -H "authorization: Bearer $T"
-# [{"id":"…","txn_type":"CASH_IN","amount_paisa":88800,"created_at":"…","actor":"লিটন","phone":"01608414032","pocket_id":"CASH"}]
+# [{"id":"…","txn_type":"CASH_IN","amount_paisa":88800,"created_at":"…","actor":"লিটন","phone":"01722222222","pocket_id":"CASH"}]
 
 curl -s $H/api/people -H "authorization: Bearer $T"
-# [{"id":"…","name":"korim","phone":"01521703446","created_at":"…","writer":"লিটন"}]
+# [{"id":"…","name":"korim","phone":"01733333333","created_at":"…","writer":"লিটন"}]
 
 curl -s $H/api/loans -H "authorization: Bearer $T"
 # [{"id":"…","person_id":"…","person_name":"korim","direction":"borrow","principal_paisa":1000000,"remaining_paisa":500000,
@@ -143,7 +143,7 @@ The full protocol is in [sync-protocol.md](../architecture/sync-protocol.md).
 ```sh
 curl -s -X POST $H/api/sync -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{
   "device_id":"<uuid>",
-  "transactions":[{"id":"<t>","txn_type":"CASH_IN","amount_paisa":88800,"date":"2026-12-24","status":"active","created_at":1766556000000,"phone":"01608414032","party":""}],
+  "transactions":[{"id":"<t>","txn_type":"CASH_IN","amount_paisa":88800,"date":"2026-12-24","status":"active","created_at":1766556000000,"phone":"01722222222","party":""}],
   "legs":[{"id":"<l>","txn_id":"<t>","pocket_id":"CASH","amount_paisa":88800}],
   "people":[],"loans":[],"loan_events":[]}'
 # {"accepted":{"transactions":["<t>"],"legs":["<l>"],"people":[],"loans":[],"loan_events":[]},"rejected":[]}
@@ -158,7 +158,7 @@ curl -s $H/api/reports/day -H "authorization: Bearer $T"
 # {"sale_paisa":…,"cash_out_paisa":…,"lend_paisa":…,"borrow_paisa":…,"txn_count":…,"lend_open":…,"borrow_open":…,"repayments":[…]}
 
 curl -s "$H/api/reports/days?range=7&kind=&pocket=" -H "authorization: Bearer $T"
-# {"days":[{"date":"2026-12-24","lines":[{"id":"…","txn_type":"CASH_IN","amount_paisa":88800,"created_at":"…","actor":"লিটন","pocket_id":"CASH","phone":"01608414032","party":""}]}]}
+# {"days":[{"date":"2026-12-24","lines":[{"id":"…","txn_type":"CASH_IN","amount_paisa":88800,"created_at":"…","actor":"লিটন","pocket_id":"CASH","phone":"01722222222","party":""}]}]}
 # kind: CASH_IN|CASH_OUT|FLEXI|LEND|BORROW|REPAY · pocket: a pocket id · from/to: YYYY-MM-DD (override range)
 ```
 
