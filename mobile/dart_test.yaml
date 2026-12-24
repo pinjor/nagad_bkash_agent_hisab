@@ -1,0 +1,5 @@
+# `live` tests need the local Docker backend (docker compose up -d --build in the repo
+# root). Run them with: flutter test -t live --run-skipped test/live
+tags:
+  live:
+    skip: "needs the local Docker backend"
