@@ -1,3 +1,4 @@
+import { appVersion } from "./app-version";
 import { clearSessionCookie, sessionCookie, userFromRequest } from "./auth";
 import { addEmployee, applySync, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnName, setOwnPhone, shopReady, today, voidTransaction } from "./ledger";
 
@@ -23,6 +24,7 @@ export async function handleApi(request: Request) {
   const path = url.pathname.replace(/\/$/, "") || "/";
   try {
     if (request.method === "GET" && path === "/api/setup") return json(await shopReady());
+    if (request.method === "GET" && path === "/api/app/version") return json(appVersion());
     if (request.method === "POST" && path === "/api/register") {
       const result = await registerShop(await readJson(request));
       return json(result, 200, { "set-cookie": sessionCookie(result.token, request) });
