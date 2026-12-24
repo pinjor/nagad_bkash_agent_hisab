@@ -5,21 +5,20 @@ import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/pockets.dart';
 import '../../core/providers.dart';
-import '../../core/theme/hisab_theme.dart';
+import '../../core/ui/components.dart';
+import '../../core/ui/pocket_picker.dart';
+import '../../core/ui/tokens.dart';
 import '../../core/widgets/finder.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/kind_toggle.dart';
-import '../../core/widgets/pocket_circle.dart';
-import '../../core/widgets/pocket_mark.dart';
 import '../../core/widgets/send_card.dart';
 import '../../core/widgets/send_summary.dart';
 import '../../core/widgets/taka_field.dart';
-import '../shell/page_chrome.dart';
 import 'khata_data.dart';
 import 'khata_fields.dart';
 import 'khata_logic.dart';
 
-/// নতুন লিখি: the loan form and its summary (People.tsx `khata-loan`).
+/// নতুন লিখি: the loan form, confirmed in a sheet (People.tsx `khata-loan`).
 class KhataCompose extends ConsumerStatefulWidget {
   const KhataCompose({
     super.key,
@@ -47,7 +46,7 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
   String _direction = 'lend';
   String _pocket = 'CASH';
   String _due = nextDhakaDay();
-  bool _summary = false;
+  bool _confirming = false;
   String _error = '';
   bool _busy = false;
 
@@ -62,17 +61,35 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
     if (direction == 'borrow' && _pocket == 'FLEXI') _pocket = 'CASH';
   });
 
-  void _review(int balance) {
+  /// পরবর্তী: check the loan, then ask in the confirm sheet (ADR-0012) and save.
+  Future<void> _review(int balance, Digits digits) async {
     final problem = loanReviewProblem(
       amount: _amount.text,
       personId: widget.personId,
       direction: _direction,
       balance: balance,
     );
-    setState(() {
-      _error = problem;
-      if (problem.isEmpty) _summary = true;
-    });
+    setState(() => _error = problem);
+    if (problem.isNotEmpty || _confirming) return;
+    _confirming = true;
+    final name = widget.people.where((p) => p.id == widget.personId).firstOrNull?.name ?? '';
+    final way = _direction == 'lend' ? 'ধার দিয়েছি' : 'ধার নিয়েছি';
+    final ok = await showConfirmSheet(
+      context,
+      title: way,
+      amount: '৳${formatNumber((tryPaisa(_amount.text) ?? 0) / 100, digits)}',
+      tone: _direction == 'lend' ? MoneyKind.lent : MoneyKind.borrowed,
+      lines: [
+        ConfirmLine('ধরন', way),
+        ConfirmLine('পকেট', pocketById(_pocket).nameBn, pocketId: _pocket),
+        ConfirmLine('কার কাছে', name.isEmpty ? 'নাম নেই' : name),
+        ConfirmLine('ফেরত', _due.isEmpty ? 'দিন ঠিক নেই' : _due),
+        ConfirmLine('ব্যবহারযোগ্য ব্যালেন্স', taka(balance, digits)),
+      ],
+      confirmKey: const Key('khata-save'),
+    );
+    _confirming = false;
+    if (ok && mounted) await _save(balance, digits);
   }
 
   Future<void> _pickDue() async {
@@ -109,10 +126,7 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
           );
       if (!mounted) return;
       _amount.clear();
-      setState(() {
-        _due = nextDhakaDay();
-        _summary = false;
-      });
+      setState(() => _due = nextDhakaDay());
       await widget.onSaved('${loanWay(direction)} · ${taka(principal, digits)}');
     } catch (_) {
       if (mounted) setState(() => _error = 'সেভ হয়নি');
@@ -126,30 +140,6 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
     final s = ref.watch(hisabControllerProvider);
     final balance = s.view.total;
     final digits = s.digits;
-    final wayLabel = _direction == 'lend' ? 'ধার দিয়েছি' : 'ধার নিয়েছি';
-    if (_summary) {
-      final name = widget.people.where((p) => p.id == widget.personId).firstOrNull?.name ?? '';
-      return PageChrome(
-        onBack: () => setState(() {
-          _error = '';
-          _summary = false;
-        }),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SummaryTotal('৳${formatNumber((tryPaisa(_amount.text) ?? 0) / 100, digits)}'),
-            SummaryRow('ধরন', wayLabel),
-            SummaryRow('পকেট', pocketById(_pocket).nameBn, leading: PocketMark(pocketId: _pocket, size: 22)),
-            SummaryRow('কার কাছে', name.isEmpty ? 'নাম নেই' : name),
-            SummaryRow('ফেরত', _due.isEmpty ? 'দিন ঠিক নেই' : _due),
-            SummaryRow('ব্যবহারযোগ্য ব্যালেন্স', taka(balance, digits)),
-            if (_error.isNotEmpty) Center(child: FormError(_error)),
-            const SizedBox(height: 20),
-            SendSaveButton(key: const Key('khata-save'), onPressed: () => _save(balance, digits)),
-          ],
-        ),
-      );
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -158,21 +148,14 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
           value: _direction,
           onChanged: _way,
         ),
+        const SizedBox(height: Hx.s4),
+        PocketPicker(
+          value: _pocket,
+          pockets: loanPockets(_direction),
+          onChanged: (id) => setState(() => _pocket = id),
+        ),
         SendCard(
           children: [
-            CircleGrid(
-              children: [
-                for (final p in loanPockets(_direction))
-                  PocketCircle(
-                    mark: PocketMark(pocketId: p.id, size: 30),
-                    name: p.nameBn,
-                    tone: tintedPockets.contains(p.id) ? pocketColor(p.color) : null,
-                    selected: _pocket == p.id,
-                    ring: true,
-                    onTap: () => setState(() => _pocket = p.id),
-                  ),
-              ],
-            ),
             const FieldLabel('কার কাছে'),
             PersonPicker(
               people: widget.people,
@@ -196,13 +179,13 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
             Text(
               'ব্যবহারযোগ্য ব্যালেন্স: ${taka(balance, digits)}',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: Hx.label,
             ),
           ],
         ),
         if (_error.isNotEmpty) Center(child: FormError(_error)),
         const SizedBox(height: 12),
-        SendNextButton(onPressed: () => _review(balance)),
+        SendNextButton(onPressed: () => _review(balance, digits)),
       ],
     );
   }

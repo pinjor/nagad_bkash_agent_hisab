@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/api/models.dart';
-import '../../core/money.dart';
 import '../../core/theme/hisab_colors.dart';
 import '../../core/theme/hisab_theme.dart';
-import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/tone_dot.dart';
 import 'report_logic.dart';
 
@@ -14,27 +11,6 @@ Color? moneyColour(MoneyTone tone) => switch (tone) {
   MoneyTone.took => moneyTook,
   MoneyTone.none => null,
 };
-
-/// A bordered, tappable box (`.day-open`, `.stat-grid button`).
-class OutlinedBox extends StatelessWidget {
-  const OutlinedBox({super.key, required this.onTap, required this.child});
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: HisabColors.card,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      side: const BorderSide(color: HisabColors.border),
-    ),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), child: child),
-    ),
-  );
-}
 
 const _label = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
 TextStyle _amount(StatRow r) => TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: moneyColour(r.money));
@@ -83,103 +59,37 @@ class StatLine extends StatelessWidget {
   );
 }
 
-/// Rows of up to two cells (web `.report-table` and `.stat-grid` order): the 8 plain
-/// stats in pairs, the loans 2 + 2, then mobile alone.
-List<List<StatRow>> statPairs(List<ReportLine> items, Digits digits) {
-  final s = splitStats(items, digits);
-  return [
-    for (var i = 0; i < s.rest.length; i += 2) s.rest.sublist(i, i + 2),
-    s.loans.sublist(0, 2),
-    s.loans.sublist(2),
-    [s.mobile],
-  ];
-}
-
-/// The owner's `এই সময়ে` table.
-class ReportTable extends StatelessWidget {
-  const ReportTable({super.key, required this.items, required this.digits});
-  final List<ReportLine> items;
-  final Digits digits;
+/// A day total as a chip: dot, label, amount. [on] when the list is narrowed to it.
+class StatChip extends StatelessWidget {
+  const StatChip({super.key, required this.row, required this.on, required this.onTap});
+  final StatRow row;
+  final bool on;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    const line = BorderSide(color: HisabColors.border);
-    Widget cell(StatRow? r, {bool left = false}) => Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        decoration: BoxDecoration(border: Border(bottom: r == null ? BorderSide.none : line, right: left ? line : BorderSide.none)),
-        child: r == null ? const SizedBox.shrink() : StatLine(r),
-      ),
-    );
-    return Column(
-      children: [
-        for (final pair in statPairs(items, digits))
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [cell(pair[0], left: true), cell(pair.length > 1 ? pair[1] : null)],
-            ),
+    final shape = StadiumBorder(side: BorderSide(color: on ? HisabColors.primary : HisabColors.border, width: on ? 2 : 1));
+    return Semantics(
+      button: true,
+      selected: on,
+      child: Material(
+        color: on ? const Color(0xFFE5F0EA) : HisabColors.card,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
+              ToneDot(row.tone),
+              Flexible(child: Text(row.label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+              Flexible(
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(row.amount, style: _amount(row).copyWith(fontSize: 14))),
+              ),
+            ]),
           ),
-      ],
-    );
-  }
-}
-
-/// A day card's stat buttons. KI-12 fix: the amount sits on its own line under the label.
-class StatGrid extends StatelessWidget {
-  const StatGrid({super.key, required this.date, required this.items, required this.digits, required this.onOpen});
-  final String date;
-  final List<ReportLine> items;
-  final Digits digits;
-  final ValueChanged<String> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget button(StatRow r) => Expanded(
-      child: OutlinedBox(
-        key: Key('stat-$date-${r.key}'),
-        onTap: () => onOpen(r.key),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 2,
-          children: [
-            _StatLabel(r),
-            Row(
-              children: [
-                Flexible(child: _Amount(r)),
-                const HisabIcon('chevron-right', size: 16, color: HisabColors.mutedForeground),
-              ],
-            ),
-          ],
         ),
       ),
     );
-    return Column(
-      spacing: 8,
-      children: [
-        for (final pair in statPairs(items, digits))
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [button(pair[0]), if (pair.length > 1) button(pair[1]) else const Spacer()],
-            ),
-          ),
-      ],
-    );
   }
-}
-
-/// The day detail's stat rows (web `.day-rows`), owner only.
-class DayRows extends StatelessWidget {
-  const DayRows({super.key, required this.items, required this.digits});
-  final List<ReportLine> items;
-  final Digits digits;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 8,
-    children: [for (final r in reportStats(items, digits)) StatLine(r)],
-  );
 }

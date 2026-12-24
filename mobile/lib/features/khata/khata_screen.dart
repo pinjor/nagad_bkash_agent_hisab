@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
-import '../../core/theme/hisab_colors.dart';
 import '../../core/widgets/hisab_sheet.dart';
+import '../../core/widgets/kind_toggle.dart';
 import '../../core/widgets/saved_popup.dart';
 import '../shell/page_chrome.dart';
 import 'khata_compose.dart';
@@ -25,7 +25,7 @@ class KhataScreen extends ConsumerStatefulWidget {
 }
 
 class KhataScreenState extends ConsumerState<KhataScreen> {
-  String pane = 'write';
+  String pane = 'list'; // redesign (ADR-0012): the khata opens on the list
   String personId = '';
   KhataData data = const KhataData(people: [], loans: []);
   String openId = '';
@@ -106,7 +106,7 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
       ),
     );
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         if (open != null)
           PageChrome(
@@ -120,16 +120,11 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
             ),
           )
         else ...[
-          Row(
-            children: [
-              Expanded(
-                child: _Tab('নতুন লিখি', on: pane == 'write', onTap: () => setState(() => pane = 'write')),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _Tab('খাতা দেখি', on: pane == 'list', onTap: () => setState(() => pane = 'list')),
-              ),
-            ],
+          KindToggle(
+            items: const [('list', 'খাতা দেখি', true), ('write', 'নতুন লিখি', true)],
+            value: pane,
+            onChanged: (id) => setState(() => pane = id),
+            neutral: true,
           ),
           const SizedBox(height: 12),
           if (pane == 'list')
@@ -146,51 +141,11 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
                 openId = id;
                 pane = 'list';
               }),
+              onWrite: () => setState(() => pane = 'write'),
             ),
         ],
         compose,
       ],
-    );
-  }
-}
-
-/// One of the two khata tabs (`.khata-tabs` ledger / outline buttons).
-class _Tab extends StatelessWidget {
-  const _Tab(this.label, {required this.on, required this.onTap});
-  final String label;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
-    const text = TextStyle(
-      fontFamily: 'NotoSansBengali',
-      fontFamilyFallback: ['HindSiliguri'],
-      fontSize: 18,
-      fontWeight: FontWeight.w700,
-    );
-    final child = FittedBox(fit: BoxFit.scaleDown, child: Text(label));
-    return Semantics(
-      selected: on,
-      child: on
-          ? FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), shape: shape, textStyle: text),
-              onPressed: onTap,
-              child: child,
-            )
-          : OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
-                shape: shape,
-                textStyle: text,
-                foregroundColor: HisabColors.foreground,
-                side: const BorderSide(color: HisabColors.border),
-                backgroundColor: Colors.white,
-              ),
-              onPressed: onTap,
-              child: child,
-            ),
     );
   }
 }

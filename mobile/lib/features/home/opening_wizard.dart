@@ -6,13 +6,12 @@ import '../../core/money.dart';
 import '../../core/pockets.dart';
 import '../../core/providers.dart';
 import '../../core/theme/hisab_colors.dart';
-import '../../core/theme/hisab_theme.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/keypad.dart';
 import '../../core/widgets/pin_dots.dart';
-import '../../core/widgets/pocket_circle.dart';
-import '../../core/widgets/pocket_mark.dart';
+import '../../core/ui/components.dart';
+import '../../core/ui/tokens.dart';
 
 /// শুরুর হিসাব (web OpeningWizard.tsx): an amount per pocket, then the owner's PIN,
 /// checked online. Pops with the new opening's id when saved.
@@ -100,17 +99,44 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
         else
           const SheetHeader(title: 'শুরুর হিসাব'),
         if (!_pinStep) ...[
-          CircleGrid(children: [
-            for (final p in seedPockets)
-              PocketCircle(
-                mark: PocketMark(pocketId: p.id, size: 30),
-                name: p.nameBn,
-                amount: taka(_amounts[p.id] ?? 0, digits),
-                tone: pocketColor(p.color),
-                selected: _pick == p.id,
-                onTap: () => _choose(p.id),
-              ),
-          ]),
+          // One row per pocket with its amount; the chosen one is the keypad's target.
+          Material(
+            color: Hx.canvas,
+            borderRadius: Hx.surfaceRadius,
+            clipBehavior: Clip.antiAlias,
+            child: Column(children: [
+              for (final p in seedPockets)
+                Material(
+                  key: Key('opening-${p.id}'),
+                  color: _pick == p.id ? Hx.brandSoft : Colors.transparent,
+                  child: InkWell(
+                    onTap: () => _choose(p.id),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      child: Row(children: [
+                        PocketAvatar(pocketId: p.id, size: 34),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(p.nameBn,
+                              style: Hx.bodyStrong.copyWith(color: _pick == p.id ? Hx.brand : Hx.ink)),
+                        ),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(taka(_amounts[p.id] ?? 0, digits), style: Hx.bodyStrong),
+                          ),
+                        ),
+                        if (_pick == p.id) ...[
+                          const SizedBox(width: 8),
+                          const Icon(Icons.edit_rounded, size: 18, color: Hx.brand),
+                        ],
+                      ]),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Row(children: [

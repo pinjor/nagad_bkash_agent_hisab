@@ -15,3 +15,4 @@ Each decision lives in its own file: context, decision, consequences. Add a new 
 | [0009](0009-lovable-dropped.md) | Drop Lovable; develop locally | Accepted |
 | [0010](0010-flutter-offline-client.md) | HISAB360 is a full offline Flutter client | Accepted |
 | [0011](0011-monorepo-package-logos.md) | Monorepo, package id, real logos | Accepted |
+| [0012](0012-hisab360-mobile-redesign.md) | HISAB360 gets its own mobile-first look | Accepted |

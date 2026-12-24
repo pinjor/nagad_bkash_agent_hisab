@@ -20,8 +20,13 @@ Future<Harness> _open(WidgetTester t, {int cash = 100000, bool online = true}) a
   final h = await pumpApp(t,
       location: '/people', online: online, cache: sampleCache(pockets: {'CASH': cash}, people: [_karim]));
   await settle(t);
+  await tapOn(t, find.text('নতুন লিখি'));
+  await t.pumpAndSettle();
   return h;
 }
+
+final _sheet = find.byKey(const Key('confirm-sheet'));
+Finder _inSheet(String text) => find.descendant(of: _sheet, matching: find.text(text));
 
 Future<void> _pick(WidgetTester t, String name) async {
   await tapOn(t, _person);
@@ -34,11 +39,17 @@ Future<void> _toSummary(WidgetTester t, {String amount = '500'}) async {
   await _pick(t, 'করিম');
   await typeInto(t, _amount, amount);
   await tapOn(t, _next);
+  await t.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('tabs default to নতুন লিখি', (t) async {
-    await _open(t);
+  testWidgets('khata opens on খাতা দেখি; নতুন লিখি shows the loan form', (t) async {
+    await pumpApp(t, location: '/people', cache: sampleCache(people: [_karim]));
+    await settle(t);
+    expect(find.text('ধার দিয়েছি'), findsNothing);
+    expect(find.text('করিম'), findsOneWidget);
+    await tapOn(t, find.text('নতুন লিখি'));
+    await t.pumpAndSettle();
     expect(find.text('নতুন লিখি'), findsOneWidget);
     expect(find.text('খাতা দেখি'), findsOneWidget);
     expect(find.text('ধার দিয়েছি'), findsOneWidget);
@@ -57,8 +68,8 @@ void main() {
     await tapOn(t, find.text('ধার নিয়েছি'));
     expect(find.text('ফ্লেক্সিলোড'), findsNothing);
     await _toSummary(t);
-    expect(find.text('হাতে নগদ'), findsOneWidget);
-    expect(find.text('ধার নিয়েছি'), findsOneWidget);
+    expect(_inSheet('হাতে নগদ'), findsOneWidget);
+    expect(_inSheet('ধার নিয়েছি'), findsWidgets);
   });
 
   testWidgets('new person: empty name ignored, bad phone message, success selects and shows popup', (t) async {
@@ -83,7 +94,7 @@ void main() {
     expect(people.single.name, 'সুমন');
     expect(people.single.phone, '01722222222');
     expect(find.text('খাতায় যোগ হয়েছে'), findsOneWidget);
-    await tapOn(t, find.text('ঠিক আছে'));
+    await t.pump(const Duration(milliseconds: 2600)); // the saved toast closes itself
     await t.pumpAndSettle();
     expect(find.descendant(of: _person, matching: find.text('সুমন')), findsOneWidget);
   });
@@ -123,21 +134,22 @@ void main() {
     expect(loan.dueAt, isNull);
   });
 
-  testWidgets('summary rows', (t) async {
+  testWidgets('confirm sheet rows; পেছনে keeps the form', (t) async {
     await _open(t);
     await _toSummary(t);
-    expect(find.text('৳৫০০'), findsOneWidget);
-    expect(find.text('ধার দিয়েছি'), findsOneWidget);
+    expect(_inSheet('৳৫০০'), findsOneWidget);
+    expect(_inSheet('ধার দিয়েছি'), findsWidgets);
     for (final row in ['ধরন', 'পকেট', 'কার কাছে', 'ফেরত', 'ব্যবহারযোগ্য ব্যালেন্স']) {
-      expect(find.text(row), findsOneWidget, reason: row);
+      expect(_inSheet(row), findsOneWidget, reason: row);
     }
-    expect(find.text('হাতে নগদ'), findsOneWidget);
-    expect(find.text('করিম'), findsOneWidget);
-    expect(find.text(nextDhakaDay()), findsOneWidget);
-    expect(find.text('৳ ১,০০০'), findsOneWidget);
-    await tapOn(t, headerBack);
+    expect(_inSheet('হাতে নগদ'), findsOneWidget);
+    expect(_inSheet('করিম'), findsOneWidget);
+    expect(_inSheet(nextDhakaDay()), findsOneWidget);
+    expect(_inSheet('৳ ১,০০০'), findsOneWidget);
+    await tapOn(t, _inSheet('পেছনে'));
     await t.pumpAndSettle();
-    expect(_amount, findsOneWidget);
+    expect(_sheet, findsNothing);
+    expect(t.widget<TextField>(_amount).controller!.text, '500');
   });
 
   testWidgets('save writes loan, open event, txn and leg; switches to খাতা দেখি; popup', (t) async {
@@ -158,7 +170,7 @@ void main() {
     expect(find.text('ধার সেভ হয়েছে'), findsOneWidget);
     expect(find.text('আমি দিয়েছি · ৳ ৫০০'), findsOneWidget);
     expect(h.http.calls('POST /api/sync'), greaterThan(syncsBefore));
-    await tapOn(t, find.text('ঠিক আছে'));
+    await t.pump(const Duration(milliseconds: 2600)); // the saved toast closes itself
     await t.pumpAndSettle();
     expect(find.text('ধার দিয়েছি'), findsNothing);
     await tapOn(t, find.text('নতুন লিখি'));
@@ -190,9 +202,12 @@ void main() {
           const CachedPerson(id: 'p1', name: 'মোহাম্মদ আব্দুল করিম চৌধুরী', phone: '01711111111'),
         ]));
     await settle(t);
+    await tapOn(t, find.text('নতুন লিখি'));
+    await t.pumpAndSettle();
     await _pick(t, 'মোহাম্মদ আব্দুল করিম চৌধুরী');
     await typeInto(t, _amount, '9999999999');
     await tapOn(t, _next);
+    await t.pumpAndSettle();
     expect(t.takeException(), isNull);
   });
 }

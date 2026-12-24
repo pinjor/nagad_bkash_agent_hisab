@@ -1,55 +1,72 @@
 import 'package:flutter/material.dart';
 
-import '../theme/hisab_colors.dart';
-import '../theme/hisab_theme.dart';
+import '../ui/tokens.dart';
 
-/// The web's `.send-kinds` pair: a green "in" pill and a red "out" pill, the chosen
-/// one filled. Each item is `(id, label, isIn)`.
+/// The entry kind switch (web `.send-kinds`), drawn as a segmented control: a sunk
+/// track with the chosen kind raised in white, its label green for money in and red
+/// for money out. Each item is `(id, label, isIn)`.
 class KindToggle extends StatelessWidget {
-  const KindToggle({super.key, required this.items, required this.value, required this.onChanged});
+  const KindToggle({super.key, required this.items, required this.value, required this.onChanged, this.neutral = false});
 
   final List<(String, String, bool)> items;
   final String value;
   final ValueChanged<String> onChanged;
+
+  /// Tabs rather than money kinds: brand label, no direction arrow.
+  final bool neutral;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: 'ধরন',
       container: true,
-      child: Row(children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(child: _pill(items[i])),
-        ],
-      ]),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(color: Hx.surfaceSunk, borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [for (final item in items) Expanded(child: _segment(item))]),
+      ),
     );
   }
 
-  Widget _pill((String, String, bool) item) {
+  Widget _segment((String, String, bool) item) {
     final (id, label, isIn) = item;
     final on = id == value;
-    final tone = isIn ? HisabColors.cash : moneyTook;
-    final tint = Color.lerp(Colors.white, tone, isIn ? .16 : .14)!;
-    final edge = Color.lerp(Colors.white, tone, isIn ? .45 : .40)!;
+    final tone = neutral ? Hx.brand : (isIn ? Hx.moneyIn : Hx.moneyOut);
     return Semantics(
       button: true,
       selected: on,
-      child: Material(
-        color: on ? tone : tint,
-        shape: StadiumBorder(side: BorderSide(color: on ? tone : edge)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: () => onChanged(id),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(label,
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: on ? Colors.white : tone)),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        decoration: BoxDecoration(
+          color: on ? Hx.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: on ? const [BoxShadow(color: Color(0x1413201A), blurRadius: 6, offset: Offset(0, 2))] : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () => onChanged(id),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (on && !neutral) ...[
+                        Icon(isIn ? Icons.south_west_rounded : Icons.north_east_rounded, size: 16, color: tone),
+                        const SizedBox(width: 4),
+                      ],
+                      Text(label,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                            color: on ? tone : Hx.inkMuted,
+                          )),
+                    ]),
+                  ),
                 ),
               ),
             ),

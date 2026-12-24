@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/send_card.dart' show phoneDigitsFormatter;
 
-const profilePaper = Color(0xFFF9F7EF);
-const profileInk = Color(0xFF0B4B33);
+const profilePaper = Color(0xFFFFFFFF);
+const profileInk = Color(0xFF005638);
 const profileFont = TextStyle(fontFamily: 'NotoSansBengali', fontFamilyFallback: ['HindSiliguri']);
 const profileValue = TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF14231C));
 
@@ -21,7 +21,7 @@ class ProfileHead extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 120),
     padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
     decoration: const BoxDecoration(
-      gradient: LinearGradient(colors: [Color(0xFF0B4A33), Color(0xFF125A4C), Color(0xFF1F6559)]),
+      color: Color(0xFF005638), // solid brand; no gradients (ADR-0012)
     ),
     child: Row(
       children: [

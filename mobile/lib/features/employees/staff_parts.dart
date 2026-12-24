@@ -24,7 +24,6 @@ class StaffCard extends StatelessWidget {
     decoration: BoxDecoration(
       color: HisabColors.card,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: HisabColors.border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -163,21 +162,32 @@ class StaffListCard extends StatelessWidget {
     final m = member;
     return Material(
       color: HisabColors.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: HisabColors.border),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
+            spacing: 10,
             children: [
-              Text(m.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-              Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}', style: staffHint),
+              Row(children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: const Color(0xFFE5F0EA),
+                  child: Text(m.name.isEmpty ? '?' : String.fromCharCodes(m.name.runes.take(1)),
+                      style: const TextStyle(color: HisabColors.primary, fontWeight: FontWeight.w700, fontSize: 16)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
+                    Text(m.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                    Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}', style: staffHint),
+                  ]),
+                ),
+                const HisabIcon('chevron-right', size: 18, color: HisabColors.mutedForeground),
+              ]),
               StatTiles(tiles: [
                 ('', 'হিসাব', '${formatNumber(m.txnCount, digits)}টি'),
                 ('', 'ঢুকিয়েছে', taka(m.cashInPaisa, digits)),

@@ -3,25 +3,30 @@ import 'package:flutter/material.dart';
 import '../../core/api/models.dart';
 import '../../core/dates.dart';
 import '../../core/money.dart';
-import '../../core/theme/hisab_colors.dart';
+import '../../core/ui/components.dart';
+import '../../core/ui/tokens.dart';
 import 'report_cards.dart';
 import 'report_logic.dart';
 import 'report_stats.dart';
 
-/// `.day-card.day-detail`: one day, narrowed to [stat] and the search.
+/// One day, narrowed to [stat] and the search. The owner gets the day's non-zero
+/// totals as chips; a tap narrows the list to that total, a second tap clears it.
 class DayDetail extends StatelessWidget {
-  const DayDetail({super.key, 
+  const DayDetail({
+    super.key,
     required this.day,
     required this.filter,
     required this.stat,
     required this.digits,
     required this.historyOnly,
+    required this.onStat,
   });
   final ReportDay day;
   final ReportFilter filter;
   final String stat;
   final Digits digits;
   final bool historyOnly;
+  final ValueChanged<String> onStat;
 
   @override
   Widget build(BuildContext context) {
@@ -29,24 +34,112 @@ class DayDetail extends StatelessWidget {
     final statLabel = stat.isEmpty
         ? kindText(filter.kind)
         : (reportStats(const [], digits).where((r) => r.key == stat).firstOrNull?.label ?? kindText(filter.kind));
-    const head = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+    final zero = taka(0, digits);
+    final stats = historyOnly ? const <StatRow>[] : [for (final r in reportStats(day.lines, digits)) if (r.amount != zero) r];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
         Row(
           children: [
-            Expanded(child: Text(bnDayTitle(day.date), style: head)),
+            Expanded(child: Text(bnDayTitle(day.date), style: Hx.heading)),
             const SizedBox(width: 8),
-            Text('${formatNumber(lines.length, digits)}টি হিসাব', style: const TextStyle(color: HisabColors.mutedForeground)),
+            Text('${formatNumber(lines.length, digits)}টি হিসাব', style: Hx.label),
           ],
         ),
         ReportHint('${rangeLabel(filter)} · $statLabel · ${pocketText(filter.pocket)}'),
-        if (!historyOnly) DayRows(items: lines, digits: digits),
+        if (stats.isNotEmpty)
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final r in stats)
+              StatChip(
+                key: Key('stat-${day.date}-${r.key}'),
+                row: r,
+                on: r.key == stat,
+                onTap: () => onStat(r.key == stat ? '' : r.key),
+              ),
+          ]),
         HisabCards(items: lines, digits: digits),
       ],
     );
   }
+}
+
+/// Quick time ranges above the report (আজ, ৭ দিন, ৩০ দিন, সব). A custom range marks none.
+class RangeChips extends StatelessWidget {
+  const RangeChips({super.key, required this.value, required this.onChanged});
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(spacing: 8, children: [
+      for (final (id, label) in reportRanges)
+        ChoiceChip(
+          key: Key('range-$id'),
+          label: Text(label),
+          selected: value == id,
+          showCheckmark: false,
+          onSelected: (_) => onChanged(id),
+          labelStyle: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+            color: value == id ? Hx.onBrand : Hx.ink,
+          ),
+          selectedColor: Hx.brand,
+          backgroundColor: Hx.surface,
+          side: BorderSide(color: value == id ? Hx.brand : Hx.line),
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        ),
+    ]),
+  );
+}
+
+/// The owner's এই সময়ে: the hint, then only the totals that are not zero.
+class ReportSummary extends StatelessWidget {
+  const ReportSummary({super.key, required this.items, required this.digits, required this.hint});
+  final List<ReportLine> items;
+  final Digits digits;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final zero = taka(0, digits);
+    final rows = [for (final r in reportStats(items, digits)) if (r.amount != zero) r];
+    return Material(
+      color: Hx.surface,
+      borderRadius: Hx.surfaceRadius,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Hx.s4, Hx.s3, Hx.s4, Hx.s2),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ReportHint(hint),
+          for (final r in rows) ...[
+            const Divider(height: 17),
+            StatLine(r),
+          ],
+          const SizedBox(height: Hx.s2),
+        ]),
+      ),
+    );
+  }
+}
+
+/// One day in the list: its title and count; opens the day.
+class DayRow extends StatelessWidget {
+  const DayRow({super.key, required this.day, required this.digits, required this.onOpen});
+  final ReportDay day;
+  final Digits digits;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) => HxRow(
+    leading: const HxBadge(icon: 'chart-no-axes-combined', size: 36),
+    title: bnDayTitle(day.date),
+    trailing: Text('${formatNumber(day.lines.length, digits)}টি হিসাব', style: Hx.label),
+    chevron: true,
+    onTap: onOpen,
+  );
 }
 
 class ReportPage extends StatelessWidget {
@@ -55,7 +148,7 @@ class ReportPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
     children: [Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children)],
   );
 }
@@ -70,7 +163,7 @@ class ReportSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 10,
-    children: [Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)), ...children],
+    children: [Text(title, style: Hx.heading), ...children],
   );
 }
 
@@ -80,7 +173,7 @@ class ReportHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: const TextStyle(fontSize: 15, color: HisabColors.mutedForeground));
+      Text(text, style: Hx.label);
 }
 
 class ReportEmpty extends StatelessWidget {
@@ -88,8 +181,5 @@ class ReportEmpty extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
-    child: Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: HisabColors.mutedForeground)),
-  );
+  Widget build(BuildContext context) => HxEmpty(icon: 'chart-no-axes-combined', title: text);
 }

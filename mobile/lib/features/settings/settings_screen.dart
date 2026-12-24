@@ -118,11 +118,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final s = ref.watch(hisabControllerProvider);
     final admin = s.role == 'admin';
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
+          spacing: 20,
           children: [
             ProfileCard(
               isAdmin: admin,
@@ -159,7 +159,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               SettingItem(
                 icon: 'log-out',
                 title: 'লগ আউট',
-                trailing: SmallOutlined(label: 'লগ আউট', onTap: () => logout(ref)),
+                danger: true,
+                trailing: SmallOutlined(label: 'লগ আউট', danger: true, onTap: () => logout(ref)),
               ),
             ]),
             if (_error.isNotEmpty) FormError(_error),

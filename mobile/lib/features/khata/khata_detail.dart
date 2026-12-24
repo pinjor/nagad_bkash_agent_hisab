@@ -111,7 +111,6 @@ class _KhataDetailState extends ConsumerState<KhataDetail> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: HisabColors.card,
-        border: Border.all(color: HisabColors.border),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

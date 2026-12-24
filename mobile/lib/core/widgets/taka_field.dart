@@ -19,8 +19,8 @@ class TakaField extends StatefulWidget {
 }
 
 class _TakaFieldState extends State<TakaField> {
-  static const _empty = Color(0xFFC6C6CE); // oklch(.82 .01 280)
-  static const _filled = Color(0xFF4A4952); // oklch(.4 .02 280)
+  static const _empty = Color(0xFFC3CCC7);
+  static const _filled = Color(0xFF13201A);
   final _focus = FocusNode();
 
   @override
@@ -39,12 +39,12 @@ class _TakaFieldState extends State<TakaField> {
           valueListenable: widget.controller,
           builder: (context, value, _) {
             final colour = value.text.isEmpty ? _empty : _filled;
-            final style = TextStyle(fontSize: 64, fontWeight: FontWeight.w500, height: 1, color: colour);
+            final style = TextStyle(fontSize: 56, fontWeight: FontWeight.w700, height: 1, color: colour);
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _focus.requestFocus,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 120),
+                constraints: const BoxConstraints(minHeight: 96),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

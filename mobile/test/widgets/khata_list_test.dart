@@ -216,7 +216,7 @@ void main() {
     expect((leg.pocketId, leg.amountPaisa), ('BKASH', 10000));
     expect(find.text('ফেরত সেভ হয়েছে'), findsOneWidget);
     expect(find.text('ফেরত পেয়েছি · ৳ ১০০'), findsOneWidget);
-    await tapOn(t, find.text('ঠিক আছে'));
+    await t.pump(const Duration(milliseconds: 2600)); // the saved toast closes itself
     await t.pumpAndSettle();
     expect(t.widget<TextField>(field).controller!.text, '');
   });

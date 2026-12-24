@@ -185,6 +185,8 @@ void main() {
     expect((await t.runAsync(LocalStore(h.db).settings))!.digits, 'en');
     routerOf(t).go('/');
     await settle(t);
+    await tapOn(t, find.byKey(const Key('balance-peek'))); // হোম hides money until tapped
+    await t.pumpAndSettle();
     expect(find.textContaining('1,234'), findsWidgets);
     routerOf(t).go('/settings');
     await settle(t);

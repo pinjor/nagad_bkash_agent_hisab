@@ -132,23 +132,38 @@ void main() {
     expect(find.text('সময়, ধরন, আর পকেট বেছে নিন। তারপর দেখুন চাপুন।'), findsNothing);
   });
 
-  testWidgets('day card opens detail; stat tap narrows; back closes', (t) async {
+  testWidgets('day row opens detail; a stat chip narrows and a second tap clears; back closes', (t) async {
     await _open(t);
     await tapOn(t, find.text(bnDayTitle(_today)));
     expect(find.text('২টি হিসাব'), findsOneWidget);
     expect(find.text('৭ দিন · সব ধরন · সব পকেট'), findsOneWidget);
     expect(find.text('এই সময়ে'), findsNothing);
     expect(find.text('করিম'), findsOneWidget);
-    await tapOn(t, headerBack);
-    expect(find.text('এই সময়ে'), findsOneWidget);
 
     await tapOn(t, find.byKey(Key('stat-$_today-pocket:BKASH')));
     expect(find.text('১টি হিসাব'), findsOneWidget);
     expect(find.text('৭ দিন · বিকাশ · সব পকেট'), findsOneWidget);
     expect(find.text('01711111111'), findsOneWidget);
     expect(find.text('করিম'), findsNothing);
+    await tapOn(t, find.byKey(Key('stat-$_today-pocket:BKASH')));
+    expect(find.text('করিম'), findsOneWidget);
     await tapOn(t, headerBack);
     expect(find.text('এই সময়ে'), findsOneWidget);
+  });
+
+  testWidgets('range chips change the request; zero totals are left out of এই সময়ে', (t) async {
+    final h = await _open(t);
+    expect(find.text('বের হয়েছে'), findsNothing); // no CASH_OUT in the sample
+    await tapOn(t, find.byKey(const Key('range-30')));
+    await settle(t);
+    expect(_lastQuery(h)['range'], '30');
+    expect(find.text('৩০ দিন · সব ধরন · সব পকেট · ২টি হিসাব'), findsOneWidget);
+  });
+
+  testWidgets('staff day view has no stat chips', (t) async {
+    await _open(t, role: 'employee');
+    await tapOn(t, find.text(bnDayTitle(_today)));
+    expect(find.byKey(Key('stat-$_today-pocket:BKASH')), findsNothing);
   });
 
   testWidgets('focused pocket view from /reports?pocket=BKASH&kind=&range=all; back goes home', (t) async {

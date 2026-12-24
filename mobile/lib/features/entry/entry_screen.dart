@@ -6,20 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/money.dart';
 import '../../core/pockets.dart';
 import '../../core/providers.dart';
-import '../../core/theme/hisab_theme.dart';
+import '../../core/ui/components.dart';
+import '../../core/ui/pocket_picker.dart';
+import '../../core/ui/tokens.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/kind_toggle.dart';
-import '../../core/widgets/pocket_circle.dart';
-import '../../core/widgets/pocket_mark.dart';
 import '../../core/widgets/saved_popup.dart';
 import '../../core/widgets/send_card.dart';
 import '../../core/widgets/send_summary.dart';
 import '../../core/widgets/taka_field.dart';
-import '../shell/page_chrome.dart';
 import 'entry_logic.dart';
-import 'entry_summary.dart';
 
-/// নতুন হিসাব (web Entry.tsx): write the entry, check the summary, save.
+/// নতুন হিসাব (web Entry.tsx): write the entry, confirm it in a sheet, save.
 class EntryScreen extends ConsumerStatefulWidget {
   const EntryScreen({super.key});
 
@@ -32,7 +30,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
   final _item = TextEditingController();
   final _qty = TextEditingController();
   final _amount = TextEditingController();
-  bool _summary = false;
+  bool _confirming = false;
   String _kind = 'CASH_IN';
   String _pocket = 'CASH';
   String _error = '';
@@ -56,18 +54,33 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     balance: balance,
   );
 
-  void _review(int balance) {
+  /// পরবর্তী: check the entry, then ask in the confirm sheet (ADR-0012) and save.
+  Future<void> _review(int balance, Digits digits) async {
     final problem = _problem(balance);
-    setState(() {
-      _error = problem;
-      if (problem.isEmpty) _summary = true;
-    });
+    setState(() => _error = problem);
+    if (problem.isNotEmpty || _confirming) return;
+    _confirming = true;
+    final paisa = tryPaisa(_amount.text) ?? 0;
+    final item = _item.text.trim();
+    final qty = _qty.text.trim();
+    final ok = await showConfirmSheet(
+      context,
+      title: kindLabel(_kind),
+      amount: '৳${formatNumber(paisa / 100, digits)}',
+      tone: _kind == 'CASH_IN' ? MoneyKind.moneyIn : MoneyKind.moneyOut,
+      lines: [
+        ConfirmLine('ধরন', kindLabel(_kind)),
+        ConfirmLine('পকেট', pocketById(_pocket).nameBn, pocketId: _pocket),
+        if (_pocket == 'PHARMA') ...[ConfirmLine('ওষুধের নাম', item), ConfirmLine('পরিমাণ', qty)],
+        if (_pocket == 'MOBILE') ConfirmLine('মোবাইলের নাম', item),
+        if (!skipsPhone(_pocket)) ConfirmLine('ফোন', phoneDigits(_phone.text)),
+        ConfirmLine('ব্যবহারযোগ্য ব্যালেন্স', taka(balance, digits)),
+      ],
+      confirmKey: const Key('entry-save'),
+    );
+    _confirming = false;
+    if (ok && mounted) await _save(balance, digits);
   }
-
-  void _back() => setState(() {
-    _error = '';
-    _summary = false;
-  });
 
   Future<void> _save(int balance, Digits digits) async {
     if (_busy) return; // one tap, one row (Plan 3 safety fix)
@@ -95,7 +108,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       for (final c in [_amount, _phone, _item, _qty]) {
         c.clear();
       }
-      setState(() => _summary = false);
+      setState(() {});
       unawaited(
         showSavedPopup(
           context,
@@ -116,97 +129,79 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     final s = ref.watch(hisabControllerProvider);
     final balance = s.view.total;
     final digits = s.digits;
-    if (_summary) {
-      final paisa = tryPaisa(_amount.text) ?? 0;
-      return PageChrome(
-        onBack: _back,
-        child: EntrySummary(
-          total: '৳${formatNumber(paisa / 100, digits)}',
-          kind: kindLabel(_kind),
-          pocket: _pocket,
-          item: _item.text.trim(),
-          qty: _qty.text.trim(),
-          phone: skipsPhone(_pocket) ? null : phoneDigits(_phone.text),
-          balance: taka(balance, digits),
-          error: _error,
-          onSave: () => _save(balance, digits),
-        ),
-      );
-    }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      children: [
-        KindToggle(
-          items: [for (final (id, label) in entryKinds) (id, label, id == 'CASH_IN')],
-          value: _kind,
-          onChanged: (id) => setState(() => _kind = id),
-        ),
-        SendCard(
-          children: [
-            CircleGrid(
+    return Column(children: [
+      Expanded(
+        // A short form: build it whole so every field can be scrolled to.
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(Hx.s4, Hx.s2, Hx.s4, Hx.s6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            KindToggle(
+              items: [for (final (id, label) in entryKinds) (id, label, id == 'CASH_IN')],
+              value: _kind,
+              onChanged: (id) => setState(() => _kind = id),
+            ),
+            SendCard(
               children: [
-                for (final p in seedPockets)
-                  PocketCircle(
-                    mark: PocketMark(pocketId: p.id, size: 30),
-                    name: p.nameBn,
-                    tone: tintedPockets.contains(p.id) ? pocketColor(p.color) : null,
-                    selected: _pocket == p.id,
-                    ring: true,
-                    onTap: () => setState(() => _pocket = p.id),
-                  ),
+                TakaField(controller: _amount, fieldKey: const Key('entry-amount')),
+                Text(
+                  'ব্যবহারযোগ্য ব্যালেন্স: ${taka(balance, digits)}',
+                  textAlign: TextAlign.center,
+                  style: Hx.label,
+                ),
               ],
             ),
-            if (!skipsPhone(_pocket))
-              SendInput(
-                fieldKey: const Key('entry-phone'),
-                label: 'ফোন',
-                hint: 'ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা',
-                controller: _phone,
-                keyboard: TextInputType.phone,
-                formatters: const [phoneDigitsFormatter],
+            const SizedBox(height: Hx.s5),
+            const Text('পকেট', style: Hx.heading),
+            const SizedBox(height: Hx.s2),
+            PocketPicker(value: _pocket, onChanged: (id) => setState(() => _pocket = id)),
+            if (!skipsPhone(_pocket) || _pocket == 'PHARMA' || _pocket == 'MOBILE')
+              SendCard(
+                children: [
+                  if (!skipsPhone(_pocket))
+                    SendInput(
+                      fieldKey: const Key('entry-phone'),
+                      label: 'ফোন',
+                      hint: 'ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা',
+                      controller: _phone,
+                      keyboard: TextInputType.phone,
+                      formatters: const [phoneDigitsFormatter],
+                    ),
+                  if (_pocket == 'PHARMA') ...[
+                    SendInput(
+                      fieldKey: const Key('entry-item'),
+                      label: 'ওষুধের নাম',
+                      hint: 'যেমন নাপা',
+                      controller: _item,
+                      max: 80,
+                    ),
+                    SendInput(
+                      fieldKey: const Key('entry-qty'),
+                      label: 'পরিমাণ',
+                      hint: 'কতটা',
+                      controller: _qty,
+                      max: 8,
+                      keyboard: TextInputType.number,
+                    ),
+                  ],
+                  if (_pocket == 'MOBILE')
+                    SendInput(
+                      fieldKey: const Key('entry-item'),
+                      label: 'মোবাইলের নাম',
+                      hint: 'যেমন Symphony Z60',
+                      controller: _item,
+                      max: 80,
+                    ),
+                ],
               ),
-            if (_pocket == 'PHARMA') ...[
-              SendInput(
-                fieldKey: const Key('entry-item'),
-                label: 'ওষুধের নাম',
-                hint: 'যেমন নাপা',
-                controller: _item,
-                max: 80,
-              ),
-              SendInput(
-                fieldKey: const Key('entry-qty'),
-                label: 'পরিমাণ',
-                hint: 'কতটা',
-                controller: _qty,
-                max: 8,
-                keyboard: TextInputType.number,
-              ),
-            ],
-            if (_pocket == 'MOBILE')
-              SendInput(
-                fieldKey: const Key('entry-item'),
-                label: 'মোবাইলের নাম',
-                hint: 'যেমন Symphony Z60',
-                controller: _item,
-                max: 80,
-              ),
-          ],
+          ]),
         ),
-        SendCard(
-          children: [
-            TakaField(controller: _amount, fieldKey: const Key('entry-amount')),
-            Text(
-              'ব্যবহারযোগ্য ব্যালেন্স: ${taka(balance, digits)}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-        if (_error.isNotEmpty) Center(child: FormError(_error)),
-        const SizedBox(height: 12),
-        SendNextButton(onPressed: () => _review(balance)),
-      ],
-    );
+      ),
+      HxActionBar(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: Hx.s2), child: FormError(_error)),
+          SendNextButton(onPressed: () => _review(balance, digits)),
+        ]),
+      ),
+    ]);
   }
 }
-

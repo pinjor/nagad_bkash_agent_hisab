@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/money.dart';
-import '../../core/theme/hisab_colors.dart';
+import '../../core/ui/components.dart';
+import '../../core/ui/tokens.dart';
 import '../../core/widgets/finder.dart';
 import '../../core/widgets/hisab_icon.dart';
 import 'khata_logic.dart';
@@ -19,6 +20,7 @@ class KhataList extends StatelessWidget {
     required this.onSearch,
     required this.onFilter,
     required this.onOpen,
+    required this.onWrite,
   });
 
   /// Whether the khata has any person at all (for the empty text).
@@ -29,6 +31,9 @@ class KhataList extends StatelessWidget {
   final TextEditingController query;
   final VoidCallback onSearch, onFilter;
   final ValueChanged<String> onOpen;
+
+  /// Opens নতুন লিখি (from the empty state).
+  final VoidCallback onWrite;
 
   @override
   Widget build(BuildContext context) {
@@ -50,32 +55,30 @@ class KhataList extends StatelessWidget {
             autofocus: true,
             decoration: const InputDecoration(hintText: 'নাম, ফোন, টাকা'),
           ),
-        if (!anyone) const _Empty('এখনো কেউ নেই। নতুন লিখি খুলে নতুন নাম যোগ করুন।'),
-        if (anyone && listed.isEmpty) const _Empty('কিছু মেলেনি।'),
-        for (final g in listed) _PersonCard(group: g, digits: digits, onTap: () => onOpen(g.id)),
+        if (!anyone)
+          HxEmpty(
+            icon: 'users',
+            title: 'খাতা',
+            message: 'এখনো কেউ নেই। নতুন লিখি খুলে নতুন নাম যোগ করুন।',
+            action: FilledButton.icon(
+              onPressed: onWrite,
+              icon: const HisabIcon('plus', size: 18, color: Colors.white),
+              label: const Text('নতুন লিখি'),
+            ),
+          ),
+        if (anyone && listed.isEmpty) const HxEmpty(icon: 'search', title: 'কিছু মেলেনি।'),
+        if (listed.isNotEmpty)
+          HxGroup(children: [
+            for (final g in listed) _PersonRow(group: g, digits: digits, onTap: () => onOpen(g.id)),
+          ]),
       ],
     );
   }
 }
 
-class _Empty extends StatelessWidget {
-  const _Empty(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 16, color: HisabColors.mutedForeground),
-    ),
-  );
-}
-
-/// `.khata-person-card`: the name, `phone or ফোন নেই · brief`, a chevron.
-class _PersonCard extends StatelessWidget {
-  const _PersonCard({required this.group, required this.digits, required this.onTap});
+/// One person: initial, name, `phone or ফোন নেই · brief`, a chevron.
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({required this.group, required this.digits, required this.onTap});
   final KhataGroup group;
   final Digits digits;
   final VoidCallback onTap;
@@ -83,44 +86,17 @@ class _PersonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone = group.phone.isEmpty ? 'ফোন নেই' : group.phone;
-    return Material(
-      color: HisabColors.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: HisabColors.border),
+    final initial = group.name.isEmpty ? '?' : String.fromCharCodes(group.name.runes.take(1));
+    return HxRow(
+      leading: CircleAvatar(
+        radius: 20,
+        backgroundColor: Hx.brandSoft,
+        child: Text(initial, style: const TextStyle(color: Hx.brand, fontWeight: FontWeight.w700, fontSize: 16)),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 64),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(group.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, height: 1.3)),
-                    Text(
-                      '$phone · ${khataBrief(group, digits)}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        height: 1.35,
-                        color: HisabColors.mutedForeground,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              const HisabIcon('chevron-right', size: 20, color: HisabColors.mutedForeground),
-            ],
-          ),
-        ),
-      ),
+      title: group.name,
+      subtitle: '$phone · ${khataBrief(group, digits)}',
+      chevron: true,
+      onTap: onTap,
     );
   }
 }

@@ -1,0 +1,19 @@
+# ADR-0012: HISAB360 gets its own mobile-first look
+
+- **Status:** Accepted · **Date:** 2026-12-25 · **Decided by:** the owner
+
+**Context.** HISAB360 first copied the web's mobile layout screen by screen (ADR-0007). On a phone that layout had problems: bordered cards nested in cards, too many colours for money, a separate summary page before every save, and the most used action (নতুন হিসাব) sitting among the other tabs. Design: [2026-12-25-hisab360-mobile-redesign-design.md](../superpowers/specs/2026-12-25-hisab360-mobile-redesign-design.md).
+
+**Decision.** HISAB360 keeps the web's behaviour, rules, Bangla copy and API, but has its own look:
+- One design system in `mobile/lib/core/ui/` (`tokens.dart`, `components.dart`, `pocket_picker.dart`): a light canvas, white surfaces with no borders, one brand green, fixed money colours (in green, out red, lent amber, borrowed blue), a 4-pt spacing scale, radii 10/16, and no gradients.
+- **Confirm sheet** (owner's choice B): পরবর্তী on নতুন হিসাব and on a new loan opens a bottom sheet with the amount and the lines; সেভ করুন saves, পেছনে goes back to the form. The separate summary page is gone.
+- The "saved" popup with ঠিক আছে becomes a toast that closes by itself.
+- Bottom bar: হোম, খাতা, a raised centre নতুন হিসাব, রিপোর্ট, সেটিংস. The top bar shows the title, the page note, a sync chip (tap = sync now) and an avatar menu with লগ আউট.
+- হোম: money is hidden until the balance card is tapped (the choice lasts until the app closes); all seven pockets are listed rows; ধার দিয়েছি/নিয়েছি side by side; আজকের in one surface; the start card shows only for a shop not set up, the pending note only while entries wait. Staff get one clear নতুন হিসাব panel.
+- খাতা opens on খাতা দেখি (the list).
+- রিপোর্ট: range chips; এই সময়ে lists only the totals that are not zero; one row per day; a day's totals are chips inside the day view, and a tap narrows the list.
+
+**Consequences.**
+- No business rule, sync, merge, money or permission behaviour changed; the parity fixtures are untouched.
+- The phone app no longer looks like the web. The screenshots in `docs/` that show the old phone look are history.
+- Widget tests assert the new structure; behaviour tests are unchanged.

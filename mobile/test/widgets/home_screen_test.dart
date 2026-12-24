@@ -9,75 +9,80 @@ final _peek = find.byKey(const Key('balance-peek'));
 
 Finder _inPeek(String text) => find.descendant(of: _peek, matching: find.text(text));
 
-Future<void> _openFold(WidgetTester t) async {
-  await t.tap(find.text('আরো দেখুন'));
+Future<void> _show(WidgetTester t) async {
+  await t.tap(_peek);
+  await t.pumpAndSettle();
+}
+
+Future<void> _see(WidgetTester t, Finder f) async {
+  await t.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
   await t.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('staff sees only নতুন হিসাব', (t) async {
+  testWidgets('staff sees a welcome with নতুন হিসাব, and no money', (t) async {
     await pumpApp(t, role: 'employee');
     expect(find.byKey(const Key('hero-add')), findsOneWidget);
-    expect(find.text('ব্যালেন্স দেখুন'), findsNothing);
-    expect(find.text('আমার পকেট'), findsNothing);
+    expect(find.text('টাকা ঢোকান বা বের করুন'), findsOneWidget);
+    expect(_peek, findsNothing);
     expect(find.text('আজকের'), findsNothing);
-    expect(find.text('আজকের খাতা'), findsNothing);
+    await t.tap(find.byKey(const Key('hero-add')));
+    await t.pumpAndSettle();
+    expect(routerOf(t).state.uri.toString(), '/entry');
   });
 
-  testWidgets('balance shows total 460ms after tap and hides on second tap', (t) async {
+  testWidgets('money is hidden until the balance card is tapped; a second tap hides it again', (t) async {
     await pumpApp(t, cache: sampleCache(pockets: {'CASH': 50000, 'BKASH': 25000}));
-    expect(_inPeek('ব্যালেন্স দেখুন'), findsWidgets);
-    await t.tap(_peek);
-    await t.pump(const Duration(milliseconds: 450));
-    expect(_inPeek('৳ ৭৫০'), findsNothing);
-    await t.pump(const Duration(milliseconds: 20));
+    expect(_inPeek('ব্যালেন্স দেখুন'), findsOneWidget);
+    expect(find.text('৳ ৭৫০'), findsNothing);
+    expect(find.text('৳ ••••'), findsWidgets);
+    await _show(t);
     expect(_inPeek('৳ ৭৫০'), findsOneWidget);
     await t.tap(_peek);
-    await t.pump();
+    await t.pumpAndSettle();
     expect(_inPeek('৳ ৭৫০'), findsNothing);
+    expect(_inPeek('ব্যালেন্স দেখুন'), findsOneWidget);
   });
 
-  testWidgets('আরো দেখুন reveals the other pockets and ধার; label becomes কম দেখুন', (t) async {
+  testWidgets('all seven pockets and both ধার figures are listed', (t) async {
     await pumpApp(t, cache: sampleCache(pockets: {'FLEXI': 500000}, lendOpen: 100100, borrowOpen: 1000000));
-    expect(find.text('হাতে নগদ'), findsOneWidget);
-    expect(find.text('ফ্লেক্সিলোড'), findsNothing);
-    await _openFold(t);
-    for (final name in ['ফ্লেক্সিলোড', 'ফার্মেসি', 'মোবাইল', 'ধার দিয়েছি', 'ধার নিয়েছি']) {
+    await _show(t);
+    expect(find.text('৳ ১,০০১'), findsOneWidget);
+    expect(find.text('৳ ১০,০০০'), findsOneWidget);
+    for (final name in ['হাতে নগদ', 'বিকাশ', 'নগদ', 'রকেট', 'ফ্লেক্সিলোড', 'ফার্মেসি', 'মোবাইল']) {
+      await _see(t, find.text(name));
       expect(find.text(name), findsOneWidget, reason: name);
     }
-    expect(find.text('৳ ৫,০০০'), findsOneWidget);
-    expect(find.text('৳ ১,০০১'), findsOneWidget);
-    expect(find.text('কম দেখুন'), findsOneWidget);
-    await t.tap(find.text('কম দেখুন'));
-    await t.pumpAndSettle();
-    expect(find.text('ফ্লেক্সিলোড'), findsNothing);
+    expect(find.text('৳ ৫,০০০'), findsWidgets);
   });
 
-  testWidgets('pocket, ধার and today-band taps open the focused report URLs', (t) async {
+  testWidgets('pocket, ধার and today taps open the focused report URLs', (t) async {
     await pumpApp(t);
-    await t.tap(find.text('বিকাশ'));
+    await _see(t, find.byKey(const Key('home-pocket-BKASH')));
+    await t.tap(find.byKey(const Key('home-pocket-BKASH')));
     await t.pumpAndSettle();
     expect(routerOf(t).state.uri.toString(), '/reports?pocket=BKASH&kind=&range=all');
 
     routerOf(t).go('/');
     await t.pumpAndSettle();
-    await _openFold(t);
-    await t.tap(find.text('ধার নিয়েছি'));
+    await _see(t, find.byKey(const Key('home-dhar-BORROW')));
+    await t.tap(find.byKey(const Key('home-dhar-BORROW')));
     await t.pumpAndSettle();
     expect(routerOf(t).state.uri.toString(), '/reports?pocket=&kind=BORROW&range=all');
 
     routerOf(t).go('/');
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.text('আজ ধার দিয়েছি'), 200);
+    await _see(t, find.text('আজ ধার দিয়েছি'));
     await t.tap(find.text('আজ ধার দিয়েছি'));
     await t.pumpAndSettle();
     expect(routerOf(t).state.uri.toString(), '/reports?pocket=&kind=LEND&range=today');
   });
 
-  testWidgets('today band shows the merged today totals', (t) async {
+  testWidgets('আজকের shows the merged today totals', (t) async {
     await pumpApp(t,
         cache: sampleCache(
             today: const TodayTotals(salePaisa: 25000100, cashOutPaisa: 0, lendPaisa: 100100, borrowPaisa: 1000000)));
+    await _show(t);
     expect(find.text('আজকের'), findsOneWidget);
     expect(find.text('৳ ২,৫০,০০১'), findsOneWidget);
     expect(find.text('আজ ঢুকেছে'), findsOneWidget);
@@ -86,21 +91,21 @@ void main() {
     expect(find.text('৳ ১০,০০০'), findsOneWidget);
   });
 
-  testWidgets('recent card text for a new shop', (t) async {
+  testWidgets('a new shop gets the শুরুর হিসাব card', (t) async {
     await pumpApp(t, configured: false, cache: sampleCache(configured: false));
     expect(find.text('নতুন খাতা, নতুন শুরু'), findsOneWidget);
     expect(find.text('আপনার পকেটে এখন কত টাকা আছে?'), findsOneWidget);
     expect(find.text('শুরুর হিসাব'), findsOneWidget);
   });
 
-  testWidgets('recent card text for a configured shop; no শুরুর হিসাব', (t) async {
+  testWidgets('a configured shop has no start card and no pending note', (t) async {
     await pumpApp(t);
-    expect(find.text('শুরুর হিসাব সেভ হয়েছে'), findsOneWidget);
-    expect(find.text('আজকের হিসাব সার্ভারে'), findsOneWidget);
+    expect(find.byKey(const Key('start-card')), findsNothing);
+    expect(find.byKey(const Key('pending-note')), findsNothing);
     expect(find.text('শুরুর হিসাব'), findsNothing);
   });
 
-  testWidgets('recent card text with a pending entry', (t) async {
+  testWidgets('a pending entry shows the pending note', (t) async {
     final h = await pumpApp(t, online: false);
     await t.runAsync(() => LocalStore(h.db).queueEntry(txnType: 'CASH_IN', pocketId: 'CASH', amountPaisa: 100));
     await settle(t);
@@ -115,15 +120,18 @@ void main() {
 
   testWidgets('home updates when a pending entry is written', (t) async {
     final h = await pumpApp(t, online: false, cache: sampleCache(pockets: {'CASH': 50000}));
-    expect(find.text('৳ ৫০০'), findsOneWidget);
+    await _show(t);
+    expect(_inPeek('৳ ৫০০'), findsOneWidget);
     await t.runAsync(() => LocalStore(h.db).queueEntry(txnType: 'CASH_IN', pocketId: 'CASH', amountPaisa: 10000));
     await settle(t);
-    expect(find.text('৳ ৬০০'), findsOneWidget);
+    expect(_inPeek('৳ ৬০০'), findsOneWidget);
   });
 
-  testWidgets('no cache shows ৳ ০ everywhere', (t) async {
+  testWidgets('no cache shows ৳ ০ for the total and today', (t) async {
     await pumpApp(t, online: false);
-    expect(find.text('৳ ০'), findsNWidgets(8)); // 4 pockets + 4 today cells
+    await _show(t);
+    expect(_inPeek('৳ ০'), findsOneWidget);
+    expect(find.text('৳ ০'), findsAtLeastNWidgets(7)); // total + 4 today + 2 ধার
   });
 
   testWidgets('no overflow at 320 wide', (t) async {
@@ -136,9 +144,8 @@ void main() {
           borrowOpen: big,
           today: const TodayTotals(salePaisa: big, cashOutPaisa: big, lendPaisa: big, borrowPaisa: big),
         ));
-    await t.tap(_peek);
-    await t.pump(const Duration(milliseconds: 500));
-    await _openFold(t);
+    await _show(t);
+    await _see(t, find.byKey(const Key('home-pocket-MOBILE')));
     expect(t.takeException(), isNull);
   });
 }

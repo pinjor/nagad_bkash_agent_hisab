@@ -28,15 +28,15 @@ void main() {
     expect(find.text('open'), findsOneWidget);
   });
 
-  testWidgets('ঠিক আছে closes', (t) async {
+  testWidgets('shows as a toast, not a dialog, and leaves the page usable', (t) async {
     await t.pumpWidget(app());
     await t.tap(find.text('open'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('ঠিক আছে'));
-    await t.pumpAndSettle();
-    expect(find.text('হিসাব সেভ হয়েছে'), findsNothing);
-    // The timer firing later must not pop the home route.
-    await t.pump(const Duration(seconds: 3));
-    expect(find.text('open'), findsOneWidget);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    await t.tap(find.text('open'));
+    await t.pump();
+    expect(find.text('হিসাব সেভ হয়েছে'), findsWidgets);
   });
 }

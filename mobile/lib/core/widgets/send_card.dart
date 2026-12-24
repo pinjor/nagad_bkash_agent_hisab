@@ -5,7 +5,7 @@ import '../money.dart';
 import '../theme/hisab_colors.dart';
 import 'taka_field.dart';
 
-/// `.send-card`: a white rounded box with a border.
+/// A form surface: white, rounded, no border (redesign, ADR-0012).
 class SendCard extends StatelessWidget {
   const SendCard({super.key, required this.children});
   final List<Widget> children;
@@ -13,17 +13,13 @@ class SendCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(top: 12),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: HisabColors.card,
-      border: Border.all(color: HisabColors.border),
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children),
+    padding: const EdgeInsets.all(16),
+    decoration: const BoxDecoration(color: HisabColors.card, borderRadius: BorderRadius.all(Radius.circular(16))),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: children),
   );
 }
 
-/// A `.send-block` input: label with `*`, then an underlined bold field.
+/// A labelled input: label with `*`, then a filled field.
 class SendInput extends StatelessWidget {
   const SendInput({
     super.key,
@@ -49,20 +45,14 @@ class SendInput extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       FieldLabel(label),
+      const SizedBox(height: 6),
       TextField(
         key: fieldKey,
         controller: controller,
         keyboardType: keyboard,
         inputFormatters: [...formatters, if (max != null) LengthLimitingTextInputFormatter(max)],
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-        decoration: InputDecoration(
-          hintText: hint,
-          filled: false,
-          contentPadding: const EdgeInsets.symmetric(vertical: 10),
-          border: const UnderlineInputBorder(borderSide: BorderSide(color: HisabColors.border)),
-          enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: HisabColors.border)),
-          focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: HisabColors.primary)),
-        ),
+        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        decoration: InputDecoration(hintText: hint),
       ),
     ],
   );

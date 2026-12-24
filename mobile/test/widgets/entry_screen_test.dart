@@ -10,6 +10,13 @@ final _item = find.byKey(const Key('entry-item'));
 final _qty = find.byKey(const Key('entry-qty'));
 final _next = find.text('পরবর্তী');
 final _save = find.byKey(const Key('entry-save'));
+final _sheet = find.byKey(const Key('confirm-sheet'));
+Finder _inSheet(String text) => find.descendant(of: _sheet, matching: find.text(text));
+
+Future<void> _openSheet(WidgetTester t) async {
+  await tapOn(t, _next);
+  await t.pumpAndSettle();
+}
 
 Future<void> _fill(WidgetTester t, {String phone = '01711111111', String amount = '888'}) async {
   await typeInto(t, _phone, phone);
@@ -22,10 +29,10 @@ void main() {
     expect(find.text('টাকা ঢুকেছে'), findsOneWidget);
     expect(find.text('টাকা বের হয়েছে'), findsOneWidget);
     await _fill(t);
-    await tapOn(t, _next);
-    expect(find.text('ধরন'), findsOneWidget);
-    expect(find.text('টাকা ঢুকেছে'), findsOneWidget);
-    expect(find.text('হাতে নগদ'), findsOneWidget);
+    await _openSheet(t);
+    expect(_inSheet('ধরন'), findsOneWidget);
+    expect(_inSheet('টাকা ঢুকেছে'), findsWidgets);
+    expect(_inSheet('হাতে নগদ'), findsOneWidget);
   });
 
   testWidgets('pharmacy and mobile hide the phone field', (t) async {
@@ -46,7 +53,7 @@ void main() {
     final h = await pumpApp(t, location: '/entry', online: false, cache: sampleCache(pockets: {'CASH': 100000}));
     await _fill(t, phone: '০১৭১১১১১১১১', amount: '১২.৫');
     expect(find.text('01711111111'), findsOneWidget);
-    await tapOn(t, _next);
+    await _openSheet(t);
     expect(find.text('৳১২.৫'), findsOneWidget);
     await tapOn(t, _save);
     await settle(t);
@@ -55,19 +62,22 @@ void main() {
     expect(txn.phone, '01711111111');
   });
 
-  testWidgets('পরবর্তী shows the summary; back returns', (t) async {
-    await pumpApp(t, location: '/entry', cache: sampleCache(pockets: {'CASH': 50000}));
+  testWidgets('পরবর্তী opens the confirm sheet; পেছনে closes it and keeps the form', (t) async {
+    final h = await pumpApp(t, location: '/entry', cache: sampleCache(pockets: {'CASH': 50000}));
     await _fill(t);
-    await tapOn(t, _next);
-    expect(find.text('৳৮৮৮'), findsOneWidget);
+    await _openSheet(t);
+    expect(_inSheet('৳৮৮৮'), findsOneWidget);
     for (final row in ['ধরন', 'পকেট', 'ফোন', 'ব্যবহারযোগ্য ব্যালেন্স']) {
-      expect(find.text(row), findsOneWidget, reason: row);
+      expect(_inSheet(row), findsOneWidget, reason: row);
     }
-    expect(find.text('৳ ৫০০'), findsOneWidget);
-    await tapOn(t, headerBack);
+    expect(_inSheet('৳ ৫০০'), findsOneWidget);
+    expect(_inSheet('01711111111'), findsOneWidget);
+    await tapOn(t, _inSheet('পেছনে'));
     await t.pumpAndSettle();
-    expect(_amount, findsOneWidget);
-    expect(headerBack, findsNothing);
+    expect(_sheet, findsNothing);
+    expect(t.widget<TextField>(_amount).controller!.text, '888');
+    final txns = (await t.runAsync(() => h.db.select(h.db.transactions).get()))!;
+    expect(txns, isEmpty);
   });
 
   testWidgets('pharmacy summary shows medicine and quantity, saves the party', (t) async {
@@ -76,10 +86,10 @@ void main() {
     await typeInto(t, _item, 'নাপা');
     await typeInto(t, _qty, '২');
     await typeInto(t, _amount, '20');
-    await tapOn(t, _next);
-    expect(find.text('ওষুধের নাম'), findsOneWidget);
-    expect(find.text('নাপা'), findsOneWidget);
-    expect(find.text('ফোন'), findsNothing);
+    await _openSheet(t);
+    expect(_inSheet('ওষুধের নাম'), findsOneWidget);
+    expect(_inSheet('নাপা'), findsOneWidget);
+    expect(_inSheet('ফোন'), findsNothing);
     await tapOn(t, _save);
     await settle(t);
     final txn = (await t.runAsync(() => h.db.select(h.db.transactions).get()))!.single;
@@ -92,7 +102,7 @@ void main() {
     final syncsBefore = h.http.calls('POST /api/sync');
     await tapOn(t, find.text('বিকাশ'));
     await _fill(t);
-    await tapOn(t, _next);
+    await _openSheet(t);
     await tapOn(t, _save);
     await settle(t);
     final txns = (await t.runAsync(() => h.db.select(h.db.transactions).get()))!;
@@ -104,7 +114,7 @@ void main() {
     expect(find.text('হিসাব সেভ হয়েছে'), findsOneWidget);
     expect(find.text('টাকা ঢুকেছে · বিকাশ · ৳ ৮৮৮'), findsOneWidget);
     expect(h.http.calls('POST /api/sync'), greaterThan(syncsBefore));
-    await tapOn(t, find.text('ঠিক আছে'));
+    await t.pump(const Duration(milliseconds: 2600)); // the saved toast closes itself
     await t.pumpAndSettle();
     expect(_amount, findsOneWidget);
     expect(t.widget<TextField>(_amount).controller!.text, '');
@@ -115,12 +125,12 @@ void main() {
     await pumpApp(t, location: '/entry', cache: sampleCache(pockets: {'CASH': 30000, 'BKASH': 20000}));
     await tapOn(t, find.text('টাকা বের হয়েছে'));
     await _fill(t, amount: '600');
-    await tapOn(t, _next);
+    await _openSheet(t);
     expect(find.text('ব্যবহারযোগ্য ব্যালেন্সের বেশি যাবে না'), findsOneWidget);
     expect(_amount, findsOneWidget);
     await typeInto(t, _amount, '500');
-    await tapOn(t, _next);
-    expect(find.text('ধরন'), findsOneWidget);
+    await _openSheet(t);
+    expect(_inSheet('ধরন'), findsOneWidget);
   });
 
   testWidgets('ব্যবহারযোগ্য ব্যালেন্স shows the total of all pockets', (t) async {
@@ -132,7 +142,7 @@ void main() {
     final h = await pumpApp(t, location: '/entry', cache: sampleCache(pockets: {'CASH': 100000}));
     h.http.delay = const Duration(milliseconds: 30);
     await _fill(t);
-    await tapOn(t, _next);
+    await _openSheet(t);
     await t.ensureVisible(_save);
     await t.pump();
     await t.tap(_save);
@@ -154,7 +164,7 @@ void main() {
     await typeInto(t, _item, 'নাপা এক্সট্রা ৫০০ মিলিগ্রাম ট্যাবলেট');
     await typeInto(t, _qty, '১০০০০');
     await typeInto(t, _amount, '9999999999');
-    await tapOn(t, _next);
+    await _openSheet(t);
     expect(t.takeException(), isNull);
   });
 }

@@ -7,8 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/hisab_controller.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/theme/hisab_colors.dart';
-import '../../core/theme/hisab_theme.dart';
+import '../../core/ui/components.dart';
+import '../../core/ui/tokens.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import 'home_actions.dart';
@@ -83,174 +83,176 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     return Stack(children: [
       ListView(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 96),
+        padding: const EdgeInsets.fromLTRB(Hx.s4, Hx.s2, Hx.s4, 96),
         children: [
-          if (staff) const _StaffBanner(),
+          if (staff) const _StaffWelcome(),
           if (!staff) ...[
-            HomePockets(state: s),
-            const SizedBox(height: 14),
-            _TodayBand(state: s),
-            const SizedBox(height: 18),
-            _RecentCard(state: s, canOpen: canOpen, onOpen: _openWizard),
+            if (canOpen) _StartCard(onOpen: _openWizard),
+            if (s.pending > 0) _PendingNote(pending: s.pending, digits: s.digits),
+            BalanceCard(state: s),
+            HxSection(title: 'আজকের', child: _TodayGroup(state: s)),
+            HxSection(title: 'ধার', child: DharPair(state: s)),
+            HxSection(title: 'পকেট', child: PocketList(state: s)),
           ],
-          FormError(_error),
         ],
       ),
+      // Floats over the list so it shows however far the page is scrolled.
+      if (_error.isNotEmpty)
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: _undo != null ? 76 : 12,
+          child: Material(
+            key: const Key('home-error'),
+            color: Hx.moneyOutSoft,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), child: FormError(_error)),
+          ),
+        ),
       if (_undo != null && s.role == 'admin')
         Positioned(left: 12, right: 12, bottom: 12, child: _UndoToast(onUndo: () => _undoOpening(_undo!))),
     ]);
   }
 }
 
-class _StaffBanner extends StatelessWidget {
-  const _StaffBanner();
+/// Staff home: one clear job, write a new entry.
+class _StaffWelcome extends StatelessWidget {
+  const _StaffWelcome();
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(color: HisabColors.banner, borderRadius: BorderRadius.circular(8)),
-        alignment: Alignment.centerRight,
-        child: const HeroAdd(),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: Hx.s4),
+        child: Material(
+          color: Hx.surface,
+          borderRadius: Hx.surfaceRadius,
+          child: Padding(
+            padding: const EdgeInsets.all(Hx.s5),
+            child: Column(children: [
+              const HxBadge(icon: 'plus', size: 64),
+              const SizedBox(height: Hx.s3),
+              const Text('টাকা ঢোকান বা বের করুন', style: Hx.heading, textAlign: TextAlign.center),
+              const SizedBox(height: Hx.s5),
+              const HeroAdd(),
+              const SizedBox(height: Hx.s2),
+              TextButton(onPressed: () => context.go('/reports'), child: const Text('আগের হিসাব')),
+            ]),
+          ),
+        ),
       );
 }
 
-/// আজকের (web `.today-band`): four cells, the ধার ones open a focused report.
-class _TodayBand extends StatelessWidget {
-  const _TodayBand({required this.state});
+/// আজকের (web `.today-band`): four figures in one surface; the ধার ones open today's report.
+class _TodayGroup extends ConsumerWidget {
+  const _TodayGroup({required this.state});
   final HisabState state;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shown = ref.watch(balanceShownProvider);
     final t = state.view.today;
-    String money(int p) => taka(p, state.digits);
-    Widget cell(String amount, String icon, String label, {Color? color, String? kind}) {
+    Widget cell(int paisa, String icon, String label, MoneyKind tone, {String? kind}) {
       final body = Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(amount, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color)),
+        padding: const EdgeInsets.all(Hx.s4),
+        child: Row(children: [
+          HxBadge(icon: icon, tone: tone, size: 34),
+          const SizedBox(width: Hx.s3),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: Hx.caption),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(shownMoney(shown, paisa, state.digits), style: Hx.bodyStrong.copyWith(fontSize: 17)),
+              ),
+            ]),
           ),
-          const SizedBox(height: 4),
-          Row(children: [
-            HisabIcon(icon, size: 16, color: HisabColors.foreground),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, color: HisabColors.mutedForeground)),
-            ),
-          ]),
         ]),
       );
-      return Material(
-        color: HisabColors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: HisabColors.border),
-        ),
+      return Expanded(
         child: kind == null
             ? body
-            : InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => context.go('/reports?pocket=&kind=$kind&range=today'),
-                child: body,
-              ),
+            : InkWell(onTap: () => context.go('/reports?pocket=&kind=$kind&range=today'), child: body),
       );
     }
 
-    Widget pair(Widget a, Widget b) =>
-        Row(children: [Expanded(child: a), const SizedBox(width: 10), Expanded(child: b)]);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: HisabColors.card,
-        border: Border.all(color: HisabColors.border),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('আজকের', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 10),
-        pair(cell(money(t.salePaisa), 'arrow-down-left', 'আজ ঢুকেছে'),
-            cell(money(t.cashOutPaisa), 'arrow-up-right', 'আজ বের হয়েছে')),
-        const SizedBox(height: 10),
-        pair(cell(money(t.lendPaisa), 'hand-coins', 'আজ ধার দিয়েছি', color: moneyGave, kind: 'LEND'),
-            cell(money(t.borrowPaisa), 'lock-keyhole', 'আজ ধার নিয়েছি', color: moneyTook, kind: 'BORROW')),
+    return Material(
+      color: Hx.surface,
+      borderRadius: Hx.surfaceRadius,
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: [
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            cell(t.salePaisa, 'arrow-down-left', 'আজ ঢুকেছে', MoneyKind.moneyIn),
+            const VerticalDivider(width: 1),
+            cell(t.cashOutPaisa, 'arrow-up-right', 'আজ বের হয়েছে', MoneyKind.moneyOut),
+          ]),
+        ),
+        const Divider(height: 1),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            cell(t.lendPaisa, 'hand-coins', 'আজ ধার দিয়েছি', MoneyKind.lent, kind: 'LEND'),
+            const VerticalDivider(width: 1),
+            cell(t.borrowPaisa, 'lock-keyhole', 'আজ ধার নিয়েছি', MoneyKind.borrowed, kind: 'BORROW'),
+          ]),
+        ),
       ]),
     );
   }
 }
 
-/// আজকের খাতা (web `.recent-section`).
-class _RecentCard extends StatelessWidget {
-  const _RecentCard({required this.state, required this.canOpen, required this.onOpen});
-  final HisabState state;
-  final bool canOpen;
+/// A new shop's first step: শুরুর হিসাব. Shown only while the shop is not set up.
+class _StartCard extends StatelessWidget {
+  const _StartCard({required this.onOpen});
   final VoidCallback onOpen;
 
   @override
-  Widget build(BuildContext context) {
-    final pending = state.pending;
-    final configured = state.configured;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        const Text('আজকের খাতা', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        const SizedBox(width: 10),
-        const Spacer(),
-        if (pending > 0) ...[
-          Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(color: HisabColors.owed, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text('${formatNumber(pending, state.digits)}টি সার্ভারে যায়নি',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14, color: HisabColors.mutedForeground)),
-          ),
-        ],
-      ]),
-      const SizedBox(height: 10),
-      Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: HisabColors.card,
-          border: Border.all(color: HisabColors.border),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(children: [
-          Text(configured ? 'শুরুর হিসাব সেভ হয়েছে' : 'নতুন খাতা, নতুন শুরু',
-              textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 2),
-          Text(
-            pending > 0
-                ? 'অনলাইনে এলে ফোনের কপি মুছে যাবে'
-                : configured
-                    ? 'আজকের হিসাব সার্ভারে'
-                    : 'আপনার পকেটে এখন কত টাকা আছে?',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: HisabColors.mutedForeground),
-          ),
-          if (canOpen) ...[
-            const SizedBox(height: 10),
-            FilledButton(
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: Hx.s3),
+        child: Container(
+          key: const Key('start-card'),
+          padding: const EdgeInsets.all(Hx.s4),
+          decoration: const BoxDecoration(color: Hx.brandSoft, borderRadius: Hx.surfaceRadius),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('নতুন খাতা, নতুন শুরু', style: Hx.heading),
+            const SizedBox(height: 2),
+            const Text('আপনার পকেটে এখন কত টাকা আছে?', style: Hx.label),
+            const SizedBox(height: Hx.s3),
+            FilledButton.icon(
               onPressed: onOpen,
-              child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                HisabIcon('pencil', size: 18, color: Colors.white),
-                SizedBox(width: 8),
-                Text('শুরুর হিসাব'),
-                SizedBox(width: 8),
-                HisabIcon('arrow-right', size: 18, color: Colors.white),
+              icon: const HisabIcon('pencil', size: 18, color: Colors.white),
+              label: const Text('শুরুর হিসাব'),
+            ),
+          ]),
+        ),
+      );
+}
+
+/// Entries still only on this phone.
+class _PendingNote extends StatelessWidget {
+  const _PendingNote({required this.pending, required this.digits});
+  final int pending;
+  final Digits digits;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: Hx.s3),
+        child: Container(
+          key: const Key('pending-note'),
+          padding: const EdgeInsets.symmetric(horizontal: Hx.s4, vertical: Hx.s3),
+          decoration: const BoxDecoration(color: Hx.warnSoft, borderRadius: Hx.surfaceRadius),
+          child: Row(children: [
+            const Icon(Icons.cloud_upload_outlined, color: Hx.warn, size: 22),
+            const SizedBox(width: Hx.s3),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${formatNumber(pending, digits)}টি সার্ভারে যায়নি',
+                    style: Hx.bodyStrong.copyWith(color: Hx.warn)),
+                const Text('অনলাইনে এলে ফোনের কপি মুছে যাবে', style: Hx.caption),
               ]),
             ),
-          ],
-        ]),
-      ),
-    ]);
-  }
+          ]),
+        ),
+      );
 }
 
 class _UndoToast extends StatelessWidget {
@@ -259,7 +261,7 @@ class _UndoToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: HisabColors.foreground,
+        color: Hx.ink,
         borderRadius: BorderRadius.circular(14),
         elevation: 6,
         child: Padding(

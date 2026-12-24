@@ -5,7 +5,7 @@ import 'package:hisab360/app.dart';
 import 'package:hisab360/core/hisab_controller.dart';
 import 'package:hisab360/core/ledger/ledger_view.dart';
 import 'package:hisab360/core/money.dart';
-import 'package:hisab360/core/theme/hisab_colors.dart';
+import 'package:hisab360/core/ui/tokens.dart';
 import 'package:hisab360/core/widgets/hisab_icon.dart';
 import 'package:hisab360/features/shell/app_shell.dart';
 import 'package:hisab360/features/shell/page_chrome.dart';
@@ -59,38 +59,36 @@ void main() {
   Text navLabel(WidgetTester t, String s) =>
       t.widget<Text>(find.descendant(of: find.byKey(const Key('main-nav')), matching: find.text(s)));
   Color? navFill(WidgetTester t, String to) =>
-      (t.widget<Container>(find.byKey(Key('nav-$to'))).decoration as BoxDecoration?)?.color;
+      (t.widget<AnimatedContainer>(find.byKey(Key('nav-pill-$to'))).decoration as BoxDecoration?)?.color;
 
-  testWidgets('bottom bar uses the web icons and marks only the open tab (styles.css .mobile-nav a.active)', (t) async {
+  testWidgets('bottom bar: four tabs around a raised নতুন হিসাব; only the open tab is marked', (t) async {
     await pumpShell(t, stateWith(), at: '/people');
     final icons = t
         .widgetList<HisabIcon>(find.descendant(of: find.byKey(const Key('main-nav')), matching: find.byType(HisabIcon)))
         .map((i) => i.name);
-    expect(icons, ['house', 'plus', 'users', 'chart-no-axes-combined', 'settings']);
-    expect(navLabel(t, 'খাতা').style!.color, HisabColors.primary);
+    expect(icons, ['house', 'users', 'plus', 'chart-no-axes-combined', 'settings']);
+    expect(navLabel(t, 'খাতা').style!.color, Hx.brand);
     expect(navLabel(t, 'খাতা').style!.fontWeight, FontWeight.w700);
-    expect(navFill(t, '/people'), HisabColors.accent);
-    expect(navLabel(t, 'হোম').style!.color, HisabColors.foreground);
+    expect(navFill(t, '/people'), Hx.brandSoft);
+    expect(navLabel(t, 'হোম').style!.color, Hx.inkMuted);
     expect(navLabel(t, 'হোম').style!.fontWeight, isNot(FontWeight.w700));
-    expect(navFill(t, '/'), isNull);
+    expect(navFill(t, '/'), Colors.transparent);
+    final plus = t.widget<Container>(find.byKey(const Key('nav-pill-/entry')));
+    expect((plus.decoration as BoxDecoration).shape, BoxShape.circle);
   });
 
   testWidgets('no tab is marked on /employees, as on the web', (t) async {
     await pumpShell(t, stateWith(), at: '/employees');
-    for (final to in ['/', '/entry', '/people', '/reports', '/settings']) {
-      expect(navFill(t, to), isNull, reason: to);
+    for (final to in ['/', '/people', '/reports', '/settings']) {
+      expect(navFill(t, to), Colors.transparent, reason: to);
     }
-    expect(navLabel(t, 'সেটিংস').style!.color, HisabColors.foreground);
+    expect(navLabel(t, 'সেটিংস').style!.color, Hx.inkMuted);
   });
 
-  testWidgets('name chip is an accent pill with a primary-tint face (styles.css .name-chip)', (t) async {
+  testWidgets('avatar shows the first letter on a brand tint', (t) async {
     await pumpShell(t, stateWith());
-    final pill = t.widget<Container>(
-      find.descendant(of: find.byKey(const Key('name-chip')), matching: find.byType(Container)).first,
-    );
-    expect((pill.decoration as BoxDecoration).color, HisabColors.accent);
     final face = t.widget<CircleAvatar>(find.descendant(of: find.byKey(const Key('name-chip')), matching: find.byType(CircleAvatar)));
-    expect(face.backgroundColor, HisabColors.faceTint);
+    expect(face.backgroundColor, Hx.brandSoft);
   });
 
   test('title and subtitle per route (Shell.tsx pageTitle/pageNote)', () {
@@ -129,12 +127,18 @@ void main() {
 
   testWidgets('offline with 2 pending shows the suffix in the header', (t) async {
     await pumpShell(t, stateWith(online: false, pending: 2));
-    expect(find.text('আজ কত টাকা আছে · অফলাইন · ফোনে ২'), findsOneWidget);
+    expect(find.text('আজ কত টাকা আছে'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('sync-chip')), matching: find.text('অফলাইন · ফোনে ২')), findsOneWidget);
   });
 
   testWidgets('server slow with nothing pending', (t) async {
     await pumpShell(t, stateWith(serverOk: false));
-    expect(find.text('আজ কত টাকা আছে · সার্ভার ধীর'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('sync-chip')), matching: find.text('সার্ভার ধীর')), findsOneWidget);
+  });
+
+  testWidgets('no sync chip when online with nothing pending', (t) async {
+    await pumpShell(t, stateWith());
+    expect(find.byKey(const Key('sync-chip')), findsNothing);
   });
 
   testWidgets('employee home and reports titles', (t) async {
@@ -143,12 +147,13 @@ void main() {
     expect(find.text('প্রতিটি হিসাব'), findsOneWidget);
   });
 
-  testWidgets('name chip shows first letter and name; tap shows লগ আউট', (t) async {
+  testWidgets('avatar shows the first letter; its menu names user and shop and has লগ আউট', (t) async {
     await pumpShell(t, stateWith());
     expect(find.text('ম'), findsOneWidget);
-    expect(find.text('মালিক'), findsOneWidget);
     await t.tap(find.byKey(const Key('name-chip')));
     await t.pumpAndSettle();
+    expect(find.text('মালিক'), findsOneWidget);
+    expect(find.text('দোকান'), findsOneWidget);
     expect(find.text('লগ আউট'), findsOneWidget);
   });
 

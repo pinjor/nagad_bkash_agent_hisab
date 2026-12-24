@@ -91,8 +91,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: profilePaper,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: Color(0x1A203A2E), blurRadius: 24, offset: Offset(0, 8))],
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,7 +111,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                 children: [
                   Expanded(
                     child: ProfileTile(
-                      colour: const Color(0xFFD5F0DF),
+                      colour: const Color(0xFFE5F0EA),
                       icon: 'phone',
                       label: 'ফোন',
                       action: widget.isAdmin
@@ -132,7 +131,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                   ),
                   Expanded(
                     child: ProfileTile(
-                      colour: const Color(0xFFF9EAE4),
+                      colour: const Color(0xFFEDF1EF),
                       icon: 'lock',
                       label: 'পিন',
                       children: [

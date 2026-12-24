@@ -6,10 +6,10 @@ class HisabColors {
   const HisabColors._();
 
   /// --background: #fff
-  static const Color background = Color(0xFFFFFFFF);
+  static const Color background = Color(0xFFF4F6F5); // redesign canvas (ADR-0012)
 
   /// --foreground: oklch(.27 .03 165)
-  static const Color foreground = Color(0xFF182B23);
+  static const Color foreground = Color(0xFF13201A);
 
   /// --card: #fff
   static const Color card = Color(0xFFFFFFFF);
@@ -39,13 +39,13 @@ class HisabColors {
   static const Color muted = Color(0xFFFFFFFF);
 
   /// --muted-foreground: oklch(.42 .028 165)
-  static const Color mutedForeground = Color(0xFF3F5249);
+  static const Color mutedForeground = Color(0xFF55655D);
 
   /// .balance-face: color-mix(primary 16%, white).
   static const Color faceTint = Color(0xFFD6E4DF);
 
   /// --accent: #f4f4f4
-  static const Color accent = Color(0xFFF4F4F4);
+  static const Color accent = Color(0xFFEDF1EF);
 
   /// --accent-foreground: oklch(.32 .06 162)
   static const Color accentForeground = Color(0xFF0E3C29);
@@ -57,10 +57,10 @@ class HisabColors {
   static const Color destructiveForeground = Color(0xFFF8FAFC);
 
   /// --border: oklch(.9 .014 155)
-  static const Color border = Color(0xFFD7E1DA);
+  static const Color border = Color(0xFFE3E8E5);
 
   /// --input: oklch(.9 .014 155)
-  static const Color input = Color(0xFFD7E1DA);
+  static const Color input = Color(0xFFE3E8E5);
 
   /// --ring: oklch(.4 .09 162)
   static const Color ring = Color(0xFF005638);
@@ -153,5 +153,5 @@ class HisabColors {
   static const Color paper = Color(0xFFFFFFFF);
 
   /// --radius in logical pixels.
-  static const double radius = 14;
+  static const double radius = 16;
 }

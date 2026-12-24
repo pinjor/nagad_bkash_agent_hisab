@@ -29,8 +29,7 @@ class PersonPicker extends StatelessWidget {
             height: 48,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: HisabColors.border),
+              color: const Color(0xFFEDF1EF), // filled, like every input (ADR-0012)
               borderRadius: BorderRadius.circular(12),
             ),
             child: DropdownButtonHideUnderline(

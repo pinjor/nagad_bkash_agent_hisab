@@ -7,7 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/models.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/theme/hisab_colors.dart';
+import '../../core/ui/components.dart';
+import '../../core/ui/tokens.dart';
 import '../../core/widgets/finder.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../shell/page_chrome.dart';
@@ -15,7 +16,6 @@ import 'report_cards.dart';
 import 'report_filter_sheet.dart';
 import 'report_logic.dart';
 import 'report_parts.dart';
-import 'report_stats.dart';
 
 /// রিপোর্ট (web Reports.tsx). [initial] comes from `/reports?pocket=&kind=&range=`; a
 /// pocket or kind there opens the focused view.
@@ -139,6 +139,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     }
 
     return ReportPage(children: [
+      if (chosen == null)
+        RangeChips(
+          value: filter.range,
+          onChanged: (id) => _setFilter(filter.copyWith(range: id, from: '', to: '')),
+        ),
       FinderBar(
         finding: finding,
         filterOn: filter.on,
@@ -153,24 +158,36 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           autofocus: true,
           decoration: const InputDecoration(hintText: 'দিন, নাম, পকেট, টাকা'),
         ),
-      if (error.isNotEmpty) Text(error, style: const TextStyle(color: HisabColors.destructive, fontWeight: FontWeight.w600)),
+      if (error.isNotEmpty) Text(error, style: const TextStyle(color: Hx.danger, fontWeight: FontWeight.w600)),
       if (!s.online) const ReportHint('অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।'),
       if (chosen != null)
         PageChrome(
           onBack: () => _openDay('', ''),
-          child: DayDetail(day: chosen, filter: filter, stat: dayStat, digits: digits, historyOnly: historyOnly),
+          child: DayDetail(
+            day: chosen,
+            filter: filter,
+            stat: dayStat,
+            digits: digits,
+            historyOnly: historyOnly,
+            onStat: (stat) => setState(() => dayStat = stat),
+          ),
         )
       else ...[
         if (!historyOnly)
           ReportSection(title: 'এই সময়ে', children: [
-            ReportTable(items: lines, digits: digits),
-            ReportHint('${rangeLabel(filter)} · ${kindText(filter.kind)} · ${pocketText(filter.pocket)} · ${count(lines.length)}'),
+            ReportSummary(
+              items: lines,
+              digits: digits,
+              hint: '${rangeLabel(filter)} · ${kindText(filter.kind)} · ${pocketText(filter.pocket)} · ${count(lines.length)}',
+            ),
           ]),
         ReportSection(title: 'দিন ধরে', children: [
           if (days.isEmpty) const ReportEmpty('এই ফিল্টারে কোনো হিসাব নেই।'),
           if (days.isNotEmpty && listed.isEmpty) const ReportEmpty('কিছু মেলেনি।'),
-          for (final day in listed)
-            DayCard(day: day, digits: digits, showStats: !historyOnly, onOpen: (stat) => _openDay(day.date, stat)),
+          if (listed.isNotEmpty)
+            HxGroup(children: [
+              for (final day in listed) DayRow(day: day, digits: digits, onOpen: () => _openDay(day.date, '')),
+            ]),
         ]),
       ],
     ]);
