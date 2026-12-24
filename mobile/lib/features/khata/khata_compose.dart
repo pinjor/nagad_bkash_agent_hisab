@@ -6,6 +6,7 @@ import '../../core/money.dart';
 import '../../core/pockets.dart';
 import '../../core/providers.dart';
 import '../../core/theme/hisab_theme.dart';
+import '../../core/widgets/finder.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/kind_toggle.dart';
 import '../../core/widgets/pocket_circle.dart';
@@ -75,16 +76,8 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
   }
 
   Future<void> _pickDue() async {
-    final start = _due.isEmpty ? nextDhakaDay() : _due;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.parse(start),
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-    );
-    if (picked == null || !mounted) return;
-    String two(int n) => n.toString().padLeft(2, '0');
-    setState(() => _due = '${picked.year}-${two(picked.month)}-${two(picked.day)}');
+    final picked = await pickYmd(context, _due.isEmpty ? nextDhakaDay() : _due);
+    if (picked != null && mounted) setState(() => _due = picked);
   }
 
   Future<void> _save(int balance, Digits digits) async {

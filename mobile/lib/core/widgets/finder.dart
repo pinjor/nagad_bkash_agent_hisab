@@ -1,0 +1,202 @@
+import 'package:flutter/material.dart';
+
+import '../dates.dart';
+import '../theme/hisab_colors.dart';
+import 'hisab_icon.dart';
+
+/// The web's `.finder-actions`: খুঁজুন (toggles a search field) and ফিল্টার (opens the
+/// filter sheet; highlighted while a filter is on).
+class FinderBar extends StatelessWidget {
+  const FinderBar({
+    super.key,
+    required this.finding,
+    required this.filterOn,
+    required this.onSearch,
+    required this.onFilter,
+    this.filterKey,
+  });
+
+  final bool finding, filterOn;
+  final VoidCallback onSearch, onFilter;
+  final Key? filterKey;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.end,
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      _FinderButton(icon: 'search', label: 'খুঁজুন', on: finding, onTap: onSearch),
+      _FinderButton(key: filterKey, icon: 'sliders-horizontal', label: 'ফিল্টার', on: filterOn, onTap: onFilter),
+    ],
+  );
+}
+
+class _FinderButton extends StatelessWidget {
+  const _FinderButton({super.key, required this.icon, required this.label, required this.on, required this.onTap});
+  final String icon, label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colour = on ? HisabColors.primary : HisabColors.foreground;
+    return Semantics(
+      selected: on,
+      button: true,
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 44),
+          foregroundColor: colour,
+          backgroundColor: HisabColors.card,
+          side: BorderSide(color: on ? HisabColors.primary : HisabColors.border),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          // A button's textStyle replaces the theme font, so name it again.
+          textStyle: const TextStyle(
+            fontFamily: 'NotoSansBengali',
+            fontFamilyFallback: ['HindSiliguri'],
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        onPressed: onTap,
+        icon: HisabIcon(icon, size: 18, color: colour),
+        label: Text(label),
+      ),
+    );
+  }
+}
+
+/// A labelled group in a filter sheet (`.report-filters > div > span`).
+class FilterSection extends StatelessWidget {
+  const FilterSection(this.label, {super.key, required this.child});
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: HisabColors.mutedForeground),
+      ),
+      const SizedBox(height: 6),
+      child,
+    ],
+  );
+}
+
+/// `.filter-row`: chips, the chosen one filled. [value] null = none chosen.
+class ChoiceRow extends StatelessWidget {
+  const ChoiceRow({super.key, required this.items, required this.value, required this.onChanged});
+  final List<(String, String)> items;
+  final String? value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final (id, label) in items)
+        Semantics(
+          selected: id == value,
+          button: true,
+          child: Material(
+            color: id == value ? HisabColors.primary : HisabColors.background,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(color: id == value ? HisabColors.primary : HisabColors.border),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => onChanged(id),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 40),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: id == value ? HisabColors.primaryForeground : HisabColors.foreground,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+/// Opens the date picker on [current] (or today) and returns `YYYY-MM-DD`, or null.
+Future<String?> pickYmd(BuildContext context, String current) async {
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: current.length == 10 ? DateTime.parse(current) : DateTime.now(),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2100),
+  );
+  if (picked == null) return null;
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${picked.year}-${two(picked.month)}-${two(picked.day)}';
+}
+
+/// A labelled date input (`<label>শুরু<input type="date"></label>`): tap to pick, ✕ to clear.
+class DateBox extends StatelessWidget {
+  const DateBox({super.key, required this.label, required this.ymd, required this.onChanged});
+  final String label, ymd;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 4),
+      Material(
+        color: HisabColors.background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: HisabColors.border),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () async {
+            final picked = await pickYmd(context, ymd);
+            if (picked != null) onChanged(picked);
+          },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.only(left: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    dateInputText(ymd),
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: ymd.isEmpty ? HisabColors.mutedForeground : HisabColors.foreground,
+                    ),
+                  ),
+                ),
+                if (ymd.isNotEmpty)
+                  IconButton(
+                    tooltip: 'তারিখ মুছুন',
+                    onPressed: () => onChanged(''),
+                    icon: const HisabIcon('x', size: 16, color: HisabColors.mutedForeground),
+                  )
+                else
+                  const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.calendar_today_outlined, size: 18)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}

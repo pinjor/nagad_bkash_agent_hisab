@@ -7,8 +7,13 @@ import '../../core/providers.dart';
 import '../../core/theme/hisab_colors.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/saved_popup.dart';
+import '../shell/page_chrome.dart';
 import 'khata_compose.dart';
 import 'khata_data.dart';
+import 'khata_detail.dart';
+import 'khata_filter_sheet.dart';
+import 'khata_list.dart';
+import 'khata_logic.dart';
 import 'new_person_sheet.dart';
 
 /// খাতা (web People.tsx): the tabs নতুন লিখি / খাতা দেখি, the people and loans.
@@ -23,13 +28,34 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
   String pane = 'write';
   String personId = '';
   KhataData data = const KhataData(people: [], loans: []);
+  String openId = '';
+  KhataFilter filter = const KhataFilter();
+  bool finding = false;
+  final _query = TextEditingController();
   int _loads = 0;
 
   @override
   void initState() {
     super.initState();
+    _query.addListener(() => setState(() => filter = filter.copyWith(query: _query.text)));
     unawaited(reload());
   }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  void _toggleSearch() => setState(() {
+    finding = !finding;
+    _query.clear();
+  });
+
+  Future<void> _openFilter() => showHisabSheet<void>(
+    context,
+    builder: (_) => KhataFilterSheet(initial: filter, onChanged: (f) => setState(() => filter = f)),
+  );
 
   /// People.tsx `load`: runs on open, when the network comes or goes, and after a save.
   Future<void> reload() async {
@@ -60,37 +86,69 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
     ref.listen(hisabControllerProvider.select((s) => s.online), (was, now) {
       if (was != now) unawaited(reload());
     });
+    final s = ref.watch(hisabControllerProvider);
+    final groups = khataGroups(data);
+    final open = groups.where((g) => g.id == openId).firstOrNull;
+    final compose = Offstage(
+      offstage: pane != 'write' || open != null,
+      child: TickerMode(
+        enabled: pane == 'write' && open == null,
+        child: KhataCompose(
+          people: data.people,
+          personId: personId,
+          onPerson: (id) => setState(() => personId = id),
+          onAddPerson: _addPerson,
+          onSaved: (detail) async {
+            setState(() => pane = 'list');
+            await _afterSave('ধার সেভ হয়েছে', detail);
+          },
+        ),
+      ),
+    );
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _Tab('নতুন লিখি', on: pane == 'write', onTap: () => setState(() => pane = 'write')),
+        if (open != null)
+          PageChrome(
+            title: open.name,
+            onBack: () => setState(() => openId = ''),
+            child: KhataDetail(
+              group: open,
+              isAdmin: s.isAdmin,
+              digits: s.digits,
+              onRepaid: (detail) => _afterSave('ফেরত সেভ হয়েছে', detail),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _Tab('খাতা দেখি', on: pane == 'list', onTap: () => setState(() => pane = 'list')),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Offstage(
-          offstage: pane != 'write',
-          child: TickerMode(
-            enabled: pane == 'write',
-            child: KhataCompose(
-              people: data.people,
-              personId: personId,
-              onPerson: (id) => setState(() => personId = id),
-              onAddPerson: _addPerson,
-              onSaved: (detail) async {
-                setState(() => pane = 'list');
-                await _afterSave('ধার সেভ হয়েছে', detail);
-              },
-            ),
+          )
+        else ...[
+          Row(
+            children: [
+              Expanded(
+                child: _Tab('নতুন লিখি', on: pane == 'write', onTap: () => setState(() => pane = 'write')),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _Tab('খাতা দেখি', on: pane == 'list', onTap: () => setState(() => pane = 'list')),
+              ),
+            ],
           ),
-        ),
+          const SizedBox(height: 12),
+          if (pane == 'list')
+            KhataList(
+              anyone: groups.isNotEmpty,
+              listed: listKhata(groups, filter, s.digits),
+              digits: s.digits,
+              finding: finding,
+              filterOn: filter.on,
+              query: _query,
+              onSearch: _toggleSearch,
+              onFilter: _openFilter,
+              onOpen: (id) => setState(() {
+                openId = id;
+                pane = 'list';
+              }),
+            ),
+        ],
+        compose,
       ],
     );
   }

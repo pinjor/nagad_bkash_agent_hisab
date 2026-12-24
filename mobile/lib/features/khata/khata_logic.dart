@@ -158,7 +158,3 @@ String loanSaveProblem({
   if (!loanPockets(direction).any((p) => p.id == pocket)) return 'এই পকেট এখানে যায় না';
   return '';
 }
-
-/// A `YYYY-MM-DD` day as the web's date input shows it (`MM/DD/YYYY`).
-String dateInputText(String ymd) =>
-    ymd.length == 10 ? '${ymd.substring(5, 7)}/${ymd.substring(8, 10)}/${ymd.substring(0, 4)}' : 'mm/dd/yyyy';

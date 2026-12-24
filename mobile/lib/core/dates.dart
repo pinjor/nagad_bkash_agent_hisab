@@ -70,3 +70,7 @@ String daysBefore(String ymd, int days) {
 
 /// Milliseconds of `${ymd}T18:00:00+06:00`, the loan due time (People.tsx `dueStamp`).
 int dueStamp(String ymd) => _parseYmd(ymd).add(const Duration(hours: 12)).millisecondsSinceEpoch;
+
+/// A `YYYY-MM-DD` day as the web's date input shows it (`MM/DD/YYYY`).
+String dateInputText(String ymd) =>
+    ymd.length == 10 ? '${ymd.substring(5, 7)}/${ymd.substring(8, 10)}/${ymd.substring(0, 4)}' : 'mm/dd/yyyy';
