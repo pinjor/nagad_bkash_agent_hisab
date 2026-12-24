@@ -148,4 +148,11 @@ void main() {
     await _see(t, find.byKey(const Key('home-pocket-MOBILE')));
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('pocket amounts sit at the right edge of their row', (t) async {
+    await pumpApp(t, cache: sampleCache(pockets: {'CASH': 50000}));
+    final row = t.getRect(find.byKey(const Key('home-pocket-CASH')));
+    final amount = t.getRect(find.descendant(of: find.byKey(const Key('home-pocket-CASH')), matching: find.text('৳ ••••')));
+    expect(row.right - amount.right, lessThan(48)); // only the padding and the chevron after it
+  });
 }

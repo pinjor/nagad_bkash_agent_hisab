@@ -96,7 +96,13 @@ class HxRow extends StatelessWidget {
           ),
           if (trailing != null) ...[
             const SizedBox(width: Hx.s3),
-            Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: trailing)),
+            Flexible(
+              // Align fills the share so the value sits at the right edge, not mid-row.
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: trailing),
+              ),
+            ),
           ],
           if (chevron) ...[
             const SizedBox(width: Hx.s1),
