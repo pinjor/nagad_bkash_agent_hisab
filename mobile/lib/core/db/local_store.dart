@@ -1,0 +1,309 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../ids.dart' as ids;
+import '../money.dart';
+import '../pockets.dart';
+import 'database.dart';
+
+/// Everything still on the phone, used by the ledger merge (Task 5).
+class LocalSnapshot {
+  const LocalSnapshot({
+    required this.pocketIds,
+    required this.transactions,
+    required this.legs,
+    required this.loans,
+    required this.events,
+    required this.people,
+  });
+  final List<String> pocketIds;
+  final List<TxnRow> transactions;
+  final List<LegRow> legs;
+  final List<LoanRow> loans;
+  final List<LoanEventRow> events;
+  final List<PersonRow> people;
+}
+
+/// The local outbox writers, ported from src/features/foundations/db.ts and sync.ts.
+/// Each multi-row write runs in one transaction: all rows or none.
+class LocalStore {
+  LocalStore(this.db, {String Function()? newId, DateTime Function()? clock})
+      : _newId = newId ?? ids.newId,
+        _clock = clock ?? DateTime.now;
+
+  final AppDatabase db;
+  final String Function() _newId;
+  final DateTime Function() _clock;
+
+  int get _now => _clock().millisecondsSinceEpoch;
+  String get _today => dhakaToday(now: _clock());
+
+  // ---- session & settings ----
+
+  Future<SessionRow?> session() =>
+      (db.select(db.session)..where((s) => s.id.equals('main'))).getSingleOrNull();
+
+  Future<void> saveSession(SessionRow s) => db.into(db.session).insertOnConflictUpdate(s.copyWith(id: 'main'));
+
+  /// Removes the session only. The outbox stays, so pending rows sync after the next login.
+  Future<void> clearSession() => (db.delete(db.session)..where((s) => s.id.equals('main'))).go();
+
+  Future<SettingsRow> settings() =>
+      (db.select(db.settings)..where((s) => s.id.equals('main'))).getSingle();
+
+  Future<void> updateSettings(SettingsCompanion c) =>
+      (db.update(db.settings)..where((s) => s.id.equals('main'))).write(c.copyWith(updatedAt: Value(_now)));
+
+  /// The session's device id, or a fresh id when logged out (as the web's `deviceId()`).
+  Future<String> _deviceId() async => (await session())?.deviceId ?? _newId();
+
+  Future<String> _writer() async => (await session())?.name.trim() ?? '';
+
+  Future<Map<String, dynamic>> _cache() async {
+    final raw = (await settings()).cacheJson;
+    if (raw == null || raw.isEmpty) return const {};
+    return jsonDecode(raw) as Map<String, dynamic>;
+  }
+
+  /// people row → cached people → fallback; trimmed, max 80 chars (web `partyName`).
+  Future<String> _partyName(String personId, [String fallback = '']) async {
+    final local = await (db.select(db.people)..where((p) => p.id.equals(personId))).getSingleOrNull();
+    final cachedPeople = ((await _cache())['people'] as List?) ?? const [];
+    final cached = cachedPeople.cast<Map<String, dynamic>>().where((p) => p['id'] == personId).firstOrNull;
+    final name = (local?.name ?? cached?['name'] as String? ?? fallback).trim();
+    return name.length > 80 ? name.substring(0, 80) : name;
+  }
+
+  TransactionsCompanion _txn({
+    required String id,
+    required String txnType,
+    required int amountPaisa,
+    required String deviceId,
+    required String writer,
+    required int now,
+    String phone = '',
+    String party = '',
+  }) =>
+      TransactionsCompanion.insert(
+        id: id,
+        txnType: txnType,
+        amountPaisa: amountPaisa,
+        date: _today,
+        createdAt: now,
+        updatedAt: now,
+        deviceId: deviceId,
+        phone: Value(phone),
+        party: Value(party),
+        writer: Value(writer),
+      );
+
+  // ---- writers ----
+
+  Future<String> queueEntry({
+    required String txnType,
+    required String pocketId,
+    required int amountPaisa,
+    String? pocketTo,
+    String phone = '',
+    String party = '',
+  }) async {
+    final id = _newId();
+    final now = _now;
+    final deviceId = await _deviceId();
+    final writer = await _writer();
+    final legs = pocketTo != null && pocketTo.isNotEmpty
+        ? [
+            LegRow(id: _newId(), txnId: id, pocketId: pocketId, amountPaisa: -amountPaisa),
+            LegRow(id: _newId(), txnId: id, pocketId: pocketTo, amountPaisa: amountPaisa),
+          ]
+        : [
+            LegRow(id: _newId(), txnId: id, pocketId: pocketId, amountPaisa: txnType == 'CASH_OUT' ? -amountPaisa : amountPaisa),
+          ];
+    await db.transaction(() async {
+      await db.into(db.transactions).insert(_txn(
+            id: id,
+            txnType: txnType,
+            amountPaisa: amountPaisa,
+            deviceId: deviceId,
+            writer: writer,
+            now: now,
+            phone: phone,
+            party: party,
+          ));
+      for (final leg in legs) {
+        await db.into(db.txnLegs).insert(leg);
+      }
+    });
+    return id;
+  }
+
+  Future<String> queuePerson(String name, String phone) async {
+    final id = _newId();
+    await db.into(db.people).insert(PeopleCompanion.insert(
+          id: id,
+          name: name.trim(),
+          phone: Value(phone.trim()),
+          writer: Value(await _writer()),
+          createdAt: _now,
+        ));
+    return id;
+  }
+
+  Future<String> queueLoan({
+    required String personId,
+    required String direction,
+    required int principalPaisa,
+    required String pocketId,
+    int? dueAt,
+  }) async {
+    final id = _newId();
+    final now = _now;
+    final deviceId = await _deviceId();
+    final writer = await _writer();
+    final party = await _partyName(personId);
+    final lend = direction == 'lend';
+    await db.transaction(() async {
+      await db.into(db.loans).insert(LoansCompanion.insert(
+            id: id,
+            personId: personId,
+            direction: direction,
+            principalPaisa: principalPaisa,
+            pocketId: pocketId,
+            openedAt: now,
+            dueAt: Value(dueAt),
+            writer: Value(writer),
+          ));
+      await db.into(db.loanEvents).insert(LoanEventsCompanion.insert(
+            id: _newId(),
+            loanId: id,
+            type: 'open',
+            amountPaisa: principalPaisa,
+            at: now,
+            writer: Value(writer),
+          ));
+      final txnId = _newId();
+      await db.into(db.transactions).insert(_txn(
+            id: txnId,
+            txnType: lend ? 'LEND' : 'BORROW',
+            amountPaisa: principalPaisa,
+            deviceId: deviceId,
+            writer: writer,
+            now: now,
+            party: party,
+          ));
+      await db.into(db.txnLegs).insert(
+            LegRow(id: _newId(), txnId: txnId, pocketId: pocketId, amountPaisa: lend ? -principalPaisa : principalPaisa),
+          );
+    });
+    return id;
+  }
+
+  Future<void> queueRepayment({
+    required String loanId,
+    required int amountPaisa,
+    required String pocketId,
+    required String direction,
+  }) async {
+    final now = _now;
+    final deviceId = await _deviceId();
+    final writer = await _writer();
+    final loan = await (db.select(db.loans)..where((l) => l.id.equals(loanId))).getSingleOrNull();
+    final cachedLoans = ((await _cache())['loans'] as List?) ?? const [];
+    final cached = cachedLoans.cast<Map<String, dynamic>>().where((l) => l['id'] == loanId).firstOrNull;
+    final party = await _partyName(
+      loan?.personId ?? cached?['person_id'] as String? ?? '',
+      cached?['person_name'] as String? ?? '',
+    );
+    final lend = direction == 'lend';
+    await db.transaction(() async {
+      await db.into(db.loanEvents).insert(LoanEventsCompanion.insert(
+            id: _newId(),
+            loanId: loanId,
+            type: 'repayment',
+            amountPaisa: amountPaisa,
+            at: now,
+            writer: Value(writer),
+          ));
+      final txnId = _newId();
+      await db.into(db.transactions).insert(_txn(
+            id: txnId,
+            txnType: lend ? 'REPAY_IN' : 'REPAY_OUT',
+            amountPaisa: amountPaisa,
+            deviceId: deviceId,
+            writer: writer,
+            now: now,
+            party: party,
+          ));
+      await db.into(db.txnLegs).insert(
+            LegRow(id: _newId(), txnId: txnId, pocketId: pocketId, amountPaisa: lend ? amountPaisa : -amountPaisa),
+          );
+    });
+  }
+
+  Future<String> saveOpening(Map<String, int> amounts, String shopName) async {
+    final id = _newId();
+    final now = _now;
+    final deviceId = await _deviceId();
+    await db.transaction(() async {
+      await db.into(db.transactions).insert(_txn(
+            id: id,
+            txnType: 'OPENING',
+            amountPaisa: amounts.values.fold(0, (a, b) => a + b),
+            deviceId: deviceId,
+            writer: '',
+            now: now,
+          ));
+      for (final e in amounts.entries) {
+        await db.into(db.txnLegs).insert(LegRow(id: _newId(), txnId: id, pocketId: e.key, amountPaisa: e.value));
+      }
+      await updateSettings(SettingsCompanion(
+        configured: const Value(true),
+        shopName: Value(shopName.trim().isEmpty ? 'আমার দোকান' : shopName.trim()),
+      ));
+    });
+    return id;
+  }
+
+  /// true: the opening was still local and is now deleted (configured=false).
+  /// false: it already synced; the caller must POST /api/transactions/{id}/void.
+  Future<bool> undoOpeningLocal(String id) async {
+    final row = await (db.select(db.transactions)..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null) return false;
+    await db.transaction(() async {
+      await (db.delete(db.txnLegs)..where((l) => l.txnId.equals(id))).go();
+      await (db.delete(db.transactions)..where((t) => t.id.equals(id))).go();
+      await updateSettings(const SettingsCompanion(configured: Value(false)));
+    });
+    return true;
+  }
+
+  // ---- reads ----
+
+  /// txns + people + loans + loan_events (legs are not counted), as in the web's sync.ts.
+  Future<int> countPending() async {
+    final counts = await Future.wait([
+      db.transactions.count().getSingle(),
+      db.people.count().getSingle(),
+      db.loans.count().getSingle(),
+      db.loanEvents.count().getSingle(),
+    ]);
+    return counts.fold<int>(0, (a, b) => a + b);
+  }
+
+  Future<LocalSnapshot> snapshot() async => LocalSnapshot(
+        pocketIds: [for (final p in seedPockets) p.id],
+        transactions: await db.select(db.transactions).get(),
+        legs: await db.select(db.txnLegs).get(),
+        loans: await db.select(db.loans).get(),
+        events: await db.select(db.loanEvents).get(),
+        people: await db.select(db.people).get(),
+      );
+
+  /// Fires on any change to the outbox, session or settings.
+  Stream<void> changes() => db
+      .tableUpdates(TableUpdateQuery.onAllTables(
+          [db.transactions, db.txnLegs, db.people, db.loans, db.loanEvents, db.session, db.settings]))
+      .map((_) {});
+}
