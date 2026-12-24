@@ -12,7 +12,7 @@
 Every rule is ported from the web file named in the step. `docs/architecture/sync-protocol.md` (Plan 1) is the normative reference.
 
 **Tech Stack:**
-- Flutter 3.47.9 / Dart 3.13 (installed locally); Android SDK 36; minSdk 23
+- Flutter 3.47.9 / Dart 3.13 (installed locally); Android SDK 36; minSdk 24
 - flutter_riverpod, go_router, dio, drift + drift_dev + build_runner, sqlite3_flutter_libs, flutter_secure_storage, connectivity_plus, uuid, flutter_svg, package_info_plus, url_launcher
 - dev: http_mock_adapter, mocktail
 
@@ -20,7 +20,7 @@ Every rule is ported from the web file named in the step. `docs/architecture/syn
 
 ## Global Constraints
 
-- Package id: `com.apptriangle.hisab360`. Launcher label: `HISAB360`. minSdk `23`. Version `0.1.0+1`.
+- Package id: `com.apptriangle.hisab360`. Launcher label: `HISAB360`. minSdk `24` (Flutter 3.47 minimum). Version `0.1.0+1`.
 - API base comes from `--dart-define-from-file`. `mobile/env/dev.json` = `{"API_BASE":"http://10.0.2.2:<APP_HOST_PORT>"}` (the Android emulator's address for the host; the port is `APP_HOST_PORT` from `.env`, compose default `7011`); `mobile/env/prod.json` = `{"API_BASE":"https://hisab.apptriangle.com"}`. The default when unset is prod.
 - Behaviour mirrors the web exactly, including the known issues in `docs/quality/known-issues.md`. The one allowed difference: a 401 on an authenticated call clears the session and shows login (spec §7.3). The outbox is kept.
 - Money is integer paisa (`int`). Entry `date` is today in Dhaka (`dhakaToday()`, UTC+6). Timestamps are milliseconds since epoch, as on the web.
@@ -43,7 +43,7 @@ Every rule is ported from the web file named in the step. `docs/architecture/syn
 
 **Files:**
 - Create: `mobile/` via `flutter create --org com.apptriangle --project-name hisab360 --platforms android,ios mobile`
-- Modify: `mobile/pubspec.yaml`, `mobile/android/app/build.gradle(.kts)` (`applicationId "com.apptriangle.hisab360"`, `minSdk = 23`), `mobile/android/app/src/main/AndroidManifest.xml` (`android:label="HISAB360"`, `INTERNET` permission)
+- Modify: `mobile/pubspec.yaml`, `mobile/android/app/build.gradle(.kts)` (`applicationId "com.apptriangle.hisab360"`, `minSdk = flutter.minSdkVersion (24)`), `mobile/android/app/src/main/AndroidManifest.xml` (`android:label="HISAB360"`, `INTERNET` permission)
 - Create: `mobile/env/dev.json`, `mobile/env/prod.json`, `mobile/lib/core/config.dart`, `mobile/analysis_options.yaml` (flutter_lints + `prefer_const_constructors`), `.github/workflows/mobile.yml`
 - Test: `mobile/test/config_test.dart`
 

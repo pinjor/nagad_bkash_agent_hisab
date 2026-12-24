@@ -113,7 +113,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | NFR-04 | **Language.** All UI text is Bangla as written in the web code. Digits are Bangla by default and switch to English in settings. |
 | NFR-05 | **Performance.** A cold start to an interactive home takes ≤ 3 s on a mid-range Android phone; saving an entry takes ≤ 300 ms locally; a sync batch takes ≤ 2 s on 3G for ≤ 100 rows. |
 | NFR-06 | **Limits.** Reports show at most 400 lines and staff activity 40 items (KI-04). |
-| NFR-07 | **Platforms.** Web: current Chrome on Android and desktop browsers, installable PWA. HISAB360: Android 6.0+ (minSdk 23), targeting the current Play requirement. |
+| NFR-07 | **Platforms.** Web: current Chrome on Android and desktop browsers, installable PWA. HISAB360: Android 7.0+ (minSdk 24, the Flutter 3.47 minimum), targeting the current Play requirement. |
 | NFR-08 | **Time.** "Today" and ranges use Asia/Dhaka (BR-27, BR-28). |
 | NFR-09 | **Security baseline.** Hashed PINs, parameterised SQL, shop-scoped queries. The known gaps are tracked in known-risks.md. |
 | NFR-10 | **Backward compatibility.** Backend changes are additive; the deployed web must keep working (ADR-0007). |

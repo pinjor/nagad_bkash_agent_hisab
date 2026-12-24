@@ -11,7 +11,7 @@ Package `com.apptriangle.hisab360` (permanent), published through the company Pl
 1. Everything is green: `cd mobile && flutter analyze && flutter test`, plus `npm test` at the repo root.
 2. Bump `version:` in `mobile/pubspec.yaml` as `X.Y.Z+BUILD`. BUILD is an integer and must be higher than any build ever uploaded.
 3. Add a `CHANGELOG.md` section `[mobile-vX.Y.Z+BUILD] - YYYY-MM-DD`.
-4. `mobile/env/prod.json` holds `{"API_BASE_URL": "https://hisab.apptriangle.com"}` and is git-ignored.
+4. `mobile/env/prod.json` holds `{"API_BASE":"https://hisab.apptriangle.com"}` (public URL only, committed; CI builds with it). Never put secrets in `mobile/env/`.
 5. Build: `cd mobile && flutter build appbundle --release --dart-define-from-file=env/prod.json`.
 6. Signing uses the upload key stored **outside the repo**. `mobile/android/key.properties` points at it and is git-ignored. Never commit `*.jks` or `key.properties`. Keep two offline backups of the key.
 7. Upload `build/app/outputs/bundle/release/app-release.aab` to Play Console → **Internal testing** first. Test on a real phone: login, an offline entry, then sync.

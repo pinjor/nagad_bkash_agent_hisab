@@ -5,7 +5,7 @@ This repo holds the আমার হিসাব web app, its API, and the HISAB
 ## Never
 - **Never push to `main` without the owner's OK.** A push to `main` deploys to production (`.github/workflows/deploy.yml`).
 - Never rewrite published history (force-push, or amend/rebase pushed commits).
-- Never commit `.env`, keystores (`*.jks`, `key.properties`), `mobile/env/prod.json`, real customer phones, or PINs. Docs use dummy phones (`01711111111`, `01722222222`, `01733333333`).
+- Never commit `.env`, keystores (`*.jks`, `key.properties`), secrets in `mobile/env/*.json` (those files hold only public API URLs), real customer phones, or PINs. Docs use dummy phones (`01711111111`, `01722222222`, `01733333333`).
 - Never commit `package-lock.json`. `bun.lock` is the lockfile.
 - Never change a business rule (`docs/product/business-rules.md`) or a known issue's behaviour without an owner decision and a new ADR (ADR-0007).
 - Never change security behaviour without an owner decision (ADR-0008).

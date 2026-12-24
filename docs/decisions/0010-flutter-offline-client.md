@@ -11,7 +11,7 @@
 - A: Flutter (Dart 3), with Riverpod, drift/SQLite, dio, go_router and flutter_secure_storage.
 - It uses the same API and the same sync protocol, with the merge logic ported and proven against the parity fixture.
 - The only backend addition is `GET /api/app/version`.
-- Android first (minSdk 23); iOS later from the same code.
+- Android first (minSdk 24, the Flutter 3.47 minimum); iOS later from the same code.
 
 **Consequences.**
 - More work (about 4–6 weeks).
