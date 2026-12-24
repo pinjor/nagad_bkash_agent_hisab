@@ -71,6 +71,7 @@ flutter:
 
   assets:
     - assets/pockets/
+    - assets/icons/
 
   fonts:
     - family: NotoSansBengali

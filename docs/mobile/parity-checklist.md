@@ -29,26 +29,26 @@ How to read it:
 
 | | ID | Behaviour | Web source | Mobile proof |
 |---|---|---|---|---|
-| [ ] | HOME-01 | Owner: `ব্যালেন্স দেখুন` shows the total of all pockets 460 ms after a tap. A second tap hides it. Reduced motion toggles at once | home/Home.tsx:20–25, :29 | |
-| [ ] | HOME-02a | Owner: 4 pocket circles (হাতে নগদ, বিকাশ, নগদ, রকেট) with amounts | home/Home.tsx:29 | |
-| [ ] | HOME-02b | `আরো দেখুন` / `কম দেখুন` folds in ফ্লেক্সিলোড, ফার্মেসি, মোবাইল, `ধার দিয়েছি`, `ধার নিয়েছি` | home/Home.tsx:29 | |
-| [ ] | HOME-02c | A pocket tap opens `/reports?pocket=<ID>&kind=&range=all`. ধার taps open `kind=LEND/BORROW&range=all` | home/Home.tsx:29 | |
-| [ ] | HOME-03 | Today band: `আজ ঢুকেছে`, `আজ বের হয়েছে`, `আজ ধার দিয়েছি`, `আজ ধার নিয়েছি`. The ধার items open `range=today` | home/Home.tsx:30 | |
-| [ ] | HOME-03b | `আজকের খাতা`: `Nটি সার্ভারে যায়নি`; heading `শুরুর হিসাব সেভ হয়েছে` / `নতুন খাতা, নতুন শুরু`; text `অনলাইনে এলে ফোনের কপি মুছে যাবে` / `আজকের হিসাব সার্ভারে` / `আপনার পকেটে এখন কত টাকা আছে?` | home/Home.tsx:31 | |
-| [ ] | HOME-04 | `শুরুর হিসাব` only for an owner of an unconfigured shop | home/Home.tsx:17, :31 | |
-| [ ] | HOME-05 | Staff: only the `নতুন হিসাব` button | home/Home.tsx:28 | |
+| [x] | HOME-01 | Owner: `ব্যালেন্স দেখুন` shows the total of all pockets 460 ms after a tap. A second tap hides it. Reduced motion toggles at once | home/Home.tsx:20–25, :29 | home_screen_test › balance shows total 460ms after tap and hides on second tap |
+| [x] | HOME-02a | Owner: 4 pocket circles (হাতে নগদ, বিকাশ, নগদ, রকেট) with amounts | home/Home.tsx:29 | home_screen_test › আরো দেখুন reveals the other pockets and ধার… (4 circles before folding) |
+| [x] | HOME-02b | `আরো দেখুন` / `কম দেখুন` folds in ফ্লেক্সিলোড, ফার্মেসি, মোবাইল, `ধার দিয়েছি`, `ধার নিয়েছি` | home/Home.tsx:29 | home_screen_test › আরো দেখুন reveals the other pockets and ধার; label becomes কম দেখুন |
+| [x] | HOME-02c | A pocket tap opens `/reports?pocket=<ID>&kind=&range=all`. ধার taps open `kind=LEND/BORROW&range=all` | home/Home.tsx:29 | home_screen_test › pocket, ধার and today-band taps open the focused report URLs |
+| [x] | HOME-03 | Today band: `আজ ঢুকেছে`, `আজ বের হয়েছে`, `আজ ধার দিয়েছি`, `আজ ধার নিয়েছি`. The ধার items open `range=today` | home/Home.tsx:30 | home_screen_test › today band shows the merged today totals; › pocket, ধার and today-band taps… |
+| [x] | HOME-03b | `আজকের খাতা`: `Nটি সার্ভারে যায়নি`; heading `শুরুর হিসাব সেভ হয়েছে` / `নতুন খাতা, নতুন শুরু`; text `অনলাইনে এলে ফোনের কপি মুছে যাবে` / `আজকের হিসাব সার্ভারে` / `আপনার পকেটে এখন কত টাকা আছে?` | home/Home.tsx:31 | home_screen_test › recent card text for a new shop; › …for a configured shop; › …with a pending entry |
+| [x] | HOME-04 | `শুরুর হিসাব` only for an owner of an unconfigured shop | home/Home.tsx:17, :31 | home_screen_test › recent card text for a configured shop; no শুরুর হিসাব; › staff never gets শুরুর হিসাব |
+| [x] | HOME-05 | Staff: only the `নতুন হিসাব` button | home/Home.tsx:28 | home_screen_test › staff sees only নতুন হিসাব |
 | [ ] | HOME-06 | `৳ ••••` when hidden | home/Home.tsx:16 | N/A (KI-14: hide-balance has no toggle and is always off) |
-| [ ] | HOME-07 | The screen follows local writes and syncs without reopening | foundations/Provider.tsx (useLiveQuery) | |
+| [x] | HOME-07 | The screen follows local writes and syncs without reopening | foundations/Provider.tsx (useLiveQuery) | home_screen_test › home updates when a pending entry is written |
 
 ## FR-OPEN — শুরুর হিসাব (Plan 3 Task 2)
 
 | | ID | Behaviour | Web source | Mobile proof |
 |---|---|---|---|---|
-| [ ] | OPEN-01a | Choosing a pocket shows its saved draft. The keypad quick-adds 500, 1000, 2000, 5000, 10000, 20000. `মোট` is shown | foundations/OpeningWizard.tsx:21, :51 | |
-| [ ] | OPEN-01b | `সেভ করুন` → PIN step (`পিন দিন`, `পিছনে`) | foundations/OpeningWizard.tsx:30 | |
-| [ ] | OPEN-01c | Errors: `৪ সংখ্যার পিন দিন।`; `bad_pin` → `পিন মিলেনি। আগের পিন দিন।` and the PIN is cleared; anything else → `সেভ হয়নি। আবার চেষ্টা করুন।` | foundations/OpeningWizard.tsx:31 | |
-| [ ] | OPEN-02 | Writes one OPENING with a leg per pocket and marks the shop configured, then syncs | foundations/OpeningWizard.tsx:31; db.ts saveOpening | |
-| [ ] | OPEN-03 | `সেভ হয়েছে` + `ফিরিয়ে নিন` for 10 s (owner). It deletes locally if not synced, otherwise voids. It then reopens the wizard. Failure → `ফিরিয়ে নেওয়া যায়নি। আবার চেষ্টা করুন।` | home/Home.tsx:19, :33; sync.ts:79 | |
+| [x] | OPEN-01a | Choosing a pocket shows its saved draft. The keypad quick-adds 500, 1000, 2000, 5000, 10000, 20000. `মোট` is shown | foundations/OpeningWizard.tsx:21, :51 | opening_wizard_test › amounts per pocket and মোট; › choosing a pocket restores its draft |
+| [x] | OPEN-01b | `সেভ করুন` → PIN step (`পিন দিন`, `পিছনে`) | foundations/OpeningWizard.tsx:30 | opening_wizard_test › PIN step and পিছনে |
+| [x] | OPEN-01c | Errors: `৪ সংখ্যার পিন দিন।`; `bad_pin` → `পিন মিলেনি। আগের পিন দিন।` and the PIN is cleared; anything else → `সেভ হয়নি। আবার চেষ্টা করুন।` | foundations/OpeningWizard.tsx:31 | opening_wizard_test › short PIN message; › bad_pin clears PIN with its message; › offline shows সেভ হয়নি… |
+| [x] | OPEN-02 | Writes one OPENING with a leg per pocket and marks the shop configured, then syncs | foundations/OpeningWizard.tsx:31; db.ts saveOpening | opening_wizard_test › success writes one OPENING with a leg per pocket, closes, shows undo for 10s |
+| [x] | OPEN-03 | `সেভ হয়েছে` + `ফিরিয়ে নিন` for 10 s (owner). It deletes locally if not synced, otherwise voids. It then reopens the wizard. Failure → `ফিরিয়ে নেওয়া যায়নি। আবার চেষ্টা করুন।` | home/Home.tsx:19, :33; sync.ts:79 | opening_wizard_test › undo before sync deletes locally and reopens wizard; › undo after sync posts void; › undo failure message |
 
 ## FR-ENTRY — নতুন হিসাব (Plan 3 Task 3)
 
