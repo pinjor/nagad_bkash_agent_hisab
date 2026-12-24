@@ -15,8 +15,9 @@ class FakeController extends HisabController {
   final HisabState initial;
   @override
   HisabState build() => initial;
+  int syncs = 0;
   @override
-  Future<void> syncNow() async {}
+  Future<void> syncNow() async => syncs++;
 }
 
 HisabState stateWith({String role = 'admin', bool online = true, bool serverOk = true, int pending = 0}) =>
@@ -85,10 +86,68 @@ void main() {
     expect(navLabel(t, 'সেটিংস').style!.color, Hx.inkMuted);
   });
 
-  testWidgets('avatar shows the first letter on a brand tint', (t) async {
+  testWidgets('top bar ends with a bell, not an avatar menu; no dot when all is synced', (t) async {
     await pumpShell(t, stateWith());
-    final face = t.widget<CircleAvatar>(find.descendant(of: find.byKey(const Key('name-chip')), matching: find.byType(CircleAvatar)));
-    expect(face.backgroundColor, Hx.brandSoft);
+    expect(find.byKey(const Key('bell')), findsOneWidget);
+    expect(find.byTooltip('নোটিফিকেশন'), findsOneWidget);
+    expect(find.byKey(const Key('bell-dot')), findsNothing);
+    expect(find.byKey(const Key('name-chip')), findsNothing);
+  });
+
+  testWidgets('bell shows a dot when entries wait on the phone, offline, or the server is slow', (t) async {
+    for (final s in [stateWith(pending: 1), stateWith(online: false), stateWith(serverOk: false)]) {
+      await t.pumpWidget(const SizedBox()); // a fresh ProviderScope per state
+      await pumpShell(t, s);
+      expect(find.byKey(const Key('bell-dot')), findsOneWidget);
+    }
+  });
+
+  testWidgets('bell sheet says nothing new when all is synced', (t) async {
+    await pumpShell(t, stateWith());
+    await t.tap(find.byKey(const Key('bell')));
+    await t.pumpAndSettle();
+    final sheet = find.byKey(const Key('bell-sheet'));
+    expect(find.descendant(of: sheet, matching: find.text('নোটিফিকেশন')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('সব হিসাব সার্ভারে আছে')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('নতুন কিছু নেই।')), findsOneWidget);
+  });
+
+  testWidgets('bell sheet lists offline and phone-only entries, with no send button offline', (t) async {
+    await pumpShell(t, stateWith(online: false, pending: 2));
+    await t.tap(find.byKey(const Key('bell')));
+    await t.pumpAndSettle();
+    final sheet = find.byKey(const Key('bell-sheet'));
+    expect(find.descendant(of: sheet, matching: find.text('আপনি অফলাইনে আছেন')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('২টি হিসাব এখনো ফোনে')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('সব হিসাব সার্ভারে আছে')), findsNothing);
+    expect(find.byKey(const Key('bell-sync')), findsNothing);
+  });
+
+  testWidgets('bell sheet: এখনই পাঠান syncs and closes the sheet', (t) async {
+    final fake = FakeController(stateWith(serverOk: false, pending: 3));
+    await t.pumpWidget(ProviderScope(
+      overrides: [hisabControllerProvider.overrideWith(() => fake)],
+      child: HisabApp(router: buildRouter(initialLocation: '/'), gate: false),
+    ));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('bell')));
+    await t.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const Key('bell-sheet')), matching: find.text('সার্ভার ধীর')), findsOneWidget);
+    await t.tap(find.byKey(const Key('bell-sync')));
+    await t.pumpAndSettle();
+    expect(fake.syncs, 1);
+    expect(find.byKey(const Key('bell-sheet')), findsNothing);
+  });
+
+  testWidgets('top bar fits at 320 px with the sync chip and the bell', (t) async {
+    t.view.physicalSize = const Size(320, 640);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await pumpShell(t, stateWith(online: false, pending: 12), at: '/employees');
+    expect(t.takeException(), isNull);
+    await t.tap(find.byKey(const Key('bell')));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
   });
 
   test('title and subtitle per route (Shell.tsx pageTitle/pageNote)', () {
@@ -145,16 +204,6 @@ void main() {
     await pumpShell(t, stateWith(role: 'employee'), at: '/reports');
     expect(find.text('আগের হিসাব'), findsWidgets);
     expect(find.text('প্রতিটি হিসাব'), findsOneWidget);
-  });
-
-  testWidgets('avatar shows the first letter; its menu names user and shop and has লগ আউট', (t) async {
-    await pumpShell(t, stateWith());
-    expect(find.text('ম'), findsOneWidget);
-    await t.tap(find.byKey(const Key('name-chip')));
-    await t.pumpAndSettle();
-    expect(find.text('মালিক'), findsOneWidget);
-    expect(find.text('দোকান'), findsOneWidget);
-    expect(find.text('লগ আউট'), findsOneWidget);
   });
 
   testWidgets('a set pageBackProvider shows the back arrow and calls it', (t) async {

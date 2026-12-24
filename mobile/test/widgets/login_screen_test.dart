@@ -180,7 +180,7 @@ void main() {
     await settle(t);
     expect(find.byType(LoginScreen), findsNothing);
     expect(find.text('আজকের হিসাব'), findsOneWidget);
-    expect(find.byTooltip('মালিক'), findsOneWidget); // the avatar menu names the user
+    expect(find.byKey(const Key('bell')), findsOneWidget); // the shell's top bar is up
     await t.pumpWidget(const SizedBox());
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await t.runAsync(h.close);

@@ -9,9 +9,12 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/hisab_sheet.dart';
+import '../../core/ui/tokens.dart';
 import '../auth/session_actions.dart';
+import '../shell/page_chrome.dart';
 import 'pin_change_sheet.dart';
 import 'profile_card.dart';
+import 'settings_pages.dart';
 import 'settings_parts.dart';
 
 /// সেটিংস (web Settings.tsx).
@@ -26,6 +29,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _phone = '', _pin = '', _error = '';
   int? _staff;
   bool _editingShop = false;
+
+  /// '' = the list; 'profile', 'help' or 'legal' = that page, with a back arrow.
+  String _page = '';
   final _shop = TextEditingController();
 
   @override
@@ -110,6 +116,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _confirmLogout() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('লগ আউট করবেন?'),
+        content: const Text('আবার ঢুকতে ফোন নম্বর আর পিন লাগবে।'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('থাক')),
+          FilledButton(
+            key: const Key('logout-confirm'),
+            style: FilledButton.styleFrom(backgroundColor: Hx.danger, minimumSize: const Size(0, 44)),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('লগ আউট'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && mounted) await logout(ref);
+  }
+
+  void _open(String page) => setState(() {
+    _page = page;
+    _error = '';
+  });
+
   @override
   Widget build(BuildContext context) {
     ref.listen(hisabControllerProvider.select((s) => s.online), (was, now) {
@@ -117,25 +148,70 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
     final s = ref.watch(hisabControllerProvider);
     final admin = s.role == 'admin';
+    final version = ref.watch(appVersionProvider).value ?? '';
+    final error = _error.isEmpty
+        ? const SizedBox.shrink()
+        : Padding(padding: const EdgeInsets.only(top: 12), child: FormError(_error));
+
+    if (_page.isNotEmpty) {
+      const titles = {'profile': 'প্রোফাইল সেটিংস', 'help': 'সাহায্য কেন্দ্র', 'legal': 'আইন ও গোপনীয়তা'};
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          PageChrome(
+            title: titles[_page]!,
+            onBack: () => _open(''),
+            child: switch (_page) {
+              'profile' => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  ProfileCard(
+                    isAdmin: admin,
+                    name: s.userName,
+                    phone: _phone,
+                    pin: _pin,
+                    onPhone: (p) => setState(() => _phone = p),
+                    onError: _setError,
+                    onReset: _resetPin,
+                  ),
+                  error,
+                ]),
+              'help' => const HelpPage(),
+              _ => const LegalPage(),
+            },
+          ),
+        ],
+      );
+    }
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 20,
+          spacing: 22,
           children: [
-            ProfileCard(
-              isAdmin: admin,
-              name: s.userName,
-              phone: _phone,
-              pin: _pin,
-              onPhone: (p) => setState(() => _phone = p),
-              onError: _setError,
-              onReset: _resetPin,
-            ),
+            _ProfileHeader(name: s.userName, phone: _phone, admin: admin),
+            SettingsGroup(title: 'ব্যক্তিগত', children: [
+              SettingTile(
+                key: const Key('open-profile'),
+                icon: Icons.person_outline_rounded,
+                title: 'প্রোফাইল সেটিংস',
+                subtitle: 'নাম, ফোন আর পিন',
+                onTap: () => _open('profile'),
+              ),
+              const SettingTile(
+                icon: Icons.notifications_none_rounded,
+                title: 'নোটিফিকেশন',
+                trailing: TilePill('শীঘ্রই আসছে', tone: Hx.inkMuted, fill: Hx.surfaceSunk),
+              ),
+              SettingTile(
+                icon: Icons.translate_rounded,
+                title: 'সংখ্যা',
+                below: DigitsSwitch(value: s.digits, onChanged: _digits),
+              ),
+            ]),
             SettingsGroup(title: 'দোকান', children: [
-              SettingItem(
-                icon: 'store',
+              SettingTile(
+                icon: Icons.storefront_outlined,
                 title: 'দোকানের নাম',
                 body: _editingShop
                     ? TextField(key: const Key('shop-name'), controller: _shop, maxLength: 60, autofocus: true)
@@ -144,29 +220,73 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ? EditButton(key: const Key('shop-edit'), editing: _editingShop, onTap: () => _shopTap(s.shopName))
                     : null,
               ),
-              SettingItem(icon: 'languages', title: 'সংখ্যা', below: DigitsSwitch(value: s.digits, onChanged: _digits)),
-            ]),
-            if (admin)
-              SettingsGroup(title: 'কর্মচারী', children: [
-                SettingItem(
-                  icon: 'user-plus',
+              if (admin)
+                SettingTile(
+                  key: const Key('open-employees'),
+                  icon: Icons.groups_outlined,
                   title: 'সব কর্মচারী',
-                  body: _staff == null ? null : Text('${formatNumber(_staff!, s.digits)} জন', style: settingsSub),
-                  trailing: SmallOutlined(label: 'দেখুন', onTap: () => context.go('/employees')),
+                  subtitle: _staff == null ? null : '${formatNumber(_staff!, s.digits)} জন',
+                  onTap: () => context.go('/employees'),
                 ),
-              ]),
+            ]),
+            SettingsGroup(title: 'সহায়তা', children: [
+              SettingTile(
+                key: const Key('open-help'),
+                icon: Icons.help_outline_rounded,
+                title: 'সাহায্য কেন্দ্র',
+                onTap: () => _open('help'),
+              ),
+              SettingTile(
+                key: const Key('open-legal'),
+                icon: Icons.shield_outlined,
+                title: 'আইন ও গোপনীয়তা',
+                onTap: () => _open('legal'),
+              ),
+              SettingTile(
+                icon: Icons.info_outline_rounded,
+                title: 'অ্যাপ সংস্করণ',
+                trailing: version.isEmpty ? null : Text(version, style: settingsSub),
+              ),
+            ]),
             SettingsGroup(children: [
-              SettingItem(
-                icon: 'log-out',
+              SettingTile(
+                key: const Key('logout'),
+                icon: Icons.logout_rounded,
                 title: 'লগ আউট',
                 danger: true,
-                trailing: SmallOutlined(label: 'লগ আউট', danger: true, onTap: () => logout(ref)),
+                onTap: _confirmLogout,
               ),
             ]),
             if (_error.isNotEmpty) FormError(_error),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// The list's head: the initial in a circle, the name, the phone, and the role.
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.name, required this.phone, required this.admin});
+  final String name, phone;
+  final bool admin;
+
+  @override
+  Widget build(BuildContext context) {
+    final face = name.isEmpty ? 'ম' : String.fromCharCodes(name.runes.take(1));
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(spacing: 6, children: [
+        CircleAvatar(
+          radius: 42,
+          backgroundColor: Hx.brand,
+          child: Text(face, style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w700)),
+        ),
+        const SizedBox(height: 4),
+        Text(name.isEmpty ? 'নাম' : name, style: Hx.title, textAlign: TextAlign.center),
+        Text(phone.isEmpty ? 'ফোন নেই' : phone, style: Hx.label),
+        TilePill(admin ? 'মালিক' : 'কর্মচারী'),
+      ]),
     );
   }
 }

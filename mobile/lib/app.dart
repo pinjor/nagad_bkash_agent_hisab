@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import 'core/theme/hisab_theme.dart';
 import 'core/update/version_gate.dart';
-import 'features/auth/session_actions.dart';
 import 'features/auth/session_gate.dart';
 import 'features/employees/employees_screen.dart';
 import 'features/entry/entry_screen.dart';
@@ -32,7 +31,7 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
       initialLocation: initialLocation,
       routes: [
         ShellRoute(
-          builder: (context, state, child) => AppShell(location: state.uri.path, onLogout: logout, child: child),
+          builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
           routes: [
             GoRoute(path: '/', pageBuilder: (c, s) => _page(s, const HomeScreen())),
             GoRoute(path: '/entry', pageBuilder: (c, s) => _page(s, const EntryScreen())),

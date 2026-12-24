@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/hisab_controller.dart';
 import '../../core/ui/tokens.dart';
 import '../../core/widgets/hisab_icon.dart';
+import 'notification_bell.dart';
 import 'page_chrome.dart';
 
 typedef _NavItem = ({String to, String label, String icon});
@@ -19,14 +20,11 @@ const List<_NavItem> _items = [
   (to: '/settings', label: 'সেটিংস', icon: 'settings'),
 ];
 
-/// Slim top bar (back or title, page note, sync chip, avatar menu) and the bottom bar.
+/// Slim top bar (back or title, page note, sync chip, notification bell) and the bottom bar.
 class AppShell extends ConsumerWidget {
-  const AppShell({super.key, required this.location, required this.child, this.onLogout});
+  const AppShell({super.key, required this.location, required this.child});
   final String location;
   final Widget child;
-
-  /// Called from the avatar menu's লগ আউট.
-  final Future<void> Function(WidgetRef ref)? onLogout;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,14 +66,16 @@ class AppShell extends ConsumerWidget {
                       ),
                     ),
                     if (link.isNotEmpty) ...[
-                      _SyncChip(
-                        text: link,
-                        offline: !s.online,
-                        onTap: () => ref.read(hisabControllerProvider.notifier).syncNow(),
+                      Flexible(
+                        child: _SyncChip(
+                          text: link,
+                          offline: !s.online,
+                          onTap: () => ref.read(hisabControllerProvider.notifier).syncNow(),
+                        ),
                       ),
                       const SizedBox(width: Hx.s2),
                     ],
-                    _AvatarMenu(name: s.userName, shop: s.shopName, onLogout: () => onLogout?.call(ref)),
+                    const NotificationBell(),
                   ],
                 ),
               ),
@@ -111,53 +111,14 @@ class _SyncChip extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(offline ? Icons.cloud_off_rounded : Icons.sync_rounded, size: 16, color: fg),
             const SizedBox(width: 4),
-            Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: fg)),
+            Flexible(
+              child: Text(text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: fg)),
+            ),
           ]),
         ),
-      ),
-    );
-  }
-}
-
-/// Round initial; the menu names the user and shop and holds লগ আউট.
-class _AvatarMenu extends StatelessWidget {
-  const _AvatarMenu({required this.name, required this.shop, required this.onLogout});
-  final String name, shop;
-  final VoidCallback onLogout;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = name.isEmpty ? 'নাম' : name;
-    final face = name.isEmpty ? 'ম' : String.fromCharCodes(name.runes.take(1));
-    return PopupMenuButton<String>(
-      key: const Key('name-chip'),
-      tooltip: shown,
-      position: PopupMenuPosition.under,
-      onSelected: (v) {
-        if (v == 'logout') onLogout();
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          enabled: false,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(shown, style: Hx.bodyStrong),
-            if (shop.isNotEmpty) Text(shop, style: Hx.caption),
-          ]),
-        ),
-        const PopupMenuDivider(),
-        const PopupMenuItem(
-          value: 'logout',
-          child: Row(children: [
-            Icon(Icons.logout_rounded, size: 20, color: Hx.danger),
-            SizedBox(width: Hx.s2),
-            Text('লগ আউট', style: TextStyle(color: Hx.danger, fontWeight: FontWeight.w600)),
-          ]),
-        ),
-      ],
-      child: CircleAvatar(
-        radius: 19,
-        backgroundColor: Hx.brandSoft,
-        child: Text(face, style: const TextStyle(fontWeight: FontWeight.w700, color: Hx.brand, fontSize: 16)),
       ),
     );
   }

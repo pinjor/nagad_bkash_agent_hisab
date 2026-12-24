@@ -33,7 +33,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
   - one design system (`mobile/lib/core/ui/`): light canvas, flat white surfaces, fixed money colours, no gradients
   - নতুন হিসাব and a new loan are confirmed in a bottom sheet; the separate summary page is gone
   - the saved popup is a toast that closes by itself
-  - bottom bar with a raised centre নতুন হিসাব; slim top bar with a sync chip (tap to sync) and an avatar menu
+  - bottom bar with a raised centre নতুন হিসাব; slim top bar with a sync chip (tap to sync) and a notification bell (a dot while entries wait, offline or the server is slow; a tap lists why, with এখনই পাঠান)
+  - সেটিংস is a grouped list: a profile header, ব্যক্তিগত (প্রোফাইল সেটিংস, নোটিফিকেশন "শীঘ্রই আসছে", সংখ্যা), দোকান (shop name, সব কর্মচারী for the owner), সহায়তা (সাহায্য কেন্দ্র, আইন ও গোপনীয়তা, অ্যাপ সংস্করণ) and লগ আউট, which now asks first
   - হোম hides money until the balance card is tapped; all seven pockets are listed; staff get one নতুন হিসাব panel
   - খাতা opens on the list; রিপোর্ট has range chips, shows only non-zero totals, one row per day, and stat chips inside a day
 - HISAB360: an undo error on হোম now floats above the list, so it shows however far the page is scrolled.

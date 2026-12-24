@@ -102,7 +102,7 @@ How to read it:
 | [x] | SET-02 | PIN reset: `আগের পিন দিন` → `নতুন পিন দিন` → `আবার পিন দিন`; `পিন মেলেনি`; `আগের পিন মিলেনি`; `পিন সেভ হয়নি। আবার চেষ্টা করুন।` | settings/Settings.tsx:22, :68 | settings_screen_test › PIN reset three steps, mismatch, bad_pin restarts, success |
 | [x] | SET-03 | Owner edits the shop name (`নাম সেভ হয়নি`) | settings/Settings.tsx:61 | settings_screen_test › shop rename updates header |
 | [x] | SET-04 | `সংখ্যা`: `বাংলা` / `English`, saved locally and applied everywhere (dates stay Bangla) | settings/Settings.tsx:62 | settings_screen_test › English digits switch home amounts and stay after restart; reports_screen_test › English digits: amounts and counts switch, day titles stay Bangla |
-| [x] | SET-05 | Owner: `সব কর্মচারী` `N জন` → কর্মচারী. `লগ আউট` for everyone | settings/Settings.tsx:18, :64, :65 | settings_screen_test › staff count and link for owner only; › logout returns to login |
+| [x] | SET-05 | Owner: `সব কর্মচারী` `N জন` → কর্মচারী. `লগ আউট` for everyone | settings/Settings.tsx:18, :64, :65 | settings_screen_test › staff count and link for owner only; › logout asks first; থাক keeps you in; লগ আউট returns to login |
 | [x] | SET-06 | The local PIN hash after a PIN change | settings/Settings.tsx:22 | N/A (KI-14: only the unused PinLock reads it) |
 
 ## FR-STAFF — কর্মচারী (Plan 3 Task 10)
@@ -136,7 +136,7 @@ How to read it:
 | [x] | SHELL-01a | Bottom bar হোম · নতুন হিসাব · খাতা · রিপোর্ট · সেটিংস | foundations/Shell.tsx:60 | app_shell_test › shows the 5 bottom items; › tapping a bottom item navigates |
 | [x] | SHELL-01b | Title and subtitle per route and role | foundations/Shell.tsx:42–43 | app_shell_test › title and subtitle per route… |
 | [x] | SHELL-01c | Back arrow and detail title on detail views; Android back = header back | foundations/Shell.tsx | app_shell_test › a set pageBackProvider shows the back arrow…; page_chrome_test |
-| [x] | SHELL-02 | Name chip (first letter + name) opens `লগ আউট` | foundations/Shell.tsx:52 | app_shell_test › name chip shows first letter and name; tap shows লগ আউট |
+| [x] | SHELL-02 | Name chip (first letter + name) opens `লগ আউট`. **Superseded by ADR-0012:** the top bar has a notification bell; the name sits in the সেটিংস header and `লগ আউট` (with a confirm) at the bottom of সেটিংস | foundations/Shell.tsx:52 | app_shell_test › top bar ends with a bell, not an avatar menu; settings_screen_test › logout asks first; থাক keeps you in; লগ আউট returns to login |
 | [x] | SHELL-03 | Install prompt and service-worker update | foundations/Shell.tsx | N/A (web-only) |
 | [x] | SHELL-04 | [mobile] Below `min_build` → block; below `latest_build` → banner; an error → no block | — | version_gate_test › below min blocks; › below latest shows banner; › error does not block |
 
