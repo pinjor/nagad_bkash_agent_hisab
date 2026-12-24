@@ -196,11 +196,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                       child: Row(children: [
                         const Icon(Icons.smartphone, color: HisabColors.mutedForeground),
                         const SizedBox(width: 10),
-                        Text(
-                          _phone.isEmpty ? 'যেমন ০১৭১১০০০০০০' : _phone,
-                          style: TextStyle(
-                            fontSize: 20,
-                            color: _phone.isEmpty ? HisabColors.mutedForeground : HisabColors.foreground,
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _phone.isEmpty ? 'যেমন ০১৭১১০০০০০০' : _phone,
+                              style: TextStyle(
+                                fontSize: 20,
+                                color: _phone.isEmpty ? HisabColors.mutedForeground : HisabColors.foreground,
+                              ),
+                            ),
                           ),
                         ),
                       ]),

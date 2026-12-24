@@ -10,6 +10,7 @@ import 'features/home/home_screen.dart';
 import 'features/khata/khata_screen.dart';
 import 'features/reports/report_logic.dart';
 import 'features/reports/reports_screen.dart';
+import 'features/settings/settings_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'features/shell/placeholder_page.dart';
 
@@ -37,7 +38,7 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
             GoRoute(path: '/entry', pageBuilder: (c, s) => _page(s, const EntryScreen())),
             GoRoute(path: '/people', pageBuilder: (c, s) => _page(s, const KhataScreen())),
             GoRoute(path: '/reports', pageBuilder: (c, s) => _page(s, _reports(s.uri))),
-            GoRoute(path: '/settings', pageBuilder: (c, s) => _page(s, const PlaceholderPage('সেটিংস'))),
+            GoRoute(path: '/settings', pageBuilder: (c, s) => _page(s, const SettingsScreen())),
             GoRoute(path: '/employees', pageBuilder: (c, s) => _page(s, const PlaceholderPage('কর্মচারী'))),
           ],
         ),

@@ -10,6 +10,7 @@ import '../../core/theme/hisab_theme.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/keypad.dart';
+import '../../core/widgets/pin_dots.dart';
 import '../../core/widgets/pocket_circle.dart';
 import '../../core/widgets/pocket_mark.dart';
 
@@ -78,23 +79,6 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
     }
   }
 
-  Widget _dots() => Semantics(
-        label: 'পিন',
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          for (var i = 0; i < 4; i++)
-            Container(
-              width: 16,
-              height: 16,
-              margin: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i < _pin.length ? HisabColors.primary : Colors.transparent,
-                border: Border.all(color: HisabColors.primary, width: 2),
-              ),
-            ),
-        ]),
-      );
-
   @override
   Widget build(BuildContext context) {
     final digits = ref.watch(hisabControllerProvider.select((s) => s.digits));
@@ -137,7 +121,7 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
           ),
           Keypad(value: _draft, onChanged: _type, digits: digits, quick: const [500, 1000, 2000, 5000, 10000, 20000]),
         ] else ...[
-          Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: _dots()),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: PinDots(filled: _pin.length)),
           Keypad(value: _pin, onChanged: (v) => setState(() => _pin = v), pin: true, digits: digits),
         ],
         FormError(_error),

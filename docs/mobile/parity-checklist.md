@@ -96,13 +96,13 @@ How to read it:
 
 | | ID | Behaviour | Web source | Mobile proof |
 |---|---|---|---|---|
-| [ ] | SET-01a | The profile loads `/api/me` online: phone, PIN masked with an eye toggle | settings/Settings.tsx:17, :52 | |
-| [ ] | SET-01b | Owner edits the name (`এই নাম আছে`, `নাম সেভ হয়নি`) and the phone (`ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে`, `এই ফোন আছে`, `ফোন সেভ হয়নি`) | settings/Settings.tsx:43, :47 | |
-| [ ] | SET-02 | PIN reset: `আগের পিন দিন` → `নতুন পিন দিন` → `আবার পিন দিন`; `পিন মেলেনি`; `আগের পিন মিলেনি`; `পিন সেভ হয়নি। আবার চেষ্টা করুন।` | settings/Settings.tsx:22, :68 | |
-| [ ] | SET-03 | Owner edits the shop name (`নাম সেভ হয়নি`) | settings/Settings.tsx:61 | |
-| [ ] | SET-04 | `সংখ্যা`: `বাংলা` / `English`, saved locally and applied everywhere (dates stay Bangla) | settings/Settings.tsx:62 | |
-| [ ] | SET-05 | Owner: `সব কর্মচারী` `N জন` → কর্মচারী. `লগ আউট` for everyone | settings/Settings.tsx:18, :64, :65 | |
-| [ ] | SET-06 | The local PIN hash after a PIN change | settings/Settings.tsx:22 | N/A (KI-14: only the unused PinLock reads it) |
+| [x] | SET-01a | The profile loads `/api/me` online: phone, PIN masked with an eye toggle | settings/Settings.tsx:17, :52 | settings_screen_test › profile shows phone and masked PIN from /api/me; eye reveals; › offline: edits fail with the web messages and change nothing (no /api/me offline) |
+| [x] | SET-01b | Owner edits the name (`এই নাম আছে`, `নাম সেভ হয়নি`) and the phone (`ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে`, `এই ফোন আছে`, `ফোন সেভ হয়নি`) | settings/Settings.tsx:43, :47 | settings_screen_test › owner edits name; name_taken message; session and settings updated; › owner phone validation and phone_taken; › staff sees no edit buttons but can reset PIN |
+| [x] | SET-02 | PIN reset: `আগের পিন দিন` → `নতুন পিন দিন` → `আবার পিন দিন`; `পিন মেলেনি`; `আগের পিন মিলেনি`; `পিন সেভ হয়নি। আবার চেষ্টা করুন।` | settings/Settings.tsx:22, :68 | settings_screen_test › PIN reset three steps, mismatch, bad_pin restarts, success |
+| [x] | SET-03 | Owner edits the shop name (`নাম সেভ হয়নি`) | settings/Settings.tsx:61 | settings_screen_test › shop rename updates header |
+| [x] | SET-04 | `সংখ্যা`: `বাংলা` / `English`, saved locally and applied everywhere (dates stay Bangla) | settings/Settings.tsx:62 | settings_screen_test › English digits switch home amounts and stay after restart; reports_screen_test › English digits: amounts and counts switch, day titles stay Bangla |
+| [x] | SET-05 | Owner: `সব কর্মচারী` `N জন` → কর্মচারী. `লগ আউট` for everyone | settings/Settings.tsx:18, :64, :65 | settings_screen_test › staff count and link for owner only; › logout returns to login |
+| [x] | SET-06 | The local PIN hash after a PIN change | settings/Settings.tsx:22 | N/A (KI-14: only the unused PinLock reads it) |
 
 ## FR-STAFF — কর্মচারী (Plan 3 Task 10)
 
