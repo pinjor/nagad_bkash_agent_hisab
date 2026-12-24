@@ -8,7 +8,7 @@ How to read it:
 - **Web source** is the file and line in `src/features/` that defines the behaviour. Quoted copy must match word for word.
 - **Mobile proof** is the test that pins the behaviour in `mobile/test/` (`file › test name`). `manual` means it is checked by hand on a real phone, side by side with the web (Plan 3 Task 14). `N/A` means the behaviour is not ported, with the reason.
 - `[ ]` is open, and `[x]` is proven by the named test or the manual check.
-- **Status (2026-12-24, end of Plan 3 Task 13):** every row is proven by a test or marked N/A, except MAN-01..03, which are checked by hand on a real phone (Task 14).
+- **Status (2026-12-25, Plan 3 Task 14):** every row is proven by a test, marked N/A, or checked by hand on a real phone (MAN-01..03).
 - Allowed differences: KI-10, KI-12 and KI-13 (visual fixes, spec §7.4), FR-AUTH-06/07 (mobile-only), and the double-tap guard on save buttons (Plan 3 Global Constraints). Everything else must match.
 
 ## FR-AUTH — Login and session
@@ -150,6 +150,6 @@ How to read it:
 
 | | ID | Behaviour | Mobile proof |
 |---|---|---|---|
-| [ ] | MAN-01 | Both roles, side by side with the web on the same data: every balance, report total and loan remaining agrees | manual |
-| [ ] | MAN-02 | An offline entry on the phone syncs once after reconnecting, and the web shows it | manual |
-| [ ] | MAN-03 | Each screen looks like its screenshot in `docs/reference/web-screens/` | manual |
+| [x] | MAN-01 | Both roles, side by side with the web on the same data: every balance, report total and loan remaining agrees | manual, 2026-12-25 on a Pixel 4a 5G (Android 14) against the local backend: owner হোম pockets, ধার, আজ ঢুকেছে and the রিপোর্ট table matched the server rows the web reads; staff হোম (banner only) and রিপোর্ট day counts matched |
+| [x] | MAN-02 | An offline entry on the phone syncs once after reconnecting, and the web shows it | manual, 2026-12-25: airplane mode + Wi-Fi off, ৳123 entry saved with a deliberate double tap → `ফোনে ১`, server 0; reconnect → exactly 1 server row in ~3 s |
+| [x] | MAN-03 | Each screen looks like its screenshot in `docs/reference/web-screens/` | manual, 2026-12-25: screenshots 1–14 compared on the phone; three differences found and fixed test-first (bottom bar and name chip, amount figure tap, sheets above the bar) |
