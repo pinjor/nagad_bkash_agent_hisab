@@ -1,0 +1,128 @@
+# Business Rules — আমার হিসাব / HISAB360
+
+> Last verified against commit 255be12 on 2026-12-24.
+
+These rules describe what the system **does today**. Both clients (web and HISAB360) must follow them, and the server enforces the ones marked *(server)*. A rule changes only by owner decision, recorded as an ADR in `docs/decisions/`. Behaviour that looks wrong but is kept on purpose is listed in [known-issues.md](../quality/known-issues.md) as `KI-NN`. Where a rule has a case in [parity-cases.json](../reference/fixtures/parity-cases.json), the section name is given as *fixture: …*.
+
+Paths are relative to `nagad_bkash_agent_hisab/`.
+
+## 1. Money
+
+- **BR-01 Integer paisa.** All amounts are stored and sent as integer paisa (৳1 = 100 paisa). There are no floats in storage or on the wire. *(server)* `validPaisa` rejects non-integers and anything above 100,000,000,000 paisa (src/server/policy.ts:46). *Fixture: reviewSync "fractional paisa…".*
+- **BR-02 Typed amounts.** A typed amount accepts Western or Bangla digits, at most 10 whole digits, and at most 2 decimals: `^\d{1,10}(\.\d{0,2})?$` after Bangla digits are converted (src/features/foundations/money.ts:31). Anything else shows `সঠিক টাকা লিখুন`. No commas, no minus sign, and empty is invalid. *Fixture: toPaisa.*
+- **BR-03 Display.** Money is shown as `৳ ` followed by the number, with Indian grouping (`৮,৬৭,৯৫৮`), up to 2 decimals with trailing zeros dropped, and Bangla or Western digits according to the সংখ্যা setting (src/features/foundations/money.ts:30). A negative amount shows as `৳ -৫,০০০`. *Fixture: taka.*
+- **BR-04 Hidden amounts.** When amounts are hidden, they show as `৳ ••••` (src/features/home/Home.tsx:16). The hide setting exists but no screen turns it on (KI-14).
+
+## 2. Pockets
+
+- **BR-05 Seven fixed pockets,** in this order (src/features/foundations/db.ts:35, src/server/ledger.ts:6):
+
+| id | Bangla name | Mark |
+|---|---|---|
+| CASH | হাতে নগদ | banknote |
+| BKASH | বিকাশ | bKash logo |
+| NAGAD | নগদ | Nagad logo |
+| ROCKET | রকেট | Rocket logo |
+| FLEXI | ফ্লেক্সিলোড | phone |
+| PHARMA | ফার্মেসি | pill |
+| MOBILE | মোবাইল | phone |
+
+- **BR-06 Balances.** A pocket's balance is the sum of the `amount_paisa` of every leg in that pocket whose transaction is `active` (src/features/foundations/money.ts:39; *(server)* src/server/ledger.ts:382). Voided transactions don't count. *Fixture: mergeLedger "void pending entry…".*
+- **BR-07 Usable balance** (`ব্যবহারযোগ্য ব্যালেন্স`) is the **sum of all seven pockets**, not the chosen pocket's balance (src/features/entry/Entry.tsx:26).
+
+## 3. Transactions and legs
+
+- **BR-08 Types and leg signs:**
+
+| txn_type | Created by | Leg(s) | Shown as |
+|---|---|---|---|
+| OPENING | opening wizard | one `+amount` leg per pocket with a value | (hidden from reports) |
+| CASH_IN | নতুন হিসাব → টাকা ঢুকেছে | `+amount` on the chosen pocket | টাকা ঢুকেছে |
+| CASH_OUT | নতুন হিসাব → টাকা বের হয়েছে | `−amount` on the chosen pocket | টাকা বের হয়েছে |
+| LEND | খাতা → ধার দিয়েছি | `−principal` on the chosen pocket | ধার দিয়েছি |
+| BORROW | খাতা → ধার নিয়েছি | `+principal` on the chosen pocket | ধার নিয়েছি |
+| REPAY_IN | repayment of a lend loan | `+amount` on the loan's pocket | ফেরত পেয়েছি |
+| REPAY_OUT | repayment of a borrow loan | `−amount` on the loan's pocket | ফেরত দিয়েছি |
+| FLEXI | (no screen creates it, KI-03) | — | ফ্লেক্সিলোড |
+
+Sources: src/features/foundations/db.ts:82, :98, :115; src/server/ledger.ts:360.
+
+- **BR-09 One pocket per entry** (ADR-0003). A নতুন হিসাব entry changes exactly one pocket. A bKash cash-in raises the bKash balance only; it does not also lower cash. The two-leg form (`pocket_to`) exists in `queueEntry` but no screen uses it (src/features/foundations/db.ts:78).
+- **BR-10 Entry date** = the device's local date (`toLocaleDateString('en-CA')`) at save time (src/features/foundations/db.ts:84). HISAB360 uses the Asia/Dhaka date, which is identical on phones set to Bangladesh time (KI-06). *Fixture: mergeLedger "pending entry dated yesterday…".*
+- **BR-11 Mistakes can't be corrected.** The UI has no edit or void for an entry. Only the opening balance can be undone (BR-20). The server has `POST /api/transactions/{id}/void` (admin only), but only the opening undo uses it (KI-11).
+
+## 4. নতুন হিসাব (new entry)
+
+- **BR-12 Kinds:** only টাকা ঢুকেছে (CASH_IN) and টাকা বের হয়েছে (CASH_OUT) (src/features/entry/Entry.tsx:10). All seven pockets can be chosen; the default is হাতে নগদ.
+- **BR-13 Required fields** (src/features/entry/Entry.tsx:35), checked in this order:
+  - a valid amount (BR-02) → `সঠিক টাকা লিখুন`
+  - an amount above zero → `টাকার পরিমাণ দিন`
+  - CASH_OUT with amount > usable balance (BR-07) → `ব্যবহারযোগ্য ব্যালেন্সের বেশি যাবে না`
+  - PHARMA without a medicine name → `ওষুধের নাম দিন`; PHARMA without a quantity → `পরিমাণ দিন`
+  - MOBILE without a phone model → `মোবাইলের নাম দিন`
+  - any other pocket without a valid phone (BR-30) → `ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে`
+- **BR-14 Party text.** For PHARMA it is `"<medicine> × <qty>"`, for MOBILE the phone model, otherwise empty. PHARMA and MOBILE entries store no phone (src/features/entry/Entry.tsx:29, :32).
+- **BR-15 Two steps.** লিখুন, then পরবর্তী shows the summary, then সেভ করুন saves. The saved popup reads `হিসাব সেভ হয়েছে`, with the detail `<kind> · <pocket> · <amount>`, and closes by itself after 2.4 s.
+
+## 5. খাতা (people and loans)
+
+- **BR-16 People.** A person needs a name; the phone is optional but must be valid if given. They are added offline-first (`queuePerson`) and shown as "pending" until synced.
+- **BR-17 Loan pockets.** ধার দিয়েছি (lend) may use CASH, BKASH, NAGAD, ROCKET or FLEXI. ধার নিয়েছি (borrow) may use CASH, BKASH, NAGAD or ROCKET. PHARMA and MOBILE are never allowed; FLEXI is not allowed for borrowing (src/features/people/People.tsx:102, :166). The server doesn't check this (*fixture: reviewSync "policy lets a loan use the pharmacy pocket…"*).
+- **BR-18 Lend limit.** The lend principal must be ≤ the usable balance (BR-07) (src/features/people/People.tsx:92). Borrowing has no limit.
+- **BR-19 Due date.** It defaults to tomorrow (Dhaka time) and is stored as 18:00 Dhaka time that day (src/features/people/People.tsx:21, :71).
+- **BR-20 What a loan writes.** Saving a loan writes one `loans` row, one `open` loan_event, one LEND or BORROW transaction (party = the person's name) and one leg, all in one local transaction (src/features/foundations/db.ts:94).
+- **BR-21 Repayments: owner only** (src/features/people/People.tsx:110; *(server)* src/server/policy.ts:68). The repayment goes to the loan's own pocket. The amount must be > 0 and ≤ remaining *(server)* (src/server/ledger.ts:351). When remaining reaches 0 the loan becomes `closed`, otherwise `partial` (src/server/ledger.ts:357). Repayments are not shown for loans that are still pending on the phone.
+- **BR-22 Loan states:** `open` = এখনো খোলা, `partial` = কিছু ফিরেছে, `closed` = শোধ হয়ে গেছে, pending = ফোনে আছে, পরে যাবে.
+
+## 6. Opening balance (শুরুর হিসাব)
+
+- **BR-23 Opening rules.** Only the owner can enter it, and only while the shop is not `configured` (src/features/home/Home.tsx:17). It needs the owner's PIN checked online via `/api/pin/check` (src/features/foundations/OpeningWizard.tsx:36). It writes one OPENING transaction with a leg per pocket.
+- **BR-24 Undo.** `ফিরিয়ে নিন` is available for 10 seconds after saving (src/features/foundations/security.ts:4). If the opening has not synced yet, it is deleted locally; otherwise the client calls `POST /api/transactions/{id}/void`. After an undo the wizard reopens.
+- **BR-25 Configured** = an active OPENING transaction exists on the server (src/server/ledger.ts:391), or the local flag is set.
+
+## 7. Roles
+
+- **BR-26 Two roles:** `admin` (owner, মালিক) and `employee` (কর্মচারী).
+
+| Capability | admin | employee |
+|---|---|---|
+| Log in, log out, change own PIN | ✓ | ✓ |
+| হোম balances, today band, pockets | ✓ | ✗ (only the নতুন হিসাব button) |
+| নতুন হিসাব (CASH_IN / CASH_OUT) | ✓ | ✓ |
+| Add a person, lend, borrow | ✓ | ✓ |
+| Record a repayment | ✓ | ✗ (*server* `admin_only`) |
+| Opening balance, void | ✓ | ✗ (*server* `admin_only`) |
+| রিপোর্ট totals and stat grids | ✓ | ✗ (list only, titled আগের হিসাব) |
+| Edit own name or phone, shop name | ✓ | ✗ (*server* `forbidden`) |
+| কর্মচারী page: add staff, change their phone or PIN, see their PIN | ✓ | ✗ (*server* `forbidden`) |
+| See own PIN in সেটিংস | ✓ | ✓ |
+
+Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !== "admin"` checks); src/features/reports/Reports.tsx:78; src/features/home/Home.tsx:18. *Fixture: reviewSync "employee cash in…", "employee void…".*
+
+## 8. Dates, today and ranges
+
+- **BR-27 Today.** The server's "today" is `now() at time zone 'Asia/Dhaka'` (src/server/ledger.ts:423). The home "আজকের" band = the server's today totals + pending local entries dated today.
+- **BR-28 Ranges.** `today` = Dhaka today; `7` = today and the 6 days before; `30` = today and the 29 days before; `all` = everything. A custom from/to range (inclusive) overrides the preset (src/features/foundations/money.ts:5, src/server/ledger.ts:462). *Fixture: inDhakaWindow.*
+
+## 9. Reports (রিপোর্ট)
+
+- **BR-29 Report formulas** (src/features/reports/Reports.tsx):
+  - ঢুকেছে = the sum of CASH_IN; বের হয়েছে = the sum of CASH_OUT.
+  - Each pocket figure = the sum of `amount_paisa` of the lines whose display pocket is that pocket. It is not signed: a CASH_OUT adds to its pocket's figure.
+  - ফ্লেক্সিলোড = the sum of txn_type FLEXI, which is always 0 (KI-03).
+  - ধার দিয়েছি = LEND − REPAY_IN; ধার নিয়েছি = BORROW − REPAY_OUT. These can go negative when repayments in the range exceed the loans opened in the range (screenshot 1 shows `৳ -৫,০০০`). *Fixture: dharPaisa.*
+  - ফেরত পেয়েছি = REPAY_IN; ফেরত দিয়েছি = REPAY_OUT.
+  - The OPENING type is excluded. The server returns at most 400 lines (KI-04).
+  - A line's display pocket is the pocket of its first negative leg, otherwise its first leg.
+
+## 10. Identity formats
+
+- **BR-30 Phone.** 11 digits starting with `01`, after Bangla digits are converted and non-digits removed: `^01\d{9}$` (src/features/foundations/money.ts:4). *Fixture: phoneOk.*
+- **BR-31 PIN.** Exactly 4 digits (Bangla digits accepted) (src/server/ledger.ts `pinOf`).
+- **BR-32 Login** = phone + PIN, and needs the internet. The phone must match exactly one active user across all shops (src/server/ledger.ts `findLoginUser`).
+- **BR-33 Names** are trimmed and cut to 60 characters (person names to 80). Staff names are unique per shop (`name_taken`). Phones are unique per shop among active users (`phone_taken`).
+
+## 11. Sync
+
+- **BR-34 Server is authoritative.** Entries are written to the phone first and sent by `/api/sync`. The server is the source of truth and may refuse entries. The full protocol is in [sync-protocol.md](../architecture/sync-protocol.md).
+- **BR-35 Server balance check** *(server)*: a CASH_OUT or LEND whose amount is greater than the shop's **total** across all pockets is refused as `over_balance`. The total is updated as the batch is processed (src/server/ledger.ts:286, :295).
