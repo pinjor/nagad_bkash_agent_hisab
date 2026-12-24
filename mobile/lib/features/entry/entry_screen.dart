@@ -1,20 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/money.dart';
 import '../../core/pockets.dart';
 import '../../core/providers.dart';
 import '../../core/theme/hisab_theme.dart';
-import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/kind_toggle.dart';
 import '../../core/widgets/pocket_circle.dart';
 import '../../core/widgets/pocket_mark.dart';
 import '../../core/widgets/saved_popup.dart';
 import '../../core/widgets/send_card.dart';
+import '../../core/widgets/send_summary.dart';
 import '../../core/widgets/taka_field.dart';
 import '../shell/page_chrome.dart';
 import 'entry_logic.dart';
@@ -118,7 +117,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     final balance = s.view.total;
     final digits = s.digits;
     if (_summary) {
-      final paisa = parseAmount(_amount.text) ?? 0;
+      final paisa = tryPaisa(_amount.text) ?? 0;
       return PageChrome(
         onBack: _back,
         child: EntrySummary(
@@ -164,7 +163,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                 hint: 'ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা',
                 controller: _phone,
                 keyboard: TextInputType.phone,
-                formatters: const [TextInputFormatter.withFunction(_onlyPhoneDigits)],
+                formatters: const [phoneDigitsFormatter],
               ),
             if (_pocket == 'PHARMA') ...[
               SendInput(
@@ -205,32 +204,9 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
         ),
         if (_error.isNotEmpty) Center(child: FormError(_error)),
         const SizedBox(height: 12),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            textStyle: const TextStyle(
-              fontFamily: 'NotoSansBengali',
-              fontFamilyFallback: ['HindSiliguri'],
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          onPressed: () => _review(balance),
-          child: const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [Text('পরবর্তী'), SizedBox(width: 8), HisabIcon('arrow-right', size: 22)],
-          ),
-        ),
+        SendNextButton(onPressed: () => _review(balance)),
       ],
     );
   }
 }
 
-TextEditingValue _onlyPhoneDigits(TextEditingValue old, TextEditingValue next) {
-  final text = phoneDigits(next.text);
-  return TextEditingValue(
-    text: text,
-    selection: TextSelection.collapsed(offset: text.length),
-  );
-}

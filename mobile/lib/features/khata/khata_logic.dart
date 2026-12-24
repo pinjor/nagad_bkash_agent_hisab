@@ -7,7 +7,13 @@ import 'khata_data.dart';
 
 /// A person with their loans (People.tsx `groups`).
 class KhataGroup {
-  const KhataGroup({required this.id, required this.name, required this.phone, required this.writer, required this.loans});
+  const KhataGroup({
+    required this.id,
+    required this.name,
+    required this.phone,
+    required this.writer,
+    required this.loans,
+  });
   final String id, name, phone, writer;
   final List<LoanView> loans;
 
@@ -44,10 +50,10 @@ String wrote(String? name) {
 String loanStatusText(LoanView loan) => loan.pending
     ? 'ফোনে আছে, পরে যাবে'
     : loan.status == 'closed'
-        ? 'শোধ হয়ে গেছে'
-        : loan.status == 'partial'
-            ? 'কিছু ফিরেছে'
-            : 'এখনো খোলা';
+    ? 'শোধ হয়ে গেছে'
+    : loan.status == 'partial'
+    ? 'কিছু ফিরেছে'
+    : 'এখনো খোলা';
 
 String loanWay(String direction) => direction == 'lend' ? 'আমি দিয়েছি' : 'আমি নিয়েছি';
 
@@ -109,15 +115,50 @@ List<KhataGroup> listKhata(List<KhataGroup> groups, KhataFilter filter, Digits d
 }
 
 List<Object?> _loanText(KhataGroup group, LoanView loan, Digits digits) => [
-      group.name,
-      group.phone,
-      wrote(group.writer),
-      wrote(loan.writer),
-      loanWay(loan.direction),
-      loanStatusText(loan),
-      taka(loan.remainingPaisa, digits),
-      taka(loan.principalPaisa, digits),
-      bnStamp(loan.openedAt),
-      loan.dueAt != null ? bnStamp(loan.dueAt!) : 'ফেরতের দিন ঠিক নেই',
-      for (final e in loan.events) '${taka(e.amountPaisa, digits)} ${bnStamp(e.at)} ${wrote(e.writer)}',
-    ];
+  group.name,
+  group.phone,
+  wrote(group.writer),
+  wrote(loan.writer),
+  loanWay(loan.direction),
+  loanStatusText(loan),
+  taka(loan.remainingPaisa, digits),
+  taka(loan.principalPaisa, digits),
+  bnStamp(loan.openedAt),
+  loan.dueAt != null ? bnStamp(loan.dueAt!) : 'ফেরতের দিন ঠিক নেই',
+  for (final e in loan.events) '${taka(e.amountPaisa, digits)} ${bnStamp(e.at)} ${wrote(e.writer)}',
+];
+
+/// পরবর্তী on the loan form (People.tsx `reviewLoan`), in the web's order; '' = ok.
+String loanReviewProblem({
+  required String amount,
+  required String personId,
+  required String direction,
+  required int balance,
+}) {
+  final principal = tryPaisa(amount);
+  if (principal == null) return 'সঠিক টাকা লিখুন';
+  if (personId.isEmpty) return 'আগে নাম বেছে নিন';
+  if (principal == 0) return 'টাকার পরিমাণ দিন';
+  if (direction == 'lend' && principal > balance) return 'ব্যবহারযোগ্য ব্যালেন্সের বেশি যাবে না';
+  return '';
+}
+
+/// সেভ করুন on the loan summary (People.tsx `addLoan`), checked again; '' = ok.
+String loanSaveProblem({
+  required String amount,
+  required String personId,
+  required String direction,
+  required String pocket,
+  required int balance,
+}) {
+  final principal = tryPaisa(amount);
+  if (principal == null) return 'সঠিক টাকা লিখুন';
+  if (personId.isEmpty || principal == 0) return 'আগে নাম বেছে নিন, তারপর টাকার পরিমাণ দিন';
+  if (direction == 'lend' && principal > balance) return 'ব্যবহারযোগ্য ব্যালেন্সের বেশি যাবে না';
+  if (!loanPockets(direction).any((p) => p.id == pocket)) return 'এই পকেট এখানে যায় না';
+  return '';
+}
+
+/// A `YYYY-MM-DD` day as the web's date input shows it (`MM/DD/YYYY`).
+String dateInputText(String ymd) =>
+    ymd.length == 10 ? '${ymd.substring(5, 7)}/${ymd.substring(8, 10)}/${ymd.substring(0, 4)}' : 'mm/dd/yyyy';

@@ -38,6 +38,16 @@ int toPaisa(String value) {
   return int.parse(parts[0]) * 100 + int.parse(fraction.padRight(2, '0'));
 }
 
+/// The web's `(() => { try { return toPaisa(value || '0') } catch { return null } })()`:
+/// paisa, 0 for empty text, or null when the text is not valid Taka.
+int? tryPaisa(String value) {
+  try {
+    return toPaisa(value.isEmpty ? '0' : value);
+  } on FormatException {
+    return null;
+  }
+}
+
 /// Same output as `Intl.NumberFormat('bn-BD' | 'en-IN', {maximumFractionDigits: 2})`:
 /// Indian grouping (3, then 2s), at most 2 decimals with trailing zeros dropped.
 String formatNumber(num value, Digits digits) {

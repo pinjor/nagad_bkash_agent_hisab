@@ -8,7 +8,13 @@ import '../../core/ledger/ledger_view.dart';
 
 /// A person in the khata; [pending] = still only on this phone.
 class KhataPerson {
-  const KhataPerson({required this.id, required this.name, required this.phone, this.writer = '', this.pending = false});
+  const KhataPerson({
+    required this.id,
+    required this.name,
+    required this.phone,
+    this.writer = '',
+    this.pending = false,
+  });
   final String id, name, phone, writer;
   final bool pending;
 }
@@ -29,10 +35,7 @@ Future<KhataData> loadKhata({required LocalStore store, required HisabApi api, r
   ];
 
   KhataData show(List<CachedPerson> peopleRows, List<CachedLoan> loanRows) {
-    final names = <String, String>{
-      for (final p in peopleRows) p.id: p.name,
-      for (final p in localPeople) p.id: p.name,
-    };
+    final names = <String, String>{for (final p in peopleRows) p.id: p.name, for (final p in localPeople) p.id: p.name};
     final ids = {for (final p in peopleRows) p.id};
     return KhataData(
       people: [

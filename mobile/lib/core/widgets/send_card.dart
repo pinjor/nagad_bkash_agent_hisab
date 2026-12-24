@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../money.dart';
 import '../theme/hisab_colors.dart';
 import 'taka_field.dart';
 
@@ -65,4 +66,12 @@ class SendInput extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Keeps only a phone's digits (Bangla digits become ASCII), at most 11 (web `phoneDigits` onChange).
+const phoneDigitsFormatter = TextInputFormatter.withFunction(_onlyPhoneDigits);
+
+TextEditingValue _onlyPhoneDigits(TextEditingValue old, TextEditingValue next) {
+  final text = phoneDigits(next.text);
+  return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
 }

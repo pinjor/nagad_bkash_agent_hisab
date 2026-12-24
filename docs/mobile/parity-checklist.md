@@ -67,12 +67,12 @@ How to read it:
 
 | | ID | Behaviour | Web source | Mobile proof |
 |---|---|---|---|---|
-| [ ] | KHATA-01 | Tabs `নতুন লিখি` (default) / `খাতা দেখি` | people/People.tsx:154 | |
-| [ ] | KHATA-02 | `নতুন মানুষ`: an empty name is ignored; a bad phone → `ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে`; saving selects the person, shows `খাতায় যোগ হয়েছে`, syncs | people/People.tsx:73 | |
-| [ ] | KHATA-03a | Way `ধার দিয়েছি` / `ধার নিয়েছি`. Pockets have no ফার্মেসি or মোবাইল, and no ফ্লেক্সিলোড for a borrow (a FLEXI pick moves to cash) | people/People.tsx:166 | |
-| [ ] | KHATA-03b | The person dropdown (`নাম বেছে নিন`) + `নতুন নাম`. The due date defaults to tomorrow in Dhaka | people/People.tsx:21 | |
-| [ ] | KHATA-03c | Review order: `সঠিক টাকা লিখুন`, `আগে নাম বেছে নিন`, `টাকার পরিমাণ দিন`, lend above total. Summary rows | people/People.tsx:86 | |
-| [ ] | KHATA-04 | Saving writes the loan, open event, txn and leg atomically, switches to খাতা দেখি, shows `ধার সেভ হয়েছে`, syncs | people/People.tsx:95 | local_store_test › queueLoan is atomic |
+| [x] | KHATA-01 | Tabs `নতুন লিখি` (default) / `খাতা দেখি` | people/People.tsx:154 | khata_compose_test › tabs default to নতুন লিখি |
+| [x] | KHATA-02 | `নতুন মানুষ`: an empty name is ignored; a bad phone → `ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে`; saving selects the person, shows `খাতায় যোগ হয়েছে`, syncs | people/People.tsx:73 | khata_compose_test › new person: empty name ignored, bad phone message, success selects and shows popup |
+| [x] | KHATA-03a | Way `ধার দিয়েছি` / `ধার নিয়েছি`. Pockets have no ফার্মেসি or মোবাইল, and no ফ্লেক্সিলোড for a borrow (a FLEXI pick moves to cash) | people/People.tsx:166 | khata_compose_test › borrow hides ফ্লেক্সিলোড and moves a FLEXI pick to cash; khata_logic_test › loan pockets for lend and borrow |
+| [x] | KHATA-03b | The person dropdown (`নাম বেছে নিন`) + `নতুন নাম`. The due date defaults to tomorrow in Dhaka | people/People.tsx:21 | khata_compose_test › due date defaults to tomorrow in Dhaka and can be cleared; new person … selects |
+| [x] | KHATA-03c | Review order: `সঠিক টাকা লিখুন`, `আগে নাম বেছে নিন`, `টাকার পরিমাণ দিন`, lend above total. Summary rows | people/People.tsx:86 | khata_compose_test › loan review errors in web order, summary rows |
+| [x] | KHATA-04 | Saving writes the loan, open event, txn and leg atomically, switches to খাতা দেখি, shows `ধার সেভ হয়েছে`, syncs | people/People.tsx:95 | local_store_test › queueLoan is atomic; khata_compose_test › save writes loan, open event, txn and leg; switches to খাতা দেখি; popup; double tap saves once |
 | [ ] | KHATA-05a | Person cards `name` / `phone or ফোন নেই · brief`. Empty → `এখনো কেউ নেই। নতুন লিখি খুলে নতুন নাম যোগ করুন।`; no match → `কিছু মেলেনি।` | people/People.tsx:146, :220 | |
 | [ ] | KHATA-05b | Search (`নাম, ফোন, টাকা`) and the filter sheet (সময়, ধরন, অবস্থা, dates; `দেখুন`, `সব মুছুন`) | people/People.tsx:130, :196 | |
 | [ ] | KHATA-06 | Person detail: the title is the name, the subtitle `কার কাছে কত ধার` (KI-10 fix); loan facts and `যা হয়েছে` history | people/People.tsx:144, :198 | |

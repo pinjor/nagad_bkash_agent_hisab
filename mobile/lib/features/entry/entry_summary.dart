@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/pockets.dart';
-import '../../core/theme/hisab_colors.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/pocket_mark.dart';
 import '../../core/widgets/send_summary.dart';
@@ -41,22 +40,7 @@ class EntrySummary extends StatelessWidget {
         SummaryRow('ব্যবহারযোগ্য ব্যালেন্স', balance),
         if (error.isNotEmpty) Center(child: FormError(error)),
         const SizedBox(height: 20),
-        FilledButton(
-          key: const Key('entry-save'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-            backgroundColor: HisabColors.primary,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            textStyle: const TextStyle(
-              fontFamily: 'NotoSansBengali',
-              fontFamilyFallback: ['HindSiliguri'],
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          onPressed: onSave,
-          child: const Text('সেভ করুন'),
-        ),
+        SendSaveButton(key: const Key('entry-save'), onPressed: onSave),
       ],
     );
   }

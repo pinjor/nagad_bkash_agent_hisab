@@ -8,15 +8,6 @@ String kindLabel(String kind) => kind == 'CASH_OUT' ? 'টাকা বের �
 /// PHARMA and MOBILE entries carry no phone.
 bool skipsPhone(String pocket) => pocket == 'PHARMA' || pocket == 'MOBILE';
 
-/// The typed amount in paisa (`''` counts as 0), or null when it is not valid Taka.
-int? parseAmount(String amount) {
-  try {
-    return toPaisa(amount.isEmpty ? '0' : amount);
-  } on FormatException {
-    return null;
-  }
-}
-
 /// The first problem with the form, in the web's order; `''` when it can be saved.
 /// [balance] is the total of all pockets in paisa.
 String entryProblem({
@@ -28,7 +19,7 @@ String entryProblem({
   required String qty,
   required int balance,
 }) {
-  final parsed = parseAmount(amount);
+  final parsed = tryPaisa(amount);
   if (parsed == null) return 'সঠিক টাকা লিখুন';
   if (parsed == 0) return 'টাকার পরিমাণ দিন';
   if (kind == 'CASH_OUT' && parsed > balance) return 'ব্যবহারযোগ্য ব্যালেন্সের বেশি যাবে না';
