@@ -84,4 +84,4 @@ Phones may still hold outbox rows created after the backup. They sync again by i
 
 ## HISAB360 releases
 
-Mobile releases don't deploy the server. They go through Google Play; see the `hisab-release-android` skill and `docs/mobile/HISAB360.md`. After a release, set `ANDROID_LATEST_BUILD` (and, to force an update, `ANDROID_MIN_BUILD`) in the server `.env`, then run `docker compose up -d` to restart `web`.
+Mobile releases don't deploy the server. They go through Google Play; see the `hisab-release-android` skill and `docs/mobile/HISAB360.md`. After a release, set `ANDROID_LATEST_BUILD` (and, to force an update, `ANDROID_MIN_BUILD`) in the server `.env`, then run `docker compose up -d --force-recreate web` so the container picks up the new values.

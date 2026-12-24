@@ -21,5 +21,5 @@ Package `com.apptriangle.hisab360` (permanent), published through the company Pl
    - Fill the **Financial features** declaration ("does not provide financial services; record keeping only"), Data safety (phone number, name; sent over HTTPS; no sharing), and the privacy policy URL.
    - If the logos are rejected, the fallback is coloured circles with Bangla names (ADR-0011).
 9. Promote to production when the internal test passes.
-10. **Only after** the new build is live on Play: on the server, set `ANDROID_LATEST_BUILD=BUILD` in `.env` (shows the update banner). Set `ANDROID_MIN_BUILD` only to force an update, for example after a breaking API change. Restart: `docker compose up -d web`. Check: `curl -s https://hisab.apptriangle.com/api/app/version`.
+10. **Only after** the new build is live on Play: on the server, set `ANDROID_LATEST_BUILD=BUILD` in `.env` (shows the update banner). Set `ANDROID_MIN_BUILD` only to force an update, for example after a breaking API change. Restart: `docker compose up -d --force-recreate web`. Check: `curl -s https://hisab.apptriangle.com/api/app/version`.
 11. Tag `git tag mobile-vX.Y.Z+BUILD`, and push the tag only with the owner's OK.

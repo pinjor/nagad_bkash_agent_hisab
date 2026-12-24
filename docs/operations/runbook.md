@@ -83,4 +83,4 @@ select p.name, l.direction, l.principal_paisa/100.0, l.status from loans l join 
 ```
 
 ## Force an app update (HISAB360)
-Set `ANDROID_MIN_BUILD=<build number>` in `.env`, then run `docker compose up -d`. Phones below that build see a full-screen `নতুন আপডেট আছে`.
+Set `ANDROID_MIN_BUILD=<build number>` in `.env`, then run `docker compose up -d --force-recreate web`. Phones below that build see a full-screen `নতুন আপডেট আছে`.
