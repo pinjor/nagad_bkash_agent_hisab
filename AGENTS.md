@@ -1,36 +1,45 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+# Project rules (humans and AI agents)
 
-## What Lovable manages
+This repo holds the আমার হিসাব web app, its API, and the HISAB360 Flutter app (`mobile/`). Read [README.md](README.md) first. Every rule below is backed by a doc or ADR.
 
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
+## Never
+- **Never push to `main` without the owner's OK.** A push to `main` deploys to production (`.github/workflows/deploy.yml`).
+- Never rewrite published history (force-push, or amend/rebase pushed commits).
+- Never commit `.env`, keystores (`*.jks`, `key.properties`), `mobile/env/prod.json`, real customer phones, or PINs. Docs use dummy phones (`01711111111`, `01722222222`, `01733333333`).
+- Never commit `package-lock.json`. `bun.lock` is the lockfile.
+- Never change a business rule (`docs/product/business-rules.md`) or a known issue's behaviour without an owner decision and a new ADR (ADR-0007).
+- Never change security behaviour without an owner decision (ADR-0008).
 
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
+## Money, dates, text
+- Money is **integer paisa** everywhere. New fields that hold money are named `*_paisa` (ADR-0001).
+- "Today" and report ranges are **Asia/Dhaka**.
+- UI copy is Bangla, copied from the web exactly. Digits follow the user's setting (Bangla by default).
 
-## Application architecture
-- Keep feature components under src/features with fewer than 200 lines each, and route leaves thin; this separates future phases without replacing working foundations.
-- IndexedDB via Dexie is the local source of truth; access it after hydration and derive balances from active integer-paisa transaction legs so local-only use never depends on network.
-- Register the generated app-shell worker only through the guarded PWA wrapper; never register it in development or preview, to prevent stale preview caches.
-- Keep foundation state in a shared React provider around Outlet so PIN locking and local settings apply to every page.
+## Backend (`src/server/`)
+- Routes live in `src/server/api.ts`. Every route change updates `docs/api/openapi.yaml` and `docs/api/reference.md`; `npm run docs:check` must pass. Use the `hisab-api-change` skill.
+- Changes must be **additive**. The deployed web and released HISAB360 builds keep working (no renames or removed fields).
+- Every query is scoped by `shop_id`. SQL uses postgres.js tagged templates only (no string building).
+- The schema is `server/sql/001_init.sql`, applied at startup. Only idempotent, additive DDL goes there. Use the `hisab-db-migration` skill (ADR-0006).
+
+## Web app (`src/features/`, `src/routes/`)
+- Keep feature components under `src/features`, each under 200 lines. Route files stay thin.
+- Every write goes to the Dexie outbox first, then `syncNow()`. Screens read the server cache merged with pending rows (`mergeLedger`, `loansWithPending`). Never read balances straight from the network.
+- Register the service worker only through the guarded PWA wrapper (`src/features/foundations/pwa.ts`), never in dev or preview.
+- Foundation state lives in the shared provider around `<Outlet>` (`Provider.tsx`).
+
+## Mobile (`mobile/`)
+- It mirrors the web's behaviour and copy (ADR-0007, ADR-0010). The sync and merge code must pass `docs/reference/fixtures/parity-cases.json`. After any change to sync, merge, money, or search, run the `hisab-parity-check` skill.
+- The token lives only in `flutter_secure_storage` (`hisab_token`).
+- The package id `com.apptriangle.hisab360` is permanent. Releases follow the `hisab-release-android` skill.
+
+## Docs
+- When code behaviour changes, update the matching doc in the same commit: business rules, sync protocol, data model, API.
+- Add an entry to `CHANGELOG.md` under `[Unreleased]` for every user-visible change.
+- Make each new decision an ADR in `docs/decisions/` (the next number) and list it in the decisions README.
+
+## Checks before every commit
+```sh
+npm test
+npm run docs:check
+cd mobile && flutter analyze && flutter test   # when mobile/ changed
+```

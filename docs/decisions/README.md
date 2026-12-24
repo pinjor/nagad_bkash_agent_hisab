@@ -1,0 +1,17 @@
+# Architecture Decision Records
+
+Each decision lives in its own file: context, decision, consequences. Add a new one with the next number instead of editing an accepted decision; mark the old one "Superseded by ADR-NNNN".
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-integer-paisa.md) | Store all money as integer paisa | Accepted |
+| [0002](0002-offline-outbox-sync.md) | Offline outbox, server-authoritative sync | Accepted |
+| [0003](0003-one-pocket-per-entry.md) | One pocket per entry | Accepted |
+| [0004](0004-session-auth-cookie-and-bearer.md) | Opaque session tokens, cookie or Bearer | Accepted |
+| [0005](0005-single-shop-opening-owner.md) | One shop, seeded from OPENING_* env | Accepted |
+| [0006](0006-schema-applied-at-startup.md) | Apply the whole schema at startup | Accepted; to be superseded |
+| [0007](0007-behaviour-frozen-for-parity.md) | Freeze web behaviour; HISAB360 mirrors it | Accepted |
+| [0008](0008-security-fixes-deferred.md) | Defer security fixes until the scale-up | Accepted |
+| [0009](0009-lovable-dropped.md) | Drop Lovable; develop locally | Accepted |
+| [0010](0010-flutter-offline-client.md) | HISAB360 is a full offline Flutter client | Accepted |
+| [0011](0011-monorepo-package-logos.md) | Monorepo, package id, real logos | Accepted |
