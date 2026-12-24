@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../../core/money.dart';
@@ -8,6 +9,71 @@ final pageTitleProvider = StateProvider<String>((ref) => '');
 
 /// A detail view's back action; null = no back arrow. Web `usePageBack`.
 final pageBackProvider = StateProvider<VoidCallback?>((ref) => null);
+
+/// Sets the header title and back arrow while it is on screen, and clears them when
+/// it leaves (web `usePageTitle` + `usePageBack`). The Android back button follows
+/// the same handler (AppShell's PopScope).
+class PageChrome extends ConsumerStatefulWidget {
+  const PageChrome({super.key, this.title = '', this.onBack, required this.child});
+  final String title;
+  final VoidCallback? onBack;
+  final Widget child;
+
+  @override
+  ConsumerState<PageChrome> createState() => _PageChromeState();
+}
+
+class _PageChromeState extends ConsumerState<PageChrome> {
+  /// The chrome that published last. A chrome that leaves clears the header only if it
+  /// is still the owner, so a detail replacing another detail keeps its title.
+  static _PageChromeState? _active;
+
+  late final StateController<String> _title;
+  late final StateController<VoidCallback?> _back;
+
+  @override
+  void initState() {
+    super.initState();
+    _title = ref.read(pageTitleProvider.notifier);
+    _back = ref.read(pageBackProvider.notifier);
+    _publish();
+  }
+
+  @override
+  void didUpdateWidget(PageChrome old) {
+    super.didUpdateWidget(old);
+    if (old.title != widget.title || old.onBack != widget.onBack) _publish();
+  }
+
+  void _publish() {
+    final title = widget.title;
+    final back = widget.onBack;
+    // Providers can't change while the tree builds; publish right after this frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _active = this;
+      _title.state = title;
+      _back.state = back;
+    });
+  }
+
+  @override
+  void dispose() {
+    final title = _title;
+    final back = _back;
+    final self = this;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_active != self) return;
+      _active = null;
+      if (title.mounted) title.state = '';
+      if (back.mounted) back.state = null;
+    });
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
 
 // Copy from src/features/foundations/Shell.tsx.
 const _pageTitle = {

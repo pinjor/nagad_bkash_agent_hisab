@@ -1,0 +1,148 @@
+# HISAB360 parity checklist
+
+Written 2026-12-24. True for the web at commit `96efaa4` (branch `hisab360`).
+
+Every behaviour of the web app that HISAB360 must match, grouped by the SRS requirement IDs (`docs/product/SRS.md` §1). This is the acceptance list for the app (spec §5, §8 step 5).
+
+How to read it:
+- **Web source** is the file and line in `src/features/` that defines the behaviour. Quoted copy must match word for word.
+- **Mobile proof** is the test that pins the behaviour in `mobile/test/` (`file › test name`). `manual` means it is checked by hand on a real phone, side by side with the web (Plan 3 Task 14). `N/A` means the behaviour is not ported, with the reason.
+- `[ ]` is open, and `[x]` is proven by the named test or the manual check.
+- Allowed differences: KI-10, KI-12 and KI-13 (visual fixes, spec §7.4), FR-AUTH-06/07 (mobile-only), and the double-tap guard on save buttons (Plan 3 Global Constraints). Everything else must match.
+
+## FR-AUTH — Login and session
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [x] | AUTH-01a | Copy: `আমার হিসাব`, `ফোন নম্বর লিখুন, তারপর পিন`, `ফোন`, `পিন`, `যেমন ০১৭১১০০০০০০`, `৪ সংখ্যার পিন`, `ঢুকুন` | foundations/Login.tsx:113 | login_screen_test › shows the web copy |
+| [x] | AUTH-01b | The keypad switches to the PIN after 11 phone digits | foundations/Login.tsx | login_screen_test › 11 phone digits moves to pin pad |
+| [x] | AUTH-01c | The 4th PIN digit submits, once | foundations/Login.tsx | login_screen_test › 4th pin digit submits once |
+| [x] | AUTH-01d | A PIN before a valid phone asks for the phone | foundations/Login.tsx | login_screen_test › a pin before a valid phone asks for the phone |
+| [x] | AUTH-02 | Offline: `ঢুকতে ইন্টারনেট লাগবে`, no request | foundations/Login.tsx:41 | login_screen_test › offline shows ঢুকতে ইন্টারনেট লাগবে and does not call api |
+| [x] | AUTH-03 | A 401 shows `পিন মিলেনি`, shakes, and clears the PIN after 650 ms. Other failures show `সেভ হয়নি। আবার চেষ্টা করুন।` | foundations/Login.tsx:12, :55 | login_screen_test › 401 shows পিন মিলেনি and clears pin after 650ms; › other failures show the generic error |
+| [x] | AUTH-04 | Success saves the session with a new device id and the settings shop/owner names, then shows the shell | foundations/Login.tsx:44 | login_screen_test › success saves session, token and settings; › success shows the shell |
+| [x] | AUTH-05 | Logout ignores failures, deletes the session, keeps the outbox | foundations/Shell.tsx:52 | session_flow_test › logout clears session but keeps outbox; › logout works offline |
+| [x] | AUTH-06 | [mobile] A 401 shows login; the outbox survives and syncs after re-login | — | session_flow_test › 401 from balances returns to login… |
+| [x] | AUTH-07 | [mobile] The token is in secure storage only | — | hisab_api_test › login posts {phone,pin} and stores token |
+
+## FR-HOME — হোম (Plan 3 Task 2)
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [ ] | HOME-01 | Owner: `ব্যালেন্স দেখুন` shows the total of all pockets 460 ms after a tap. A second tap hides it. Reduced motion toggles at once | home/Home.tsx:20–25, :29 | |
+| [ ] | HOME-02a | Owner: 4 pocket circles (হাতে নগদ, বিকাশ, নগদ, রকেট) with amounts | home/Home.tsx:29 | |
+| [ ] | HOME-02b | `আরো দেখুন` / `কম দেখুন` folds in ফ্লেক্সিলোড, ফার্মেসি, মোবাইল, `ধার দিয়েছি`, `ধার নিয়েছি` | home/Home.tsx:29 | |
+| [ ] | HOME-02c | A pocket tap opens `/reports?pocket=<ID>&kind=&range=all`. ধার taps open `kind=LEND/BORROW&range=all` | home/Home.tsx:29 | |
+| [ ] | HOME-03 | Today band: `আজ ঢুকেছে`, `আজ বের হয়েছে`, `আজ ধার দিয়েছি`, `আজ ধার নিয়েছি`. The ধার items open `range=today` | home/Home.tsx:30 | |
+| [ ] | HOME-03b | `আজকের খাতা`: `Nটি সার্ভারে যায়নি`; heading `শুরুর হিসাব সেভ হয়েছে` / `নতুন খাতা, নতুন শুরু`; text `অনলাইনে এলে ফোনের কপি মুছে যাবে` / `আজকের হিসাব সার্ভারে` / `আপনার পকেটে এখন কত টাকা আছে?` | home/Home.tsx:31 | |
+| [ ] | HOME-04 | `শুরুর হিসাব` only for an owner of an unconfigured shop | home/Home.tsx:17, :31 | |
+| [ ] | HOME-05 | Staff: only the `নতুন হিসাব` button | home/Home.tsx:28 | |
+| [ ] | HOME-06 | `৳ ••••` when hidden | home/Home.tsx:16 | N/A (KI-14: hide-balance has no toggle and is always off) |
+| [ ] | HOME-07 | The screen follows local writes and syncs without reopening | foundations/Provider.tsx (useLiveQuery) | |
+
+## FR-OPEN — শুরুর হিসাব (Plan 3 Task 2)
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [ ] | OPEN-01a | Choosing a pocket shows its saved draft. The keypad quick-adds 500, 1000, 2000, 5000, 10000, 20000. `মোট` is shown | foundations/OpeningWizard.tsx:21, :51 | |
+| [ ] | OPEN-01b | `সেভ করুন` → PIN step (`পিন দিন`, `পিছনে`) | foundations/OpeningWizard.tsx:30 | |
+| [ ] | OPEN-01c | Errors: `৪ সংখ্যার পিন দিন।`; `bad_pin` → `পিন মিলেনি। আগের পিন দিন।` and the PIN is cleared; anything else → `সেভ হয়নি। আবার চেষ্টা করুন।` | foundations/OpeningWizard.tsx:31 | |
+| [ ] | OPEN-02 | Writes one OPENING with a leg per pocket and marks the shop configured, then syncs | foundations/OpeningWizard.tsx:31; db.ts saveOpening | |
+| [ ] | OPEN-03 | `সেভ হয়েছে` + `ফিরিয়ে নিন` for 10 s (owner). It deletes locally if not synced, otherwise voids. It then reopens the wizard. Failure → `ফিরিয়ে নেওয়া যায়নি। আবার চেষ্টা করুন।` | home/Home.tsx:19, :33; sync.ts:79 | |
+
+## FR-ENTRY — নতুন হিসাব (Plan 3 Task 3)
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [ ] | ENTRY-01 | `টাকা ঢুকেছে` / `টাকা বের হয়েছে`; 7 pockets; default হাতে নগদ | entry/Entry.tsx:10 | |
+| [ ] | ENTRY-02 | Validation order and messages (BR-13) | entry/Entry.tsx:35 | |
+| [ ] | ENTRY-03 | PHARMA asks for a medicine name and quantity, MOBILE for a phone model, neither for a phone. The party is `item × qty` or the model | entry/Entry.tsx:29, :32 | |
+| [ ] | ENTRY-04a | `পরবর্তী` → summary (`৳N` with no space, the rows). Back returns | entry/Entry.tsx:33, :105 | |
+| [ ] | ENTRY-04b | `সেভ করুন` writes the entry, resets the form, shows `হিসাব সেভ হয়েছে` / `kind · pocket · taka`, and syncs | entry/Entry.tsx:52 | |
+| [ ] | ENTRY-05 | `ব্যবহারযোগ্য ব্যালেন্স: ৳ …` is the total of all pockets | entry/Entry.tsx:101 | |
+| [ ] | ENTRY-06 | The entry date is today in Dhaka (the web uses the device date, KI-06) | db.ts queueEntry | local_store_test › queueEntry CASH_IN writes a positive leg |
+| [ ] | ENTRY-07 | No edit or delete of a saved entry (KI-11) | — | manual |
+
+## FR-KHATA — খাতা (Plan 3 Tasks 4–6)
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [ ] | KHATA-01 | Tabs `নতুন লিখি` (default) / `খাতা দেখি` | people/People.tsx:154 | |
+| [ ] | KHATA-02 | `নতুন মানুষ`: an empty name is ignored; a bad phone → `ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে`; saving selects the person, shows `খাতায় যোগ হয়েছে`, syncs | people/People.tsx:73 | |
+| [ ] | KHATA-03a | Way `ধার দিয়েছি` / `ধার নিয়েছি`. Pockets have no ফার্মেসি or মোবাইল, and no ফ্লেক্সিলোড for a borrow (a FLEXI pick moves to cash) | people/People.tsx:166 | |
+| [ ] | KHATA-03b | The person dropdown (`নাম বেছে নিন`) + `নতুন নাম`. The due date defaults to tomorrow in Dhaka | people/People.tsx:21 | |
+| [ ] | KHATA-03c | Review order: `সঠিক টাকা লিখুন`, `আগে নাম বেছে নিন`, `টাকার পরিমাণ দিন`, lend above total. Summary rows | people/People.tsx:86 | |
+| [ ] | KHATA-04 | Saving writes the loan, open event, txn and leg atomically, switches to খাতা দেখি, shows `ধার সেভ হয়েছে`, syncs | people/People.tsx:95 | local_store_test › queueLoan is atomic |
+| [ ] | KHATA-05a | Person cards `name` / `phone or ফোন নেই · brief`. Empty → `এখনো কেউ নেই। নতুন লিখি খুলে নতুন নাম যোগ করুন।`; no match → `কিছু মেলেনি।` | people/People.tsx:146, :220 | |
+| [ ] | KHATA-05b | Search (`নাম, ফোন, টাকা`) and the filter sheet (সময়, ধরন, অবস্থা, dates; `দেখুন`, `সব মুছুন`) | people/People.tsx:130, :196 | |
+| [ ] | KHATA-06 | Person detail: the title is the name, the subtitle `কার কাছে কত ধার` (KI-10 fix); loan facts and `যা হয়েছে` history | people/People.tsx:144, :198 | |
+| [ ] | KHATA-07 | Owner: repay on a synced, not-closed loan, into the loan's pocket. `ফেরত সেভ হয়েছে` | people/People.tsx:109, :217 | |
+| [ ] | KHATA-08 | Offline: cached and pending people and loans | people/People.tsx:51 | |
+
+## FR-REP — রিপোর্ট (Plan 3 Tasks 7–8)
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [ ] | REP-01 | Filters: range (আজ, ৭ দিন, ৩০ দিন, সব, custom dates), type, pocket. Default 7 days. `সব মুছুন` | reports/Reports.tsx:30, :79 | |
+| [ ] | REP-02 | Owner: `এই সময়ে` table with its hint; 13 stats in web order, ধার net of repayments | reports/Reports.tsx:137, :157, :193 | |
+| [ ] | REP-03 | `দিন ধরে` day cards; a stat tap narrows the day detail; back closes | reports/Reports.tsx:133, :186, :202 | |
+| [ ] | REP-04 | Search (`দিন, নাম, পকেট, টাকা`) across date, type, pocket, phone, party, writer, time, amount | reports/Reports.tsx:123 | |
+| [ ] | REP-05 | Staff: `আগের হিসাব`, lines only, no totals | reports/Reports.tsx:78 | app_shell_test › employee home and reports titles (title) |
+| [ ] | REP-06 | Pending lines merged first. Offline: `অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।` and pending only. Error `রিপোর্ট আসেনি` | reports/Reports.tsx:98, :112, :114, :185 | |
+| [ ] | REP-07 | Focused view from a home tap: the pocket or kind title, `Nটি হিসাব`, cards; back goes home | reports/Reports.tsx:165, :167 | |
+| [ ] | REP-08 | Day-card label and amount never overlap (KI-12 fix) | reports/Reports.tsx:202 | |
+
+## FR-SET — সেটিংস (Plan 3 Task 9)
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [ ] | SET-01a | The profile loads `/api/me` online: phone, PIN masked with an eye toggle | settings/Settings.tsx:17, :52 | |
+| [ ] | SET-01b | Owner edits the name (`এই নাম আছে`, `নাম সেভ হয়নি`) and the phone (`ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে`, `এই ফোন আছে`, `ফোন সেভ হয়নি`) | settings/Settings.tsx:43, :47 | |
+| [ ] | SET-02 | PIN reset: `আগের পিন দিন` → `নতুন পিন দিন` → `আবার পিন দিন`; `পিন মেলেনি`; `আগের পিন মিলেনি`; `পিন সেভ হয়নি। আবার চেষ্টা করুন।` | settings/Settings.tsx:22, :68 | |
+| [ ] | SET-03 | Owner edits the shop name (`নাম সেভ হয়নি`) | settings/Settings.tsx:61 | |
+| [ ] | SET-04 | `সংখ্যা`: `বাংলা` / `English`, saved locally and applied everywhere (dates stay Bangla) | settings/Settings.tsx:62 | |
+| [ ] | SET-05 | Owner: `সব কর্মচারী` `N জন` → কর্মচারী. `লগ আউট` for everyone | settings/Settings.tsx:18, :64, :65 | |
+| [ ] | SET-06 | The local PIN hash after a PIN change | settings/Settings.tsx:22 | N/A (KI-14: only the unused PinLock reads it) |
+
+## FR-STAFF — কর্মচারী (Plan 3 Task 10)
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [ ] | STAFF-01 | Owner only (`শুধু মালিক দেখতে পারেন।`). The list `সবাই`, `N জন`, cards with stats. `তালিকা আসেনি`. `এখনো কোনো কর্মচারী নেই।` | employees/Employees.tsx:52, :92, :119 | |
+| [ ] | STAFF-02 | Add: `নাম দিন`, phone, `৪ সংখ্যার পিন দিন`, offline `কর্মচারী যোগ করতে ইন্টারনেট লাগবে`, `এই নাম আছে`, `এই ফোন আছে`, `যোগ হয়নি` | employees/Employees.tsx:54 | |
+| [ ] | STAFF-03a | Detail: the title is the name, the subtitle `এই কর্মচারীর কাজ`; hint; 7 stats | employees/Employees.tsx:93, :95 | |
+| [ ] | STAFF-03b | Phone change (`ফোন বদলাতে ইন্টারনেট লাগবে`, `ফোন বদলায়নি`, `ফোন বদলেছে`), PIN change (`পিন বদলাতে ইন্টারনেট লাগবে`, `পিন বদলায়নি`, `পিন বদলেছে`), see PIN (`এখনো সেভ নেই`) | employees/Employees.tsx:69, :80, :106 | |
+| [ ] | STAFF-03c | `কাজ` timeline lines (`activityLine`), `এখনো কোনো কাজ নেই` | employees/Employees.tsx:26, :110 | |
+
+## FR-SYNC — Offline outbox and sync
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [x] | SYNC-01 | Every write goes to the local outbox first, atomically | foundations/db.ts | local_store_test › queueLoan is atomic; › queueEntry CASH_OUT writes one leg with negative amount |
+| [x] | SYNC-02 | Sync after a save, on reconnect, and every 15 s while online and logged in | foundations/Provider.tsx:34, :64 | hisab_controller_test › 15s timer triggers sync while online; › coming online triggers a sync; › timer does nothing while offline |
+| [x] | SYNC-02b | Single-flight: two syncs at once share one request | foundations/sync.ts | sync_engine_test › single-flight: concurrent callers share one request |
+| [x] | SYNC-03 | Purge accepted ids and `admin_only` refusals only; other refusals stay (KI-01) | foundations/sync.ts | sync_engine_test › accepted rows are purged, over_balance rows stay; › admin_only txn is purged with its legs |
+| [x] | SYNC-03b | Payload order = id order (Dexie `toArray()`) | foundations/Provider.tsx:21 | local_store_test › snapshot rows come in id order, like Dexie toArray() |
+| [x] | SYNC-03c | A network error or a 500 leaves the outbox untouched | foundations/Provider.tsx:34 | sync_engine_test › network error leaves outbox intact…; › a 500 leaves the outbox intact |
+| [x] | SYNC-04 | Header `অফলাইন`, `ফোনে N`, `সার্ভার ধীর` | foundations/Shell.tsx:44 | app_shell_test › status suffix (Shell.tsx link) |
+| [x] | SYNC-06 | Refresh keeps the last people/loans when they can't be fetched, and never clears `configured` | foundations/Provider.tsx:22 | sync_engine_test › refresh keeps previous people/loans when /api/people fails; › refresh never clears configured… |
+| [x] | SYNC-07 | Screens show the server copy + pending (mergeLedger) | foundations/ledger-view.ts | ledger_view_test (shared fixture) |
+
+## FR-SHELL — Shell and updates
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [x] | SHELL-01a | Bottom bar হোম · নতুন হিসাব · খাতা · রিপোর্ট · সেটিংস | foundations/Shell.tsx:60 | app_shell_test › shows the 5 bottom items; › tapping a bottom item navigates |
+| [x] | SHELL-01b | Title and subtitle per route and role | foundations/Shell.tsx:42–43 | app_shell_test › title and subtitle per route… |
+| [x] | SHELL-01c | Back arrow and detail title on detail views; Android back = header back | foundations/Shell.tsx | app_shell_test › a set pageBackProvider shows the back arrow…; page_chrome_test |
+| [x] | SHELL-02 | Name chip (first letter + name) opens `লগ আউট` | foundations/Shell.tsx:52 | app_shell_test › name chip shows first letter and name; tap shows লগ আউট |
+| [x] | SHELL-03 | Install prompt and service-worker update | foundations/Shell.tsx | N/A (web-only) |
+| [x] | SHELL-04 | [mobile] Below `min_build` → block; below `latest_build` → banner; an error → no block | — | version_gate_test › below min blocks; › below latest shows banner; › error does not block |
+
+## Whole app, by hand (Plan 3 Task 14)
+
+| | ID | Behaviour | Mobile proof |
+|---|---|---|---|
+| [ ] | MAN-01 | Both roles, side by side with the web on the same data: every balance, report total and loan remaining agrees | manual |
+| [ ] | MAN-02 | An offline entry on the phone syncs once after reconnecting, and the web shows it | manual |
+| [ ] | MAN-03 | Each screen looks like its screenshot in `docs/reference/web-screens/` | manual |

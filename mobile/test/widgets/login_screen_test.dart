@@ -8,6 +8,7 @@ import 'package:hisab360/features/auth/login_screen.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_http.dart';
+import '../support/screen_harness.dart' show settle;
 
 class OnlineOnly extends HisabController {
   OnlineOnly(this.online);
@@ -46,13 +47,6 @@ Future<void> typeKeys(WidgetTester t, String bangla) async {
 }
 
 /// Lets real async work (drift) and fake-clock work (dio) both progress, ~5 ms of fake time.
-Future<void> settle(WidgetTester t) async {
-  for (var i = 0; i < 5; i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-    await t.pump(const Duration(milliseconds: 1));
-  }
-}
-
 void main() {
   testWidgets('shows the web copy', (t) async {
     final h = await pumpLogin(t);
