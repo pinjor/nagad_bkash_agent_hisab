@@ -256,5 +256,419 @@
       },
       "acceptedTxnIds": [], "voidIds": [], "rejected": [{ "id": "E2", "reason": "missing_loan" }]
     }
+  ],
+  "inDateSpan": [
+    { "at": "2026-12-23T18:30:00Z", "from": "2026-12-24", "to": "", "out": true },
+    { "at": "2026-12-23T18:30:00Z", "from": "", "to": "2026-12-23", "out": false },
+    { "at": "2026-12-23T17:59:00Z", "from": "2026-12-24", "to": "", "out": false },
+    { "at": "2026-12-23T17:59:00Z", "from": "", "to": "", "out": true },
+    { "at": "2026-12-15T06:00:00Z", "from": "2026-12-01", "to": "2026-12-31", "out": true },
+    { "at": "2026-12-10T17:59:59Z", "from": "", "to": "2026-12-10", "out": true },
+    { "at": "2026-12-10T18:00:00Z", "from": "", "to": "2026-12-10", "out": false }
+  ],
+  "loansWithPending": [
+    {
+      "name": "a local repayment lowers a cached loan and closes it at zero",
+      "cached": [
+        {
+          "id": "L1",
+          "person_id": "p1",
+          "person_name": "করিম",
+          "direction": "lend",
+          "principal_paisa": 10000,
+          "remaining_paisa": 10000,
+          "pocket_id": "CASH",
+          "opened_at": "2026-12-20T04:00:00.000Z",
+          "due_at": "2026-12-25T12:00:00.000Z",
+          "closed_at": null,
+          "status": "open",
+          "writer": "মালিক",
+          "events": [
+            {
+              "id": "e1",
+              "type": "open",
+              "amount_paisa": 10000,
+              "at": "2026-12-20T04:00:00.000Z",
+              "writer": "মালিক"
+            }
+          ]
+        }
+      ],
+      "localLoans": [],
+      "events": [
+        {
+          "id": "x1",
+          "loan_id": "L1",
+          "type": "repayment",
+          "amount_paisa": 10000,
+          "at": 1797912000000,
+          "writer": "রহিম"
+        }
+      ],
+      "names": {},
+      "out": [
+        {
+          "id": "L1",
+          "person_id": "p1",
+          "person_name": "করিম",
+          "direction": "lend",
+          "principal_paisa": 10000,
+          "remaining_paisa": 0,
+          "pocket_id": "CASH",
+          "opened_at": "2026-12-20T04:00:00.000Z",
+          "due_at": "2026-12-25T12:00:00.000Z",
+          "closed_at": null,
+          "status": "closed",
+          "writer": "মালিক",
+          "pending": false,
+          "events": [
+            {
+              "id": "e1",
+              "type": "open",
+              "amount_paisa": 10000,
+              "at": "2026-12-20T04:00:00.000Z",
+              "writer": "মালিক"
+            },
+            {
+              "id": "x1",
+              "type": "repayment",
+              "amount_paisa": 10000,
+              "at": "2026-12-22T04:00:00.000Z",
+              "writer": "রহিম"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a part repayment keeps the cached status",
+      "cached": [
+        {
+          "id": "L1",
+          "person_id": "p1",
+          "person_name": "করিম",
+          "direction": "lend",
+          "principal_paisa": 10000,
+          "remaining_paisa": 10000,
+          "pocket_id": "CASH",
+          "opened_at": "2026-12-20T04:00:00.000Z",
+          "due_at": "2026-12-25T12:00:00.000Z",
+          "closed_at": null,
+          "status": "open",
+          "writer": "মালিক",
+          "events": [
+            {
+              "id": "e1",
+              "type": "open",
+              "amount_paisa": 10000,
+              "at": "2026-12-20T04:00:00.000Z",
+              "writer": "মালিক"
+            }
+          ]
+        }
+      ],
+      "localLoans": [],
+      "events": [
+        {
+          "id": "x2",
+          "loan_id": "L1",
+          "type": "repayment",
+          "amount_paisa": 4000,
+          "at": 1797912000000,
+          "writer": ""
+        }
+      ],
+      "names": {},
+      "out": [
+        {
+          "id": "L1",
+          "person_id": "p1",
+          "person_name": "করিম",
+          "direction": "lend",
+          "principal_paisa": 10000,
+          "remaining_paisa": 6000,
+          "pocket_id": "CASH",
+          "opened_at": "2026-12-20T04:00:00.000Z",
+          "due_at": "2026-12-25T12:00:00.000Z",
+          "closed_at": null,
+          "status": "open",
+          "writer": "মালিক",
+          "pending": false,
+          "events": [
+            {
+              "id": "e1",
+              "type": "open",
+              "amount_paisa": 10000,
+              "at": "2026-12-20T04:00:00.000Z",
+              "writer": "মালিক"
+            },
+            {
+              "id": "x2",
+              "type": "repayment",
+              "amount_paisa": 4000,
+              "at": "2026-12-22T04:00:00.000Z",
+              "writer": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a repayment the server already has is not counted twice",
+      "cached": [
+        {
+          "id": "L3",
+          "person_id": "p1",
+          "person_name": "করিম",
+          "direction": "lend",
+          "principal_paisa": 10000,
+          "remaining_paisa": 6000,
+          "pocket_id": "CASH",
+          "opened_at": "2026-12-20T04:00:00.000Z",
+          "due_at": "2026-12-25T12:00:00.000Z",
+          "closed_at": null,
+          "status": "partial",
+          "events": [
+            {
+              "id": "e3",
+              "type": "open",
+              "amount_paisa": 10000,
+              "at": "2026-12-20T04:00:00.000Z"
+            },
+            {
+              "id": "r3",
+              "type": "repayment",
+              "amount_paisa": 4000,
+              "at": "2026-12-21T04:00:00.000Z",
+              "writer": "মালিক"
+            }
+          ]
+        }
+      ],
+      "localLoans": [],
+      "events": [
+        {
+          "id": "r3",
+          "loan_id": "L3",
+          "type": "repayment",
+          "amount_paisa": 4000,
+          "at": 1797912000000,
+          "writer": "মালিক"
+        }
+      ],
+      "names": {},
+      "out": [
+        {
+          "id": "L3",
+          "person_id": "p1",
+          "person_name": "করিম",
+          "direction": "lend",
+          "principal_paisa": 10000,
+          "remaining_paisa": 6000,
+          "pocket_id": "CASH",
+          "opened_at": "2026-12-20T04:00:00.000Z",
+          "due_at": "2026-12-25T12:00:00.000Z",
+          "closed_at": null,
+          "status": "partial",
+          "writer": null,
+          "pending": false,
+          "events": [
+            {
+              "id": "e3",
+              "type": "open",
+              "amount_paisa": 10000,
+              "at": "2026-12-20T04:00:00.000Z",
+              "writer": null
+            },
+            {
+              "id": "r3",
+              "type": "repayment",
+              "amount_paisa": 4000,
+              "at": "2026-12-21T04:00:00.000Z",
+              "writer": "মালিক"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a pending loan takes its name from the names map; due_at 0 means none",
+      "cached": [],
+      "localLoans": [
+        {
+          "id": "L2",
+          "person_id": "p2",
+          "direction": "borrow",
+          "principal_paisa": 3000,
+          "pocket_id": "BKASH",
+          "opened_at": 1797912000000,
+          "due_at": 0,
+          "status": "open",
+          "writer": "রহিম"
+        }
+      ],
+      "events": [
+        {
+          "id": "o2",
+          "loan_id": "L2",
+          "type": "open",
+          "amount_paisa": 3000,
+          "at": 1797912000000,
+          "writer": "রহিম"
+        },
+        {
+          "id": "y2",
+          "loan_id": "L2",
+          "type": "repayment",
+          "amount_paisa": 1000,
+          "at": 1797912060000,
+          "writer": "মালিক"
+        }
+      ],
+      "names": {
+        "p2": "সুমন"
+      },
+      "out": [
+        {
+          "id": "L2",
+          "person_id": "p2",
+          "person_name": "সুমন",
+          "direction": "borrow",
+          "principal_paisa": 3000,
+          "remaining_paisa": 2000,
+          "pocket_id": "BKASH",
+          "opened_at": "2026-12-22T04:00:00.000Z",
+          "due_at": null,
+          "closed_at": null,
+          "status": "open",
+          "writer": "রহিম",
+          "pending": true,
+          "events": [
+            {
+              "id": "o2",
+              "type": "open",
+              "amount_paisa": 3000,
+              "at": "2026-12-22T04:00:00.000Z",
+              "writer": "রহিম"
+            },
+            {
+              "id": "y2",
+              "type": "repayment",
+              "amount_paisa": 1000,
+              "at": "2026-12-22T04:01:00.000Z",
+              "writer": "মালিক"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a pending loan to an unknown person has no name and keeps its due date",
+      "cached": [],
+      "localLoans": [
+        {
+          "id": "L4",
+          "person_id": "p9",
+          "direction": "lend",
+          "principal_paisa": 2500,
+          "pocket_id": "CASH",
+          "opened_at": 1797912000000,
+          "due_at": 1798027200000,
+          "status": "open",
+          "writer": ""
+        }
+      ],
+      "events": [],
+      "names": {},
+      "out": [
+        {
+          "id": "L4",
+          "person_id": "p9",
+          "person_name": "",
+          "direction": "lend",
+          "principal_paisa": 2500,
+          "remaining_paisa": 2500,
+          "pocket_id": "CASH",
+          "opened_at": "2026-12-22T04:00:00.000Z",
+          "due_at": "2026-12-23T12:00:00.000Z",
+          "closed_at": null,
+          "status": "open",
+          "writer": "",
+          "pending": true,
+          "events": []
+        }
+      ]
+    },
+    {
+      "name": "a local loan the server already has is not shown twice",
+      "cached": [
+        {
+          "id": "L1",
+          "person_id": "p1",
+          "person_name": "করিম",
+          "direction": "lend",
+          "principal_paisa": 10000,
+          "remaining_paisa": 10000,
+          "pocket_id": "CASH",
+          "opened_at": "2026-12-20T04:00:00.000Z",
+          "due_at": "2026-12-25T12:00:00.000Z",
+          "closed_at": null,
+          "status": "open",
+          "writer": "মালিক",
+          "events": [
+            {
+              "id": "e1",
+              "type": "open",
+              "amount_paisa": 10000,
+              "at": "2026-12-20T04:00:00.000Z",
+              "writer": "মালিক"
+            }
+          ]
+        }
+      ],
+      "localLoans": [
+        {
+          "id": "L1",
+          "person_id": "p1",
+          "direction": "lend",
+          "principal_paisa": 10000,
+          "pocket_id": "CASH",
+          "opened_at": 1797912000000,
+          "due_at": null,
+          "status": "open",
+          "writer": "মালিক"
+        }
+      ],
+      "events": [],
+      "names": {
+        "p1": "করিম"
+      },
+      "out": [
+        {
+          "id": "L1",
+          "person_id": "p1",
+          "person_name": "করিম",
+          "direction": "lend",
+          "principal_paisa": 10000,
+          "remaining_paisa": 10000,
+          "pocket_id": "CASH",
+          "opened_at": "2026-12-20T04:00:00.000Z",
+          "due_at": "2026-12-25T12:00:00.000Z",
+          "closed_at": null,
+          "status": "open",
+          "writer": "মালিক",
+          "pending": false,
+          "events": [
+            {
+              "id": "e1",
+              "type": "open",
+              "amount_paisa": 10000,
+              "at": "2026-12-20T04:00:00.000Z",
+              "writer": "মালিক"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

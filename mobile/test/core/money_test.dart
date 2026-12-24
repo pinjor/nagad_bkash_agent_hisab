@@ -60,6 +60,14 @@ void main() {
     }
   });
 
+  group('inDateSpan (fixture)', () {
+    for (final c in fixtureCases('inDateSpan')) {
+      test('${c['at']} in ${c['from']}..${c['to']}', () {
+        expect(inDateSpan(DateTime.parse(c['at'] as String), c['from'] as String, c['to'] as String), c['out']);
+      });
+    }
+  });
+
   test('dhakaToday rolls over at 18:00 UTC', () {
     expect(dhakaToday(now: DateTime.utc(2026, 12, 23, 18, 30)), '2026-12-24');
     expect(dhakaToday(now: DateTime.utc(2026, 12, 23, 17, 59)), '2026-12-23');

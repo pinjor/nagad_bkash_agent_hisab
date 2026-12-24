@@ -77,7 +77,7 @@ How to read it:
 | [ ] | KHATA-05b | Search (`নাম, ফোন, টাকা`) and the filter sheet (সময়, ধরন, অবস্থা, dates; `দেখুন`, `সব মুছুন`) | people/People.tsx:130, :196 | |
 | [ ] | KHATA-06 | Person detail: the title is the name, the subtitle `কার কাছে কত ধার` (KI-10 fix); loan facts and `যা হয়েছে` history | people/People.tsx:144, :198 | |
 | [ ] | KHATA-07 | Owner: repay on a synced, not-closed loan, into the loan's pocket. `ফেরত সেভ হয়েছে` | people/People.tsx:109, :217 | |
-| [ ] | KHATA-08 | Offline: cached and pending people and loans | people/People.tsx:51 | |
+| [x] | KHATA-08 | Offline: cached and pending people and loans | people/People.tsx:51 | khata_data_test › offline uses cache plus pending people and loans, server error falls back to cache, pending person not duplicated once server has it, loan to a pending person shows the local name; fixture `loansWithPending` (web + Dart) |
 
 ## FR-REP — রিপোর্ট (Plan 3 Tasks 7–8)
 

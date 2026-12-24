@@ -4,9 +4,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { LedgerCache, LoanEventRow, LoanRow } from "@/features/foundations/db";
-import { mergeLedger } from "@/features/foundations/ledger-view";
-import { inDhakaWindow, matchesQuery, phoneOk, taka, toPaisa, type Digits } from "@/features/foundations/money";
+import type { CachedLoan, LedgerCache, LoanEventRow, LoanRow } from "@/features/foundations/db";
+import { loansWithPending, mergeLedger } from "@/features/foundations/ledger-view";
+import { inDateSpan, inDhakaWindow, matchesQuery, phoneOk, taka, toPaisa, type Digits } from "@/features/foundations/money";
 import { dharPaisa } from "@/features/reports/Reports";
 import { reviewSync, type Role, type SyncBody } from "@/server/policy";
 
@@ -27,6 +27,21 @@ interface Fixture {
   dharPaisa: { items: { txn_type: string; amount_paisa: number }[]; out: ReturnType<typeof dharPaisa> }[];
   mergeLedger: { name: string; base: LedgerCache | null; local: LocalCase; out: ReturnType<typeof mergeLedger> }[];
   reviewSync: { name: string; role: Role; body: SyncBody; acceptedTxnIds: string[]; voidIds: string[]; rejected: { id: string; reason: string }[] }[];
+  inDateSpan: { at: string; from: string; to: string; out: boolean }[];
+  loansWithPending: { name: string; cached: CachedLoan[]; localLoans: LoanRow[]; events: LoanEventRow[]; names: Record<string, string>; out: ProjectedLoan[] }[];
+}
+
+// The fields both clients show; absent values become null so web and Dart compare alike.
+type ProjectedLoan = ReturnType<typeof projectLoan>;
+type AnyLoan = Omit<CachedLoan, "writer" | "events"> & { due_at?: string | null; writer?: string | null; pending?: boolean; events: { id: string; type: string; amount_paisa: number; at: string; writer?: string | null }[] };
+function projectLoan(l: AnyLoan) {
+  return {
+    id: l.id, person_id: l.person_id, person_name: l.person_name, direction: l.direction,
+    principal_paisa: l.principal_paisa, remaining_paisa: l.remaining_paisa, pocket_id: l.pocket_id,
+    opened_at: l.opened_at, due_at: l.due_at ?? null, closed_at: l.closed_at ?? null, status: l.status,
+    writer: l.writer ?? null, pending: Boolean(l.pending),
+    events: l.events.map((e) => ({ id: e.id, type: e.type, amount_paisa: e.amount_paisa, at: e.at, writer: e.writer ?? null })),
+  };
 }
 
 const fixture = JSON.parse(readFileSync(resolve(__dirname, "../../docs/reference/fixtures/parity-cases.json"), "utf8")) as Fixture;
@@ -43,6 +58,14 @@ describe("parity fixture: money", () => {
   it.each(fixture.phoneOk)("phoneOk($in)", (row) => { expect(phoneOk(row.in)).toBe(row.out); });
   it.each(fixture.matchesQuery)("matchesQuery($query)", (row) => { expect(matchesQuery(row.query, row.parts)).toBe(row.out); });
   it.each(fixture.inDhakaWindow)("inDhakaWindow($at, $range)", (row) => { expect(inDhakaWindow(row.at, row.range)).toBe(row.out); });
+  it.each(fixture.inDateSpan)("inDateSpan($at, $from, $to)", (row) => { expect(inDateSpan(row.at, row.from, row.to)).toBe(row.out); });
+});
+
+describe("parity fixture: khata loans", () => {
+  it.each(fixture.loansWithPending)("$name", (row) => {
+    const loans = loansWithPending(row.cached, row.localLoans, row.events, new Map(Object.entries(row.names)));
+    expect((loans as AnyLoan[]).map(projectLoan)).toEqual(row.out);
+  });
 });
 
 describe("parity fixture: reports", () => {

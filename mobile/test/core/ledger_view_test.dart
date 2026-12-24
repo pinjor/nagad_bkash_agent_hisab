@@ -16,7 +16,42 @@ Map<String, dynamic> viewJson(LedgerView v) => {
       'configured': v.configured,
     };
 
+/// Same projection as src/test/parity-fixture.test.ts `projectLoan`.
+Map<String, dynamic> loanJson(LoanView l) => {
+      'id': l.id,
+      'person_id': l.personId,
+      'person_name': l.personName,
+      'direction': l.direction,
+      'principal_paisa': l.principalPaisa,
+      'remaining_paisa': l.remainingPaisa,
+      'pocket_id': l.pocketId,
+      'opened_at': l.openedAt,
+      'due_at': l.dueAt,
+      'closed_at': l.closedAt,
+      'status': l.status,
+      'writer': l.writer,
+      'pending': l.pending,
+      'events': [
+        for (final e in l.events) {'id': e.id, 'type': e.type, 'amount_paisa': e.amountPaisa, 'at': e.at, 'writer': e.writer},
+      ],
+    };
+
 void main() {
+  group('loansWithPending (fixture)', () {
+    for (final c in fixtureCases('loansWithPending')) {
+      test(c['name'] as String, () {
+        List<Map<String, dynamic>> maps(Object? v) => (v as List).cast<Map<String, dynamic>>();
+        final loans = loansWithPending(
+          maps(c['cached']).map(CachedLoan.fromJson).toList(),
+          maps(c['localLoans']).map(loanFromFixture).toList(),
+          maps(c['events']).map(eventFromFixture).toList(),
+          (c['names'] as Map).cast<String, String>(),
+        );
+        expect(loans.map(loanJson).toList(), c['out']);
+      });
+    }
+  });
+
   final today = '${loadFixture()['now']}'.substring(0, 10); // 06:00Z → same day in Dhaka
 
   group('mergeLedger (fixture)', () {
