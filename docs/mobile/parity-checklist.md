@@ -8,6 +8,7 @@ How to read it:
 - **Web source** is the file and line in `src/features/` that defines the behaviour. Quoted copy must match word for word.
 - **Mobile proof** is the test that pins the behaviour in `mobile/test/` (`file › test name`). `manual` means it is checked by hand on a real phone, side by side with the web (Plan 3 Task 14). `N/A` means the behaviour is not ported, with the reason.
 - `[ ]` is open, and `[x]` is proven by the named test or the manual check.
+- **Status (2026-12-24, end of Plan 3 Task 13):** every row is proven by a test or marked N/A, except MAN-01..03, which are checked by hand on a real phone (Task 14).
 - Allowed differences: KI-10, KI-12 and KI-13 (visual fixes, spec §7.4), FR-AUTH-06/07 (mobile-only), and the double-tap guard on save buttons (Plan 3 Global Constraints). Everything else must match.
 
 ## FR-AUTH — Login and session
@@ -138,6 +139,12 @@ How to read it:
 | [x] | SHELL-02 | Name chip (first letter + name) opens `লগ আউট` | foundations/Shell.tsx:52 | app_shell_test › name chip shows first letter and name; tap shows লগ আউট |
 | [x] | SHELL-03 | Install prompt and service-worker update | foundations/Shell.tsx | N/A (web-only) |
 | [x] | SHELL-04 | [mobile] Below `min_build` → block; below `latest_build` → banner; an error → no block | — | version_gate_test › below min blocks; › below latest shows banner; › error does not block |
+
+## Whole loop against the local backend (Plan 3 Task 11)
+
+| | ID | Behaviour | Mobile proof |
+|---|---|---|---|
+| [x] | LIVE-01 | Login, opening, entry, person, loan, repayment, sync, server balances by delta, today's report, logout → 401, against the real API | backend_live_test › login, opening, entry, person, loan, repayment and report round trip (`flutter test -t live --run-skipped test/live`) |
 
 ## Whole app, by hand (Plan 3 Task 14)
 

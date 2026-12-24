@@ -5,7 +5,7 @@ Bangla offline-first ledger for a bKash / Nagad / Rocket agent shop: pocket bala
 | Part | Where | Stack |
 |---|---|---|
 | Web app + API | this folder (`src/`) — live at https://hisab.apptriangle.com | TanStack Start (React 19), Nitro node server, PostgreSQL 16, Dexie (IndexedDB) |
-| HISAB360 Android app | `mobile/` (being built) | Flutter 3, Riverpod, drift (SQLite), dio |
+| HISAB360 Android app | `mobile/` | Flutter 3, Riverpod, drift (SQLite), dio |
 
 ## Quick start (web + API)
 
@@ -50,6 +50,7 @@ The schema is applied automatically on the first query (ADR-0006). The first own
 | Security risks (deferred) | [docs/security/known-risks.md](docs/security/known-risks.md) |
 | Environment, deploy, runbook | [docs/operations/](docs/operations/) |
 | Web screenshots | [docs/reference/web-screens/](docs/reference/web-screens/README.md) |
+| HISAB360 developer guide | [docs/mobile/HISAB360.md](docs/mobile/HISAB360.md) · [parity checklist](docs/mobile/parity-checklist.md) |
 | HISAB360 design and plans | [docs/superpowers/](docs/superpowers/) |
 | Changes | [CHANGELOG.md](CHANGELOG.md) |
 | Rules for contributors and AI agents | [AGENTS.md](AGENTS.md) |

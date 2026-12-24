@@ -1,7 +1,7 @@
 # Copy to android/key.properties (git-ignored) on the release machine and fill in.
-# The upload keystore and its passwords are kept by the owner, never in git.
-# storeFile is relative to android/app/.
-storeFile=../upload-keystore.jks
+# The upload keystore lives OUTSIDE the repo; the owner keeps it and its passwords.
+# See docs/mobile/HISAB360.md, "Creating the upload key".
+storeFile=C:/keys/hisab360-upload.jks
 storePassword=CHANGE_ME
 keyAlias=upload
 keyPassword=CHANGE_ME

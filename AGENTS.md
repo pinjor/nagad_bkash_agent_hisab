@@ -28,6 +28,7 @@ This repo holds the আমার হিসাব web app, its API, and the HISAB
 - Foundation state lives in the shared provider around `<Outlet>` (`Provider.tsx`).
 
 ## Mobile (`mobile/`)
+- How to run, test, build and release it: [docs/mobile/HISAB360.md](docs/mobile/HISAB360.md). What it must match: [docs/mobile/parity-checklist.md](docs/mobile/parity-checklist.md).
 - It mirrors the web's behaviour and copy (ADR-0007, ADR-0010). The sync and merge code must pass `docs/reference/fixtures/parity-cases.json`. After any change to sync, merge, money, or search, run the `hisab-parity-check` skill.
 - The token lives only in `flutter_secure_storage` (`hisab_token`).
 - The package id `com.apptriangle.hisab360` is permanent. Releases follow the `hisab-release-android` skill.
