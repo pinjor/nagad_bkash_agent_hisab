@@ -31,6 +31,8 @@ export interface SyncEvent {
   at: number;
   note?: string;
 }
+/** A তথ্য record (BR-36): customer details that ride on one entry. */
+export interface SyncInfo { txn_id: string; phone: string; name: string; address?: string; remarks?: string; created_at: number }
 export interface SyncBody {
   device_id: string;
   transactions: SyncTxn[];
@@ -38,10 +40,19 @@ export interface SyncBody {
   people: SyncPerson[];
   loans: SyncLoan[];
   loan_events: SyncEvent[];
+  txn_info?: SyncInfo[];
 }
 
 const ADD_TYPES = new Set(["CASH_IN", "CASH_OUT", "FLEXI", "LEND", "BORROW", "OPENING", "REPAY_IN", "REPAY_OUT"]);
 const ADMIN_TYPES = new Set(["OPENING", "REPAY_IN", "REPAY_OUT"]);
+/** The entry types নতুন হিসাব writes; only these carry a তথ্য record (BR-36). */
+export const INFO_TYPES = new Set(["CASH_IN", "CASH_OUT", "FLEXI"]);
+
+/** BR-30 after Bangla digits are converted and non-digits removed; '' when invalid. */
+export function validPhone(value: unknown) {
+  const digits = String(value ?? "").replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/\D/g, "");
+  return /^01\d{9}$/.test(digits) ? digits : "";
+}
 
 function validPaisa(value: number, signed = false) {
   if (!Number.isInteger(value)) return false;
@@ -113,6 +124,24 @@ export function reviewSync(role: Role, body: SyncBody) {
     }
     return true;
   });
+  const infoTxns = new Set(transactions.filter((txn) => INFO_TYPES.has(txn.txn_type)).map((txn) => txn.id));
+  const txn_info: SyncInfo[] = [];
+  for (const info of body.txn_info ?? []) {
+    const phone = validPhone(info?.phone);
+    const name = String(info?.name ?? "").trim().slice(0, 80);
+    if (!info?.txn_id || !infoTxns.has(info.txn_id) || !phone || !name) {
+      reject(info?.txn_id ?? "?", "bad_info");
+      continue;
+    }
+    txn_info.push({
+      txn_id: info.txn_id,
+      phone,
+      name,
+      address: String(info.address ?? "").trim().slice(0, 200),
+      remarks: String(info.remarks ?? "").trim().slice(0, 300),
+      created_at: Number(info.created_at) || 0,
+    });
+  }
   return {
     accept: {
       device_id: String(body.device_id ?? "local").slice(0, 64),
@@ -121,6 +150,7 @@ export function reviewSync(role: Role, body: SyncBody) {
       people,
       loans,
       loan_events,
+      txn_info,
     },
     voids,
     rejected,

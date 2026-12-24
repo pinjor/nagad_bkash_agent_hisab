@@ -273,7 +273,7 @@ export async function listEmployees(actor: SessionUser) {
 export async function applySync(actor: SessionUser, body: SyncBody) {
   const reviewed = reviewSync(actor.role, body);
   const sql = await db();
-  const accepted = { transactions: [] as string[], legs: [] as string[], people: [] as string[], loans: [] as string[], loan_events: [] as string[] };
+  const accepted = { transactions: [] as string[], legs: [] as string[], people: [] as string[], loans: [] as string[], loan_events: [] as string[], txn_info: [] as string[] };
   const rejected = [...reviewed.rejected];
   await sql.begin(async (tx) => {
     for (const person of reviewed.accept.people) {
@@ -331,6 +331,14 @@ export async function applySync(actor: SessionUser, body: SyncBody) {
       const known = rows.length || (await tx`select id from loan_events where id = ${id} and shop_id = ${actor.shop_id}`).length;
       if (known) accepted.loan_events.push(id);
       else rejected.push({ id, reason: "missing_loan" });
+    }
+    for (const info of reviewed.accept.txn_info) {
+      const id = uuid(info.txn_id);
+      // Only rides on an entry of this shop that is on the server (it may have been refused as over_balance above).
+      await tx`insert into txn_info (txn_id, shop_id, phone, name, address, remarks, created_at, created_by) select ${id}, ${actor.shop_id}, ${info.phone}, ${info.name}, ${info.address ?? ""}, ${info.remarks ?? ""}, ${new Date(info.created_at || Date.now())}, ${actor.id} where exists (select 1 from transactions t where t.id = ${id} and t.shop_id = ${actor.shop_id}) on conflict (txn_id) do nothing`;
+      const known = (await tx`select txn_id from txn_info where txn_id = ${id} and shop_id = ${actor.shop_id}`).length;
+      if (known) accepted.txn_info.push(id);
+      else rejected.push({ id, reason: "bad_info" });
     }
     for (const txn of reviewed.voids) {
       await tx`update transactions set status = 'void', void_reason = ${txn.void_reason ?? "void"}, voided_at = now() where id = ${uuid(txn.id)} and shop_id = ${actor.shop_id}`;

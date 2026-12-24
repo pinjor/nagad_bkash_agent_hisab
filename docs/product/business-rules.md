@@ -126,3 +126,12 @@ Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !=
 
 - **BR-34 Server is authoritative.** Entries are written to the phone first and sent by `/api/sync`. The server is the source of truth and may refuse entries. The full protocol is in [sync-protocol.md](../architecture/sync-protocol.md).
 - **BR-35 Server balance check** *(server)*: a CASH_OUT or LEND whose amount is greater than the shop's **total** across all pockets is refused as `over_balance`. The total is updated as the batch is processed (src/server/ledger.ts:286, :295).
+
+## 12. তথ্য (customer records)
+
+- **BR-36 তথ্য record** (ADR-0013). A তথ্য record is customer details saved **with** a নতুন হিসাব entry; saving it is the entry, and only the entry moves money.
+  - It belongs to exactly one entry of type `CASH_IN`, `CASH_OUT` or `FLEXI`, is written in the same local transaction (`queueEntry(..., { info })`), and is synced with it (`txn_info`, sync-protocol §5).
+  - Phone required, valid by BR-30. Pockets whose entry stores a phone use the entry's phone; PHARMA and MOBILE (BR-14, unchanged) ask for it in the তথ্য section. Name required, trimmed, ≤ 80 characters. Address ≤ 200, remarks ≤ 300, optional.
+  - Photos are optional, at most 6 per save, each tagged `nid` এনআইডি, `photo` ছবি, `birth` জন্ম সনদ or `other` অন্যান্য; shrunk on the device to ≤ 1600 px JPEG, ≤ 2,000,000 bytes; JPEG, PNG or WebP. They belong to the customer **phone** in the shop, not to one entry.
+  - Owner and staff add records and photos and see the records list. Only the owner sees or deletes photos (soft delete); staff see a count.
+  - A record follows its entry: a voided entry's record stays and shows বাতিল. Records are never edited or deleted.

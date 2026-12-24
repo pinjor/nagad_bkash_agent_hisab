@@ -24,6 +24,8 @@ The local tables have the same names in Dexie and drift. All timestamps are epoc
 | `people` | `id`, `name`, `phone` (`''` if none), `created_at` | `writer`, `synced` |
 | `loans` | `id`, `person_id`, `direction` (`lend`\|`borrow`), `principal_paisa`, `pocket_id`, `opened_at`, `due_at` (number or `null`) | `status` (`open`), `synced`, `writer` |
 | `loan_events` | `id`, `loan_id`, `type` (`open`\|`repayment`), `amount_paisa`, `at`, `note?` | `synced`, `writer` |
+| `txn_info` (BR-36) | `txn_id`, `phone`, `name`, `address`, `remarks`, `created_at` | `writer` |
+| `photos` (BR-36) | not sent by `/api/sync`; uploaded with `PUT /api/photos/{id}` (§6a) | `id`, `phone`, `kind`, `content_type`, the image bytes, `created_at` |
 
 `device_id`: the web creates a new UUID at each login and stores it in `session.device_id`. It is sent once per payload, not per row.
 
@@ -36,7 +38,8 @@ Each writer runs in **one local transaction**: all of its rows are saved, or non
 | Action | Rows appended |
 |---|---|
 | `saveOpening(amounts, shop)` | 1 transaction `OPENING`, amount = the sum; 1 leg `+amount` per pocket in `amounts`. Also sets `settings.configured = true` and the shop name |
-| `queueEntry(type, pocket, amount, {pocket_to?, phone, party})` | 1 transaction `type`. Legs: with `pocket_to` (no screen uses it): `pocket −amount` and `pocket_to +amount`. Otherwise one leg on `pocket`, signed `−amount` for `CASH_OUT` and `+amount` for anything else |
+| `queueEntry(type, pocket, amount, {pocket_to?, phone, party})` | 1 transaction `type`. Legs: with `pocket_to` (no screen uses it): `pocket −amount` and `pocket_to +amount`. Otherwise one leg on `pocket`, signed `−amount` for `CASH_OUT` and `+amount` for anything else. With `info` (a তথ্য record, BR-36): also 1 txn_info row with `txn_id` = the transaction's id, in the same local transaction |
+| `queuePhotos(phone, photos)` | 1 photos row per photo (at most 6), already shrunk to ≤ 1600 px JPEG |
 | `queuePerson(name, phone)` | 1 people row (name and phone trimmed) |
 | `queueLoan({person_id, direction, principal, pocket, due_at?})` | 1 loans row (`status: open`); 1 loan_event `open` with amount = principal; 1 transaction `LEND`/`BORROW` with `party` = the person's name; 1 leg on `pocket`, signed `−principal` for lend and `+principal` for borrow. All four share the same `now` timestamp |
 | `queueRepayment({loan_id, amount, pocket, direction})` | 1 loan_event `repayment`; 1 transaction `REPAY_IN` (lend) or `REPAY_OUT` (borrow) with `party` = the person's name; 1 leg on `pocket`, signed `+amount` for REPAY_IN and `−amount` for REPAY_OUT. Clients pass the loan's own pocket |
@@ -49,17 +52,17 @@ Each writer runs in **one local transaction**: all of its rows are saved, or non
 `POST /api/sync`, authenticated, with the body:
 
 ```json
-{ "device_id": "…", "transactions": [...], "legs": [...], "people": [...], "loans": [...], "loan_events": [...] }
+{ "device_id": "…", "transactions": [...], "legs": [...], "people": [...], "loans": [...], "loan_events": [...], "txn_info": [...] }
 ```
 
 Response:
 
 ```json
-{ "accepted": { "transactions": [ids], "legs": [ids], "people": [ids], "loans": [ids], "loan_events": [ids] },
+{ "accepted": { "transactions": [ids], "legs": [ids], "people": [ids], "loans": [ids], "loan_events": [ids], "txn_info": [txn ids] },
   "rejected": [ { "id": "…", "reason": "…" } ] }
 ```
 
-`accepted.transactions` also includes the ids of accepted voids.
+`accepted.transactions` also includes the ids of accepted voids. `txn_info` is optional in the request (older clients send none, read as `[]`).
 
 ## 5. Server processing (in this order)
 
@@ -76,6 +79,7 @@ The other row types:
 - **Legs:** refused as `bad_leg` unless their `txn_id` is an accepted transaction in **this payload**, the pocket is one of the 7, and the amount is an integer. A leg whose transaction was refused is therefore refused too.
 - **People:** refused as `bad_person` without an id or a name.
 - **Loans:** refused as `bad_loan` with a bad direction, amount or pocket. The policy does **not** enforce the loan pocket limits (BR-17).
+- **তথ্য (`txn_info`):** refused as `bad_info` (with `id` = its `txn_id`) unless its `txn_id` is an accepted transaction in **this payload** of type `CASH_IN`, `CASH_OUT` or `FLEXI`, the phone is valid by BR-30 after Bangla digits are converted, and the trimmed name is not empty. Accepted rows are trimmed; name cut to 80, address to 200, remarks to 300; the phone is stored as 11 ASCII digits.
 - **Loan events:** refused as `bad_event` if malformed. A `repayment` by an employee is refused as `admin_only`. An `open` event whose loan is not in this payload is refused as `missing_loan`.
 
 **Step 2. Apply** (`applySync`), in **one database transaction**:
@@ -87,7 +91,8 @@ The other row types:
 5. **Loan events:**
    - A `repayment` goes through `repay()`. It is idempotent by event id and needs 0 < amount ≤ remaining. It updates the loan status to `partial` or `closed`, and does **not** create a transaction, because the client already sent one. Otherwise it is refused as `bad_repayment`. The client's REPAY transaction was already inserted in step 2 (KI-02).
    - An `open` event is inserted if its loan exists, otherwise refused as `missing_loan`.
-6. **Voids:** `status = 'void'` with `void_reason` (default `void`) and `voided_at = now()`.
+6. **তথ্য:** inserted (`on conflict (txn_id) do nothing`) only if its transaction exists for this shop (it may have been refused as `over_balance` in step 2), otherwise refused as `bad_info`. A row already present counts as accepted.
+7. **Voids:** `status = 'void'` with `void_reason` (default `void`) and `voided_at = now()`.
 
 ## 6. Client: when to sync and what to delete
 
@@ -119,10 +124,15 @@ HISAB360 also makes overlapping calls share one request (single-flight).
 | people | `accepted.people` |
 | loans | `accepted.loans` |
 | loan_events | `accepted.loan_events` + `blocked` |
+| txn_info | rows whose `txn_id` is in `accepted.transactions` or `blocked`: a তথ্য row leaves the outbox with its transaction, and is never sent alone |
 
 Every other rejection **stays in the outbox** and is sent again on the next sync (KI-01).
 
-**Pending count** = rows in transactions + people + loans + loan_events (legs are not counted).
+**Pending count** = rows in transactions + people + loans + loan_events (legs and txn_info are not counted; photos are counted separately, §6a).
+
+### 6a. Photos (BR-36)
+
+After a successful `syncPending`, while online, each row of the local `photos` outbox is sent, one at a time, with `PUT /api/photos/{id}?phone=…&kind=…` and the image bytes as the body. On 200 the row is deleted. On 400 (`bad_photo`) it is dropped. Any other failure (offline, 5xx) keeps it for the next sync. The upload is idempotent by id.
 
 **`refresh()`:**
 

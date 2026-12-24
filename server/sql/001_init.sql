@@ -102,3 +102,33 @@ select s.id, 'MOBILE', 'মোবাইল', 6 from shops s
 on conflict do nothing;
 create index if not exists transactions_shop_date on transactions (shop_id, date);
 create index if not exists loans_shop_status on loans (shop_id, status);
+
+-- তথ্য: customer details saved with an entry (BR-36, ADR-0013).
+create table if not exists txn_info (
+  txn_id uuid primary key references transactions(id),
+  shop_id uuid not null references shops(id),
+  phone text not null,
+  name text not null,
+  address text not null default '',
+  remarks text not null default '',
+  created_at timestamptz not null,
+  created_by uuid references users(id)
+);
+create index if not exists txn_info_shop_phone on txn_info (shop_id, phone);
+create index if not exists txn_info_shop_created on txn_info (shop_id, created_at);
+
+-- তথ্য photos (NID, photo, birth certificate), keyed by the customer's phone in the shop.
+create table if not exists customer_photos (
+  id uuid primary key,
+  shop_id uuid not null references shops(id),
+  phone text not null,
+  kind text not null check (kind in ('nid', 'photo', 'birth', 'other')),
+  content_type text not null,
+  size_bytes int not null,
+  data bytea not null,
+  created_at timestamptz not null,
+  created_by uuid references users(id),
+  deleted_at timestamptz,
+  deleted_by uuid references users(id)
+);
+create index if not exists customer_photos_shop_phone on customer_photos (shop_id, phone);

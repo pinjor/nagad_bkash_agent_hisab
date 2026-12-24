@@ -114,6 +114,37 @@ Index: `loans_shop_status (shop_id, status)`. **Remaining** = principal − the 
 | actor_id | uuid → users | yes | |
 | note | text | no, default '' | Max 120 |
 
+### txn_info (তথ্য, BR-36)
+| Column | Type | Null | Meaning |
+|---|---|---|---|
+| txn_id | uuid PK → transactions | no | The entry this record rides on |
+| shop_id | uuid → shops | no | |
+| phone | text | no | 11 ASCII digits (BR-30) |
+| name | text | no | Max 80 |
+| address | text | no, default '' | Max 200 |
+| remarks | text | no, default '' | Max 300 |
+| created_at | timestamptz | no | |
+| created_by | uuid → users | yes | |
+
+Indexes: `(shop_id, phone)`, `(shop_id, created_at)`.
+
+### customer_photos (তথ্য photos, BR-36)
+| Column | Type | Null | Meaning |
+|---|---|---|---|
+| id | uuid PK | no | Generated on the device; the upload is idempotent by it |
+| shop_id | uuid → shops | no | |
+| phone | text | no | The customer's phone; photos belong to the phone, not to one entry |
+| kind | text | no, check `nid`/`photo`/`birth`/`other` | |
+| content_type | text | no | `image/jpeg`, `image/png` or `image/webp` |
+| size_bytes | int | no | ≤ 2,000,000 |
+| data | bytea | no | The image. Kept in Postgres so the daily `pg_dump` covers it (ADR-0013) |
+| created_at | timestamptz | no | |
+| created_by | uuid → users | yes | |
+| deleted_at | timestamptz | yes | Soft delete by the owner |
+| deleted_by | uuid → users | yes | |
+
+Index: `(shop_id, phone)`.
+
 ## 2. Web IndexedDB (Dexie database `amar-hisab`, `src/features/foundations/db.ts`)
 
 | Store | Version | Index spec | Used? |

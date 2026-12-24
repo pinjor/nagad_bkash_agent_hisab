@@ -31,3 +31,48 @@ describe("sync policy", () => {
     expect(voided.accept.transactions).toHaveLength(0);
   });
 });
+
+describe("txn_info review", () => {
+  const info = { txn_id: "t1", phone: "০১৭১১১১১১১১", name: "  করিম  ", address: "ঢ".repeat(250), remarks: "ম".repeat(400), created_at: 1 };
+
+  it("accepts info for an accepted CASH_IN and trims fields", () => {
+    const result = reviewSync("employee", { ...base, txn_info: [info] });
+    expect(result.accept.txn_info).toEqual([{ txn_id: "t1", phone: "01711111111", name: "করিম", address: "ঢ".repeat(200), remarks: "ম".repeat(300), created_at: 1 }]);
+    expect(result.rejected).toEqual([]);
+  });
+
+  it("refuses info whose transaction is refused", () => {
+    const result = reviewSync("employee", {
+      ...base,
+      transactions: [{ id: "t2", txn_type: "REPAY_IN", amount_paisa: 100, date: "2026-11-17", status: "active", created_at: 2 }],
+      legs: [],
+      txn_info: [{ ...info, txn_id: "t2" }],
+    });
+    expect(result.accept.txn_info).toEqual([]);
+    expect(result.rejected).toContainEqual({ id: "t2", reason: "bad_info" });
+  });
+
+  it("refuses info for LEND, a missing txn, a bad phone, or an empty name", () => {
+    const lend = { id: "t4", txn_type: "LEND", amount_paisa: 100, date: "2026-11-17", status: "active" as const, created_at: 4, party: "করিম" };
+    const result = reviewSync("admin", {
+      ...base,
+      transactions: [...base.transactions, lend],
+      txn_info: [{ ...info, txn_id: "t4" }, { ...info, txn_id: "nope" }, { ...info, phone: "12345" }, { ...info, name: "   " }],
+    });
+    expect(result.accept.txn_info).toEqual([]);
+    expect(result.rejected).toEqual([
+      { id: "t4", reason: "bad_info" },
+      { id: "nope", reason: "bad_info" },
+      { id: "t1", reason: "bad_info" },
+      { id: "t1", reason: "bad_info" },
+    ]);
+  });
+
+  it("a body without txn_info reviews exactly as before", () => {
+    const result = reviewSync("admin", base);
+    expect(result.accept.txn_info).toEqual([]);
+    expect(result.accept.transactions.map((t) => t.id)).toEqual(["t1"]);
+    expect(result.accept.legs.map((l) => l.id)).toEqual(["l1"]);
+    expect(result.rejected).toEqual([]);
+  });
+});

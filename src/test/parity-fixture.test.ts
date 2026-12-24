@@ -8,7 +8,7 @@ import type { CachedLoan, LedgerCache, LoanEventRow, LoanRow } from "@/features/
 import { loansWithPending, mergeLedger } from "@/features/foundations/ledger-view";
 import { inDateSpan, inDhakaWindow, matchesQuery, phoneOk, taka, toPaisa, type Digits } from "@/features/foundations/money";
 import { dharPaisa } from "@/features/reports/Reports";
-import { reviewSync, type Role, type SyncBody } from "@/server/policy";
+import { reviewSync, type Role, type SyncBody, type SyncInfo } from "@/server/policy";
 
 interface LocalCase {
   pockets: string[];
@@ -26,7 +26,7 @@ interface Fixture {
   inDhakaWindow: { at: string; range: string; out: boolean }[];
   dharPaisa: { items: { txn_type: string; amount_paisa: number }[]; out: ReturnType<typeof dharPaisa> }[];
   mergeLedger: { name: string; base: LedgerCache | null; local: LocalCase; out: ReturnType<typeof mergeLedger> }[];
-  reviewSync: { name: string; role: Role; body: SyncBody; acceptedTxnIds: string[]; voidIds: string[]; rejected: { id: string; reason: string }[] }[];
+  reviewSync: { name: string; role: Role; body: SyncBody; acceptedTxnIds: string[]; voidIds: string[]; rejected: { id: string; reason: string }[]; acceptedInfo?: SyncInfo[] }[];
   inDateSpan: { at: string; from: string; to: string; out: boolean }[];
   loansWithPending: { name: string; cached: CachedLoan[]; localLoans: LoanRow[]; events: LoanEventRow[]; names: Record<string, string>; out: ProjectedLoan[] }[];
 }
@@ -85,5 +85,6 @@ describe("parity fixture: sync policy", () => {
     expect(result.accept.transactions.map((txn) => txn.id)).toEqual(row.acceptedTxnIds);
     expect(result.voids.map((txn) => txn.id)).toEqual(row.voidIds);
     expect(result.rejected).toEqual(row.rejected);
+    if (row.acceptedInfo) expect(result.accept.txn_info).toEqual(row.acceptedInfo);
   });
 });

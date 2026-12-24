@@ -255,6 +255,71 @@
         ]
       },
       "acceptedTxnIds": [], "voidIds": [], "rejected": [{ "id": "E2", "reason": "missing_loan" }]
+    },
+    {
+      "name": "তথ্য on a cash in is accepted, trimmed and phone digits converted",
+      "role": "employee",
+      "body": {
+        "device_id": "phone",
+        "transactions": [
+          { "id": "t1", "txn_type": "CASH_IN", "amount_paisa": 10000, "date": "2026-12-25", "status": "active", "created_at": 1 }
+        ],
+        "legs": [
+          { "id": "l1", "txn_id": "t1", "pocket_id": "BKASH", "amount_paisa": 10000 }
+        ],
+        "people": [],
+        "loans": [],
+        "loan_events": [],
+        "txn_info": [
+          { "txn_id": "t1", "phone": "০১৭১১১১১১১১", "name": "  করিম মিয়া ", "address": " ঢাকা ", "remarks": "", "created_at": 1 }
+        ]
+      },
+      "acceptedTxnIds": ["t1"], "voidIds": [], "rejected": [],
+      "acceptedInfo": [{ "txn_id": "t1", "phone": "01711111111", "name": "করিম মিয়া", "address": "ঢাকা", "remarks": "", "created_at": 1 }]
+    },
+    {
+      "name": "তথ্য whose entry is refused is refused too",
+      "role": "employee",
+      "body": {
+        "device_id": "phone",
+        "transactions": [
+          { "id": "t2", "txn_type": "OPENING", "amount_paisa": 10000, "date": "2026-12-25", "status": "active", "created_at": 1 }
+        ],
+        "legs": [],
+        "people": [],
+        "loans": [],
+        "loan_events": [],
+        "txn_info": [
+          { "txn_id": "t2", "phone": "01711111111", "name": "করিম", "created_at": 1 }
+        ]
+      },
+      "acceptedTxnIds": [], "voidIds": [], "rejected": [{ "id": "t2", "reason": "admin_only" }, { "id": "t2", "reason": "bad_info" }],
+      "acceptedInfo": []
+    },
+    {
+      "name": "তথ্য on a loan, with a bad phone, or with no name is refused",
+      "role": "admin",
+      "body": {
+        "device_id": "phone",
+        "transactions": [
+          { "id": "t3", "txn_type": "CASH_OUT", "amount_paisa": 10000, "date": "2026-12-25", "status": "active", "created_at": 1 },
+          { "id": "t4", "txn_type": "LEND", "amount_paisa": 10000, "date": "2026-12-25", "status": "active", "created_at": 1, "party": "রহিম" }
+        ],
+        "legs": [
+          { "id": "l3", "txn_id": "t3", "pocket_id": "CASH", "amount_paisa": -10000 },
+          { "id": "l4", "txn_id": "t4", "pocket_id": "CASH", "amount_paisa": -10000 }
+        ],
+        "people": [],
+        "loans": [],
+        "loan_events": [],
+        "txn_info": [
+          { "txn_id": "t4", "phone": "01711111111", "name": "রহিম", "created_at": 1 },
+          { "txn_id": "t3", "phone": "0171", "name": "রহিম", "created_at": 1 },
+          { "txn_id": "t3", "phone": "01722222222", "name": " ", "created_at": 1 }
+        ]
+      },
+      "acceptedTxnIds": ["t3", "t4"], "voidIds": [], "rejected": [{ "id": "t4", "reason": "bad_info" }, { "id": "t3", "reason": "bad_info" }, { "id": "t3", "reason": "bad_info" }],
+      "acceptedInfo": []
     }
   ],
   "inDateSpan": [
