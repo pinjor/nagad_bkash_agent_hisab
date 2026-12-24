@@ -21,3 +21,6 @@ const List<Pocket> seedPockets = [
 
 /// The pocket with [id], or CASH when unknown (as the web's PocketMark does).
 Pocket pocketById(String id) => seedPockets.firstWhere((p) => p.id == id, orElse: () => seedPockets.first);
+
+/// Pockets whose bubble is tinted with their colour (web `.pocket-circle.cash/.flexi/.pharma`).
+const tintedPockets = {'CASH', 'FLEXI', 'PHARMA'};

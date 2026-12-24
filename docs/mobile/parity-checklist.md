@@ -54,13 +54,13 @@ How to read it:
 
 | | ID | Behaviour | Web source | Mobile proof |
 |---|---|---|---|---|
-| [ ] | ENTRY-01 | `টাকা ঢুকেছে` / `টাকা বের হয়েছে`; 7 pockets; default হাতে নগদ | entry/Entry.tsx:10 | |
-| [ ] | ENTRY-02 | Validation order and messages (BR-13) | entry/Entry.tsx:35 | |
-| [ ] | ENTRY-03 | PHARMA asks for a medicine name and quantity, MOBILE for a phone model, neither for a phone. The party is `item × qty` or the model | entry/Entry.tsx:29, :32 | |
-| [ ] | ENTRY-04a | `পরবর্তী` → summary (`৳N` with no space, the rows). Back returns | entry/Entry.tsx:33, :105 | |
-| [ ] | ENTRY-04b | `সেভ করুন` writes the entry, resets the form, shows `হিসাব সেভ হয়েছে` / `kind · pocket · taka`, and syncs | entry/Entry.tsx:52 | |
-| [ ] | ENTRY-05 | `ব্যবহারযোগ্য ব্যালেন্স: ৳ …` is the total of all pockets | entry/Entry.tsx:101 | |
-| [ ] | ENTRY-06 | The entry date is today in Dhaka (the web uses the device date, KI-06) | db.ts queueEntry | local_store_test › queueEntry CASH_IN writes a positive leg |
+| [x] | ENTRY-01 | `টাকা ঢুকেছে` / `টাকা বের হয়েছে`; 7 pockets; default হাতে নগদ | entry/Entry.tsx:10 | entry_screen_test › defaults to টাকা ঢুকেছে and হাতে নগদ |
+| [x] | ENTRY-02 | Validation order and messages (BR-13) | entry/Entry.tsx:35 | entry_logic_test › problems come in web order, earlier problems win; entry_screen_test › cash out above total balance is refused |
+| [x] | ENTRY-03 | PHARMA asks for a medicine name and quantity, MOBILE for a phone model, neither for a phone. The party is `item × qty` or the model | entry/Entry.tsx:29, :32 | entry_logic_test › party for pharmacy, mobile and others; entry_screen_test › pharmacy and mobile hide the phone field, pharmacy summary shows medicine and quantity, saves the party |
+| [x] | ENTRY-04a | `পরবর্তী` → summary (`৳N` with no space, the rows). Back returns | entry/Entry.tsx:33, :105 | entry_screen_test › পরবর্তী shows the summary; back returns |
+| [x] | ENTRY-04b | `সেভ করুন` writes the entry, resets the form, shows `হিসাব সেভ হয়েছে` / `kind · pocket · taka`, and syncs | entry/Entry.tsx:52 | entry_screen_test › save writes one CASH_IN with its leg, resets, shows the popup and syncs; double tap saves once; Bangla digits typed in phone and amount |
+| [x] | ENTRY-05 | `ব্যবহারযোগ্য ব্যালেন্স: ৳ …` is the total of all pockets | entry/Entry.tsx:101 | entry_screen_test › ব্যবহারযোগ্য ব্যালেন্স shows the total of all pockets |
+| [x] | ENTRY-06 | The entry date is today in Dhaka (the web uses the device date, KI-06) | db.ts queueEntry | local_store_test › queueEntry CASH_IN writes a positive leg; entry_screen_test › save writes one CASH_IN … (date = dhakaToday) |
 | [ ] | ENTRY-07 | No edit or delete of a saved entry (KI-11) | — | manual |
 
 ## FR-KHATA — খাতা (Plan 3 Tasks 4–6)

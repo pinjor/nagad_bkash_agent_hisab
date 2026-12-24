@@ -4,7 +4,8 @@ import '../theme/hisab_colors.dart';
 import '../theme/hisab_theme.dart';
 
 /// The web's `.pocket-circle`: a round bubble with a mark, the name, and an optional
-/// amount. [tone] tints the bubble; [selected] fills it (entry and khata pickers).
+/// amount. [tone] tints the bubble; [selected] fills it (opening wizard), or with
+/// [ring] keeps the bubble and draws a 3 px ring (web `.entry-pockets .on`).
 class PocketCircle extends StatelessWidget {
   const PocketCircle({
     super.key,
@@ -14,6 +15,7 @@ class PocketCircle extends StatelessWidget {
     this.amountColor,
     this.tone,
     this.selected = false,
+    this.ring = false,
     this.onTap,
   });
 
@@ -23,11 +25,21 @@ class PocketCircle extends StatelessWidget {
   final Color? amountColor;
   final Color? tone;
   final bool selected;
+  final bool ring;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final fill = selected ? (tone ?? HisabColors.primary) : (tone == null ? Colors.transparent : bubbleTint(tone!));
+    final color = tone ?? HisabColors.primary;
+    final filled = selected && !ring;
+    final ringed = selected && ring;
+    final fill = filled
+        ? color
+        : tone != null
+            ? bubbleTint(tone!)
+            : ringed
+                ? HisabColors.background
+                : Colors.transparent;
     return Semantics(
       button: onTap != null,
       selected: selected,
@@ -42,10 +54,14 @@ class PocketCircle extends StatelessWidget {
               Container(
                 width: 58,
                 height: 58,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: fill),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: fill,
+                  boxShadow: ringed ? [BoxShadow(color: color, spreadRadius: 3)] : null,
+                ),
                 alignment: Alignment.center,
                 child: IconTheme.merge(
-                  data: IconThemeData(color: selected ? Colors.white : (tone ?? HisabColors.primary)),
+                  data: IconThemeData(color: filled ? Colors.white : color),
                   child: mark,
                 ),
               ),

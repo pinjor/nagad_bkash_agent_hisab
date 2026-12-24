@@ -135,3 +135,24 @@ Future<Harness> pumpApp(
 
 /// The app's router, to read or change the current location.
 GoRouter routerOf(WidgetTester t) => GoRouter.of(t.element(find.byType(AppShell)));
+
+/// Scrolls [f] into view, then taps it (the test font makes screens tall). The second
+/// pump lets post-frame work land, such as PageChrome publishing the back arrow.
+Future<void> tapOn(WidgetTester t, Finder f, {bool warnIfMissed = true}) async {
+  await t.ensureVisible(f.first);
+  await t.pump();
+  await t.tap(f.first, warnIfMissed: warnIfMissed);
+  await t.pump();
+  await t.pump();
+}
+
+/// Scrolls [f] into view, then types [text] into it.
+Future<void> typeInto(WidgetTester t, Finder f, String text) async {
+  await t.ensureVisible(f.first);
+  await t.pump();
+  await t.enterText(f.first, text);
+  await t.pump();
+}
+
+/// The header back arrow (AppShell), as the web's `usePageBack`.
+final headerBack = find.byTooltip('পেছনে');

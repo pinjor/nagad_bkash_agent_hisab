@@ -13,7 +13,6 @@ import '../../core/widgets/pocket_circle.dart';
 import '../../core/widgets/pocket_mark.dart';
 
 /// Pockets whose bubble is tinted on the web's home (the brand logos sit on white).
-const _tinted = {'CASH', 'FLEXI', 'PHARMA'};
 
 /// The `নতুন হিসাব` button (web `.hero-add`).
 class HeroAdd extends StatelessWidget {
@@ -129,7 +128,7 @@ class _HomePocketsState extends State<HomePockets> {
           mark: PocketMark(pocketId: p.id, size: 30),
           name: p.nameBn,
           amount: money(v.totals[p.id] ?? 0),
-          tone: _tinted.contains(p.id) ? pocketColor(p.color) : null,
+          tone: tintedPockets.contains(p.id) ? pocketColor(p.color) : null,
           onTap: () => context.go('/reports?pocket=${p.id}&kind=&range=all'),
         );
     Widget dhar(String icon, String name, int amount, String kind) => PocketCircle(
