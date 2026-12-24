@@ -1,0 +1,260 @@
+{
+  "_about": "Input -> output cases that pin the CURRENT web behaviour (commit 5412dea). Run by src/test/parity-fixture.test.ts (web) and mobile/test (HISAB360). Never edit a case to describe wished-for behaviour; see docs/quality/known-issues.md.",
+  "now": "2026-12-24T06:00:00Z",
+  "toPaisa": [
+    { "in": "500", "out": 50000 },
+    { "in": "০", "out": 0 },
+    { "in": "১২.৫", "out": 1250 },
+    { "in": "0.05", "out": 5 },
+    { "in": "9999999999.99", "out": 999999999999 },
+    { "in": "12.345", "error": true },
+    { "in": "abc", "error": true },
+    { "in": "1,000", "error": true },
+    { "in": "", "error": true },
+    { "in": "-5", "error": true },
+    { "in": "12345678901", "error": true }
+  ],
+  "taka": [
+    { "paisa": 86795800, "digits": "bn", "out": "৳ ৮,৬৭,৯৫৮" },
+    { "paisa": 86795800, "digits": "en", "out": "৳ 8,67,958" },
+    { "paisa": 125050, "digits": "bn", "out": "৳ ১,২৫০.৫" },
+    { "paisa": 5, "digits": "bn", "out": "৳ ০.০৫" },
+    { "paisa": 0, "digits": "bn", "out": "৳ ০" },
+    { "paisa": -500000, "digits": "bn", "out": "৳ -৫,০০০" },
+    { "paisa": 100000000, "digits": "bn", "out": "৳ ১০,০০,০০০" },
+    { "paisa": 100000000, "digits": "en", "out": "৳ 10,00,000" }
+  ],
+  "phoneOk": [
+    { "in": "01711111111", "out": true },
+    { "in": "০১৭১১১১১১১১", "out": true },
+    { "in": "017-1111-1111", "out": true },
+    { "in": "0171111111", "out": false },
+    { "in": "02711111111", "out": false },
+    { "in": "+8801711111111", "out": false }
+  ],
+  "matchesQuery": [
+    { "query": "", "parts": ["করিম"], "out": true },
+    { "query": "১০০", "parts": ["৳ 100"], "out": true },
+    { "query": "০১৭", "parts": ["01711111111"], "out": true },
+    { "query": "KARIM", "parts": ["karim", null, ""], "out": true },
+    { "query": "rahim", "parts": ["korim", 5000], "out": false }
+  ],
+  "inDhakaWindow": [
+    { "at": "2026-12-23T23:30:00Z", "range": "today", "out": true },
+    { "at": "2026-12-23T17:59:00Z", "range": "today", "out": false },
+    { "at": "2026-12-25T06:00:00Z", "range": "today", "out": false },
+    { "at": "2026-12-18T06:00:00Z", "range": "7", "out": true },
+    { "at": "2026-12-17T06:00:00Z", "range": "7", "out": false },
+    { "at": "2026-11-25T06:00:00Z", "range": "30", "out": true },
+    { "at": "2026-11-24T06:00:00Z", "range": "30", "out": false },
+    { "at": "2020-01-01T00:00:00Z", "range": "all", "out": true },
+    { "at": "2020-01-01T00:00:00Z", "range": "", "out": true }
+  ],
+  "dharPaisa": [
+    {
+      "items": [
+        { "txn_type": "LEND", "amount_paisa": 100100 },
+        { "txn_type": "REPAY_IN", "amount_paisa": 600100 },
+        { "txn_type": "BORROW", "amount_paisa": 1000000 },
+        { "txn_type": "REPAY_OUT", "amount_paisa": 500000 },
+        { "txn_type": "CASH_IN", "amount_paisa": 25000100 }
+      ],
+      "out": { "given": -500000, "taken": 500000, "backIn": 600100, "backOut": 500000 }
+    },
+    { "items": [], "out": { "given": 0, "taken": 0, "backIn": 0, "backOut": 0 } }
+  ],
+  "mergeLedger": [
+    {
+      "name": "pending cash out lowers the cached pocket and counts in today",
+      "base": {
+        "pockets": { "CASH": 100000, "BKASH": 50000 },
+        "today": { "sale_paisa": 0, "cash_out_paisa": 0, "lend_paisa": 0, "borrow_paisa": 0, "txn_count": 3 },
+        "lend_open": 0, "borrow_open": 0, "lend_count": 0, "borrow_count": 0, "configured": true, "people": [], "loans": []
+      },
+      "local": {
+        "pockets": ["CASH", "BKASH", "NAGAD"],
+        "transactions": [{ "id": "t1", "status": "active", "txn_type": "CASH_OUT", "amount_paisa": 30000, "date": "2026-12-24" }],
+        "legs": [{ "txn_id": "t1", "pocket_id": "CASH", "amount_paisa": -30000 }],
+        "loans": [], "events": []
+      },
+      "out": {
+        "totals": { "CASH": 70000, "BKASH": 50000, "NAGAD": 0 },
+        "today": { "sale_paisa": 0, "cash_out_paisa": 30000, "lend_paisa": 0, "borrow_paisa": 0, "txn_count": 4 },
+        "lendOpen": 0, "borrowOpen": 0, "lendCount": 0, "borrowCount": 0, "configured": true
+      }
+    },
+    {
+      "name": "void pending entry is ignored and no cache means not configured",
+      "base": null,
+      "local": {
+        "pockets": ["CASH"],
+        "transactions": [{ "id": "v1", "status": "void", "txn_type": "CASH_IN", "amount_paisa": 5000, "date": "2026-12-24" }],
+        "legs": [{ "txn_id": "v1", "pocket_id": "CASH", "amount_paisa": 5000 }],
+        "loans": [], "events": []
+      },
+      "out": {
+        "totals": { "CASH": 0 },
+        "today": { "sale_paisa": 0, "cash_out_paisa": 0, "lend_paisa": 0, "borrow_paisa": 0, "txn_count": 0 },
+        "lendOpen": 0, "borrowOpen": 0, "lendCount": 0, "borrowCount": 0, "configured": false
+      }
+    },
+    {
+      "name": "pending lend loan with pending repayment",
+      "base": null,
+      "local": {
+        "pockets": ["CASH"],
+        "transactions": [
+          { "id": "tl", "status": "active", "txn_type": "LEND", "amount_paisa": 5000, "date": "2026-12-24" },
+          { "id": "tr", "status": "active", "txn_type": "REPAY_IN", "amount_paisa": 2000, "date": "2026-12-24" }
+        ],
+        "legs": [
+          { "txn_id": "tl", "pocket_id": "CASH", "amount_paisa": -5000 },
+          { "txn_id": "tr", "pocket_id": "CASH", "amount_paisa": 2000 }
+        ],
+        "loans": [{ "id": "L1", "person_id": "P1", "direction": "lend", "principal_paisa": 5000, "pocket_id": "CASH", "opened_at": 1766556000000, "status": "open", "synced": false }],
+        "events": [
+          { "id": "E0", "loan_id": "L1", "type": "open", "amount_paisa": 5000, "at": 1766556000000, "synced": false },
+          { "id": "E1", "loan_id": "L1", "type": "repayment", "amount_paisa": 2000, "at": 1766556100000, "synced": false }
+        ]
+      },
+      "out": {
+        "totals": { "CASH": -3000 },
+        "today": { "sale_paisa": 0, "cash_out_paisa": 0, "lend_paisa": 5000, "borrow_paisa": 0, "txn_count": 2 },
+        "lendOpen": 3000, "borrowOpen": 0, "lendCount": 1, "borrowCount": 0, "configured": false
+      }
+    },
+    {
+      "name": "pending repayment on a cached lend loan lowers lend open",
+      "base": {
+        "pockets": { "CASH": 50000 },
+        "today": { "sale_paisa": 0, "cash_out_paisa": 0, "lend_paisa": 0, "borrow_paisa": 0, "txn_count": 0 },
+        "lend_open": 10000, "borrow_open": 0, "lend_count": 1, "borrow_count": 0, "configured": true, "people": [],
+        "loans": [{ "id": "L9", "person_id": "P9", "person_name": "করিম", "direction": "lend", "principal_paisa": 10000, "remaining_paisa": 10000, "pocket_id": "CASH", "opened_at": "2026-12-20T10:00:00.000Z", "closed_at": null, "status": "open", "events": [] }]
+      },
+      "local": {
+        "pockets": ["CASH"],
+        "transactions": [{ "id": "t9", "status": "active", "txn_type": "REPAY_IN", "amount_paisa": 1000, "date": "2026-12-24" }],
+        "legs": [{ "txn_id": "t9", "pocket_id": "CASH", "amount_paisa": 1000 }],
+        "loans": [],
+        "events": [{ "id": "E9", "loan_id": "L9", "type": "repayment", "amount_paisa": 1000, "at": 1766556000000, "synced": false }]
+      },
+      "out": {
+        "totals": { "CASH": 51000 },
+        "today": { "sale_paisa": 0, "cash_out_paisa": 0, "lend_paisa": 0, "borrow_paisa": 0, "txn_count": 1 },
+        "lendOpen": 9000, "borrowOpen": 0, "lendCount": 1, "borrowCount": 0, "configured": true
+      }
+    },
+    {
+      "name": "pending borrow raises the pocket and borrow open",
+      "base": null,
+      "local": {
+        "pockets": ["BKASH"],
+        "transactions": [{ "id": "tb", "status": "active", "txn_type": "BORROW", "amount_paisa": 2000, "date": "2026-12-24" }],
+        "legs": [{ "txn_id": "tb", "pocket_id": "BKASH", "amount_paisa": 2000 }],
+        "loans": [{ "id": "B1", "person_id": "P2", "direction": "borrow", "principal_paisa": 2000, "pocket_id": "BKASH", "opened_at": 1766556000000, "status": "open", "synced": false }],
+        "events": [{ "id": "BE0", "loan_id": "B1", "type": "open", "amount_paisa": 2000, "at": 1766556000000, "synced": false }]
+      },
+      "out": {
+        "totals": { "BKASH": 2000 },
+        "today": { "sale_paisa": 0, "cash_out_paisa": 0, "lend_paisa": 0, "borrow_paisa": 2000, "txn_count": 1 },
+        "lendOpen": 0, "borrowOpen": 2000, "lendCount": 0, "borrowCount": 1, "configured": false
+      }
+    },
+    {
+      "name": "pending entry dated yesterday moves the pocket but not today",
+      "base": null,
+      "local": {
+        "pockets": ["CASH"],
+        "transactions": [{ "id": "ty", "status": "active", "txn_type": "CASH_IN", "amount_paisa": 700, "date": "2026-12-23" }],
+        "legs": [{ "txn_id": "ty", "pocket_id": "CASH", "amount_paisa": 700 }],
+        "loans": [], "events": []
+      },
+      "out": {
+        "totals": { "CASH": 700 },
+        "today": { "sale_paisa": 0, "cash_out_paisa": 0, "lend_paisa": 0, "borrow_paisa": 0, "txn_count": 0 },
+        "lendOpen": 0, "borrowOpen": 0, "lendCount": 0, "borrowCount": 0, "configured": false
+      }
+    }
+  ],
+  "reviewSync": [
+    {
+      "name": "employee cash in is accepted; opening and repayments are admin only",
+      "role": "employee",
+      "body": {
+        "device_id": "phone",
+        "transactions": [
+          { "id": "t1", "txn_type": "CASH_IN", "amount_paisa": 5000, "date": "2026-12-24", "status": "active", "created_at": 1 },
+          { "id": "t2", "txn_type": "REPAY_IN", "amount_paisa": 100, "date": "2026-12-24", "status": "active", "created_at": 2 },
+          { "id": "t3", "txn_type": "OPENING", "amount_paisa": 100, "date": "2026-12-24", "status": "active", "created_at": 3 }
+        ],
+        "legs": [{ "id": "l1", "txn_id": "t1", "pocket_id": "CASH", "amount_paisa": 5000 }],
+        "people": [], "loans": [],
+        "loan_events": [{ "id": "e1", "loan_id": "loan", "type": "repayment", "amount_paisa": 100, "at": 4 }]
+      },
+      "acceptedTxnIds": ["t1"], "voidIds": [],
+      "rejected": [{ "id": "t2", "reason": "admin_only" }, { "id": "t3", "reason": "admin_only" }, { "id": "e1", "reason": "admin_only" }]
+    },
+    {
+      "name": "employee void is admin only and its leg then has no transaction",
+      "role": "employee",
+      "body": {
+        "device_id": "phone",
+        "transactions": [{ "id": "t1", "txn_type": "CASH_IN", "amount_paisa": 5000, "date": "2026-12-24", "status": "void", "created_at": 1 }],
+        "legs": [{ "id": "l1", "txn_id": "t1", "pocket_id": "CASH", "amount_paisa": 5000 }],
+        "people": [], "loans": [], "loan_events": []
+      },
+      "acceptedTxnIds": [], "voidIds": [],
+      "rejected": [{ "id": "t1", "reason": "admin_only" }, { "id": "l1", "reason": "bad_leg" }]
+    },
+    {
+      "name": "admin void is accepted as a void",
+      "role": "admin",
+      "body": {
+        "device_id": "phone",
+        "transactions": [{ "id": "t1", "txn_type": "OPENING", "amount_paisa": 5000, "date": "2026-12-24", "status": "void", "created_at": 1, "void_reason": "ফিরিয়ে নিন" }],
+        "legs": [], "people": [], "loans": [], "loan_events": []
+      },
+      "acceptedTxnIds": [], "voidIds": ["t1"], "rejected": []
+    },
+    {
+      "name": "unknown pocket leg is refused",
+      "role": "admin",
+      "body": {
+        "device_id": "phone",
+        "transactions": [{ "id": "t1", "txn_type": "CASH_IN", "amount_paisa": 5000, "date": "2026-12-24", "status": "active", "created_at": 1 }],
+        "legs": [{ "id": "l1", "txn_id": "t1", "pocket_id": "XYZ", "amount_paisa": 5000 }],
+        "people": [], "loans": [], "loan_events": []
+      },
+      "acceptedTxnIds": ["t1"], "voidIds": [], "rejected": [{ "id": "l1", "reason": "bad_leg" }]
+    },
+    {
+      "name": "fractional paisa, bad date and unknown type are refused",
+      "role": "admin",
+      "body": {
+        "device_id": "phone",
+        "transactions": [
+          { "id": "t1", "txn_type": "CASH_IN", "amount_paisa": 12.5, "date": "2026-12-24", "status": "active", "created_at": 1 },
+          { "id": "t2", "txn_type": "CASH_IN", "amount_paisa": 100, "date": "24-12-2026", "status": "active", "created_at": 2 },
+          { "id": "t3", "txn_type": "GIFT", "amount_paisa": 100, "date": "2026-12-24", "status": "active", "created_at": 3 }
+        ],
+        "legs": [], "people": [], "loans": [], "loan_events": []
+      },
+      "acceptedTxnIds": [], "voidIds": [],
+      "rejected": [{ "id": "t1", "reason": "bad_txn" }, { "id": "t2", "reason": "bad_txn" }, { "id": "t3", "reason": "bad_txn" }]
+    },
+    {
+      "name": "policy lets a loan use the pharmacy pocket (only the client blocks it); open event for an unknown loan is refused",
+      "role": "employee",
+      "body": {
+        "device_id": "phone",
+        "transactions": [], "legs": [], "people": [],
+        "loans": [{ "id": "L1", "person_id": "P1", "direction": "lend", "principal_paisa": 100, "pocket_id": "PHARMA", "opened_at": 1 }],
+        "loan_events": [
+          { "id": "E1", "loan_id": "L1", "type": "open", "amount_paisa": 100, "at": 1 },
+          { "id": "E2", "loan_id": "L404", "type": "open", "amount_paisa": 100, "at": 1 }
+        ]
+      },
+      "acceptedTxnIds": [], "voidIds": [], "rejected": [{ "id": "E2", "reason": "missing_loan" }]
+    }
+  ]
+}
