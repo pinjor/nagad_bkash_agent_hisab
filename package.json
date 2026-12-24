@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "docker:up": "docker compose up --build -d",
     "docker:down": "docker compose down",
-    "docker:logs": "docker compose logs -f web"
+    "docker:logs": "docker compose logs -f web",
+    "docs:check": "node scripts/check-api-docs.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"

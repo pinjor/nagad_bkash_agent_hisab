@@ -1,0 +1,190 @@
+# API Reference
+
+> Last verified against commit 255be12 on 2026-12-24. The machine-readable spec is [openapi.yaml](openapi.yaml). `npm run docs:check` fails if a route in `src/server/api.ts` is missing from it.
+
+One backend serves both clients. Every route lives in `src/server/api.ts` and is handled before TanStack SSR (`src/server.ts`).
+
+## Conventions
+
+- **Base URL:** `https://hisab.apptriangle.com` (production) · `http://localhost:<APP_HOST_PORT>` (local docker, default 7011).
+- **Auth:** log in once and receive a `token`.
+  - The mobile app sends `Authorization: Bearer <token>`.
+  - The web app relies on the `hisab_session` cookie (HttpOnly, SameSite=Lax, 30 days) and also sends the Bearer header.
+  - Sessions last 30 days from login.
+- **Body:** JSON. A malformed body is treated as `{}`.
+- **Money:** integer paisa. **Dates:** `YYYY-MM-DD`. **Times:** ISO strings in responses, epoch milliseconds in `/api/sync` bodies.
+- **Errors:** always `{"error":"<code>"}`.
+
+| Status | Codes |
+|---|---|
+| 400 | `bad_pin`, `bad_phone`, `bad_name`, `bad_id`, `bad_employee`, `bad_repayment`, `bad_login` (bad phone format) |
+| 401 | `unauthorized` (no or expired session), `bad_login` (wrong phone or PIN) |
+| 403 | `forbidden` (wrong role) |
+| 404 | `not_found` |
+| 405 | an admin using an unknown PATCH or DELETE |
+| 409 | `shop_exists`, `name_taken`, `phone_taken` |
+| 500 | `server` (details only in the server log) |
+
+## Endpoints
+
+"Web" and "Mobile" say which client calls the endpoint. **Role** is the role required (`any` = any logged-in user).
+
+| Method & path | Role | Web | Mobile | Purpose |
+|---|---|---|---|---|
+| `GET /api/setup` | public | — | — | List shops (unused; SR-04) |
+| `GET /api/app/version` | public | — | ✓ | Android min/latest build + store URL |
+| `POST /api/register` | public | dead path | — | Create shop + admin (KI-08, SR-05) |
+| `POST /api/login` | public | ✓ | ✓ | Phone + PIN → token |
+| `POST /api/logout` | public | ✓ | ✓ | Clear cookie (session row stays; SR-03) |
+| `GET /api/me` | any | ✓ | ✓ | Own profile incl. stored PIN |
+| `POST /api/pin/check` | any | ✓ | ✓ | Verify own PIN (opening wizard) |
+| `POST /api/pin` | any | ✓ | ✓ | Change own PIN |
+| `POST /api/me/phone` | admin | ✓ | ✓ | Change own phone |
+| `POST /api/me/name` | admin | ✓ | ✓ | Change own name |
+| `PATCH /api/shop` | admin | ✓ | ✓ | Rename shop |
+| `GET /api/balances` | any | ✓ | ✓ | Pocket balances, open loans, configured |
+| `GET /api/today` | any | ✓ | ✓ | Today's totals (Asia/Dhaka) |
+| `GET /api/entries` | any | — | — | Last 40 cash entries (unused) |
+| `GET /api/people` | any | ✓ | ✓ | Khata people |
+| `GET /api/loans` | any | ✓ | ✓ | Loans with events |
+| `PATCH /api/loans/{id}` | admin | — | — | Server-side repayment (unused) |
+| `POST /api/transactions/{id}/void` | admin | ✓ | ✓ | Void (opening undo) |
+| `POST /api/sync` | any | ✓ | ✓ | Upload outbox |
+| `GET /api/reports/day` | admin | — | — | Today report (unused) |
+| `GET /api/reports/days` | any | ✓ | ✓ | Lines grouped by day |
+| `GET /api/employees` | admin | ✓ | ✓ | Staff list with stats and activity |
+| `POST /api/employees` | admin | ✓ | ✓ | Add employee |
+| `POST /api/employees/{id}/pin` | admin | ✓ | ✓ | Set employee PIN |
+| `POST /api/employees/{id}/phone` | admin | ✓ | ✓ | Set employee phone |
+
+## Examples
+
+The examples use `H=https://hisab.apptriangle.com` and `T=<token>`.
+
+### Public
+
+```sh
+curl -s $H/api/app/version
+# {"android":{"min_build":1,"latest_build":1,"store_url":"https://play.google.com/store/apps/details?id=com.apptriangle.hisab360"}}
+
+curl -s $H/api/setup
+# {"ready":true,"shops":[{"id":"…","name":"Liton Enterprise"}]}
+```
+
+### Auth
+
+```sh
+curl -s -X POST $H/api/login -H 'content-type: application/json' -d '{"phone":"01711111111","pin":"1234"}'
+# {"token":"<64 hex>","role":"admin","user_id":"…","shop_id":"…","name":"লিটন","shop_name":"Liton Enterprise"}
+# wrong PIN → 401 {"error":"bad_login"}
+
+curl -s -X POST $H/api/logout -H "authorization: Bearer $T"
+# {"ok":true}
+
+curl -s -X POST $H/api/register -H 'content-type: application/json' \
+  -d '{"shop_id":"<uuid>","shop_name":"দোকান","user_id":"<uuid>","name":"মালিক","phone":"01711111111","pin":"1234"}'
+# same shape as login, or 409 {"error":"shop_exists"}
+```
+
+### Profile
+
+```sh
+curl -s $H/api/me -H "authorization: Bearer $T"
+# {"id":"…","shop_id":"…","name":"লিটন","phone":"01936469616","role":"admin","shop_name":"Liton Enterprise","pin":"1234"}
+
+curl -s -X POST $H/api/pin/check -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"pin":"1234"}'
+# {"ok":true} or 400 {"error":"bad_pin"}
+
+curl -s -X POST $H/api/pin -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"current":"1234","next":"5678"}'
+# {"ok":true}
+
+curl -s -X POST $H/api/me/phone -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"phone":"01711111112"}'
+# {"phone":"01711111112"} · 409 phone_taken · 403 for employees
+
+curl -s -X POST $H/api/me/name -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"name":"লিটন"}'
+# {"name":"লিটন"}
+
+curl -s -X PATCH $H/api/shop -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"name":"Liton Enterprise"}'
+# {"shop_name":"Liton Enterprise"}
+```
+
+### Ledger
+
+```sh
+curl -s $H/api/balances -H "authorization: Bearer $T"
+# {"pockets":{"CASH":60145700,"BKASH":15550000,"NAGAD":10050100,"ROCKET":50000,"FLEXI":500000,"PHARMA":500000,"MOBILE":0},
+#  "lend_open":0,"borrow_open":500000,"lend_count":0,"borrow_count":1,"configured":true}
+
+curl -s $H/api/today -H "authorization: Bearer $T"
+# {"sale_paisa":25000100,"cash_out_paisa":0,"lend_paisa":100100,"borrow_paisa":1000000,"txn_count":12}
+
+curl -s $H/api/entries -H "authorization: Bearer $T"
+# [{"id":"…","txn_type":"CASH_IN","amount_paisa":88800,"created_at":"…","actor":"লিটন","phone":"01608414032","pocket_id":"CASH"}]
+
+curl -s $H/api/people -H "authorization: Bearer $T"
+# [{"id":"…","name":"korim","phone":"01521703446","created_at":"…","writer":"লিটন"}]
+
+curl -s $H/api/loans -H "authorization: Bearer $T"
+# [{"id":"…","person_id":"…","person_name":"korim","direction":"borrow","principal_paisa":1000000,"remaining_paisa":500000,
+#   "pocket_id":"BKASH","opened_at":"…","due_at":"…","closed_at":null,"status":"partial","writer":"লিটন",
+#   "events":[{"id":"…","loan_id":"…","type":"open","amount_paisa":1000000,"at":"…","note":"","writer":"লিটন"}, …]}]
+
+curl -s -X PATCH $H/api/loans/<loan-id> -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"amount_paisa":100000,"at":1766556000000}'
+# the updated loan object (same shape as /api/loans items) · 400 bad_repayment
+
+curl -s -X POST $H/api/transactions/<txn-id>/void -H "authorization: Bearer $T"
+# {"id":"<txn-id>"}
+```
+
+### Sync
+
+The full protocol is in [sync-protocol.md](../architecture/sync-protocol.md).
+
+```sh
+curl -s -X POST $H/api/sync -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{
+  "device_id":"<uuid>",
+  "transactions":[{"id":"<t>","txn_type":"CASH_IN","amount_paisa":88800,"date":"2026-12-24","status":"active","created_at":1766556000000,"phone":"01608414032","party":""}],
+  "legs":[{"id":"<l>","txn_id":"<t>","pocket_id":"CASH","amount_paisa":88800}],
+  "people":[],"loans":[],"loan_events":[]}'
+# {"accepted":{"transactions":["<t>"],"legs":["<l>"],"people":[],"loans":[],"loan_events":[]},"rejected":[]}
+```
+
+Rejection reasons: `bad_txn`, `admin_only`, `bad_status`, `bad_leg`, `bad_person`, `bad_loan`, `bad_event`, `missing_loan`, `missing_person`, `missing_txn`, `over_balance`, `bad_repayment`.
+
+### Reports
+
+```sh
+curl -s $H/api/reports/day -H "authorization: Bearer $T"
+# {"sale_paisa":…,"cash_out_paisa":…,"lend_paisa":…,"borrow_paisa":…,"txn_count":…,"lend_open":…,"borrow_open":…,"repayments":[…]}
+
+curl -s "$H/api/reports/days?range=7&kind=&pocket=" -H "authorization: Bearer $T"
+# {"days":[{"date":"2026-12-24","lines":[{"id":"…","txn_type":"CASH_IN","amount_paisa":88800,"created_at":"…","actor":"লিটন","pocket_id":"CASH","phone":"01608414032","party":""}]}]}
+# kind: CASH_IN|CASH_OUT|FLEXI|LEND|BORROW|REPAY · pocket: a pocket id · from/to: YYYY-MM-DD (override range)
+```
+
+### Staff
+
+```sh
+curl -s $H/api/employees -H "authorization: Bearer $T"
+# [{"id":"…","name":"রহিম","phone":"…","pin":"2222","created_at":"…","txn_count":3,"cash_in_paisa":…,"cash_out_paisa":…,"flexi_paisa":0,
+#   "lend_count":0,"borrow_count":0,"person_count":1,"last_at":"…","activity":[{"at":"…","kind":"txn","detail":"CASH_IN","amount_paisa":…,"phone":"…"}]}]
+
+curl -s -X POST $H/api/employees -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"name":"রহিম","phone":"01711111113","pin":"2222"}'
+# {"id":"…","name":"রহিম","phone":"01711111113","role":"employee"} · 409 name_taken / phone_taken
+
+curl -s -X POST $H/api/employees/<id>/pin -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"pin":"3333"}'
+# {"ok":true,"pin":"3333"}
+
+curl -s -X POST $H/api/employees/<id>/phone -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"phone":"01711111114"}'
+# {"phone":"01711111114"}
+```
+
+## Changing the API
+
+Follow the `hisab-api-change` skill (`.claude/skills/hisab-api-change/SKILL.md`):
+
+- additive changes only
+- update `openapi.yaml` and this file
+- run `npm run docs:check`
+- update the Dart `HisabApi` in `mobile/lib/core/api/hisab_api.dart`
+- write an ADR for anything that breaks a client

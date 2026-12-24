@@ -1,0 +1,622 @@
+openapi: 3.1.0
+info:
+  title: আমার হিসাব / HISAB360 API
+  version: 0.1.0
+  license:
+    name: Proprietary — all rights reserved
+  description: |
+    Local development: http://localhost:<APP_HOST_PORT> (docker compose, default 7011).
+    Single backend for the web app and the HISAB360 mobile app. Last verified against commit 255be12 on 2026-12-24.
+    All money is integer paisa. Dates are YYYY-MM-DD. "Today" is Asia/Dhaka.
+    Auth: send `Authorization: Bearer <token>` (mobile) or the `hisab_session` cookie (web). Both carry the token from /api/login.
+    Errors are always `{ "error": "<code>" }`, with status mapping from src/server/api.ts `fail()`:
+    400 bad_* · 401 unauthorized / bad_login · 403 forbidden · 404 not_found · 405 (admin using an unknown PATCH/DELETE) · 409 shop_exists / name_taken / phone_taken · 500 server.
+servers:
+  - url: https://hisab.apptriangle.com
+    description: Production (single shop)
+security:
+  - bearer: []
+  - cookie: []
+tags:
+  - name: public
+    description: No auth required
+  - name: auth
+    description: Login, logout and shop registration
+  - name: ledger
+    description: Balances, khata (people and loans) and transactions
+  - name: sync
+    description: Offline outbox upload
+  - name: reports
+    description: Report data
+  - name: profile
+    description: Own profile, PIN and shop name
+  - name: staff
+    description: Employee management (admin)
+paths:
+  /api/setup:
+    get:
+      tags: [public]
+      summary: List shops (unused by clients; see SR-04)
+      operationId: setup
+      security: []
+      responses:
+        "200":
+          description: Shops
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ready, shops]
+                properties:
+                  ready: { type: boolean }
+                  shops: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } } }
+  /api/app/version:
+    get:
+      tags: [public]
+      summary: Android build info for the update banner / forced update
+      operationId: appVersion
+      security: []
+      responses:
+        "200":
+          description: Build numbers from env ANDROID_MIN_BUILD / ANDROID_LATEST_BUILD / ANDROID_STORE_URL (defaults 1 / 1 / Play listing)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [android]
+                properties:
+                  android:
+                    type: object
+                    required: [min_build, latest_build, store_url]
+                    properties:
+                      min_build: { type: integer, minimum: 1 }
+                      latest_build: { type: integer, minimum: 1 }
+                      store_url: { type: string, format: uri }
+  /api/register:
+    post:
+      tags: [auth]
+      summary: Create a shop and its admin (unreachable from the UI; see KI-08, SR-05)
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shop_id, shop_name, user_id, name, phone, pin]
+              properties:
+                shop_id: { type: string, format: uuid }
+                shop_name: { type: string, maxLength: 60 }
+                user_id: { type: string, format: uuid }
+                name: { type: string, maxLength: 60 }
+                phone: { $ref: "#/components/schemas/Phone" }
+                pin: { $ref: "#/components/schemas/Pin" }
+      responses:
+        "200": { description: Session created (also sets cookie), content: { application/json: { schema: { $ref: "#/components/schemas/LoginResult" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/login:
+    post:
+      tags: [auth]
+      summary: Log in with phone + 4-digit PIN
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pin]
+              properties:
+                phone: { $ref: "#/components/schemas/Phone" }
+                pin: { $ref: "#/components/schemas/Pin" }
+                user_id: { type: string, format: uuid, description: Alternative to phone }
+                shop_id: { type: string, format: uuid, description: Narrows a phone lookup to one shop }
+      responses:
+        "200":
+          description: Session token (valid 30 days). Also sets the hisab_session cookie.
+          content: { application/json: { schema: { $ref: "#/components/schemas/LoginResult" } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/logout:
+    post:
+      tags: [auth]
+      summary: Clear the session cookie (the server session row is NOT deleted; SR-03)
+      operationId: logout
+      security: []
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Ok" } } } }
+  /api/me:
+    get:
+      tags: [profile]
+      summary: Current user, including the stored PIN (SR-01)
+      operationId: me
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, shop_id, name, phone, role, shop_name, pin]
+                properties:
+                  id: { type: string, format: uuid }
+                  shop_id: { type: string, format: uuid }
+                  name: { type: string }
+                  phone: { type: string }
+                  role: { $ref: "#/components/schemas/Role" }
+                  shop_name: { type: string }
+                  pin: { type: string, description: Plaintext pin_note; empty if never logged in since the column was added }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/pin/check:
+    post:
+      tags: [profile]
+      summary: Verify own PIN (used by the opening wizard)
+      operationId: checkPin
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [pin], properties: { pin: { $ref: "#/components/schemas/Pin" } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Ok" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/pin:
+    post:
+      tags: [profile]
+      summary: Change own PIN (any role)
+      operationId: changePin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current, next]
+              properties:
+                current: { $ref: "#/components/schemas/Pin" }
+                next: { $ref: "#/components/schemas/Pin" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Ok" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/me/phone:
+    post:
+      tags: [profile]
+      summary: Change own phone (admin)
+      operationId: setOwnPhone
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [phone], properties: { phone: { $ref: "#/components/schemas/Phone" } } } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { phone: { type: string } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/me/name:
+    post:
+      tags: [profile]
+      summary: Change own name (admin)
+      operationId: setOwnName
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string, maxLength: 60 } } } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { name: { type: string } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/shop:
+    patch:
+      tags: [profile]
+      summary: Rename the shop (admin)
+      operationId: renameShop
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string, maxLength: 60 } } } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { shop_name: { type: string } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/balances:
+    get:
+      tags: [ledger]
+      summary: Pocket balances and open loan totals
+      operationId: balances
+      responses:
+        "200": { description: Balances, content: { application/json: { schema: { $ref: "#/components/schemas/Balances" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/today:
+    get:
+      tags: [ledger]
+      summary: Today's (Asia/Dhaka) totals
+      operationId: today
+      responses:
+        "200": { description: Totals, content: { application/json: { schema: { $ref: "#/components/schemas/Today" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/entries:
+    get:
+      tags: [ledger]
+      summary: Last 40 CASH_IN / CASH_OUT / FLEXI entries (unused by clients)
+      operationId: entries
+      responses:
+        "200":
+          description: Entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string, format: uuid }
+                    txn_type: { $ref: "#/components/schemas/TxnType" }
+                    amount_paisa: { $ref: "#/components/schemas/Paisa" }
+                    created_at: { type: string, format: date-time }
+                    actor: { type: string }
+                    pocket_id: { $ref: "#/components/schemas/PocketId" }
+                    phone: { type: string }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/people:
+    get:
+      tags: [ledger]
+      summary: All people in the khata, newest first
+      operationId: people
+      responses:
+        "200": { description: People, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Person" } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/loans:
+    get:
+      tags: [ledger]
+      summary: All loans with their events (unpaged; KI-04)
+      operationId: loans
+      responses:
+        "200": { description: Loans, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Loan" } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/loans/{id}:
+    patch:
+      tags: [ledger]
+      summary: Record a repayment server-side (admin; unused by the web, which repays through /api/sync)
+      operationId: repayLoan
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount_paisa, at]
+              properties:
+                amount_paisa: { $ref: "#/components/schemas/Paisa" }
+                at: { type: integer, description: Epoch milliseconds }
+                pocket_id: { $ref: "#/components/schemas/PocketId" }
+      responses:
+        "200": { description: Updated loan (null if not found), content: { application/json: { schema: { oneOf: [{ $ref: "#/components/schemas/Loan" }, { type: "null" }] } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/transactions/{id}/void:
+    post:
+      tags: [ledger]
+      summary: Void a transaction (admin; used by the opening-balance undo)
+      operationId: voidTransaction
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Voided, content: { application/json: { schema: { type: object, properties: { id: { type: string } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/sync:
+    post:
+      tags: [sync]
+      summary: Upload the offline outbox (see docs/architecture/sync-protocol.md)
+      operationId: sync
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SyncBody" } } } }
+      responses:
+        "200": { description: Per-row result, content: { application/json: { schema: { $ref: "#/components/schemas/SyncResult" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/reports/day:
+    get:
+      tags: [reports]
+      summary: Today's totals plus today's repayments (admin; unused by clients)
+      operationId: reportDay
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Today"
+                  - type: object
+                    properties:
+                      lend_open: { $ref: "#/components/schemas/Paisa" }
+                      borrow_open: { $ref: "#/components/schemas/Paisa" }
+                      repayments:
+                        type: array
+                        items: { type: object, properties: { at: { type: string, format: date-time }, amount_paisa: { $ref: "#/components/schemas/Paisa" }, direction: { $ref: "#/components/schemas/Direction" }, person_name: { type: string } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/reports/days:
+    get:
+      tags: [reports]
+      summary: Transaction lines grouped by day, newest first (max 400 lines; KI-04)
+      operationId: reportDays
+      parameters:
+        - { name: range, in: query, schema: { type: string, enum: [today, "7", "30", all], default: "7" } }
+        - { name: kind, in: query, schema: { type: string, enum: ["", CASH_IN, CASH_OUT, FLEXI, LEND, BORROW, REPAY] } }
+        - { name: pocket, in: query, schema: { type: string, description: "PocketId or empty" } }
+        - { name: from, in: query, schema: { type: string, format: date }, description: Overrides range }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: Days
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [days]
+                properties:
+                  days:
+                    type: array
+                    items:
+                      type: object
+                      required: [date, lines]
+                      properties:
+                        date: { type: string, format: date }
+                        lines: { type: array, items: { $ref: "#/components/schemas/ReportLine" } }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/employees:
+    get:
+      tags: [staff]
+      summary: Employees with stats and recent activity (admin). Includes plaintext PIN (SR-01).
+      operationId: employees
+      responses:
+        "200": { description: Staff, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/StaffMember" } } } } }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [staff]
+      summary: Add an employee (admin)
+      operationId: addEmployee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, pin]
+              properties:
+                name: { type: string, maxLength: 60 }
+                phone: { $ref: "#/components/schemas/Phone" }
+                pin: { $ref: "#/components/schemas/Pin" }
+      responses:
+        "200": { description: Added, content: { application/json: { schema: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, phone: { type: string }, role: { const: employee } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/employees/{id}/pin:
+    post:
+      tags: [staff]
+      summary: Set an employee's PIN (admin); returns the new PIN
+      operationId: setEmployeePin
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [pin], properties: { pin: { $ref: "#/components/schemas/Pin" } } } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, pin: { type: string } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/employees/{id}/phone:
+    post:
+      tags: [staff]
+      summary: Set an employee's phone (admin)
+      operationId: setEmployeePhone
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [phone], properties: { phone: { $ref: "#/components/schemas/Phone" } } } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { phone: { type: string } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, description: Token from /api/login (64 hex chars) }
+    cookie: { type: apiKey, in: cookie, name: hisab_session }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, examples: [bad_pin, bad_phone, bad_name, bad_id, bad_employee, bad_repayment, unauthorized, bad_login, forbidden, not_found, shop_exists, name_taken, phone_taken, server] }
+    Ok: { type: object, properties: { ok: { type: boolean } } }
+    Paisa: { type: integer, description: "Integer paisa (৳1 = 100)" }
+    Phone: { type: string, pattern: "^01\\d{9}$", description: Bangla digits are accepted and normalised }
+    Pin: { type: string, pattern: "^\\d{4}$", description: Bangla digits are accepted and normalised }
+    Role: { type: string, enum: [admin, employee] }
+    Direction: { type: string, enum: [lend, borrow] }
+    PocketId: { type: string, enum: [CASH, BKASH, NAGAD, ROCKET, FLEXI, PHARMA, MOBILE] }
+    TxnType: { type: string, enum: [OPENING, CASH_IN, CASH_OUT, FLEXI, LEND, BORROW, REPAY_IN, REPAY_OUT] }
+    LoginResult:
+      type: object
+      required: [token, role, user_id, shop_id, name, shop_name]
+      properties:
+        token: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        user_id: { type: string, format: uuid }
+        shop_id: { type: string, format: uuid }
+        name: { type: string }
+        shop_name: { type: string }
+    Balances:
+      type: object
+      required: [pockets, lend_open, borrow_open, lend_count, borrow_count, configured]
+      properties:
+        pockets: { type: object, additionalProperties: { $ref: "#/components/schemas/Paisa" }, description: One key per PocketId }
+        lend_open: { $ref: "#/components/schemas/Paisa" }
+        borrow_open: { $ref: "#/components/schemas/Paisa" }
+        lend_count: { type: integer }
+        borrow_count: { type: integer }
+        configured: { type: boolean, description: An active OPENING transaction exists }
+    Today:
+      type: object
+      required: [sale_paisa, cash_out_paisa, lend_paisa, borrow_paisa, txn_count]
+      properties:
+        sale_paisa: { $ref: "#/components/schemas/Paisa" }
+        cash_out_paisa: { $ref: "#/components/schemas/Paisa" }
+        lend_paisa: { $ref: "#/components/schemas/Paisa" }
+        borrow_paisa: { $ref: "#/components/schemas/Paisa" }
+        txn_count: { type: integer }
+    Person:
+      type: object
+      required: [id, name, phone, created_at, writer]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        phone: { type: string }
+        created_at: { type: string, format: date-time }
+        writer: { type: string, description: Name of the user who added the person }
+    LoanEvent:
+      type: object
+      required: [id, loan_id, type, amount_paisa, at, note, writer]
+      properties:
+        id: { type: string, format: uuid }
+        loan_id: { type: string, format: uuid }
+        type: { type: string, enum: [open, repayment] }
+        amount_paisa: { $ref: "#/components/schemas/Paisa" }
+        at: { type: string, format: date-time }
+        note: { type: string }
+        writer: { type: string }
+    Loan:
+      type: object
+      required: [id, person_id, person_name, direction, principal_paisa, remaining_paisa, pocket_id, opened_at, status, writer, events]
+      properties:
+        id: { type: string, format: uuid }
+        person_id: { type: string, format: uuid }
+        person_name: { type: string }
+        direction: { $ref: "#/components/schemas/Direction" }
+        principal_paisa: { $ref: "#/components/schemas/Paisa" }
+        remaining_paisa: { $ref: "#/components/schemas/Paisa" }
+        pocket_id: { $ref: "#/components/schemas/PocketId" }
+        opened_at: { type: string, format: date-time }
+        due_at: { type: [string, "null"], format: date-time }
+        closed_at: { type: [string, "null"], format: date-time }
+        status: { type: string, enum: [open, partial, closed] }
+        writer: { type: string }
+        events: { type: array, items: { $ref: "#/components/schemas/LoanEvent" } }
+    ReportLine:
+      type: object
+      required: [id, txn_type, amount_paisa, created_at, actor, pocket_id, phone, party]
+      properties:
+        id: { type: string, format: uuid }
+        txn_type: { $ref: "#/components/schemas/TxnType" }
+        amount_paisa: { $ref: "#/components/schemas/Paisa" }
+        created_at: { type: string, format: date-time }
+        actor: { type: string, description: Writer's name }
+        pocket_id: { type: string, description: "Pocket of the first negative leg, else the first leg" }
+        phone: { type: string }
+        party: { type: string, description: Person / medicine / phone model }
+    StaffActivity:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        kind: { type: string, enum: [txn, person, loan] }
+        detail: { type: string, description: "txn_type, person name or loan direction" }
+        amount_paisa: { $ref: "#/components/schemas/Paisa" }
+        phone: { type: string }
+    StaffMember:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        phone: { type: string }
+        pin: { type: string, description: Plaintext (SR-01) }
+        created_at: { type: string, format: date-time }
+        txn_count: { type: integer }
+        cash_in_paisa: { $ref: "#/components/schemas/Paisa" }
+        cash_out_paisa: { $ref: "#/components/schemas/Paisa" }
+        flexi_paisa: { $ref: "#/components/schemas/Paisa" }
+        lend_count: { type: integer }
+        borrow_count: { type: integer }
+        person_count: { type: integer }
+        last_at: { type: [string, "null"], format: date-time }
+        activity: { type: array, maxItems: 40, items: { $ref: "#/components/schemas/StaffActivity" } }
+    SyncBody:
+      type: object
+      required: [device_id, transactions, legs, people, loans, loan_events]
+      properties:
+        device_id: { type: string, maxLength: 64 }
+        transactions:
+          type: array
+          items:
+            type: object
+            required: [id, txn_type, amount_paisa, date, status, created_at]
+            properties:
+              id: { type: string, format: uuid }
+              txn_type: { $ref: "#/components/schemas/TxnType" }
+              amount_paisa: { $ref: "#/components/schemas/Paisa" }
+              date: { type: string, format: date }
+              status: { type: string, enum: [active, void] }
+              created_at: { type: integer, description: Epoch ms }
+              void_reason: { type: string }
+              phone: { type: string }
+              party: { type: string }
+        legs:
+          type: array
+          items:
+            type: object
+            required: [id, txn_id, pocket_id, amount_paisa]
+            properties:
+              id: { type: string, format: uuid }
+              txn_id: { type: string, format: uuid }
+              pocket_id: { $ref: "#/components/schemas/PocketId" }
+              amount_paisa: { type: integer, description: Signed paisa }
+        people:
+          type: array
+          items:
+            type: object
+            required: [id, name, created_at]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              phone: { type: string }
+              created_at: { type: integer }
+        loans:
+          type: array
+          items:
+            type: object
+            required: [id, person_id, direction, principal_paisa, pocket_id, opened_at]
+            properties:
+              id: { type: string, format: uuid }
+              person_id: { type: string, format: uuid }
+              direction: { $ref: "#/components/schemas/Direction" }
+              principal_paisa: { $ref: "#/components/schemas/Paisa" }
+              pocket_id: { $ref: "#/components/schemas/PocketId" }
+              opened_at: { type: integer }
+              due_at: { type: [integer, "null"] }
+        loan_events:
+          type: array
+          items:
+            type: object
+            required: [id, loan_id, type, amount_paisa, at]
+            properties:
+              id: { type: string, format: uuid }
+              loan_id: { type: string, format: uuid }
+              type: { type: string, enum: [open, repayment] }
+              amount_paisa: { $ref: "#/components/schemas/Paisa" }
+              at: { type: integer }
+              note: { type: string }
+    SyncResult:
+      type: object
+      required: [accepted, rejected]
+      properties:
+        accepted:
+          type: object
+          required: [transactions, legs, people, loans, loan_events]
+          properties:
+            transactions: { type: array, items: { type: string }, description: Includes voided ids }
+            legs: { type: array, items: { type: string } }
+            people: { type: array, items: { type: string } }
+            loans: { type: array, items: { type: string } }
+            loan_events: { type: array, items: { type: string } }
+        rejected:
+          type: array
+          items:
+            type: object
+            required: [id, reason]
+            properties:
+              id: { type: string }
+              reason: { type: string, enum: [bad_txn, admin_only, bad_status, bad_leg, bad_person, bad_loan, bad_event, missing_loan, missing_person, missing_txn, over_balance, bad_repayment] }
