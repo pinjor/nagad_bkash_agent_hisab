@@ -279,6 +279,22 @@ class LocalStore {
     return true;
   }
 
+  /// Deletes synced (or permanently refused) rows in one transaction (web `purgeAccepted`).
+  Future<void> purge({
+    List<String> transactions = const [],
+    List<String> legs = const [],
+    List<String> people = const [],
+    List<String> loans = const [],
+    List<String> loanEvents = const [],
+  }) =>
+      db.transaction(() async {
+        if (transactions.isNotEmpty) await (db.delete(db.transactions)..where((t) => t.id.isIn(transactions))).go();
+        if (legs.isNotEmpty) await (db.delete(db.txnLegs)..where((l) => l.id.isIn(legs))).go();
+        if (people.isNotEmpty) await (db.delete(db.people)..where((p) => p.id.isIn(people))).go();
+        if (loans.isNotEmpty) await (db.delete(db.loans)..where((l) => l.id.isIn(loans))).go();
+        if (loanEvents.isNotEmpty) await (db.delete(db.loanEvents)..where((e) => e.id.isIn(loanEvents))).go();
+      });
+
   // ---- reads ----
 
   /// txns + people + loans + loan_events (legs are not counted), as in the web's sync.ts.
