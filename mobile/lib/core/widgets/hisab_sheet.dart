@@ -6,6 +6,8 @@ import 'hisab_icon.dart';
 /// The web's `.wizard` modal, shown as a bottom sheet that scrolls with the keyboard.
 Future<T?> showHisabSheet<T>(BuildContext context, {required WidgetBuilder builder}) => showModalBottomSheet<T>(
       context: context,
+      // Above the bottom bar, as the web's .modal-shade (z-index 50) covers .mobile-nav.
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: HisabColors.card,
