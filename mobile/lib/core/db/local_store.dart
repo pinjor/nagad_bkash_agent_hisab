@@ -308,13 +308,15 @@ class LocalStore {
     return counts.fold<int>(0, (a, b) => a + b);
   }
 
+  /// Rows come in primary-key (id) order, like Dexie's `toArray()` on the web,
+  /// so the sync payload order matches the web's exactly.
   Future<LocalSnapshot> snapshot() async => LocalSnapshot(
         pocketIds: [for (final p in seedPockets) p.id],
-        transactions: await db.select(db.transactions).get(),
-        legs: await db.select(db.txnLegs).get(),
-        loans: await db.select(db.loans).get(),
-        events: await db.select(db.loanEvents).get(),
-        people: await db.select(db.people).get(),
+        transactions: await (db.select(db.transactions)..orderBy([(t) => OrderingTerm.asc(t.id)])).get(),
+        legs: await (db.select(db.txnLegs)..orderBy([(t) => OrderingTerm.asc(t.id)])).get(),
+        loans: await (db.select(db.loans)..orderBy([(t) => OrderingTerm.asc(t.id)])).get(),
+        events: await (db.select(db.loanEvents)..orderBy([(t) => OrderingTerm.asc(t.id)])).get(),
+        people: await (db.select(db.people)..orderBy([(t) => OrderingTerm.asc(t.id)])).get(),
       );
 
   /// Fires on any change to the outbox, session or settings.

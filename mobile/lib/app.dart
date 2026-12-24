@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import 'core/theme/hisab_theme.dart';
 import 'core/update/version_gate.dart';
+import 'features/auth/session_actions.dart';
+import 'features/auth/session_gate.dart';
 import 'features/shell/app_shell.dart';
 import 'features/shell/placeholder_page.dart';
 
@@ -13,7 +15,7 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
       initialLocation: initialLocation,
       routes: [
         ShellRoute(
-          builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
+          builder: (context, state, child) => AppShell(location: state.uri.path, onLogout: logout, child: child),
           routes: [
             GoRoute(path: '/', pageBuilder: (c, s) => _page(s, const PlaceholderPage('হোম'))),
             GoRoute(path: '/entry', pageBuilder: (c, s) => _page(s, const PlaceholderPage('নতুন হিসাব'))),
@@ -48,6 +50,9 @@ class _HisabAppState extends State<HisabApp> {
         debugShowCheckedModeBanner: false,
         theme: hisabTheme(),
         routerConfig: _router,
-        builder: (context, child) => widget.gate ? VersionGate(child: child!) : child!,
+        builder: (context, child) {
+          final app = SessionGate(onLoggedIn: () => _router.go('/'), child: child!);
+          return widget.gate ? VersionGate(child: app) : app;
+        },
       );
 }

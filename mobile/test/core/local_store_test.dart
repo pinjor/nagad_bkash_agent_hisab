@@ -193,4 +193,16 @@ void main() {
     await store.queueEntry(txnType: 'CASH_IN', pocketId: 'CASH', amountPaisa: 1);
     await expectLater(fired, completes);
   });
+
+  test('snapshot rows come in id order, like Dexie toArray()', () async {
+    var n = 0;
+    final ids = ['t-c', 'l-c', 't-a', 'l-a', 't-b', 'l-b'];
+    final ordered = LocalStore(db, newId: () => ids[n++]);
+    for (var i = 0; i < 3; i++) {
+      await ordered.queueEntry(txnType: 'CASH_IN', pocketId: 'CASH', amountPaisa: 1);
+    }
+    final snap = await store.snapshot();
+    expect(snap.transactions.map((t) => t.id), ['t-a', 't-b', 't-c']);
+    expect(snap.legs.map((l) => l.id), ['l-a', 'l-b', 'l-c']);
+  });
 }

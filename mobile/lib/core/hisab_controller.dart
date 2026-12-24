@@ -169,6 +169,7 @@ class HisabController extends Notifier<HisabState> {
   }
 
   Future<void> _recount() async {
+    if (!ref.mounted) return;
     final pending = await ref.read(localStoreProvider).countPending();
     if (ref.mounted) state = state.copyWith(pending: pending);
   }
@@ -188,6 +189,7 @@ class HisabController extends Notifier<HisabState> {
       if (await ref.read(tokenStoreProvider).read() != null) await engine.refresh();
       if (ref.mounted) state = state.copyWith(serverOk: true);
     } catch (_) {
+      if (!ref.mounted) return;
       await _recount();
       if (ref.mounted) state = state.copyWith(serverOk: false);
     }
