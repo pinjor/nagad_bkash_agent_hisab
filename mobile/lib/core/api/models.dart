@@ -1,0 +1,422 @@
+// API models. JSON keys are the API's snake_case keys (docs/api/openapi.yaml).
+// Integers are parsed leniently: Postgres bigint can arrive as a string.
+
+typedef Json = Map<String, dynamic>;
+
+int asInt(Object? v) => switch (v) {
+      int i => i,
+      num n => n.toInt(),
+      String s => int.tryParse(s) ?? num.tryParse(s)?.toInt() ?? 0,
+      _ => 0,
+    };
+
+String asStr(Object? v) => v == null ? '' : '$v';
+
+String? asStrOrNull(Object? v) => v == null ? null : '$v';
+
+List<Json> _list(Object? v) => v is List ? v.cast<Json>() : const [];
+
+class LoginResult {
+  const LoginResult({
+    required this.token,
+    required this.role,
+    required this.userId,
+    required this.shopId,
+    required this.name,
+    required this.shopName,
+  });
+  factory LoginResult.fromJson(Json j) => LoginResult(
+        token: asStr(j['token']),
+        role: asStr(j['role']),
+        userId: asStr(j['user_id']),
+        shopId: asStr(j['shop_id']),
+        name: asStr(j['name']),
+        shopName: asStr(j['shop_name']),
+      );
+  final String token, role, userId, shopId, name, shopName;
+}
+
+class Balances {
+  const Balances({
+    required this.pockets,
+    required this.lendOpen,
+    required this.borrowOpen,
+    required this.lendCount,
+    required this.borrowCount,
+    required this.configured,
+  });
+  factory Balances.fromJson(Json j) => Balances(
+        pockets: {for (final e in ((j['pockets'] as Map?) ?? const {}).entries) '${e.key}': asInt(e.value)},
+        lendOpen: asInt(j['lend_open']),
+        borrowOpen: asInt(j['borrow_open']),
+        lendCount: asInt(j['lend_count']),
+        borrowCount: asInt(j['borrow_count']),
+        configured: j['configured'] == true,
+      );
+  final Map<String, int> pockets;
+  final int lendOpen, borrowOpen, lendCount, borrowCount;
+  final bool configured;
+}
+
+class TodayTotals {
+  const TodayTotals({
+    this.salePaisa = 0,
+    this.cashOutPaisa = 0,
+    this.lendPaisa = 0,
+    this.borrowPaisa = 0,
+    this.txnCount = 0,
+  });
+  factory TodayTotals.fromJson(Json j) => TodayTotals(
+        salePaisa: asInt(j['sale_paisa']),
+        cashOutPaisa: asInt(j['cash_out_paisa']),
+        lendPaisa: asInt(j['lend_paisa']),
+        borrowPaisa: asInt(j['borrow_paisa']),
+        txnCount: asInt(j['txn_count']),
+      );
+  final int salePaisa, cashOutPaisa, lendPaisa, borrowPaisa, txnCount;
+  Json toJson() => {
+        'sale_paisa': salePaisa,
+        'cash_out_paisa': cashOutPaisa,
+        'lend_paisa': lendPaisa,
+        'borrow_paisa': borrowPaisa,
+        'txn_count': txnCount,
+      };
+}
+
+class CachedPerson {
+  const CachedPerson({required this.id, required this.name, this.phone = '', this.writer});
+  factory CachedPerson.fromJson(Json j) => CachedPerson(
+        id: asStr(j['id']),
+        name: asStr(j['name']),
+        phone: asStr(j['phone']),
+        writer: asStrOrNull(j['writer']),
+      );
+  final String id, name, phone;
+  final String? writer;
+  Json toJson() => {'id': id, 'name': name, 'phone': phone, if (writer != null) 'writer': writer};
+}
+
+class CachedLoanEvent {
+  const CachedLoanEvent({required this.id, required this.type, required this.amountPaisa, required this.at, this.writer});
+  factory CachedLoanEvent.fromJson(Json j) => CachedLoanEvent(
+        id: asStr(j['id']),
+        type: asStr(j['type']),
+        amountPaisa: asInt(j['amount_paisa']),
+        at: asStr(j['at']),
+        writer: asStrOrNull(j['writer']),
+      );
+  final String id, type, at;
+  final int amountPaisa;
+  final String? writer;
+  Json toJson() => {'id': id, 'type': type, 'amount_paisa': amountPaisa, 'at': at, if (writer != null) 'writer': writer};
+}
+
+class CachedLoan {
+  const CachedLoan({
+    required this.id,
+    required this.personId,
+    required this.personName,
+    required this.direction,
+    required this.principalPaisa,
+    required this.remainingPaisa,
+    required this.pocketId,
+    required this.openedAt,
+    this.dueAt,
+    this.closedAt,
+    required this.status,
+    this.writer,
+    this.events = const [],
+  });
+  factory CachedLoan.fromJson(Json j) => CachedLoan(
+        id: asStr(j['id']),
+        personId: asStr(j['person_id']),
+        personName: asStr(j['person_name']),
+        direction: asStr(j['direction']),
+        principalPaisa: asInt(j['principal_paisa']),
+        remainingPaisa: asInt(j['remaining_paisa']),
+        pocketId: asStr(j['pocket_id']),
+        openedAt: asStr(j['opened_at']),
+        dueAt: asStrOrNull(j['due_at']),
+        closedAt: asStrOrNull(j['closed_at']),
+        status: asStr(j['status']),
+        writer: asStrOrNull(j['writer']),
+        events: _list(j['events']).map(CachedLoanEvent.fromJson).toList(),
+      );
+  final String id, personId, personName, direction, pocketId, openedAt, status;
+  final int principalPaisa, remainingPaisa;
+  final String? dueAt, closedAt, writer;
+  final List<CachedLoanEvent> events;
+
+  CachedLoan copyWith({int? remainingPaisa, String? status, List<CachedLoanEvent>? events}) => CachedLoan(
+        id: id,
+        personId: personId,
+        personName: personName,
+        direction: direction,
+        principalPaisa: principalPaisa,
+        remainingPaisa: remainingPaisa ?? this.remainingPaisa,
+        pocketId: pocketId,
+        openedAt: openedAt,
+        dueAt: dueAt,
+        closedAt: closedAt,
+        status: status ?? this.status,
+        writer: writer,
+        events: events ?? this.events,
+      );
+
+  Json toJson() => {
+        'id': id,
+        'person_id': personId,
+        'person_name': personName,
+        'direction': direction,
+        'principal_paisa': principalPaisa,
+        'remaining_paisa': remainingPaisa,
+        'pocket_id': pocketId,
+        'opened_at': openedAt,
+        if (dueAt != null) 'due_at': dueAt,
+        'closed_at': closedAt,
+        'status': status,
+        if (writer != null) 'writer': writer,
+        'events': [for (final e in events) e.toJson()],
+      };
+}
+
+/// The server copy kept on the phone; same JSON as the web's `LedgerCache`.
+class LedgerCache {
+  const LedgerCache({
+    required this.pockets,
+    required this.today,
+    required this.lendOpen,
+    required this.borrowOpen,
+    required this.lendCount,
+    required this.borrowCount,
+    required this.configured,
+    this.people = const [],
+    this.loans = const [],
+  });
+  factory LedgerCache.fromJson(Json j) => LedgerCache(
+        pockets: {for (final e in ((j['pockets'] as Map?) ?? const {}).entries) '${e.key}': asInt(e.value)},
+        today: TodayTotals.fromJson((j['today'] as Map?)?.cast<String, dynamic>() ?? const {}),
+        lendOpen: asInt(j['lend_open']),
+        borrowOpen: asInt(j['borrow_open']),
+        lendCount: asInt(j['lend_count']),
+        borrowCount: asInt(j['borrow_count']),
+        configured: j['configured'] == true,
+        people: _list(j['people']).map(CachedPerson.fromJson).toList(),
+        loans: _list(j['loans']).map(CachedLoan.fromJson).toList(),
+      );
+  final Map<String, int> pockets;
+  final TodayTotals today;
+  final int lendOpen, borrowOpen, lendCount, borrowCount;
+  final bool configured;
+  final List<CachedPerson> people;
+  final List<CachedLoan> loans;
+  Json toJson() => {
+        'pockets': pockets,
+        'today': today.toJson(),
+        'lend_open': lendOpen,
+        'borrow_open': borrowOpen,
+        'lend_count': lendCount,
+        'borrow_count': borrowCount,
+        'configured': configured,
+        'people': [for (final p in people) p.toJson()],
+        'loans': [for (final l in loans) l.toJson()],
+      };
+}
+
+/// Body of POST /api/sync. Rows are already in the API's snake_case shape.
+class SyncPayload {
+  const SyncPayload({
+    required this.deviceId,
+    required this.transactions,
+    required this.legs,
+    required this.people,
+    required this.loans,
+    required this.loanEvents,
+  });
+  final String deviceId;
+  final List<Json> transactions, legs, people, loans, loanEvents;
+  bool get isEmpty => transactions.isEmpty && people.isEmpty && loans.isEmpty && loanEvents.isEmpty;
+  Json toJson() => {
+        'device_id': deviceId,
+        'transactions': transactions,
+        'legs': legs,
+        'people': people,
+        'loans': loans,
+        'loan_events': loanEvents,
+      };
+}
+
+class Accepted {
+  const Accepted({
+    this.transactions = const [],
+    this.legs = const [],
+    this.people = const [],
+    this.loans = const [],
+    this.loanEvents = const [],
+  });
+  factory Accepted.fromJson(Json j) {
+    List<String> ids(String k) => ((j[k] as List?) ?? const []).map(asStr).toList();
+    return Accepted(
+      transactions: ids('transactions'),
+      legs: ids('legs'),
+      people: ids('people'),
+      loans: ids('loans'),
+      loanEvents: ids('loan_events'),
+    );
+  }
+  final List<String> transactions, legs, people, loans, loanEvents;
+}
+
+class Rejection {
+  const Rejection(this.id, this.reason);
+  factory Rejection.fromJson(Json j) => Rejection(asStr(j['id']), asStr(j['reason']));
+  final String id, reason;
+}
+
+class SyncResponse {
+  const SyncResponse({required this.accepted, required this.rejected});
+  factory SyncResponse.fromJson(Json j) => SyncResponse(
+        accepted: Accepted.fromJson((j['accepted'] as Map?)?.cast<String, dynamic>() ?? const {}),
+        rejected: _list(j['rejected']).map(Rejection.fromJson).toList(),
+      );
+  final Accepted accepted;
+  final List<Rejection> rejected;
+}
+
+class Me {
+  const Me({
+    required this.id,
+    required this.shopId,
+    required this.name,
+    required this.phone,
+    required this.role,
+    required this.shopName,
+    required this.pin,
+  });
+  factory Me.fromJson(Json j) => Me(
+        id: asStr(j['id']),
+        shopId: asStr(j['shop_id']),
+        name: asStr(j['name']),
+        phone: asStr(j['phone']),
+        role: asStr(j['role']),
+        shopName: asStr(j['shop_name']),
+        pin: asStr(j['pin']),
+      );
+  final String id, shopId, name, phone, role, shopName, pin;
+}
+
+class Person {
+  const Person({required this.id, required this.name, required this.phone, required this.createdAt, required this.writer});
+  factory Person.fromJson(Json j) => Person(
+        id: asStr(j['id']),
+        name: asStr(j['name']),
+        phone: asStr(j['phone']),
+        createdAt: asStr(j['created_at']),
+        writer: asStr(j['writer']),
+      );
+  final String id, name, phone, createdAt, writer;
+  CachedPerson toCached() => CachedPerson(id: id, name: name, phone: phone, writer: writer);
+}
+
+class StaffActivity {
+  const StaffActivity({required this.at, required this.kind, required this.detail, required this.amountPaisa, required this.phone});
+  factory StaffActivity.fromJson(Json j) => StaffActivity(
+        at: asStr(j['at']),
+        kind: asStr(j['kind']),
+        detail: asStr(j['detail']),
+        amountPaisa: asInt(j['amount_paisa']),
+        phone: asStr(j['phone']),
+      );
+  final String at, kind, detail, phone;
+  final int amountPaisa;
+}
+
+class StaffMember {
+  const StaffMember({
+    required this.id,
+    required this.name,
+    required this.phone,
+    required this.pin,
+    required this.createdAt,
+    required this.txnCount,
+    required this.cashInPaisa,
+    required this.cashOutPaisa,
+    required this.flexiPaisa,
+    required this.lendCount,
+    required this.borrowCount,
+    required this.personCount,
+    required this.lastAt,
+    required this.activity,
+  });
+  factory StaffMember.fromJson(Json j) => StaffMember(
+        id: asStr(j['id']),
+        name: asStr(j['name']),
+        phone: asStr(j['phone']),
+        pin: asStr(j['pin']),
+        createdAt: asStr(j['created_at']),
+        txnCount: asInt(j['txn_count']),
+        cashInPaisa: asInt(j['cash_in_paisa']),
+        cashOutPaisa: asInt(j['cash_out_paisa']),
+        flexiPaisa: asInt(j['flexi_paisa']),
+        lendCount: asInt(j['lend_count']),
+        borrowCount: asInt(j['borrow_count']),
+        personCount: asInt(j['person_count']),
+        lastAt: asStrOrNull(j['last_at']),
+        activity: _list(j['activity']).map(StaffActivity.fromJson).toList(),
+      );
+  final String id, name, phone, pin, createdAt;
+  final int txnCount, cashInPaisa, cashOutPaisa, flexiPaisa, lendCount, borrowCount, personCount;
+  final String? lastAt;
+  final List<StaffActivity> activity;
+}
+
+class ReportLine {
+  const ReportLine({
+    required this.id,
+    required this.txnType,
+    required this.amountPaisa,
+    required this.createdAt,
+    required this.actor,
+    required this.pocketId,
+    required this.phone,
+    required this.party,
+    this.pending = false,
+  });
+  factory ReportLine.fromJson(Json j) => ReportLine(
+        id: asStr(j['id']),
+        txnType: asStr(j['txn_type']),
+        amountPaisa: asInt(j['amount_paisa']),
+        createdAt: asStr(j['created_at']),
+        actor: asStr(j['actor']),
+        pocketId: asStr(j['pocket_id']),
+        phone: asStr(j['phone']),
+        party: asStr(j['party']),
+      );
+  final String id, txnType, createdAt, actor, pocketId, phone, party;
+  final int amountPaisa;
+
+  /// A local row not yet on the server (web: `pending: true`).
+  final bool pending;
+}
+
+class ReportDay {
+  const ReportDay({required this.date, required this.lines});
+  factory ReportDay.fromJson(Json j) =>
+      ReportDay(date: asStr(j['date']), lines: _list(j['lines']).map(ReportLine.fromJson).toList());
+  final String date;
+  final List<ReportLine> lines;
+}
+
+class AppVersion {
+  const AppVersion({required this.minBuild, required this.latestBuild, required this.storeUrl});
+  factory AppVersion.fromJson(Json j) {
+    final a = (j['android'] as Map?)?.cast<String, dynamic>() ?? const {};
+    return AppVersion(
+      minBuild: asInt(a['min_build']),
+      latestBuild: asInt(a['latest_build']),
+      storeUrl: asStr(a['store_url']),
+    );
+  }
+  final int minBuild, latestBuild;
+  final String storeUrl;
+}
