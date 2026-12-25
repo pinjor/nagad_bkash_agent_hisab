@@ -84,9 +84,12 @@ class _TakaFieldState extends State<TakaField> {
 
 /// A form label with the web's red required mark (`<p>…<i class="need">*</i></p>`).
 class FieldLabel extends StatelessWidget {
-  const FieldLabel(this.text, {super.key, this.weight = FontWeight.w600});
+  const FieldLabel(this.text, {super.key, this.weight = FontWeight.w600, this.need = true});
   final String text;
   final FontWeight weight;
+
+  /// false: an optional field, no `*`.
+  final bool need;
 
   @override
   Widget build(BuildContext context) {
@@ -95,9 +98,10 @@ class FieldLabel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Flexible(child: Text(text, style: style)),
-        ExcludeSemantics(
-          child: Text('*', style: style.copyWith(color: HisabColors.destructive)),
-        ),
+        if (need)
+          ExcludeSemantics(
+            child: Text('*', style: style.copyWith(color: HisabColors.destructive)),
+          ),
       ],
     );
   }

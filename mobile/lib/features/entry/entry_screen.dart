@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/db/local_store.dart';
 import '../../core/money.dart';
 import '../../core/pockets.dart';
 import '../../core/providers.dart';
@@ -16,10 +17,14 @@ import '../../core/widgets/send_card.dart';
 import '../../core/widgets/send_summary.dart';
 import '../../core/widgets/taka_field.dart';
 import 'entry_logic.dart';
+import 'tothy_logic.dart';
+import 'tothy_section.dart';
 
 /// নতুন হিসাব (web Entry.tsx): write the entry, confirm it in a sheet, save.
+/// [info] opens it with the তথ্য section expanded (`/entry?info=1`).
 class EntryScreen extends ConsumerStatefulWidget {
-  const EntryScreen({super.key});
+  const EntryScreen({super.key, this.info = false});
+  final bool info;
 
   @override
   ConsumerState<EntryScreen> createState() => _EntryScreenState();
@@ -30,6 +35,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
   final _item = TextEditingController();
   final _qty = TextEditingController();
   final _amount = TextEditingController();
+  late final _tothy = TothyForm(open: widget.info);
   bool _confirming = false;
   String _kind = 'CASH_IN';
   String _pocket = 'CASH';
@@ -41,18 +47,22 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     for (final c in [_phone, _item, _qty, _amount]) {
       c.dispose();
     }
+    _tothy.dispose();
     super.dispose();
   }
 
-  String _problem(int balance) => entryProblem(
-    kind: _kind,
-    pocket: _pocket,
-    amount: _amount.text,
-    phone: _phone.text,
-    item: _item.text,
-    qty: _qty.text,
-    balance: balance,
-  );
+  String _problem(int balance) {
+    final problem = entryProblem(
+      kind: _kind,
+      pocket: _pocket,
+      amount: _amount.text,
+      phone: _phone.text,
+      item: _item.text,
+      qty: _qty.text,
+      balance: balance,
+    );
+    return problem.isNotEmpty ? problem : tothyError(_tothy.value, _pocket) ?? '';
+  }
 
   /// পরবর্তী: check the entry, then ask in the confirm sheet (ADR-0012) and save.
   Future<void> _review(int balance, Digits digits) async {
@@ -63,6 +73,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     final paisa = tryPaisa(_amount.text) ?? 0;
     final item = _item.text.trim();
     final qty = _qty.text.trim();
+    final info = _tothy.value;
     final ok = await showConfirmSheet(
       context,
       title: kindLabel(_kind),
@@ -74,6 +85,13 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
         if (_pocket == 'PHARMA') ...[ConfirmLine('ওষুধের নাম', item), ConfirmLine('পরিমাণ', qty)],
         if (_pocket == 'MOBILE') ConfirmLine('মোবাইলের নাম', item),
         if (!skipsPhone(_pocket)) ConfirmLine('ফোন', phoneDigits(_phone.text)),
+        if (info.open && ownPhone(_pocket)) ConfirmLine('গ্রাহকের ফোন', tothyPhone(info, _pocket, _phone.text)),
+        if (info.open) ConfirmLine('নাম', info.name.trim()),
+        if (info.open && info.photos.isNotEmpty)
+          ConfirmLine(
+            'ছবি',
+            '${formatNumber(info.photos.length, digits)} টি · ${info.photos.map((p) => photoKindLabel(p.kind)).join(', ')}',
+          ),
         ConfirmLine('ব্যবহারযোগ্য ব্যালেন্স', taka(balance, digits)),
       ],
       confirmKey: const Key('entry-save'),
@@ -95,19 +113,29 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       final amount = toPaisa(_amount.text.isEmpty ? '0' : _amount.text);
       final kind = _kind;
       final pocket = _pocket;
-      await ref
-          .read(localStoreProvider)
-          .queueEntry(
-            txnType: kind,
-            pocketId: pocket,
-            amountPaisa: amount,
-            phone: skipsPhone(pocket) ? '' : phoneDigits(_phone.text),
-            party: entryParty(pocket, _item.text, _qty.text),
-          );
+      final tothy = _tothy.value;
+      final infoPhone = tothyPhone(tothy, pocket, _phone.text);
+      final store = ref.read(localStoreProvider);
+      await store.queueEntry(
+        txnType: kind,
+        pocketId: pocket,
+        amountPaisa: amount,
+        phone: skipsPhone(pocket) ? '' : phoneDigits(_phone.text),
+        party: entryParty(pocket, _item.text, _qty.text),
+        info: tothy.open
+            ? TxnInfoInput(phone: infoPhone, name: tothy.name, address: tothy.address, remarks: tothy.remarks)
+            : null,
+      );
+      if (tothy.open && tothy.photos.isNotEmpty) {
+        await store.queuePhotos(infoPhone, [
+          for (final p in tothy.photos) (kind: p.kind, bytes: p.bytes, contentType: p.contentType),
+        ]);
+      }
       if (!mounted) return;
       for (final c in [_amount, _phone, _item, _qty]) {
         c.clear();
       }
+      _tothy.reset(open: widget.info);
       setState(() {});
       unawaited(
         showSavedPopup(
@@ -193,6 +221,8 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                     ),
                 ],
               ),
+            const SizedBox(height: Hx.s2),
+            TothySection(form: _tothy, pocket: _pocket, entryPhone: _phone),
           ]),
         ),
       ),

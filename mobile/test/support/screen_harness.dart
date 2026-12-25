@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hisab360/app.dart';
@@ -75,6 +76,7 @@ Future<Harness> pumpApp(
   bool configured = true,
   Digits digits = Digits.bn,
   Size size = const Size(390, 844),
+  List<Override> overrides = const [],
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -119,7 +121,7 @@ Future<Harness> pumpApp(
   h.http.routes['GET /api/employees'] = const FakeReply(200, []);
 
   await t.pumpWidget(ProviderScope(
-    overrides: h.overrides,
+    overrides: [...h.overrides, ...overrides],
     child: HisabApp(router: buildRouter(initialLocation: location), gate: false),
   ));
   await settle(t);

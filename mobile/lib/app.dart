@@ -34,7 +34,14 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
           builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
           routes: [
             GoRoute(path: '/', pageBuilder: (c, s) => _page(s, const HomeScreen())),
-            GoRoute(path: '/entry', pageBuilder: (c, s) => _page(s, const EntryScreen())),
+            GoRoute(
+              path: '/entry',
+              pageBuilder: (c, s) {
+                final info = s.uri.queryParameters['info'] == '1';
+                // A new key, so /entry → /entry?info=1 opens a fresh form with the section open.
+                return _page(s, EntryScreen(key: ValueKey('entry-$info'), info: info));
+              },
+            ),
             GoRoute(path: '/people', pageBuilder: (c, s) => _page(s, const KhataScreen())),
             GoRoute(path: '/reports', pageBuilder: (c, s) => _page(s, _reports(s.uri))),
             GoRoute(path: '/settings', pageBuilder: (c, s) => _page(s, const SettingsScreen())),

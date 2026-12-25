@@ -30,6 +30,7 @@ class SendInput extends StatelessWidget {
     this.max,
     this.keyboard,
     this.formatters = const [],
+    this.need = true,
   });
 
   /// Put on the TextField itself (tests read its controller).
@@ -40,11 +41,14 @@ class SendInput extends StatelessWidget {
   final TextInputType? keyboard;
   final List<TextInputFormatter> formatters;
 
+  /// false: an optional field (no `*`).
+  final bool need;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      FieldLabel(label),
+      FieldLabel(label, need: need),
       const SizedBox(height: 6),
       TextField(
         key: fieldKey,
