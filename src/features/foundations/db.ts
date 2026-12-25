@@ -12,6 +12,12 @@ export interface Leg extends MoneyLeg { id: string }
 export interface LocalRow { id: string; created_at?: number; updated_at?: number; deleted?: boolean; [key: string]: unknown }
 export interface SessionRow { id: 'main'; token: string; role: 'admin' | 'employee'; user_id: string; shop_id: string; name: string; phone?: string; shop_name: string; pending: boolean; pin?: string; device_id: string }
 export interface LoanRow { id: string; person_id: string; direction: 'lend' | 'borrow'; principal_paisa: number; pocket_id: string; opened_at: number; due_at?: number; status: string; synced: boolean; writer?: string }
+/** A তথ্য record waiting to sync with its entry (BR-36). */
+export interface TxnInfoRow { txn_id: string; phone: string; name: string; address: string; remarks: string; created_at: number; writer?: string }
+export type PhotoKind = 'nid' | 'photo' | 'birth' | 'other';
+/** A তথ্য photo waiting to upload; bytes are kept as an ArrayBuffer (BR-36). */
+export interface PhotoRow { id: string; phone: string; kind: PhotoKind; content_type: string; bytes: ArrayBuffer; created_at: number }
+export interface TothyInput { phone: string; name: string; address: string; remarks: string }
 export interface LoanEventRow { id: string; loan_id: string; type: 'open' | 'repayment'; amount_paisa: number; at: number; note?: string; synced: boolean; writer?: string }
 export function newId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -26,12 +32,14 @@ export const db = new Dexie('amar-hisab') as Dexie & {
   stock_batches: EntityTable<LocalRow, 'id'>; phone_units: EntityTable<LocalRow, 'id'>;
   reminders: EntityTable<LocalRow, 'id'>; day_closes: EntityTable<LocalRow, 'id'>; audit_log: EntityTable<LocalRow, 'id'>; conflicts: EntityTable<LocalRow, 'id'>;
   loans: EntityTable<LoanRow, 'id'>; loan_events: EntityTable<LoanEventRow, 'id'>; session: EntityTable<SessionRow, 'id'>;
+  txn_info: EntityTable<TxnInfoRow, 'txn_id'>; photos: EntityTable<PhotoRow, 'id'>;
 };
 db.version(1).stores({ settings: 'id', pockets: 'id, code, sort', people: 'id, name, phone',
   transactions: 'id, [date+business], [person_id+date], date, status, synced', txn_legs: 'id, txn_id, pocket_id',
   products: 'id, name, kind', stock_batches: 'id, product_id, expiry_date', phone_units: 'id, imei1, product_id',
   reminders: 'id, person_id, due_date', day_closes: 'id, date', audit_log: 'id, entity_id, at', conflicts: 'id, entity_id' });
 db.version(2).stores({ loans: 'id, person_id, synced', loan_events: 'id, loan_id, synced', session: 'id' });
+db.version(3).stores({ txn_info: 'txn_id, phone', photos: 'id, phone' });
 export const seedPockets: Pocket[] = [
   ['CASH', 'হাতে নগদ', 'cash', 'cash', 'banknote'], ['BKASH', 'বিকাশ', 'mfs', 'bkash', 'send'],
   ['NAGAD', 'নগদ', 'mfs', 'nagad', 'sun'], ['ROCKET', 'রকেট', 'mfs', 'rocket', 'rocket'], ['FLEXI', 'ফ্লেক্সিলোড', 'flexi', 'flexi', 'smartphone'], ['PHARMA', 'ফার্মেসি', 'pharma', 'pharma', 'pill'], ['MOBILE', 'মোবাইল', 'mobile', 'mobile', 'smartphone'],
@@ -75,16 +83,35 @@ export async function voidOpening(id: string) {
     await db.audit_log.add({ id: newId(), entity_id: id, action: 'void', reason: 'ফিরিয়ে নিন', at: Date.now() });
   });
 }
-export async function queueEntry(txn_type: string, pocket_id: string, amount_paisa: number, extra?: { pocket_to?: string; phone?: string; party?: string }) {
+export async function queueEntry(txn_type: string, pocket_id: string, amount_paisa: number, extra?: { pocket_to?: string; phone?: string; party?: string; info?: TothyInput }) {
   const id = newId(); const now = Date.now(); const device_id = await deviceId(); const writer = await writerName();
   const legs = extra?.pocket_to
     ? [{ id: newId(), txn_id: id, pocket_id, amount_paisa: -amount_paisa }, { id: newId(), txn_id: id, pocket_id: extra.pocket_to, amount_paisa }]
     : [{ id: newId(), txn_id: id, pocket_id, amount_paisa: txn_type === 'CASH_OUT' ? -amount_paisa : amount_paisa }];
-  await db.transaction('rw', db.transactions, db.txn_legs, async () => {
+  const info = extra?.info;
+  await db.transaction('rw', db.transactions, db.txn_legs, db.txn_info, async () => {
     await db.transactions.add({ id, txn_type, amount_paisa, date: new Date().toLocaleDateString('en-CA'), phone: extra?.phone ?? '', party: extra?.party ?? '', writer, created_at: now, updated_at: now, device_id, synced: false, version: 1, deleted: false, status: 'active' });
     await db.txn_legs.bulkAdd(legs);
+    if (info) await db.txn_info.add({ txn_id: id, phone: info.phone.trim(), name: info.name.trim(), address: info.address.trim(), remarks: info.remarks.trim(), created_at: now, writer });
   });
   return id;
+}
+function blobBytes(blob: Blob): Promise<ArrayBuffer> {
+  if (typeof blob.arrayBuffer === 'function') return blob.arrayBuffer();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as ArrayBuffer);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(blob);
+  });
+}
+/** Queues তথ্য photos for upload after the next sync (BR-36). */
+export async function queuePhotos(phone: string, photos: { kind: PhotoKind; blob: Blob }[]) {
+  const now = Date.now();
+  const rows: PhotoRow[] = await Promise.all(photos.map(async (photo, i) => ({
+    id: newId(), phone: phone.trim(), kind: photo.kind, content_type: photo.blob.type || 'image/jpeg', bytes: await blobBytes(photo.blob), created_at: now + i,
+  })));
+  if (rows.length) await db.photos.bulkAdd(rows);
 }
 export async function queuePerson(name: string, phone: string) {
   const id = newId();

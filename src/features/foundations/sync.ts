@@ -18,13 +18,15 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-export interface Accepted { transactions: string[]; legs: string[]; people: string[]; loans: string[]; loan_events: string[] }
+export interface Accepted { transactions: string[]; legs: string[]; people: string[]; loans: string[]; loan_events: string[]; txn_info?: string[] }
 export interface HomeBalances { pockets: Record<string, number>; lend_open: number; borrow_open: number; lend_count: number; borrow_count: number; configured: boolean }
 export interface Today { sale_paisa: number; cash_out_paisa: number; lend_paisa: number; borrow_paisa: number; txn_count: number }
 
 export async function purgeAccepted(accepted: Accepted) {
-  await db.transaction('rw', [db.transactions, db.txn_legs, db.people, db.loans, db.loan_events], async () => {
+  await db.transaction('rw', [db.transactions, db.txn_legs, db.people, db.loans, db.loan_events, db.txn_info], async () => {
     if (accepted.transactions.length) await db.transactions.bulkDelete(accepted.transactions);
+    // A তথ্য row leaves the outbox with its transaction; it is never sent alone (sync-protocol §6).
+    if (accepted.transactions.length) await db.txn_info.bulkDelete(accepted.transactions);
     if (accepted.legs.length) await db.txn_legs.bulkDelete(accepted.legs);
     if (accepted.people.length) await db.people.bulkDelete(accepted.people);
     if (accepted.loans.length) await db.loans.bulkDelete(accepted.loans);
@@ -39,8 +41,8 @@ export async function countPending() {
 
 export async function buildOutbox() {
   const session = await db.session.get('main');
-  const [transactions, legs, people, loans, loan_events] = await Promise.all([
-    db.transactions.toArray(), db.txn_legs.toArray(), db.people.toArray(), db.loans.toArray(), db.loan_events.toArray(),
+  const [transactions, legs, people, loans, loan_events, txn_info] = await Promise.all([
+    db.transactions.toArray(), db.txn_legs.toArray(), db.people.toArray(), db.loans.toArray(), db.loan_events.toArray(), db.txn_info.toArray(),
   ]);
   return {
     device_id: session?.device_id ?? 'local',
@@ -49,7 +51,36 @@ export async function buildOutbox() {
     people: people.map((person) => ({ id: person.id, name: String(person.name ?? ''), phone: String(person.phone ?? ''), created_at: Number(person.created_at ?? Date.now()) })),
     loans: loans.map((loan) => ({ id: loan.id, person_id: loan.person_id, direction: loan.direction, principal_paisa: loan.principal_paisa, pocket_id: loan.pocket_id, opened_at: loan.opened_at, due_at: loan.due_at ?? null })),
     loan_events: loan_events.map((event) => ({ id: event.id, loan_id: event.loan_id, type: event.type, amount_paisa: event.amount_paisa, at: event.at, note: event.note })),
+    txn_info: txn_info.map((info) => ({ txn_id: info.txn_id, phone: info.phone, name: info.name, address: info.address, remarks: info.remarks, created_at: info.created_at })),
   };
+}
+
+export async function countPendingPhotos() {
+  return db.photos.count();
+}
+
+/** Sends queued তথ্য photos one at a time: 200 deletes, 400 drops, anything else keeps (sync-protocol §6a). */
+export async function uploadPhotos() {
+  const result = { sent: 0, dropped: 0, kept: 0 };
+  const rows = await db.photos.orderBy('id').toArray();
+  rows.sort((a, b) => a.created_at - b.created_at);
+  const token = (await db.session.get('main'))?.token ?? '';
+  let offline = false;
+  for (const row of rows) {
+    if (offline) { result.kept += 1; continue; }
+    const headers = new Headers({ 'content-type': row.content_type });
+    if (token) headers.set('authorization', `Bearer ${token}`);
+    try {
+      const response = await fetch(`/api/photos/${row.id}?phone=${encodeURIComponent(row.phone)}&kind=${row.kind}`, { method: 'PUT', headers, body: new Blob([row.bytes], { type: row.content_type }), credentials: 'include' });
+      if (response.ok) { await db.photos.delete(row.id); result.sent += 1; }
+      else if (response.status === 400) { await db.photos.delete(row.id); result.dropped += 1; console.warn('photo dropped', row.id); }
+      else result.kept += 1;
+    } catch {
+      offline = true;
+      result.kept += 1;
+    }
+  }
+  return result;
 }
 
 export async function syncPending() {
@@ -62,7 +93,10 @@ export async function syncPending() {
   }
   const payload = await buildOutbox();
   const empty = !payload.transactions.length && !payload.people.length && !payload.loans.length && !payload.loan_events.length;
-  if (empty) return { pending: 0, rejected: [] as { id: string; reason: string }[] };
+  if (empty) {
+    await uploadPhotos();
+    return { pending: 0, rejected: [] as { id: string; reason: string }[] };
+  }
   const result = await api<{ accepted: Accepted; rejected: { id: string; reason: string }[] }>('/api/sync', { method: 'POST', body: JSON.stringify(payload) });
   const blocked = result.rejected.filter((row) => row.reason === "admin_only").map((row) => row.id);
   const blockedLegs = (await db.txn_legs.toArray()).filter((leg) => blocked.includes(leg.txn_id)).map((leg) => leg.id);
@@ -73,6 +107,7 @@ export async function syncPending() {
     loans: result.accepted.loans,
     loan_events: [...result.accepted.loan_events, ...blocked],
   });
+  await uploadPhotos();
   return { pending: await countPending(), rejected: result.rejected };
 }
 
