@@ -3,7 +3,7 @@
 HISAB360 is the Android app for আমার হিসাব. It talks to the same backend as the web app, and it mirrors the web's rules and Bangla copy (ADR-0007, ADR-0010). It works offline: every write goes to an on-device outbox first, then syncs.
 
 - Package: `com.apptriangle.hisab360` (permanent)
-- Stack: Flutter 3.47.9 / Dart 3.13, Riverpod 3, go_router, dio, drift (SQLite), flutter_secure_storage
+- Stack: Flutter 3.47.9 / Dart 3.13, Riverpod 3, go_router, dio, drift (SQLite), flutter_secure_storage, image_picker (তথ্য photos)
 - Design: [the HISAB360 design](../superpowers/specs/2026-12-24-hisab360-design.md). Proof of parity with the web: [parity-checklist.md](parity-checklist.md).
 
 ## Folder map
@@ -33,12 +33,21 @@ Each screen is a port of one web file. When the web changes, change the same scr
 | Shell (header, bottom bar, back) | `foundations/Shell.tsx` | `shell/` |
 | হোম, opening wizard | `home/Home.tsx`, `foundations/OpeningWizard.tsx` | `home/` |
 | নতুন হিসাব | `entry/Entry.tsx` | `entry/` |
+| তথ্য section, `/entry?info=1` | `entry/TothySection.tsx`, `entry/tothy.ts`, `routes/info.tsx` | `entry/tothy_section.dart`, `entry/tothy_logic.dart`, `entry/photo_source.dart` |
+| রিপোর্ট → তথ্য list and detail | `reports/TothyList.tsx`, `reports/TothyDetail.tsx`, `reports/tothy-list.ts` | `reports/tothy_list.dart`, `reports/tothy_detail.dart`, `reports/tothy_cache.dart` |
 | খাতা | `people/People.tsx` | `khata/` |
 | রিপোর্ট | `reports/Reports.tsx` | `reports/` |
 | সেটিংস | `settings/Settings.tsx` | `settings/` |
 | কর্মচারী | `employees/Employees.tsx` | `employees/` |
 
 Not ported, because they are dead on the web (KI-14): hide-balance, voice, PinLock and its local PIN hash.
+
+### তথ্য photos (ADR-0013)
+- The camera and gallery go through `image_picker`, behind `photoSourceProvider` (`entry/photo_source.dart`), so widget tests hand in fake images. The picker shrinks each image (`maxWidth: 1600`, `imageQuality: 80`); anything still over 2,000,000 bytes is refused with `ছবি অনেক বড়`.
+- On Android the camera opens through the system camera app, so the app declares no camera permission. A camera-less device still has the gallery.
+- Photos wait in the local `photos` table and upload after each sync (sync-protocol §6a). They are counted apart from `ফোনে N` (`HisabState.pendingPhotos`).
+- The owner's photo bytes are kept in memory only for the session (`photoBytesCacheProvider`); nothing is written to the phone's gallery or files.
+- The local database is at schema version 2: `txn_info`, `photos` and `settings.info_json` (the last fetched তথ্য list, for offline). A v1 database upgrades in place (`onUpgrade`).
 
 ## Running the app
 

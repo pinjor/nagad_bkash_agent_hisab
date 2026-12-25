@@ -129,6 +129,18 @@ How to read it:
 | [x] | SYNC-06 | Refresh keeps the last people/loans when they can't be fetched, and never clears `configured` | foundations/Provider.tsx:22 | sync_engine_test › refresh keeps previous people/loans when /api/people fails; › refresh never clears configured… |
 | [x] | SYNC-07 | Screens show the server copy + pending (mergeLedger) | foundations/ledger-view.ts | ledger_view_test (shared fixture) |
 
+## FR-TOTHY — তথ্য (BR-36, ADR-0013)
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [x] | TOTHY-01 | The section starts closed (open on `/entry?info=1`); closed, the entry and payload are unchanged | entry/TothySection.tsx, routes/info.tsx | tothy_section_test › section starts closed…; › /entry?info=1 starts with the section open; › saving with the section closed writes neither; sync_engine_test › closed section adds no txn_info row |
+| [x] | TOTHY-02 | Checks in the web's order and copy; PHARMA/MOBILE ask for the phone inside the section and the entry keeps none (BR-14) | entry/tothy.ts `tothyError` | tothy_section_test › errors…; › own phone field only for PHARMA and MOBILE; › PHARMA: the তথ্য phone is saved on the record, the entry keeps none; › tothyError matches the web |
+| [x] | TOTHY-03 | The record is written with its entry in one local transaction; the confirm sheet shows নাম and ছবি N টি | foundations/db.ts `queueEntry` | local_store_test › queueEntry with info writes a txn_info row…; › a failed txn_info write rolls back the entry too; tothy_section_test › confirm sheet shows নাম and ছবি ২ টি… |
+| [x] | TOTHY-04 | `txn_info` in the payload; purged with its transaction (accepted or `admin_only`), kept with an `over_balance` one | foundations/sync.ts | sync_engine_test › payload carries txn_info; › accepted.txn_info purges them; › info of a rejected txn is purged; › info of an over_balance txn stays for the next sync |
+| [x] | TOTHY-05 | Photos upload after every sync, also with an empty outbox: 200 deletes, 400 drops, else keeps; after a network error the rest wait | foundations/sync.ts `uploadPhotos` | sync_engine_test › uploadPhotos: 200 deletes, 400 drops…; › photos upload after a sync even when the outbox is empty |
+| [x] | TOTHY-06 | রিপোর্ট → তথ্য: mergeInfo, badges, search, owner photos with a delete confirm, staff count and no photo request | reports/tothy-list.ts, TothyList.tsx, TothyDetail.tsx | tothy_list_test › mergeInfo…; › the তথ্য pane lists records…; › owner detail…; › staff detail… makes no photo request; › search narrows… |
+| [x] | TOTHY-LIVE | Entry with তথ্য and a photo round trip; staff get 403 on photo bytes and delete | — | backend_live_test › তথ্য: entry with info and a photo round trip; staff gets 403 |
+
 ## FR-SHELL — Shell and updates
 
 | | ID | Behaviour | Web source | Mobile proof |

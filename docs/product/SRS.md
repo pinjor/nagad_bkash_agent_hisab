@@ -47,6 +47,16 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-ENTRY-06 | The entry date is today (web: device date; mobile: Dhaka date). | BR-10 |
 | FR-ENTRY-07 | There is no edit or delete of a saved entry. | BR-11 |
 
+### তথ্য (TOTHY)
+| ID | Requirement | Traces |
+|---|---|---|
+| FR-TOTHY-01 | নতুন হিসাব has an optional "তথ্য যোগ করুন" section (নাম*, ঠিকানা, মন্তব্য, ছবি). When it is open, saving the entry also saves one তথ্য record in the same local write. Closed, nothing changes. Web `/info` and HISAB360 `/entry?info=1` open it expanded. | BR-36 · ADR-0013 |
+| FR-TOTHY-02 | Validation runs after the entry's own checks: for PHARMA and MOBILE the section's own phone must pass BR-30, then the name must not be empty (`নাম লিখুন`), then at most 6 photos (`ছবি ৬টির বেশি না`). A photo over 2,000,000 bytes after shrinking is refused with `ছবি অনেক বড়`. | BR-30, BR-36 |
+| FR-TOTHY-03 | The record rides on `POST /api/sync` as `txn_info`. The server accepts it only with its accepted CASH_IN, CASH_OUT or FLEXI transaction in the same payload, otherwise `bad_info`. It leaves the outbox with its transaction. | BR-36 · sync-protocol §5, §6 |
+| FR-TOTHY-04 | Photos upload one at a time after each sync with `PUT /api/photos/{id}`: 200 deletes, 400 drops, anything else keeps them for later. | sync-protocol §6a |
+| FR-TOTHY-05 | When the phone becomes valid, the name and address fill in from `GET /api/customers/{phone}` (HISAB360 offline: from the last fetched list), and `আগের ছবি আছে: N টি` shows. | BR-36 |
+| FR-TOTHY-06 | রিপোর্ট has a হিসাব \| তথ্য switch: search by name or phone, range chips, newest first, pending rows first, badges বাতিল · ফোনে আছে · ছবি পাঠানো বাকি. Only the owner sees and deletes photos (with a confirm); staff see `ছবি N টি · শুধু মালিক দেখতে পারেন` and never request photos. Both can add photos. | BR-36 · `GET /api/info`, `/api/photos/{id}` |
+
 ### Khata (KHATA)
 | ID | Requirement | Traces |
 |---|---|---|
@@ -133,6 +143,9 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-SHELL-04 | `src/server/app-version.test.ts` · `mobile/test/widgets/version_gate_test.dart` |
 | FR-AUTH-* | `mobile/test/widgets/login_screen_test.dart`, `mobile/test/core/session_flow_test.dart` |
 | NFR-02 (atomic writers) | `mobile/test/core/local_store_test.dart` |
+| FR-TOTHY-01…02 | `src/features/entry/tothy-section.test.tsx` · `mobile/test/widgets/tothy_section_test.dart` |
+| FR-TOTHY-03…04 | fixture `reviewSync` · `src/server/policy.test.ts` · `src/features/foundations/tothy.test.ts` · `mobile/test/core/sync_engine_test.dart` |
+| FR-TOTHY-05…06 | `src/server/photos.test.ts` · `src/features/reports/tothy-list*.test.ts*` · `mobile/test/widgets/tothy_list_test.dart` |
 | Opening owner seeding | `src/server/opening.test.ts` |
 | Routing shell | `src/test/app-routing.test.tsx` |
 
@@ -140,4 +153,4 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 
 Every BR is referenced above:
 
-BR-01 BR-02 BR-03 BR-04 BR-05 BR-06 BR-07 BR-08 BR-09 BR-10 BR-11 BR-12 BR-13 BR-14 BR-15 BR-16 BR-17 BR-18 BR-19 BR-20 BR-21 BR-22 BR-23 BR-24 BR-25 BR-26 BR-27 BR-28 BR-29 BR-30 BR-31 BR-32 BR-33 BR-34 BR-35.
+BR-01 BR-02 BR-03 BR-04 BR-05 BR-06 BR-07 BR-08 BR-09 BR-10 BR-11 BR-12 BR-13 BR-14 BR-15 BR-16 BR-17 BR-18 BR-19 BR-20 BR-21 BR-22 BR-23 BR-24 BR-25 BR-26 BR-27 BR-28 BR-29 BR-30 BR-31 BR-32 BR-33 BR-34 BR-35 BR-36.

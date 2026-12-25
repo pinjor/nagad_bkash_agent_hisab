@@ -5,6 +5,15 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- তথ্য (customer records, BR-36, ADR-0013), on the web and in HISAB360:
+  - নতুন হিসাব gets an optional "তথ্য যোগ করুন" section: নাম, ঠিকানা, মন্তব্য and up to 6 photos (এনআইডি, ছবি, জন্ম সনদ, অন্যান্য) from the camera or gallery. Saving the entry saves the record, online or offline. PHARMA and MOBILE entries ask for the customer phone inside the section.
+  - A known phone fills in the name and address and shows how many photos are already saved.
+  - Web: a **তথ্য +** sidebar item after নতুন হিসাব (`/info`), the entry form with the section open.
+  - রিপোর্ট gets a হিসাব | তথ্য switch: a searchable list of records by range, with বাতিল, ফোনে আছে and ছবি পাঠানো বাকি badges, and a detail view. Only the owner sees and deletes photos; staff see a photo count.
+  - HISAB360: a floating **তথ্য +** button on the তথ্য list; the last fetched list stays on the phone for offline use.
+  - API (additive): `txn_info` in `POST /api/sync`, `GET /api/info`, `GET /api/customers/{phone}`, `PUT/GET/DELETE /api/photos/{id}`. New tables `txn_info` and `customer_photos` (photos are stored in Postgres). The proxy must allow 3 MB bodies (`client_max_body_size 3m`).
+  - HISAB360 adds the `image_picker` dependency; its local database moves to schema version 2.
+  - `public/privacy.html` (draft) now says the shop records customer details and ID photos, stored on the shop's server, and that only the owner can view them.
 - `GET /api/app/version`: public Android build info for the HISAB360 update banner and forced update (env `ANDROID_MIN_BUILD`, `ANDROID_LATEST_BUILD`, `ANDROID_STORE_URL`).
 - Shared parity fixture `docs/reference/fixtures/parity-cases.json`, with a web test (`src/test/parity-fixture.test.ts`) that proves it matches today's behaviour.
 - `npm run docs:check`: fails when an API route is missing from `docs/api/openapi.yaml`.

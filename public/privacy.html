@@ -32,14 +32,15 @@
   <ul>
     <li><strong>Shop users:</strong> the owner's and each staff member's name, phone number and 4-digit login PIN. The owner can see and change staff phone numbers and PINs.</li>
     <li><strong>What the shop records:</strong> amounts, the type of each entry (cash in, cash out, flexiload, loan, repayment), the pocket, the date and time, and who wrote it. Optionally, a customer's phone number on an entry.</li>
+    <li><strong>তথ্য (customer records):</strong> when the shop chooses to, with an entry: the customer's name, phone number, address and a remark, and photos of the customer's ID documents (national ID card, birth certificate) or of the customer. The shop keeps these because agent shops are asked to keep a record of the people they transact with. Photos are taken with the phone's camera or picked from its gallery only when someone in the shop adds them.</li>
     <li><strong>খাতা (the loan book):</strong> the names, and optionally the phone numbers, of the people the shop lends to or borrows from, with their loans and repayments.</li>
   </ul>
-  <p>We don't collect location, contacts, photos, or advertising or device identifiers. The app has no ads and no analytics or tracking tools.</p>
+  <p>We don't collect location, contacts, or advertising or device identifiers. The app uses photos only for তথ্য records, as above, and never reads the gallery on its own. The app has no ads and no analytics or tracking tools.</p>
 
   <h2>Where it is kept</h2>
   <ul>
-    <li>On the shop's own server, reached over HTTPS (hisab.apptriangle.com).</li>
-    <li>On the phone: a copy of the shop's records, so the app works offline, and the login token in Android's secure storage. Logging out removes the login token. Entries that haven't synced yet stay on the phone until they sync.</li>
+    <li>On the shop's own server, reached over HTTPS (hisab.apptriangle.com). Customer photos are stored there too. Only the shop owner can view or delete them; staff can add photos and records, and see how many photos a customer has, but can't open them.</li>
+    <li>On the phone: a copy of the shop's records, so the app works offline, and the login token in Android's secure storage. Logging out removes the login token. Entries and photos that haven't synced yet stay on the phone until they upload, then the app deletes its copy. Photos the owner opens are not saved on the phone.</li>
   </ul>
 
   <h2>Sharing</h2>
@@ -62,6 +63,7 @@
     <ul>
       <li>আমার হিসাব ও HISAB360 একটি দোকানের নিজের হিসাবের খাতা। এটি টাকা পাঠায় না, আর বিকাশ, নগদ, রকেট বা কোনো ব্যাংকের সাথে যুক্ত নয়।</li>
       <li>আমরা রাখি: মালিক ও কর্মচারীর নাম, ফোন আর পিন। দোকান যা লেখে: টাকার পরিমাণ, হিসাবের ধরন, পকেট, সময়, কে লিখেছে। আর খাতার মানুষের নাম ও ফোন।</li>
+      <li>দোকান চাইলে হিসাবের সাথে গ্রাহকের তথ্য রাখে: নাম, ফোন, ঠিকানা, মন্তব্য, আর এনআইডি, জন্ম সনদ বা গ্রাহকের ছবি। এই ছবি শুধু মালিক দেখতে ও মুছতে পারেন; কর্মচারী ছবি যোগ করতে পারেন, দেখতে পারেন না।</li>
       <li>তথ্য থাকে দোকানের নিজের সার্ভারে (HTTPS দিয়ে) আর অফলাইনে চালানোর জন্য ফোনে।</li>
       <li>আমরা কারো সাথে তথ্য শেয়ার বা বিক্রি করি না। কোনো বিজ্ঞাপন নেই।</li>
       <li>তথ্য মুছতে চাইলে যোগাযোগ করুন: &lt;OWNER CONTACT&gt;</li>
