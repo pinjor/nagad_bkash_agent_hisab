@@ -59,6 +59,14 @@ export async function countPendingPhotos() {
   return db.photos.count();
 }
 
+/** How long a photo the server refused (not 400) waits before its next try: 1, 2, 4 … min, at most 60 (sync-protocol §6a). */
+export function photoRetryDelay(fails: number) {
+  return Math.min(60_000 * 2 ** Math.max(0, fails - 1), 3_600_000);
+}
+
+// Refused photos and when each may be tried again; kept for this tab only.
+const photoWait = new Map<string, { fails: number; next: number }>();
+
 /** Sends queued তথ্য photos one at a time: 200 deletes, 400 drops, anything else keeps (sync-protocol §6a). */
 export async function uploadPhotos() {
   const result = { sent: 0, dropped: 0, kept: 0 };
@@ -67,14 +75,19 @@ export async function uploadPhotos() {
   const token = (await db.session.get('main'))?.token ?? '';
   let offline = false;
   for (const row of rows) {
-    if (offline) { result.kept += 1; continue; }
+    const wait = photoWait.get(row.id);
+    if (offline || (wait && Date.now() < wait.next)) { result.kept += 1; continue; }
     const headers = new Headers({ 'content-type': row.content_type });
     if (token) headers.set('authorization', `Bearer ${token}`);
     try {
       const response = await fetch(`/api/photos/${row.id}?phone=${encodeURIComponent(row.phone)}&kind=${row.kind}`, { method: 'PUT', headers, body: new Blob([row.bytes], { type: row.content_type }), credentials: 'include' });
-      if (response.ok) { await db.photos.delete(row.id); result.sent += 1; }
-      else if (response.status === 400) { await db.photos.delete(row.id); result.dropped += 1; console.warn('photo dropped', row.id); }
-      else result.kept += 1;
+      if (response.ok) { await db.photos.delete(row.id); photoWait.delete(row.id); result.sent += 1; }
+      else if (response.status === 400) { await db.photos.delete(row.id); photoWait.delete(row.id); result.dropped += 1; console.warn('photo dropped', row.id); }
+      else {
+        const fails = (wait?.fails ?? 0) + 1;
+        photoWait.set(row.id, { fails, next: Date.now() + photoRetryDelay(fails) });
+        result.kept += 1;
+      }
     } catch {
       offline = true;
       result.kept += 1;

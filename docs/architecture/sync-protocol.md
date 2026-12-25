@@ -132,7 +132,7 @@ Every other rejection **stays in the outbox** and is sent again on the next sync
 
 ### 6a. Photos (BR-36)
 
-After a successful `syncPending`, while online, each row of the local `photos` outbox is sent, one at a time, with `PUT /api/photos/{id}?phone=…&kind=…` and the image bytes as the body. On 200 the row is deleted. On 400 (`bad_photo`) it is dropped. Any other failure (offline, 5xx) keeps it for the next sync. The upload is idempotent by id.
+After a successful `syncPending`, while online, each row of the local `photos` outbox is sent, one at a time, with `PUT /api/photos/{id}?phone=…&kind=…` and the image bytes as the body. On 200 the row is deleted. On 400 (`bad_photo`) it is dropped. Any other failure keeps it. A network error (offline) stops the round, and the rest wait for the next sync. Any other answer from the server (5xx, or a proxy's 413 when its body limit is below 3 MB) keeps the photo, but that photo is not tried again until its wait ends: 1 minute after the first refusal, then 2, 4, 8 … minutes, at most 60 (`photoRetryDelay`, fixture `photoRetryDelay`). Other photos are still sent. The waits are kept in memory only: a reload or app restart tries again at once. The upload is idempotent by id.
 
 **`refresh()`:**
 

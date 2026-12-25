@@ -65,4 +65,43 @@ describe("তথ্য photos", () => {
     expect(headers.get("content-type")).toBe("image/png");
     expect(headers.get("authorization")).toBe("Bearer tok");
   });
+
+  it("a photo the server refused (not 400) waits 1, 2, 4 min before the next try; others still go", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const t0 = new Date("2026-12-25T05:00:00Z").getTime();
+    vi.setSystemTime(t0);
+    try {
+      await queuePhotos("01722222222", [{ kind: "nid", blob: png() }, { kind: "photo", blob: png() }]);
+      const [big, ok] = (await db.photos.toArray()).sort((a, b) => a.created_at - b.created_at).map((r) => r.id);
+      let bigStatus = 413;
+      const calls: string[] = [];
+      vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+        const id = url.split("/api/photos/")[1]!.split("?")[0]!;
+        calls.push(id);
+        const status = id === big ? bigStatus : 200;
+        return new Response(JSON.stringify(status === 200 ? { ok: true } : { error: "x" }), { status });
+      }));
+      const tries = () => calls.filter((id) => id === big).length;
+      const at = async (ms: number) => { vi.setSystemTime(t0 + ms); return uploadPhotos(); };
+
+      expect(await at(0)).toEqual({ sent: 1, dropped: 0, kept: 1 });
+      expect(calls).toContain(ok);
+      expect(tries()).toBe(1);
+      expect(await at(59_000)).toEqual({ sent: 0, dropped: 0, kept: 1 });
+      expect(tries()).toBe(1);
+      await at(60_000);
+      expect(tries()).toBe(2);
+      await at(60_000 + 119_000);
+      expect(tries()).toBe(2);
+      await at(60_000 + 120_000);
+      expect(tries()).toBe(3);
+      bigStatus = 200;
+      await at(180_000 + 239_000);
+      expect(tries()).toBe(3);
+      expect(await at(180_000 + 240_000)).toEqual({ sent: 1, dropped: 0, kept: 0 });
+      expect(await db.photos.count()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

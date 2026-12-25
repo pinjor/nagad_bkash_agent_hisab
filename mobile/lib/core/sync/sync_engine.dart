@@ -16,12 +16,23 @@ class SyncOutcome {
   final List<Rejection> rejected;
 }
 
+/// How long a photo the server refused (not 400) waits before its next try:
+/// 1, 2, 4 … min, at most 60 (web sync.ts `photoRetryDelay`, sync-protocol §6a).
+Duration photoRetryDelay(int fails) {
+  final ms = 60000 * (1 << (fails < 1 ? 0 : (fails - 1).clamp(0, 30)));
+  return Duration(milliseconds: ms < 3600000 ? ms : 3600000);
+}
+
 /// Uploads the outbox and refreshes the server copy, exactly as the web's
 /// sync.ts `syncPending` and Provider.tsx `refresh` (docs/architecture/sync-protocol.md).
 class SyncEngine {
-  SyncEngine({required this.store, required this.api});
+  SyncEngine({required this.store, required this.api, DateTime Function()? now}) : _now = now ?? DateTime.now;
   final LocalStore store;
   final HisabApi api;
+  final DateTime Function() _now;
+
+  /// Refused photos and when each may be tried again; kept while the app runs.
+  final Map<String, ({int fails, DateTime next})> _photoWait = {};
 
   Future<SyncOutcome>? _inFlight;
 
@@ -126,20 +137,28 @@ class SyncEngine {
     var sent = 0, dropped = 0, kept = 0;
     var offline = false;
     for (final p in await store.pendingPhotos()) {
-      if (offline) {
+      final wait = _photoWait[p.id];
+      if (offline || (wait != null && _now().isBefore(wait.next))) {
         kept++;
         continue;
       }
       try {
         await api.putPhoto(p.id, phone: p.phone, kind: p.kind, contentType: p.contentType, bytes: p.bytes);
         await store.deletePhoto(p.id);
+        _photoWait.remove(p.id);
         sent++;
       } on ApiError catch (e) {
         if (e.status == 400) {
           await store.deletePhoto(p.id);
+          _photoWait.remove(p.id);
           dropped++;
         } else {
-          if (e.status == 0) offline = true;
+          if (e.status == 0) {
+            offline = true;
+          } else {
+            final fails = (wait?.fails ?? 0) + 1;
+            _photoWait[p.id] = (fails: fails, next: _now().add(photoRetryDelay(fails)));
+          }
           kept++;
         }
       }

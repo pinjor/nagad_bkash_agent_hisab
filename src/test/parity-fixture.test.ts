@@ -9,6 +9,7 @@ import { loansWithPending, mergeLedger } from "@/features/foundations/ledger-vie
 import { inDateSpan, inDhakaWindow, matchesQuery, phoneOk, taka, toPaisa, type Digits } from "@/features/foundations/money";
 import { dharPaisa } from "@/features/reports/Reports";
 import { reviewSync, type Role, type SyncBody, type SyncInfo } from "@/server/policy";
+import { photoRetryDelay } from "@/features/foundations/sync";
 
 interface LocalCase {
   pockets: string[];
@@ -28,6 +29,7 @@ interface Fixture {
   mergeLedger: { name: string; base: LedgerCache | null; local: LocalCase; out: ReturnType<typeof mergeLedger> }[];
   reviewSync: { name: string; role: Role; body: SyncBody; acceptedTxnIds: string[]; voidIds: string[]; rejected: { id: string; reason: string }[]; acceptedInfo?: SyncInfo[] }[];
   inDateSpan: { at: string; from: string; to: string; out: boolean }[];
+  photoRetryDelay: { fails: number; out: number }[];
   loansWithPending: { name: string; cached: CachedLoan[]; localLoans: LoanRow[]; events: LoanEventRow[]; names: Record<string, string>; out: ProjectedLoan[] }[];
 }
 
@@ -80,6 +82,7 @@ describe("parity fixture: ledger merge", () => {
 });
 
 describe("parity fixture: sync policy", () => {
+  it.each(fixture.photoRetryDelay)("photoRetryDelay($fails)", (row) => { expect(photoRetryDelay(row.fails)).toBe(row.out); });
   it.each(fixture.reviewSync)("$name", (row) => {
     const result = reviewSync(row.role, row.body);
     expect(result.accept.transactions.map((txn) => txn.id)).toEqual(row.acceptedTxnIds);

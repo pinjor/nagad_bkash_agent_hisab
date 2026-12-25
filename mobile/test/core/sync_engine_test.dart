@@ -12,6 +12,7 @@ import 'package:hisab360/core/db/local_store.dart';
 import 'package:hisab360/core/sync/sync_engine.dart';
 
 import '../support/fake_http.dart';
+import '../support/fixture.dart';
 
 Map<String, dynamic> accepted({
   List<String> transactions = const [],
@@ -298,6 +299,50 @@ void main() {
       expect((await db.select(db.photos).get()).map((p) => p.id).toSet(), {'p2', 'p3', 'p4'});
       expect(http.calls('PUT /api/photos/p4'), 0, reason: 'after the first network error the rest wait');
       expect(await s.countPendingPhotos(), 3);
+    });
+
+    test('photoRetryDelay matches the parity fixture', () {
+      for (final c in fixtureCases('photoRetryDelay')) {
+        expect(photoRetryDelay(c['fails'] as int).inMilliseconds, c['out'], reason: 'fails ${c['fails']}');
+      }
+    });
+
+    test('a photo the server refused (not 400) waits 1, 2, 4 min before the next try; others still go', () async {
+      var n = 0;
+      var clock = DateTime.utc(2026, 12, 25, 5);
+      final t0 = clock;
+      final s = LocalStore(db, newId: () => 'p${n++}');
+      final e = SyncEngine(store: s, api: engine.api, now: () => clock);
+      await s.queuePhotos('01711111111', [
+        (kind: 'nid', bytes: Uint8List.fromList([1]), contentType: 'image/jpeg'),
+        (kind: 'photo', bytes: Uint8List.fromList([2]), contentType: 'image/jpeg'),
+      ]);
+      http.routes['PUT /api/photos/p0'] = const FakeReply(413, {'error': 'too_large'});
+      http.routes['PUT /api/photos/p1'] = const FakeReply(200, {'ok': true});
+      Future<({int sent, int dropped, int kept})> at(Duration d) {
+        clock = t0.add(d);
+        return e.uploadPhotos();
+      }
+
+      int tries() => http.calls('PUT /api/photos/p0');
+      var r = await at(Duration.zero);
+      expect((r.sent, r.dropped, r.kept), (1, 0, 1));
+      expect(tries(), 1);
+      r = await at(const Duration(seconds: 59));
+      expect((r.sent, r.dropped, r.kept), (0, 0, 1));
+      expect(tries(), 1);
+      await at(const Duration(seconds: 60));
+      expect(tries(), 2);
+      await at(const Duration(seconds: 60 + 119));
+      expect(tries(), 2);
+      await at(const Duration(seconds: 60 + 120));
+      expect(tries(), 3);
+      http.routes['PUT /api/photos/p0'] = const FakeReply(200, {'ok': true});
+      await at(const Duration(seconds: 180 + 239));
+      expect(tries(), 3);
+      r = await at(const Duration(seconds: 180 + 240));
+      expect((r.sent, r.dropped, r.kept), (1, 0, 0));
+      expect(await s.countPendingPhotos(), 0);
     });
 
     test('photos upload after a sync even when the outbox is empty', () async {

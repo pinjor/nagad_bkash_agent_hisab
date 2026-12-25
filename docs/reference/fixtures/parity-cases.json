@@ -735,5 +735,13 @@
         }
       ]
     }
+  ],
+  "photoRetryDelay": [
+    { "fails": 1, "out": 60000 },
+    { "fails": 2, "out": 120000 },
+    { "fails": 3, "out": 240000 },
+    { "fails": 6, "out": 1920000 },
+    { "fails": 7, "out": 3600000 },
+    { "fails": 20, "out": 3600000 }
   ]
 }

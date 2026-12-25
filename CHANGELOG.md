@@ -11,6 +11,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
   - Web: a **তথ্য +** sidebar item after নতুন হিসাব (`/info`), the entry form with the section open.
   - রিপোর্ট gets a হিসাব | তথ্য switch: a searchable list of records by range, with বাতিল, ফোনে আছে and ছবি পাঠানো বাকি badges, and a detail view. Only the owner sees and deletes photos; staff see a photo count.
   - HISAB360: a floating **তথ্য +** button on the তথ্য list; the last fetched list stays on the phone for offline use.
+  - Photos are sent after each sync. A photo the server refuses (for example, too large for the proxy) waits 1, 2, 4 … up to 60 minutes between tries, instead of being sent again every 15 seconds; other photos keep going.
   - API (additive): `txn_info` in `POST /api/sync`, `GET /api/info`, `GET /api/customers/{phone}`, `PUT/GET/DELETE /api/photos/{id}`. New tables `txn_info` and `customer_photos` (photos are stored in Postgres). The proxy must allow 3 MB bodies (`client_max_body_size 3m`).
   - HISAB360 adds the `image_picker` dependency; its local database moves to schema version 2.
   - `public/privacy.html` (draft) now says the shop records customer details and ID photos, stored on the shop's server, and that only the owner can view them.
