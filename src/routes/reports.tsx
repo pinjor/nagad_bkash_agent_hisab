@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { Reports as ReportsPage } from '@/features/reports/Reports';
+import { ReportTabs as ReportsPage } from '@/features/reports/ReportTabs';
 export const Route = createFileRoute('/reports')({
   validateSearch: (search: Record<string, unknown>) => ({
     pocket: typeof search.pocket === 'string' ? search.pocket : '',
