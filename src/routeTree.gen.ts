@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EmployeesRouteImport } from './routes/employees'
 import { Route as EntryRouteImport } from './routes/entry'
+import { Route as InfoRouteImport } from './routes/info'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -29,6 +30,11 @@ const EmployeesRoute = EmployeesRouteImport.update({
 const EntryRoute = EntryRouteImport.update({
   id: '/entry',
   path: '/entry',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoRoute = InfoRouteImport.update({
+  id: '/info',
+  path: '/info',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PeopleRoute = PeopleRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/employees': typeof EmployeesRoute
   '/entry': typeof EntryRoute
+  '/info': typeof InfoRoute
   '/people': typeof PeopleRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/employees': typeof EmployeesRoute
   '/entry': typeof EntryRoute
+  '/info': typeof InfoRoute
   '/people': typeof PeopleRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/employees': typeof EmployeesRoute
   '/entry': typeof EntryRoute
+  '/info': typeof InfoRoute
   '/people': typeof PeopleRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
@@ -75,14 +84,28 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/employees' | '/entry' | '/people' | '/reports' | '/settings'
+    | '/'
+    | '/employees'
+    | '/entry'
+    | '/info'
+    | '/people'
+    | '/reports'
+    | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/employees' | '/entry' | '/people' | '/reports' | '/settings'
+  to:
+    | '/'
+    | '/employees'
+    | '/entry'
+    | '/info'
+    | '/people'
+    | '/reports'
+    | '/settings'
   id:
     | '__root__'
     | '/'
     | '/employees'
     | '/entry'
+    | '/info'
     | '/people'
     | '/reports'
     | '/settings'
@@ -92,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EmployeesRoute: typeof EmployeesRoute
   EntryRoute: typeof EntryRoute
+  InfoRoute: typeof InfoRoute
   PeopleRoute: typeof PeopleRoute
   ReportsRoute: typeof ReportsRoute
   SettingsRoute: typeof SettingsRoute
@@ -118,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/entry'
       fullPath: '/entry'
       preLoaderRoute: typeof EntryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/info': {
+      id: '/info'
+      path: '/info'
+      fullPath: '/info'
+      preLoaderRoute: typeof InfoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/people': {
@@ -148,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EmployeesRoute: EmployeesRoute,
   EntryRoute: EntryRoute,
+  InfoRoute: InfoRoute,
   PeopleRoute: PeopleRoute,
   ReportsRoute: ReportsRoute,
   SettingsRoute: SettingsRoute,

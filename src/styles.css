@@ -1336,3 +1336,20 @@ html, body, .app-shell, .main-shell, .page-content { background: #fff; }
 @media (min-width: 1100px) {
   .settings-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: min(980px, 100%); margin-inline: auto; gap: 20px 24px; align-items: start; }
 }
+
+/* তথ্য section (BR-36, ADR-0013) */
+.tothy-toggle { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px; border: 0; background: transparent; font: inherit; font-size: 17px; font-weight: 700; color: var(--foreground); cursor: pointer; text-align: left; }
+.tothy-toggle > svg:first-child { color: var(--primary); }
+.tothy-toggle > span { flex: 1; }
+.tothy-toggle .up { transform: rotate(180deg); }
+.tothy-toggle[aria-expanded="true"] { border-bottom: 1px solid var(--border); }
+.tothy-note { display: block; margin: -6px 0 10px; color: var(--muted-foreground); font-size: 14px; }
+.tothy-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.tothy-thumb { position: relative; margin: 0; border-radius: 12px; overflow: hidden; background: var(--muted); aspect-ratio: 1; }
+.tothy-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tothy-kind { position: absolute; left: 6px; bottom: 6px; border: 0; border-radius: 999px; padding: 3px 10px; background: rgba(0, 0, 0, .62); color: #fff; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.tothy-remove { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; cursor: pointer; }
+.tothy-remove svg { width: 16px; height: 16px; }
+.tothy-pick { display: flex; gap: 10px; flex-wrap: wrap; }
+.tothy-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; font-weight: 600; cursor: pointer; background: var(--card); }
+.tothy-btn svg { width: 20px; height: 20px; color: var(--primary); }
