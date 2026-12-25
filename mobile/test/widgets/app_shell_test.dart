@@ -173,6 +173,9 @@ void main() {
     expect(shellNote('/employees', 'admin', 'রহিম'), 'এই কর্মচারীর কাজ');
     // KI-10 fix: a person's page in খাতা keeps the খাতা subtitle.
     expect(shellNote('/people', 'admin', 'করিম'), 'কার কাছে কত ধার');
+    // A detail's own note wins (তথ্য detail under রিপোর্ট).
+    expect(shellNote('/reports', 'admin', 'করিম', note: 'গ্রাহকের তথ্যসহ হিসাব'), 'গ্রাহকের তথ্যসহ হিসাব');
+    expect(shellNote('/reports', 'admin', '', note: 'x'), 'দিনের হিসাব দেখুন', reason: 'a note without a detail is ignored');
   });
 
   test('status suffix (Shell.tsx link)', () {

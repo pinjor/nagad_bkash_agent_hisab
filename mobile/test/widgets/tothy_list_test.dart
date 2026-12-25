@@ -171,6 +171,21 @@ void main() {
     expect(h.http.calls('DELETE /api/photos/p1'), 1);
   });
 
+  testWidgets('the detail header says গ্রাহকের তথ্যসহ হিসাব, not the রিপোর্ট note', (t) async {
+    final h = await pumpApp(t, location: '/reports');
+    h.http.routes['GET /api/info'] = FakeReply(200, {
+      'from': 'a',
+      'to': 'b',
+      'records': [_rec('t1', 'করিম', '01711111111')],
+    });
+    await _openTab(t);
+    expect(find.text('দিনের হিসাব দেখুন'), findsOneWidget);
+    await tapOn(t, find.text('করিম'));
+    await settle(t);
+    expect(find.text('গ্রাহকের তথ্যসহ হিসাব'), findsOneWidget);
+    expect(find.text('দিনের হিসাব দেখুন'), findsNothing);
+  });
+
   testWidgets('staff detail shows ছবি N টি · শুধু মালিক দেখতে পারেন and makes no photo request', (t) async {
     final h = await pumpApp(t, location: '/reports', role: 'employee');
     h.http.routes['GET /api/info'] = FakeReply(200, {

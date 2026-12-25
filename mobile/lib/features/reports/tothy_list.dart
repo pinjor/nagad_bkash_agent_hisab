@@ -171,7 +171,7 @@ class _TothyPaneState extends ConsumerState<TothyPane> {
     final open = _open;
     if (open != null) {
       return ReportPage(children: [
-        PageChrome(title: open.name, onBack: _close, child: TothyDetail(record: open)),
+        PageChrome(title: open.name, note: 'গ্রাহকের তথ্যসহ হিসাব', onBack: _close, child: TothyDetail(record: open)),
       ]);
     }
     final rows = mergeInfo(_server, _pending).where((r) => infoMatches(r, _query.text)).toList();

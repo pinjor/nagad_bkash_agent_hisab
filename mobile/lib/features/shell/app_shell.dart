@@ -32,7 +32,7 @@ class AppShell extends ConsumerWidget {
     final detail = ref.watch(pageTitleProvider);
     final back = ref.watch(pageBackProvider);
     final link = shellLink(online: s.online, serverOk: s.serverOk, pending: s.pending, digits: s.digits);
-    final note = shellNote(location, s.role, detail);
+    final note = shellNote(location, s.role, detail, note: ref.watch(pageNoteProvider));
 
     return PopScope(
       canPop: back == null,

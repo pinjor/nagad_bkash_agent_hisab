@@ -23,6 +23,17 @@ void main() {
     expect(c.read(pageBackProvider), isNull);
   });
 
+  testWidgets('PageChrome publishes its note and clears it on dispose', (t) async {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    await t.pumpWidget(host(c, PageChrome(title: 'করিম', note: 'গ্রাহকের তথ্যসহ হিসাব', onBack: () {}, child: const SizedBox())));
+    await t.pump();
+    expect(c.read(pageNoteProvider), 'গ্রাহকের তথ্যসহ হিসাব');
+    await t.pumpWidget(host(c, const Text('list')));
+    await t.pump();
+    expect(c.read(pageNoteProvider), '');
+  });
+
   testWidgets('changing onBack replaces the handler', (t) async {
     final c = ProviderContainer();
     addTearDown(c.dispose);
