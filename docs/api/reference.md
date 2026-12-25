@@ -56,6 +56,11 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `POST /api/employees` | admin | ✓ | ✓ | Add employee |
 | `POST /api/employees/{id}/pin` | admin | ✓ | ✓ | Set employee PIN |
 | `POST /api/employees/{id}/phone` | admin | ✓ | ✓ | Set employee phone |
+| `GET /api/info` | any | ✓ | ✓ | তথ্য records (BR-36) |
+| `GET /api/customers/{phone}` | any | ✓ | ✓ | তথ্য autofill for a phone; photo ids for admin only |
+| `PUT /api/photos/{id}` | any | ✓ | ✓ | Upload a তথ্য photo |
+| `GET /api/photos/{id}` | admin | ✓ | ✓ | A তথ্য photo's bytes |
+| `DELETE /api/photos/{id}` | admin | ✓ | ✓ | Soft-delete a তথ্য photo |
 
 ## Examples
 
@@ -145,11 +150,34 @@ curl -s -X POST $H/api/sync -H "authorization: Bearer $T" -H 'content-type: appl
   "device_id":"<uuid>",
   "transactions":[{"id":"<t>","txn_type":"CASH_IN","amount_paisa":88800,"date":"2026-12-24","status":"active","created_at":1766556000000,"phone":"01722222222","party":""}],
   "legs":[{"id":"<l>","txn_id":"<t>","pocket_id":"CASH","amount_paisa":88800}],
-  "people":[],"loans":[],"loan_events":[]}'
-# {"accepted":{"transactions":["<t>"],"legs":["<l>"],"people":[],"loans":[],"loan_events":[]},"rejected":[]}
+  "people":[],"loans":[],"loan_events":[],
+  "txn_info":[{"txn_id":"<t>","phone":"01722222222","name":"করিম","address":"ঢাকা","remarks":"","created_at":1766556000000}]}'
+# {"accepted":{"transactions":["<t>"],"legs":["<l>"],"people":[],"loans":[],"loan_events":[],"txn_info":["<t>"]},"rejected":[]}
 ```
 
-Rejection reasons: `bad_txn`, `admin_only`, `bad_status`, `bad_leg`, `bad_person`, `bad_loan`, `bad_event`, `missing_loan`, `missing_person`, `missing_txn`, `over_balance`, `bad_repayment`.
+`txn_info` is optional (BR-36). Rejection reasons: `bad_txn`, `admin_only`, `bad_status`, `bad_leg`, `bad_person`, `bad_loan`, `bad_event`, `missing_loan`, `missing_person`, `missing_txn`, `over_balance`, `bad_repayment`, `bad_info`.
+
+### তথ্য (customer records)
+
+```sh
+curl -s "$H/api/info?from=2026-12-01&to=2026-12-25&q=করিম" -H "authorization: Bearer $T"
+# {"from":"2026-12-01","to":"2026-12-25","records":[{"txn_id":"…","date":"2026-12-25","created_at":1766556000000,"txn_type":"CASH_IN",
+#   "amount_paisa":500000,"pocket_id":"BKASH","status":"active","phone":"01722222222","name":"করিম","address":"ঢাকা","remarks":"",
+#   "writer":"লিটন","photo_count":2}]}
+# no from/to: the last 30 days ending today (Asia/Dhaka) · q: name substring or phone digits · newest first, at most 300
+
+curl -s $H/api/customers/01722222222 -H "authorization: Bearer $T"
+# {"found":true,"phone":"01722222222","name":"করিম","address":"ঢাকা","photo_count":2,"photos":[{"id":"…","kind":"nid","created_at":…}]}
+# staff get "photos":[] · unknown phone → {"found":false}
+
+curl -s -X PUT "$H/api/photos/<uuid>?phone=01722222222&kind=nid" -H "authorization: Bearer $T" -H 'content-type: image/jpeg' --data-binary @nid.jpg
+# {"ok":true,"id":"<uuid>"} · 400 bad_photo (id, phone, kind nid|photo|birth|other, type jpeg|png|webp, ≤ 2,000,000 bytes)
+
+curl -s $H/api/photos/<uuid> -H "authorization: Bearer $T" -o nid.jpg     # admin only: 403 for staff, 404 when deleted
+curl -s -X DELETE $H/api/photos/<uuid> -H "authorization: Bearer $T"      # admin only, soft delete → {"ok":true}
+```
+
+Behind a reverse proxy, allow request bodies of at least 3 MB (for nginx, `client_max_body_size 3m;`) so photo uploads aren't refused with 413.
 
 ### Reports
 

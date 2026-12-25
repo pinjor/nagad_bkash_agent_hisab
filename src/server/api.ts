@@ -1,4 +1,6 @@
 import { appVersion } from "./app-version";
+import { customerByPhone, listInfo } from "./info";
+import { deletePhoto, getPhoto, PHOTO_MAX_BYTES, putPhoto } from "./photos";
 import { clearSessionCookie, sessionCookie, userFromRequest } from "./auth";
 import { addEmployee, applySync, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnName, setOwnPhone, shopReady, today, voidTransaction } from "./ledger";
 
@@ -60,6 +62,25 @@ export async function handleApi(request: Request) {
     if (request.method === "PATCH" && loanPatch) return json(await repayLoan(user, loanPatch[1], await readJson(request)));
     const voidMatch = path.match(/^\/api\/transactions\/([^/]+)\/void$/);
     if (request.method === "POST" && voidMatch) return json(await voidTransaction(user, voidMatch[1]));
+    if (request.method === "GET" && path === "/api/info") return json(await listInfo(user, { from: url.searchParams.get("from"), to: url.searchParams.get("to"), q: url.searchParams.get("q") }));
+    const customer = path.match(/^\/api\/customers\/([^/]+)$/);
+    if (request.method === "GET" && customer) return json(await customerByPhone(user, customer[1]!));
+    const photo = path.match(/^\/api\/photos\/([^/]+)$/);
+    if (request.method === "PUT" && photo) {
+      if (Number(request.headers.get("content-length") ?? 0) > PHOTO_MAX_BYTES) {
+        // Refuse without buffering it, but end the body so the connection doesn't stall.
+        await request.body?.cancel().catch(() => undefined);
+        throw new Error("bad_photo");
+      }
+      const bytes = new Uint8Array(await request.arrayBuffer());
+      return json(await putPhoto(user, { id: photo[1]!, phone: url.searchParams.get("phone") ?? "", kind: url.searchParams.get("kind") ?? "", contentType: request.headers.get("content-type") ?? "" }, bytes));
+    }
+    if (request.method === "GET" && photo) {
+      const found = await getPhoto(user, photo[1]!);
+      if (!found) return json({ error: "not_found" }, 404);
+      return new Response(new Blob([found.data as BlobPart]), { headers: { "content-type": found.contentType, "cache-control": "private, max-age=86400" } });
+    }
+    if (request.method === "DELETE" && photo) return json(await deletePhoto(user, photo[1]!));
     if (request.method === "PATCH" || request.method === "DELETE") return json({ error: "forbidden" }, user.role === "admin" ? 405 : 403);
     return json({ error: "not_found" }, 404);
   } catch (error) {

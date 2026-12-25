@@ -26,7 +26,7 @@
 - `hisab-postgres`: postgres:16-alpine, volume `hisab_postgres_data`, `127.0.0.1:${POSTGRES_HOST_PORT:-3318}`, with a healthcheck.
 - `hisab-web`: the app, on `${APP_HOST_PORT:-7011}:3000`. It waits until Postgres is healthy.
 
-The reverse proxy and TLS for `hisab.apptriangle.com` are configured on the host, outside this repo.
+The reverse proxy and TLS for `hisab.apptriangle.com` are configured on the host, outside this repo. The proxy must accept request bodies of at least 3 MB (nginx: `client_max_body_size 3m;`) for তথ্য photo uploads (`PUT /api/photos/{id}`, ADR-0013); a smaller limit refuses them with 413. Photos live in Postgres, so the backup below already includes them.
 
 The schema is applied by the app on its first database query after start (KI-09). There is no separate migration step.
 

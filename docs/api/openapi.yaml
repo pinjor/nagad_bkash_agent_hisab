@@ -32,6 +32,8 @@ tags:
     description: Own profile, PIN and shop name
   - name: staff
     description: Employee management (admin)
+  - name: tothy
+    description: তথ্য customer records and photos (BR-36, ADR-0013)
 paths:
   /api/setup:
     get:
@@ -407,6 +409,90 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+  /api/info:
+    get:
+      tags: [tothy]
+      summary: তথ্য records, newest first, at most 300 (owner and staff)
+      operationId: listInfo
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date }, description: "With `to`; otherwise the last 30 days ending today (Asia/Dhaka). Swapped if from > to" }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: q, in: query, schema: { type: string, maxLength: 80 }, description: Case-insensitive substring of the name, or digits contained in the phone }
+      responses:
+        "200":
+          description: Records in the window
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, records]
+                properties:
+                  from: { type: string, format: date }
+                  to: { type: string, format: date }
+                  records: { type: array, items: { $ref: "#/components/schemas/InfoRecord" } }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/customers/{id}:
+    get:
+      tags: [tothy]
+      summary: Latest তথ্য name and address for a phone, and its photos (photo ids for the owner only)
+      operationId: customerByPhone
+      parameters: [{ name: id, in: path, required: true, schema: { $ref: "#/components/schemas/Phone" }, description: The customer's phone }]
+      responses:
+        "200":
+          description: "`{ found: false }` when the shop has no record or photo for the phone"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [found]
+                properties:
+                  found: { type: boolean }
+                  phone: { type: string }
+                  name: { type: string }
+                  address: { type: string }
+                  photo_count: { type: integer }
+                  photos:
+                    type: array
+                    description: Always empty for staff
+                    items: { type: object, required: [id, kind, created_at], properties: { id: { type: string, format: uuid }, kind: { $ref: "#/components/schemas/PhotoKind" }, created_at: { type: integer, description: Epoch ms } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/photos/{id}:
+    put:
+      tags: [tothy]
+      summary: Upload a তথ্য photo (owner and staff; idempotent by id)
+      operationId: putPhoto
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: phone, in: query, required: true, schema: { $ref: "#/components/schemas/Phone" } }
+        - { name: kind, in: query, required: true, schema: { $ref: "#/components/schemas/PhotoKind" } }
+      requestBody:
+        required: true
+        description: The image bytes, at most 2,000,000
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+      responses:
+        "200": { description: Stored (or already stored), content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, id: { type: string, format: uuid } } } } } }
+        "400": { description: "`bad_photo`: bad id, phone, kind, type or size", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    get:
+      tags: [tothy]
+      summary: A তথ্য photo's bytes (owner only)
+      operationId: getPhoto
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: "The image, with `cache-control: private, max-age=86400`", content: { image/jpeg: { schema: { type: string, format: binary } }, image/png: { schema: { type: string, format: binary } }, image/webp: { schema: { type: string, format: binary } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [tothy]
+      summary: Soft-delete a তথ্য photo (owner only)
+      operationId: deletePhoto
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Deleted (or already gone), content: { application/json: { schema: { $ref: "#/components/schemas/Ok" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, description: Token from /api/login (64 hex chars) }
@@ -422,7 +508,7 @@ components:
       type: object
       required: [error]
       properties:
-        error: { type: string, examples: [bad_pin, bad_phone, bad_name, bad_id, bad_employee, bad_repayment, unauthorized, bad_login, forbidden, not_found, shop_exists, name_taken, phone_taken, server] }
+        error: { type: string, examples: [bad_photo, bad_pin, bad_phone, bad_name, bad_id, bad_employee, bad_repayment, unauthorized, bad_login, forbidden, not_found, shop_exists, name_taken, phone_taken, server] }
     Ok: { type: object, properties: { ok: { type: boolean } } }
     Paisa: { type: integer, description: "Integer paisa (৳1 = 100)" }
     Phone: { type: string, pattern: "^01\\d{9}$", description: Bangla digits are accepted and normalised }
@@ -431,6 +517,24 @@ components:
     Direction: { type: string, enum: [lend, borrow] }
     PocketId: { type: string, enum: [CASH, BKASH, NAGAD, ROCKET, FLEXI, PHARMA, MOBILE] }
     TxnType: { type: string, enum: [OPENING, CASH_IN, CASH_OUT, FLEXI, LEND, BORROW, REPAY_IN, REPAY_OUT] }
+    PhotoKind: { type: string, enum: [nid, photo, birth, other], description: "এনআইডি, ছবি, জন্ম সনদ, অন্যান্য" }
+    InfoRecord:
+      type: object
+      required: [txn_id, date, created_at, txn_type, amount_paisa, pocket_id, status, phone, name, address, remarks, writer, photo_count]
+      properties:
+        txn_id: { type: string, format: uuid }
+        date: { type: string, format: date }
+        created_at: { type: integer, description: Epoch ms }
+        txn_type: { $ref: "#/components/schemas/TxnType" }
+        amount_paisa: { $ref: "#/components/schemas/Paisa" }
+        pocket_id: { $ref: "#/components/schemas/PocketId" }
+        status: { type: string, enum: [active, void] }
+        phone: { type: string }
+        name: { type: string }
+        address: { type: string }
+        remarks: { type: string }
+        writer: { type: string, description: Name of the user who wrote the entry }
+        photo_count: { type: integer, description: Photos of this phone that are not deleted }
     LoginResult:
       type: object
       required: [token, role, user_id, shop_id, name, shop_name]
@@ -599,6 +703,19 @@ components:
               amount_paisa: { $ref: "#/components/schemas/Paisa" }
               at: { type: integer }
               note: { type: string }
+        txn_info:
+          type: array
+          description: "Optional; তথ্য rows (BR-36). Each needs its transaction (CASH_IN, CASH_OUT or FLEXI) accepted in the same payload"
+          items:
+            type: object
+            required: [txn_id, phone, name, created_at]
+            properties:
+              txn_id: { type: string, format: uuid }
+              phone: { $ref: "#/components/schemas/Phone" }
+              name: { type: string, maxLength: 80 }
+              address: { type: string, maxLength: 200 }
+              remarks: { type: string, maxLength: 300 }
+              created_at: { type: integer, description: Epoch ms }
     SyncResult:
       type: object
       required: [accepted, rejected]
@@ -612,6 +729,7 @@ components:
             people: { type: array, items: { type: string } }
             loans: { type: array, items: { type: string } }
             loan_events: { type: array, items: { type: string } }
+            txn_info: { type: array, items: { type: string }, description: Transaction ids whose তথ্য row was stored (absent from older servers) }
         rejected:
           type: array
           items:
@@ -619,4 +737,4 @@ components:
             required: [id, reason]
             properties:
               id: { type: string }
-              reason: { type: string, enum: [bad_txn, admin_only, bad_status, bad_leg, bad_person, bad_loan, bad_event, missing_loan, missing_person, missing_txn, over_balance, bad_repayment] }
+              reason: { type: string, enum: [bad_txn, admin_only, bad_status, bad_leg, bad_person, bad_loan, bad_event, missing_loan, missing_person, missing_txn, over_balance, bad_repayment, bad_info] }
