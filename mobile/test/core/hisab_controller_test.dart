@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,6 +72,16 @@ void main() {
     expect(s.serverOk, isFalse);
     expect(s.pending, 1);
     expect(h.http.requests, isEmpty);
+  });
+
+  test('pendingPhotos counts queued photos apart from pending', () async {
+    await start(online: false);
+    await c.read(localStoreProvider).queuePhotos('01711111111', [
+      (kind: 'nid', bytes: Uint8List.fromList([1]), contentType: 'image/jpeg'),
+      (kind: 'photo', bytes: Uint8List.fromList([2]), contentType: 'image/jpeg'),
+    ]);
+    await eventually(() => c.read(hisabControllerProvider).pendingPhotos == 2);
+    expect(c.read(hisabControllerProvider).pending, 0);
   });
 
   test('online syncNow syncs then refreshes', () async {

@@ -121,7 +121,39 @@ class Settings extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Transactions, TxnLegs, People, Loans, LoanEvents, Session, Settings])
+/// A তথ্য record, sent with its entry in /api/sync (BR-36, sync-protocol §6).
+@DataClassName('TxnInfoRow')
+class TxnInfo extends Table {
+  TextColumn get txnId => text()();
+  TextColumn get phone => text()();
+  TextColumn get name => text()();
+  TextColumn get address => text().withDefault(const Constant(''))();
+  TextColumn get remarks => text().withDefault(const Constant(''))();
+  IntColumn get createdAt => integer()();
+  TextColumn get writer => text().withDefault(const Constant(''))();
+
+  @override
+  String get tableName => 'txn_info';
+
+  @override
+  Set<Column> get primaryKey => {txnId};
+}
+
+/// A customer photo waiting for `PUT /api/photos/{id}` (sync-protocol §6a).
+@DataClassName('PhotoRow')
+class Photos extends Table {
+  TextColumn get id => text()();
+  TextColumn get phone => text()();
+  TextColumn get kind => text()();
+  TextColumn get contentType => text()();
+  BlobColumn get bytes => blob()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Transactions, TxnLegs, People, Loans, LoanEvents, Session, Settings, TxnInfo, Photos])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -132,10 +164,17 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.memory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            // v2: তথ্য (ADR-0013)
+            await m.createTable(txnInfo);
+            await m.createTable(photos);
+          }
+        },
         beforeOpen: (details) async {
           // Same as the web's initialize(): make sure settings.main exists.
           await into(settings).insert(

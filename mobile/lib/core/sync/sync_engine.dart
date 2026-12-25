@@ -74,6 +74,17 @@ class SyncEngine {
             if (e.note != null) 'note': e.note,
           },
       ],
+      txnInfo: [
+        for (final i in snap.info)
+          {
+            'txn_id': i.txnId,
+            'phone': i.phone,
+            'name': i.name,
+            'address': i.address,
+            'remarks': i.remarks,
+            'created_at': i.createdAt,
+          },
+      ],
     );
   }
 
@@ -84,7 +95,10 @@ class SyncEngine {
   Future<SyncOutcome> _sync() async {
     if (await store.session() == null) return SyncOutcome(pending: await store.countPending());
     final payload = await buildOutbox();
-    if (payload.isEmpty) return const SyncOutcome(pending: 0);
+    if (payload.isEmpty) {
+      await uploadPhotos();
+      return const SyncOutcome(pending: 0);
+    }
     final result = await api.sync(payload);
     final blocked = {
       for (final r in result.rejected)
@@ -101,7 +115,36 @@ class SyncEngine {
       loans: result.accepted.loans,
       loanEvents: [...result.accepted.loanEvents, ...blocked],
     );
+    await uploadPhotos();
     return SyncOutcome(pending: await store.countPending(), rejected: result.rejected);
+  }
+
+  /// Sends queued তথ্য photos one at a time, oldest first (sync-protocol §6a):
+  /// 200 deletes, 400 drops (it can never be stored), anything else keeps.
+  /// After the first network error the rest wait for the next sync.
+  Future<({int sent, int dropped, int kept})> uploadPhotos() async {
+    var sent = 0, dropped = 0, kept = 0;
+    var offline = false;
+    for (final p in await store.pendingPhotos()) {
+      if (offline) {
+        kept++;
+        continue;
+      }
+      try {
+        await api.putPhoto(p.id, phone: p.phone, kind: p.kind, contentType: p.contentType, bytes: p.bytes);
+        await store.deletePhoto(p.id);
+        sent++;
+      } on ApiError catch (e) {
+        if (e.status == 400) {
+          await store.deletePhoto(p.id);
+          dropped++;
+        } else {
+          if (e.status == 0) offline = true;
+          kept++;
+        }
+      }
+    }
+    return (sent: sent, dropped: dropped, kept: kept);
   }
 
   /// Pulls the server copy and saves it as `cache_json`. People and loans fall back

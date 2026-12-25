@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisab360/core/api/api_error.dart';
@@ -173,6 +175,7 @@ void main() {
       'people': [],
       'loans': [],
       'loan_events': [],
+      'txn_info': [],
     });
     expect(res.accepted.transactions, ['t1']);
     expect(res.rejected.single.reason, 'admin_only');
@@ -208,5 +211,90 @@ void main() {
     expect(loan.remainingPaisa, 400);
     expect(loan.dueAt, '2026-12-25T00:00:00.000Z');
     expect(loan.events.single.amountPaisa, 900);
+  });
+
+  group('তথ্য', () {
+    test('putPhoto sends the raw bytes with content-type and the phone/kind query', () async {
+      await tokens.write('tok');
+      http.routes['PUT /api/photos/p1'] = const FakeReply(200, {'ok': true});
+      final bytes = Uint8List.fromList([0xff, 0xd8, 0xff]);
+      await api.putPhoto('p1', phone: '01711111111', kind: 'nid', contentType: 'image/jpeg', bytes: bytes);
+      final r = http.requests.single;
+      expect(r.method, 'PUT');
+      expect(r.queryParameters, {'phone': '01711111111', 'kind': 'nid'});
+      expect(r.contentType, 'image/jpeg');
+      expect(r.data, bytes);
+      expect(r.headers['Authorization'], 'Bearer tok');
+    });
+
+    test('putPhoto 400 throws ApiError(400, bad_photo)', () async {
+      http.routes['PUT /api/photos/p1'] = const FakeReply(400, {'error': 'bad_photo'});
+      await expectLater(
+        api.putPhoto('p1', phone: '01711111111', kind: 'nid', contentType: 'image/gif', bytes: Uint8List(1)),
+        throwsA(isA<ApiError>().having((e) => e.status, 'status', 400).having((e) => e.code, 'code', 'bad_photo')),
+      );
+    });
+
+    test('info() parses records', () async {
+      http.routes['GET /api/info'] = const FakeReply(200, {
+        'from': '2026-11-26',
+        'to': '2026-12-25',
+        'records': [
+          {
+            'txn_id': 't1',
+            'date': '2026-12-25',
+            'created_at': 1766640000000,
+            'txn_type': 'CASH_IN',
+            'amount_paisa': 10000,
+            'pocket_id': 'BKASH',
+            'status': 'active',
+            'phone': '01711111111',
+            'name': 'করিম',
+            'address': 'ঢাকা',
+            'remarks': '',
+            'writer': 'মালিক',
+            'photo_count': 2,
+          },
+        ],
+      });
+      final list = await api.info(from: '2026-11-26', to: '2026-12-25', q: 'করিম');
+      expect(http.requests.single.queryParameters, {'from': '2026-11-26', 'to': '2026-12-25', 'q': 'করিম'});
+      final r = list.single;
+      expect((r.txnId, r.date, r.createdAt, r.txnType), ('t1', '2026-12-25', 1766640000000, 'CASH_IN'));
+      expect((r.amountPaisa, r.pocketId, r.status), (10000, 'BKASH', 'active'));
+      expect((r.phone, r.name, r.address, r.remarks, r.writer, r.photoCount), ('01711111111', 'করিম', 'ঢাকা', '', 'মালিক', 2));
+    });
+
+    test('info() leaves out empty filters', () async {
+      http.routes['GET /api/info'] = const FakeReply(200, {'from': 'a', 'to': 'b', 'records': []});
+      expect(await api.info(), isEmpty);
+      expect(http.requests.single.queryParameters, isEmpty);
+    });
+
+    test('customer() parses found and not found', () async {
+      http.routes['GET /api/customers/01711111111'] = const FakeReply(200, {
+        'found': true,
+        'phone': '01711111111',
+        'name': 'করিম',
+        'address': 'ঢাকা',
+        'photo_count': 1,
+        'photos': [
+          {'id': 'p1', 'kind': 'nid', 'created_at': 5},
+        ],
+      });
+      final c = await api.customer('01711111111');
+      expect((c.found, c.name, c.address, c.photoCount), (true, 'করিম', 'ঢাকা', 1));
+      expect((c.photos.single.id, c.photos.single.kind, c.photos.single.createdAt), ('p1', 'nid', 5));
+      http.routes['GET /api/customers/01722222222'] = const FakeReply(200, {'found': false});
+      final none = await api.customer('01722222222');
+      expect((none.found, none.photoCount), (false, 0));
+      expect(none.photos, isEmpty);
+    });
+
+    test('deletePhoto sends DELETE', () async {
+      http.routes['DELETE /api/photos/p1'] = const FakeReply(200, {'ok': true});
+      await api.deletePhoto('p1');
+      expect(http.calls('DELETE /api/photos/p1'), 1);
+    });
   });
 }

@@ -232,9 +232,12 @@ class SyncPayload {
     required this.people,
     required this.loans,
     required this.loanEvents,
+    this.txnInfo = const [],
   });
   final String deviceId;
-  final List<Json> transactions, legs, people, loans, loanEvents;
+  final List<Json> transactions, legs, people, loans, loanEvents, txnInfo;
+
+  /// As the web: a তথ্য row never makes a payload on its own (sync-protocol §6).
   bool get isEmpty => transactions.isEmpty && people.isEmpty && loans.isEmpty && loanEvents.isEmpty;
   Json toJson() => {
         'device_id': deviceId,
@@ -243,6 +246,7 @@ class SyncPayload {
         'people': people,
         'loans': loans,
         'loan_events': loanEvents,
+        'txn_info': txnInfo,
       };
 }
 
@@ -253,6 +257,7 @@ class Accepted {
     this.people = const [],
     this.loans = const [],
     this.loanEvents = const [],
+    this.txnInfo = const [],
   });
   factory Accepted.fromJson(Json j) {
     List<String> ids(String k) => ((j[k] as List?) ?? const []).map(asStr).toList();
@@ -262,9 +267,10 @@ class Accepted {
       people: ids('people'),
       loans: ids('loans'),
       loanEvents: ids('loan_events'),
+      txnInfo: ids('txn_info'),
     );
   }
-  final List<String> transactions, legs, people, loans, loanEvents;
+  final List<String> transactions, legs, people, loans, loanEvents, txnInfo;
 }
 
 class Rejection {
@@ -419,4 +425,89 @@ class AppVersion {
   }
   final int minBuild, latestBuild;
   final String storeUrl;
+}
+
+// ---- তথ্য (docs/api/reference.md, ADR-0013) ----
+
+/// One row of `GET /api/info`.
+class InfoRecord {
+  const InfoRecord({
+    required this.txnId,
+    required this.date,
+    required this.createdAt,
+    required this.txnType,
+    required this.amountPaisa,
+    required this.pocketId,
+    required this.status,
+    required this.phone,
+    required this.name,
+    required this.address,
+    required this.remarks,
+    required this.writer,
+    required this.photoCount,
+  });
+  factory InfoRecord.fromJson(Json j) => InfoRecord(
+        txnId: asStr(j['txn_id']),
+        date: asStr(j['date']),
+        createdAt: asInt(j['created_at']),
+        txnType: asStr(j['txn_type']),
+        amountPaisa: asInt(j['amount_paisa']),
+        pocketId: asStr(j['pocket_id']),
+        status: asStr(j['status']),
+        phone: asStr(j['phone']),
+        name: asStr(j['name']),
+        address: asStr(j['address']),
+        remarks: asStr(j['remarks']),
+        writer: asStr(j['writer']),
+        photoCount: asInt(j['photo_count']),
+      );
+  Json toJson() => {
+        'txn_id': txnId,
+        'date': date,
+        'created_at': createdAt,
+        'txn_type': txnType,
+        'amount_paisa': amountPaisa,
+        'pocket_id': pocketId,
+        'status': status,
+        'phone': phone,
+        'name': name,
+        'address': address,
+        'remarks': remarks,
+        'writer': writer,
+        'photo_count': photoCount,
+      };
+  final String txnId, date, txnType, pocketId, status, phone, name, address, remarks, writer;
+  final int createdAt, amountPaisa, photoCount;
+}
+
+class CustomerPhoto {
+  const CustomerPhoto({required this.id, required this.kind, required this.createdAt});
+  factory CustomerPhoto.fromJson(Json j) =>
+      CustomerPhoto(id: asStr(j['id']), kind: asStr(j['kind']), createdAt: asInt(j['created_at']));
+  final String id, kind;
+  final int createdAt;
+}
+
+/// `GET /api/customers/{phone}`. [photos] is always empty for staff.
+class CustomerLookup {
+  const CustomerLookup({
+    required this.found,
+    this.phone = '',
+    this.name = '',
+    this.address = '',
+    this.photoCount = 0,
+    this.photos = const [],
+  });
+  factory CustomerLookup.fromJson(Json j) => CustomerLookup(
+        found: j['found'] == true,
+        phone: asStr(j['phone']),
+        name: asStr(j['name']),
+        address: asStr(j['address']),
+        photoCount: asInt(j['photo_count']),
+        photos: _list(j['photos']).map(CustomerPhoto.fromJson).toList(),
+      );
+  final bool found;
+  final String phone, name, address;
+  final int photoCount;
+  final List<CustomerPhoto> photos;
 }

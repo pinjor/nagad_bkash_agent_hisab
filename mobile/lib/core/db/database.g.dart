@@ -3638,6 +3638,867 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
   }
 }
 
+class $TxnInfoTable extends TxnInfo with TableInfo<$TxnInfoTable, TxnInfoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TxnInfoTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _txnIdMeta = const VerificationMeta('txnId');
+  @override
+  late final GeneratedColumn<String> txnId = GeneratedColumn<String>(
+    'txn_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _addressMeta = const VerificationMeta(
+    'address',
+  );
+  @override
+  late final GeneratedColumn<String> address = GeneratedColumn<String>(
+    'address',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _remarksMeta = const VerificationMeta(
+    'remarks',
+  );
+  @override
+  late final GeneratedColumn<String> remarks = GeneratedColumn<String>(
+    'remarks',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _writerMeta = const VerificationMeta('writer');
+  @override
+  late final GeneratedColumn<String> writer = GeneratedColumn<String>(
+    'writer',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    txnId,
+    phone,
+    name,
+    address,
+    remarks,
+    createdAt,
+    writer,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'txn_info';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TxnInfoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('txn_id')) {
+      context.handle(
+        _txnIdMeta,
+        txnId.isAcceptableOrUnknown(data['txn_id']!, _txnIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_txnIdMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phoneMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('address')) {
+      context.handle(
+        _addressMeta,
+        address.isAcceptableOrUnknown(data['address']!, _addressMeta),
+      );
+    }
+    if (data.containsKey('remarks')) {
+      context.handle(
+        _remarksMeta,
+        remarks.isAcceptableOrUnknown(data['remarks']!, _remarksMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('writer')) {
+      context.handle(
+        _writerMeta,
+        writer.isAcceptableOrUnknown(data['writer']!, _writerMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {txnId};
+  @override
+  TxnInfoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TxnInfoRow(
+      txnId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}txn_id'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      address: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address'],
+      )!,
+      remarks: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remarks'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      writer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}writer'],
+      )!,
+    );
+  }
+
+  @override
+  $TxnInfoTable createAlias(String alias) {
+    return $TxnInfoTable(attachedDatabase, alias);
+  }
+}
+
+class TxnInfoRow extends DataClass implements Insertable<TxnInfoRow> {
+  final String txnId;
+  final String phone;
+  final String name;
+  final String address;
+  final String remarks;
+  final int createdAt;
+  final String writer;
+  const TxnInfoRow({
+    required this.txnId,
+    required this.phone,
+    required this.name,
+    required this.address,
+    required this.remarks,
+    required this.createdAt,
+    required this.writer,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['txn_id'] = Variable<String>(txnId);
+    map['phone'] = Variable<String>(phone);
+    map['name'] = Variable<String>(name);
+    map['address'] = Variable<String>(address);
+    map['remarks'] = Variable<String>(remarks);
+    map['created_at'] = Variable<int>(createdAt);
+    map['writer'] = Variable<String>(writer);
+    return map;
+  }
+
+  TxnInfoCompanion toCompanion(bool nullToAbsent) {
+    return TxnInfoCompanion(
+      txnId: Value(txnId),
+      phone: Value(phone),
+      name: Value(name),
+      address: Value(address),
+      remarks: Value(remarks),
+      createdAt: Value(createdAt),
+      writer: Value(writer),
+    );
+  }
+
+  factory TxnInfoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TxnInfoRow(
+      txnId: serializer.fromJson<String>(json['txnId']),
+      phone: serializer.fromJson<String>(json['phone']),
+      name: serializer.fromJson<String>(json['name']),
+      address: serializer.fromJson<String>(json['address']),
+      remarks: serializer.fromJson<String>(json['remarks']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      writer: serializer.fromJson<String>(json['writer']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'txnId': serializer.toJson<String>(txnId),
+      'phone': serializer.toJson<String>(phone),
+      'name': serializer.toJson<String>(name),
+      'address': serializer.toJson<String>(address),
+      'remarks': serializer.toJson<String>(remarks),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'writer': serializer.toJson<String>(writer),
+    };
+  }
+
+  TxnInfoRow copyWith({
+    String? txnId,
+    String? phone,
+    String? name,
+    String? address,
+    String? remarks,
+    int? createdAt,
+    String? writer,
+  }) => TxnInfoRow(
+    txnId: txnId ?? this.txnId,
+    phone: phone ?? this.phone,
+    name: name ?? this.name,
+    address: address ?? this.address,
+    remarks: remarks ?? this.remarks,
+    createdAt: createdAt ?? this.createdAt,
+    writer: writer ?? this.writer,
+  );
+  TxnInfoRow copyWithCompanion(TxnInfoCompanion data) {
+    return TxnInfoRow(
+      txnId: data.txnId.present ? data.txnId.value : this.txnId,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      name: data.name.present ? data.name.value : this.name,
+      address: data.address.present ? data.address.value : this.address,
+      remarks: data.remarks.present ? data.remarks.value : this.remarks,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      writer: data.writer.present ? data.writer.value : this.writer,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TxnInfoRow(')
+          ..write('txnId: $txnId, ')
+          ..write('phone: $phone, ')
+          ..write('name: $name, ')
+          ..write('address: $address, ')
+          ..write('remarks: $remarks, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('writer: $writer')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(txnId, phone, name, address, remarks, createdAt, writer);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TxnInfoRow &&
+          other.txnId == this.txnId &&
+          other.phone == this.phone &&
+          other.name == this.name &&
+          other.address == this.address &&
+          other.remarks == this.remarks &&
+          other.createdAt == this.createdAt &&
+          other.writer == this.writer);
+}
+
+class TxnInfoCompanion extends UpdateCompanion<TxnInfoRow> {
+  final Value<String> txnId;
+  final Value<String> phone;
+  final Value<String> name;
+  final Value<String> address;
+  final Value<String> remarks;
+  final Value<int> createdAt;
+  final Value<String> writer;
+  final Value<int> rowid;
+  const TxnInfoCompanion({
+    this.txnId = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.name = const Value.absent(),
+    this.address = const Value.absent(),
+    this.remarks = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.writer = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TxnInfoCompanion.insert({
+    required String txnId,
+    required String phone,
+    required String name,
+    this.address = const Value.absent(),
+    this.remarks = const Value.absent(),
+    required int createdAt,
+    this.writer = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : txnId = Value(txnId),
+       phone = Value(phone),
+       name = Value(name),
+       createdAt = Value(createdAt);
+  static Insertable<TxnInfoRow> custom({
+    Expression<String>? txnId,
+    Expression<String>? phone,
+    Expression<String>? name,
+    Expression<String>? address,
+    Expression<String>? remarks,
+    Expression<int>? createdAt,
+    Expression<String>? writer,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (txnId != null) 'txn_id': txnId,
+      if (phone != null) 'phone': phone,
+      if (name != null) 'name': name,
+      if (address != null) 'address': address,
+      if (remarks != null) 'remarks': remarks,
+      if (createdAt != null) 'created_at': createdAt,
+      if (writer != null) 'writer': writer,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TxnInfoCompanion copyWith({
+    Value<String>? txnId,
+    Value<String>? phone,
+    Value<String>? name,
+    Value<String>? address,
+    Value<String>? remarks,
+    Value<int>? createdAt,
+    Value<String>? writer,
+    Value<int>? rowid,
+  }) {
+    return TxnInfoCompanion(
+      txnId: txnId ?? this.txnId,
+      phone: phone ?? this.phone,
+      name: name ?? this.name,
+      address: address ?? this.address,
+      remarks: remarks ?? this.remarks,
+      createdAt: createdAt ?? this.createdAt,
+      writer: writer ?? this.writer,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (txnId.present) {
+      map['txn_id'] = Variable<String>(txnId.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (address.present) {
+      map['address'] = Variable<String>(address.value);
+    }
+    if (remarks.present) {
+      map['remarks'] = Variable<String>(remarks.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (writer.present) {
+      map['writer'] = Variable<String>(writer.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TxnInfoCompanion(')
+          ..write('txnId: $txnId, ')
+          ..write('phone: $phone, ')
+          ..write('name: $name, ')
+          ..write('address: $address, ')
+          ..write('remarks: $remarks, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('writer: $writer, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentTypeMeta = const VerificationMeta(
+    'contentType',
+  );
+  @override
+  late final GeneratedColumn<String> contentType = GeneratedColumn<String>(
+    'content_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    phone,
+    kind,
+    contentType,
+    bytes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PhotoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phoneMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('content_type')) {
+      context.handle(
+        _contentTypeMeta,
+        contentType.isAcceptableOrUnknown(
+          data['content_type']!,
+          _contentTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentTypeMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PhotoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PhotoRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      contentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_type'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PhotosTable createAlias(String alias) {
+    return $PhotosTable(attachedDatabase, alias);
+  }
+}
+
+class PhotoRow extends DataClass implements Insertable<PhotoRow> {
+  final String id;
+  final String phone;
+  final String kind;
+  final String contentType;
+  final Uint8List bytes;
+  final int createdAt;
+  const PhotoRow({
+    required this.id,
+    required this.phone,
+    required this.kind,
+    required this.contentType,
+    required this.bytes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['phone'] = Variable<String>(phone);
+    map['kind'] = Variable<String>(kind);
+    map['content_type'] = Variable<String>(contentType);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  PhotosCompanion toCompanion(bool nullToAbsent) {
+    return PhotosCompanion(
+      id: Value(id),
+      phone: Value(phone),
+      kind: Value(kind),
+      contentType: Value(contentType),
+      bytes: Value(bytes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PhotoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PhotoRow(
+      id: serializer.fromJson<String>(json['id']),
+      phone: serializer.fromJson<String>(json['phone']),
+      kind: serializer.fromJson<String>(json['kind']),
+      contentType: serializer.fromJson<String>(json['contentType']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'phone': serializer.toJson<String>(phone),
+      'kind': serializer.toJson<String>(kind),
+      'contentType': serializer.toJson<String>(contentType),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  PhotoRow copyWith({
+    String? id,
+    String? phone,
+    String? kind,
+    String? contentType,
+    Uint8List? bytes,
+    int? createdAt,
+  }) => PhotoRow(
+    id: id ?? this.id,
+    phone: phone ?? this.phone,
+    kind: kind ?? this.kind,
+    contentType: contentType ?? this.contentType,
+    bytes: bytes ?? this.bytes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PhotoRow copyWithCompanion(PhotosCompanion data) {
+    return PhotoRow(
+      id: data.id.present ? data.id.value : this.id,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      contentType: data.contentType.present
+          ? data.contentType.value
+          : this.contentType,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhotoRow(')
+          ..write('id: $id, ')
+          ..write('phone: $phone, ')
+          ..write('kind: $kind, ')
+          ..write('contentType: $contentType, ')
+          ..write('bytes: $bytes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    phone,
+    kind,
+    contentType,
+    $driftBlobEquality.hash(bytes),
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PhotoRow &&
+          other.id == this.id &&
+          other.phone == this.phone &&
+          other.kind == this.kind &&
+          other.contentType == this.contentType &&
+          $driftBlobEquality.equals(other.bytes, this.bytes) &&
+          other.createdAt == this.createdAt);
+}
+
+class PhotosCompanion extends UpdateCompanion<PhotoRow> {
+  final Value<String> id;
+  final Value<String> phone;
+  final Value<String> kind;
+  final Value<String> contentType;
+  final Value<Uint8List> bytes;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const PhotosCompanion({
+    this.id = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.contentType = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PhotosCompanion.insert({
+    required String id,
+    required String phone,
+    required String kind,
+    required String contentType,
+    required Uint8List bytes,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       phone = Value(phone),
+       kind = Value(kind),
+       contentType = Value(contentType),
+       bytes = Value(bytes),
+       createdAt = Value(createdAt);
+  static Insertable<PhotoRow> custom({
+    Expression<String>? id,
+    Expression<String>? phone,
+    Expression<String>? kind,
+    Expression<String>? contentType,
+    Expression<Uint8List>? bytes,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (phone != null) 'phone': phone,
+      if (kind != null) 'kind': kind,
+      if (contentType != null) 'content_type': contentType,
+      if (bytes != null) 'bytes': bytes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PhotosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? phone,
+    Value<String>? kind,
+    Value<String>? contentType,
+    Value<Uint8List>? bytes,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return PhotosCompanion(
+      id: id ?? this.id,
+      phone: phone ?? this.phone,
+      kind: kind ?? this.kind,
+      contentType: contentType ?? this.contentType,
+      bytes: bytes ?? this.bytes,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (contentType.present) {
+      map['content_type'] = Variable<String>(contentType.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('phone: $phone, ')
+          ..write('kind: $kind, ')
+          ..write('contentType: $contentType, ')
+          ..write('bytes: $bytes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3648,6 +4509,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LoanEventsTable loanEvents = $LoanEventsTable(this);
   late final $SessionTable session = $SessionTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $TxnInfoTable txnInfo = $TxnInfoTable(this);
+  late final $PhotosTable photos = $PhotosTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3660,6 +4523,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     loanEvents,
     session,
     settings,
+    txnInfo,
+    photos,
   ];
 }
 
@@ -5551,6 +6416,470 @@ typedef $$SettingsTableProcessedTableManager =
       SettingsRow,
       PrefetchHooks Function()
     >;
+typedef $$TxnInfoTableCreateCompanionBuilder = TxnInfoCompanion Function({
+  required String txnId,
+  required String phone,
+  required String name,
+  Value<String> address,
+  Value<String> remarks,
+  required int createdAt,
+  Value<String> writer,
+  Value<int> rowid,
+});
+typedef $$TxnInfoTableUpdateCompanionBuilder = TxnInfoCompanion Function({
+  Value<String> txnId,
+  Value<String> phone,
+  Value<String> name,
+  Value<String> address,
+  Value<String> remarks,
+  Value<int> createdAt,
+  Value<String> writer,
+  Value<int> rowid,
+});
+
+class $$TxnInfoTableFilterComposer
+    extends Composer<_$AppDatabase, $TxnInfoTable> {
+  $$TxnInfoTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get txnId => $composableBuilder(
+    column: $table.txnId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remarks => $composableBuilder(
+    column: $table.remarks,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get writer => $composableBuilder(
+    column: $table.writer,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TxnInfoTableOrderingComposer
+    extends Composer<_$AppDatabase, $TxnInfoTable> {
+  $$TxnInfoTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get txnId => $composableBuilder(
+    column: $table.txnId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remarks => $composableBuilder(
+    column: $table.remarks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get writer => $composableBuilder(
+    column: $table.writer,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TxnInfoTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TxnInfoTable> {
+  $$TxnInfoTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get txnId =>
+      $composableBuilder(column: $table.txnId, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get address =>
+      $composableBuilder(column: $table.address, builder: (column) => column);
+
+  GeneratedColumn<String> get remarks =>
+      $composableBuilder(column: $table.remarks, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get writer =>
+      $composableBuilder(column: $table.writer, builder: (column) => column);
+}
+
+class $$TxnInfoTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TxnInfoTable,
+          TxnInfoRow,
+          $$TxnInfoTableFilterComposer,
+          $$TxnInfoTableOrderingComposer,
+          $$TxnInfoTableAnnotationComposer,
+          $$TxnInfoTableCreateCompanionBuilder,
+          $$TxnInfoTableUpdateCompanionBuilder,
+          (
+            TxnInfoRow,
+            BaseReferences<_$AppDatabase, $TxnInfoTable, TxnInfoRow>,
+          ),
+          TxnInfoRow,
+          PrefetchHooks Function()
+        > {
+  $$TxnInfoTableTableManager(_$AppDatabase db, $TxnInfoTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TxnInfoTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TxnInfoTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TxnInfoTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> txnId = const Value.absent(),
+                Value<String> phone = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> address = const Value.absent(),
+                Value<String> remarks = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<String> writer = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TxnInfoCompanion(
+                txnId: txnId,
+                phone: phone,
+                name: name,
+                address: address,
+                remarks: remarks,
+                createdAt: createdAt,
+                writer: writer,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String txnId,
+                required String phone,
+                required String name,
+                Value<String> address = const Value.absent(),
+                Value<String> remarks = const Value.absent(),
+                required int createdAt,
+                Value<String> writer = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TxnInfoCompanion.insert(
+                txnId: txnId,
+                phone: phone,
+                name: name,
+                address: address,
+                remarks: remarks,
+                createdAt: createdAt,
+                writer: writer,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TxnInfoTable, TxnInfoRow>(table),
+                  BaseReferences<_$AppDatabase, $TxnInfoTable, TxnInfoRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TxnInfoTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TxnInfoTable,
+      TxnInfoRow,
+      $$TxnInfoTableFilterComposer,
+      $$TxnInfoTableOrderingComposer,
+      $$TxnInfoTableAnnotationComposer,
+      $$TxnInfoTableCreateCompanionBuilder,
+      $$TxnInfoTableUpdateCompanionBuilder,
+      (TxnInfoRow, BaseReferences<_$AppDatabase, $TxnInfoTable, TxnInfoRow>),
+      TxnInfoRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PhotosTableCreateCompanionBuilder = PhotosCompanion Function({
+  required String id,
+  required String phone,
+  required String kind,
+  required String contentType,
+  required Uint8List bytes,
+  required int createdAt,
+  Value<int> rowid,
+});
+typedef $$PhotosTableUpdateCompanionBuilder = PhotosCompanion Function({
+  Value<String> id,
+  Value<String> phone,
+  Value<String> kind,
+  Value<String> contentType,
+  Value<Uint8List> bytes,
+  Value<int> createdAt,
+  Value<int> rowid,
+});
+
+class $$PhotosTableFilterComposer
+    extends Composer<_$AppDatabase, $PhotosTable> {
+  $$PhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PhotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $PhotosTable> {
+  $$PhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PhotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PhotosTable> {
+  $$PhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PhotosTable,
+          PhotoRow,
+          $$PhotosTableFilterComposer,
+          $$PhotosTableOrderingComposer,
+          $$PhotosTableAnnotationComposer,
+          $$PhotosTableCreateCompanionBuilder,
+          $$PhotosTableUpdateCompanionBuilder,
+          (PhotoRow, BaseReferences<_$AppDatabase, $PhotosTable, PhotoRow>),
+          PhotoRow,
+          PrefetchHooks Function()
+        > {
+  $$PhotosTableTableManager(_$AppDatabase db, $PhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> phone = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> contentType = const Value.absent(),
+                Value<Uint8List> bytes = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PhotosCompanion(
+                id: id,
+                phone: phone,
+                kind: kind,
+                contentType: contentType,
+                bytes: bytes,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String phone,
+                required String kind,
+                required String contentType,
+                required Uint8List bytes,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PhotosCompanion.insert(
+                id: id,
+                phone: phone,
+                kind: kind,
+                contentType: contentType,
+                bytes: bytes,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PhotosTable, PhotoRow>(table),
+                  BaseReferences<_$AppDatabase, $PhotosTable, PhotoRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PhotosTable,
+      PhotoRow,
+      $$PhotosTableFilterComposer,
+      $$PhotosTableOrderingComposer,
+      $$PhotosTableAnnotationComposer,
+      $$PhotosTableCreateCompanionBuilder,
+      $$PhotosTableUpdateCompanionBuilder,
+      (PhotoRow, BaseReferences<_$AppDatabase, $PhotosTable, PhotoRow>),
+      PhotoRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5569,4 +6898,8 @@ class $AppDatabaseManager {
       $$SessionTableTableManager(_db, _db.session);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$TxnInfoTableTableManager get txnInfo =>
+      $$TxnInfoTableTableManager(_db, _db.txnInfo);
+  $$PhotosTableTableManager get photos =>
+      $$PhotosTableTableManager(_db, _db.photos);
 }

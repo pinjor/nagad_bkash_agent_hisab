@@ -17,6 +17,7 @@ class LocalSnapshot {
     required this.loans,
     required this.events,
     required this.people,
+    this.info = const [],
   });
   final List<String> pocketIds;
   final List<TxnRow> transactions;
@@ -24,6 +25,13 @@ class LocalSnapshot {
   final List<LoanRow> loans;
   final List<LoanEventRow> events;
   final List<PersonRow> people;
+  final List<TxnInfoRow> info;
+}
+
+/// What the তথ্য section adds to an entry (BR-36). The writer trims each field.
+class TxnInfoInput {
+  const TxnInfoInput({required this.phone, required this.name, this.address = '', this.remarks = ''});
+  final String phone, name, address, remarks;
 }
 
 /// The local outbox writers, ported from src/features/foundations/db.ts and sync.ts.
@@ -101,6 +109,7 @@ class LocalStore {
 
   // ---- writers ----
 
+  /// [info] is the তথ্য record (BR-36); it is written in the same transaction.
   Future<String> queueEntry({
     required String txnType,
     required String pocketId,
@@ -108,6 +117,7 @@ class LocalStore {
     String? pocketTo,
     String phone = '',
     String party = '',
+    TxnInfoInput? info,
   }) async {
     final id = _newId();
     final now = _now;
@@ -135,9 +145,46 @@ class LocalStore {
       for (final leg in legs) {
         await db.into(db.txnLegs).insert(leg);
       }
+      if (info != null) {
+        await db.into(db.txnInfo).insert(TxnInfoRow(
+              txnId: id,
+              phone: info.phone.trim(),
+              name: info.name.trim(),
+              address: info.address.trim(),
+              remarks: info.remarks.trim(),
+              createdAt: now,
+              writer: writer,
+            ));
+      }
     });
     return id;
   }
+
+  /// Queues তথ্য photos for upload after the next sync (web `queuePhotos`).
+  Future<void> queuePhotos(String phone, List<({String kind, Uint8List bytes, String contentType})> photos) async {
+    final now = _now;
+    final rows = [
+      for (var i = 0; i < photos.length; i++)
+        PhotoRow(
+          id: _newId(),
+          phone: phone.trim(),
+          kind: photos[i].kind,
+          contentType: photos[i].contentType.isEmpty ? 'image/jpeg' : photos[i].contentType,
+          bytes: photos[i].bytes,
+          createdAt: now + i,
+        ),
+    ];
+    if (rows.isEmpty) return;
+    await db.batch((b) => b.insertAll(db.photos, rows));
+  }
+
+  /// Photos still to upload, oldest first.
+  Future<List<PhotoRow>> pendingPhotos() =>
+      (db.select(db.photos)..orderBy([(p) => OrderingTerm.asc(p.createdAt), (p) => OrderingTerm.asc(p.id)])).get();
+
+  Future<void> deletePhoto(String id) => (db.delete(db.photos)..where((p) => p.id.equals(id))).go();
+
+  Future<int> countPendingPhotos() => db.photos.count().getSingle();
 
   Future<String> queuePerson(String name, String phone) async {
     final id = _newId();
@@ -289,6 +336,8 @@ class LocalStore {
   }) =>
       db.transaction(() async {
         if (transactions.isNotEmpty) await (db.delete(db.transactions)..where((t) => t.id.isIn(transactions))).go();
+        // A তথ্য row leaves the outbox with its transaction (sync-protocol §6).
+        if (transactions.isNotEmpty) await (db.delete(db.txnInfo)..where((i) => i.txnId.isIn(transactions))).go();
         if (legs.isNotEmpty) await (db.delete(db.txnLegs)..where((l) => l.id.isIn(legs))).go();
         if (people.isNotEmpty) await (db.delete(db.people)..where((p) => p.id.isIn(people))).go();
         if (loans.isNotEmpty) await (db.delete(db.loans)..where((l) => l.id.isIn(loans))).go();
@@ -317,11 +366,12 @@ class LocalStore {
         loans: await (db.select(db.loans)..orderBy([(t) => OrderingTerm.asc(t.id)])).get(),
         events: await (db.select(db.loanEvents)..orderBy([(t) => OrderingTerm.asc(t.id)])).get(),
         people: await (db.select(db.people)..orderBy([(t) => OrderingTerm.asc(t.id)])).get(),
+        info: await (db.select(db.txnInfo)..orderBy([(t) => OrderingTerm.asc(t.txnId)])).get(),
       );
 
   /// Fires on any change to the outbox, session or settings.
   Stream<void> changes() => db
       .tableUpdates(TableUpdateQuery.onAllTables(
-          [db.transactions, db.txnLegs, db.people, db.loans, db.loanEvents, db.session, db.settings]))
+          [db.transactions, db.txnLegs, db.people, db.loans, db.loanEvents, db.session, db.settings, db.txnInfo, db.photos]))
       .map((_) {});
 }

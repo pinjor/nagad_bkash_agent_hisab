@@ -27,6 +27,7 @@ class HisabState {
     required this.digits,
     required this.configured,
     required this.settings,
+    this.pendingPhotos = 0,
   });
 
   static const initial = HisabState(
@@ -46,6 +47,9 @@ class HisabState {
 
   final bool ready, online, serverOk, authed;
   final int pending;
+
+  /// তথ্য photos still to upload; not part of [pending] ("ফোনে N" is unchanged).
+  final int pendingPhotos;
   final LedgerView view;
 
   /// `admin` or `employee`; null when logged out.
@@ -65,6 +69,7 @@ class HisabState {
     bool? serverOk,
     bool? authed,
     int? pending,
+    int? pendingPhotos,
     LedgerView? view,
     Object? role = _keep,
     String? userName,
@@ -79,6 +84,7 @@ class HisabState {
         serverOk: serverOk ?? this.serverOk,
         authed: authed ?? this.authed,
         pending: pending ?? this.pending,
+        pendingPhotos: pendingPhotos ?? this.pendingPhotos,
         view: view ?? this.view,
         role: identical(role, _keep) ? this.role : role as String?,
         userName: userName ?? this.userName,
@@ -132,11 +138,13 @@ class HisabController extends Notifier<HisabState> {
     final SettingsRow settings;
     final LocalSnapshot snap;
     final int pending;
+    final int pendingPhotos;
     try {
       session = await store.session();
       settings = await store.settings();
       snap = await store.snapshot();
       pending = await store.countPending();
+      pendingPhotos = await store.countPendingPhotos();
     } catch (e, st) {
       // After dispose (app closing) the database may already be shut; anything else is real.
       if (ref.mounted) Zone.current.handleUncaughtError(e, st);
@@ -162,6 +170,7 @@ class HisabController extends Notifier<HisabState> {
       configured: view.configured || settings.configured,
       settings: settings,
       pending: pending,
+      pendingPhotos: pendingPhotos,
       view: view,
     );
     // Logging in (session appears) syncs right away, as the web's effect on the token.

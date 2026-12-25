@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../auth/token_store.dart';
@@ -30,6 +32,8 @@ class HisabApi {
     Object? body,
     Map<String, dynamic>? query,
     bool reportUnauthorized = true,
+    String? contentType,
+    ResponseType? responseType,
   }) async {
     final token = await _tokens.read();
     try {
@@ -39,6 +43,8 @@ class HisabApi {
         queryParameters: query,
         options: Options(
           method: method,
+          contentType: contentType,
+          responseType: responseType,
           headers: {if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token'},
         ),
       );
@@ -145,6 +151,39 @@ class HisabApi {
 
   Future<String> setEmployeePhone(String id, String phone) async =>
       asStr((await _json('POST', '/api/employees/$id/phone', body: {'phone': phone}))['phone']);
+
+  // ---- তথ্য (ADR-0013) ----
+
+  /// Uploads one photo as raw bytes. Idempotent by [id]; a 400 means it can never be stored.
+  Future<void> putPhoto(
+    String id, {
+    required String phone,
+    required String kind,
+    required String contentType,
+    required Uint8List bytes,
+  }) =>
+      _call('PUT', '/api/photos/$id', body: bytes, query: {'phone': phone, 'kind': kind}, contentType: contentType);
+
+  /// Records in the range (server default: the last 30 days), newest first.
+  Future<List<InfoRecord>> info({String? from, String? to, String? q}) async {
+    final body = await _json('GET', '/api/info', query: {
+      if (from != null && from.isNotEmpty) 'from': from,
+      if (to != null && to.isNotEmpty) 'to': to,
+      if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+    });
+    return ((body['records'] as List?) ?? const []).cast<Json>().map(InfoRecord.fromJson).toList();
+  }
+
+  Future<CustomerLookup> customer(String phone) async =>
+      CustomerLookup.fromJson(await _json('GET', '/api/customers/$phone'));
+
+  /// Owner only: the server answers 403 for staff.
+  Future<Uint8List> photoBytes(String id) async {
+    final data = await _call('GET', '/api/photos/$id', responseType: ResponseType.bytes);
+    return data is Uint8List ? data : Uint8List.fromList((data as List).cast<int>());
+  }
+
+  Future<void> deletePhoto(String id) => _call('DELETE', '/api/photos/$id');
 
   // ---- app ----
 

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
@@ -227,5 +228,88 @@ void main() {
     http.routes['GET /api/loans'] = const FakeReply(200, []);
     await engine.refresh();
     expect((await store.settings()).configured, isTrue);
+  });
+
+  group('তথ্য', () {
+    const info = TxnInfoInput(phone: '01711111111', name: 'করিম', address: 'ঢাকা', remarks: '');
+
+    test('payload carries txn_info', () async {
+      final id = await store.queueEntry(txnType: 'CASH_IN', pocketId: 'BKASH', amountPaisa: 10000, phone: '01711111111', info: info);
+      final p = (await engine.buildOutbox()).toJson();
+      final row = (p['txn_info'] as List).single as Map;
+      expect(row.keys.toSet(), {'txn_id', 'phone', 'name', 'address', 'remarks', 'created_at'});
+      expect(row['txn_id'], id);
+      expect(row['name'], 'করিম');
+      expect(row['address'], 'ঢাকা');
+    });
+
+    test('closed section adds no txn_info row', () async {
+      await store.queueEntry(txnType: 'CASH_IN', pocketId: 'CASH', amountPaisa: 100);
+      final p = (await engine.buildOutbox()).toJson();
+      expect(p['txn_info'], isEmpty);
+    });
+
+    test('accepted.txn_info purges them', () async {
+      final id = await store.queueEntry(txnType: 'CASH_IN', pocketId: 'BKASH', amountPaisa: 10000, phone: '01711111111', info: info);
+      final leg = (await store.snapshot()).legs.single.id;
+      final body = accepted(transactions: [id], legs: [leg]);
+      (body['accepted'] as Map)['txn_info'] = [id];
+      http.routes['POST /api/sync'] = FakeReply(200, body);
+      await engine.syncPending();
+      expect(await db.select(db.txnInfo).get(), isEmpty);
+    });
+
+    test('info of a rejected txn is purged', () async {
+      final id = await store.queueEntry(txnType: 'CASH_IN', pocketId: 'BKASH', amountPaisa: 10000, phone: '01711111111', info: info);
+      http.routes['POST /api/sync'] = FakeReply(200, accepted(rejected: [
+        {'id': id, 'reason': 'admin_only'},
+        {'id': id, 'reason': 'bad_info'},
+      ]));
+      final out = await engine.syncPending();
+      expect(out.pending, 0);
+      expect(await db.select(db.txnInfo).get(), isEmpty);
+    });
+
+    test('info of an over_balance txn stays for the next sync', () async {
+      final id = await store.queueEntry(txnType: 'CASH_OUT', pocketId: 'BKASH', amountPaisa: 999999, phone: '01711111111', info: info);
+      http.routes['POST /api/sync'] = FakeReply(200, accepted(rejected: [
+        {'id': id, 'reason': 'over_balance'},
+        {'id': id, 'reason': 'bad_info'},
+      ]));
+      await engine.syncPending();
+      expect((await db.select(db.txnInfo).get()).single.txnId, id);
+    });
+
+    test('uploadPhotos: 200 deletes, 400 drops, a SocketException or 500 keeps', () async {
+      var n = 0;
+      final s = LocalStore(db, newId: () => 'p${n++}');
+      final e = SyncEngine(store: s, api: engine.api);
+      final jpg = Uint8List.fromList([1, 2, 3]);
+      await s.queuePhotos('01711111111', [
+        for (var i = 0; i < 5; i++) (kind: 'nid', bytes: jpg, contentType: 'image/jpeg'),
+      ]);
+      http.routes['PUT /api/photos/p0'] = const FakeReply(200, {'ok': true});
+      http.routes['PUT /api/photos/p1'] = const FakeReply(400, {'error': 'bad_photo'});
+      http.routes['PUT /api/photos/p2'] = const FakeReply(500, {'error': 'failed'});
+      http.routes['PUT /api/photos/p3'] = null; // offline
+      http.routes['PUT /api/photos/p4'] = const FakeReply(200, {'ok': true});
+      final r = await e.uploadPhotos();
+      expect((r.sent, r.dropped, r.kept), (1, 1, 3));
+      expect((await db.select(db.photos).get()).map((p) => p.id).toSet(), {'p2', 'p3', 'p4'});
+      expect(http.calls('PUT /api/photos/p4'), 0, reason: 'after the first network error the rest wait');
+      expect(await s.countPendingPhotos(), 3);
+    });
+
+    test('photos upload after a sync even when the outbox is empty', () async {
+      var n = 0;
+      final s = LocalStore(db, newId: () => 'p${n++}');
+      final e = SyncEngine(store: s, api: engine.api);
+      await s.queuePhotos('01711111111', [(kind: 'photo', bytes: Uint8List.fromList([9]), contentType: 'image/png')]);
+      http.routes['PUT /api/photos/p0'] = const FakeReply(200, {'ok': true});
+      await e.syncPending();
+      expect(http.calls('POST /api/sync'), 0);
+      expect(http.calls('PUT /api/photos/p0'), 1);
+      expect(await s.countPendingPhotos(), 0);
+    });
   });
 }

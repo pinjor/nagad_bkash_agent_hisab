@@ -1,4 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/native.dart';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
@@ -204,5 +208,79 @@ void main() {
     final snap = await store.snapshot();
     expect(snap.transactions.map((t) => t.id), ['t-a', 't-b', 't-c']);
     expect(snap.legs.map((l) => l.id), ['l-a', 'l-b', 'l-c']);
+  });
+
+  test('queueEntry with info writes a txn_info row in the same transaction', () async {
+    final id = await store.queueEntry(
+      txnType: 'CASH_IN',
+      pocketId: 'BKASH',
+      amountPaisa: 10000,
+      phone: '01711111111',
+      info: const TxnInfoInput(phone: '01711111111', name: ' করিম ', address: 'ঢাকা', remarks: 'নতুন'),
+    );
+    final row = (await db.select(db.txnInfo).get()).single;
+    final txn = (await store.snapshot()).transactions.single;
+    expect(row.txnId, id);
+    expect(row.phone, '01711111111');
+    expect(row.name, 'করিম');
+    expect(row.address, 'ঢাকা');
+    expect(row.remarks, 'নতুন');
+    expect(row.createdAt, txn.createdAt);
+    expect(row.writer, 'মালিক');
+  });
+
+  test('queueEntry without info writes none', () async {
+    await store.queueEntry(txnType: 'CASH_IN', pocketId: 'CASH', amountPaisa: 100);
+    expect(await db.select(db.txnInfo).get(), isEmpty);
+  });
+
+  test('a failed txn_info write rolls back the entry too', () async {
+    await db.into(db.txnInfo).insert(TxnInfoCompanion.insert(txnId: 'X', phone: '01722222222', name: 'আগে', createdAt: 1));
+    final ids = ['X', 'leg-1'].iterator;
+    final dup = LocalStore(db, newId: () => (ids..moveNext()).current);
+    await expectLater(
+      dup.queueEntry(
+        txnType: 'CASH_IN',
+        pocketId: 'CASH',
+        amountPaisa: 100,
+        info: const TxnInfoInput(phone: '01711111111', name: 'করিম', address: '', remarks: ''),
+      ),
+      throwsA(anything),
+    );
+    expect((await store.snapshot()).transactions, isEmpty);
+    expect((await store.snapshot()).legs, isEmpty);
+    expect((await db.select(db.txnInfo).get()).single.name, 'আগে');
+  });
+
+  test('queuePhotos stores each photo with its phone, kind and bytes', () async {
+    await store.queuePhotos('01711111111', [
+      (kind: 'nid', bytes: Uint8List.fromList([1, 2]), contentType: 'image/jpeg'),
+      (kind: 'birth', bytes: Uint8List.fromList([3]), contentType: 'image/png'),
+    ]);
+    final rows = await db.select(db.photos).get();
+    expect(rows.map((r) => r.kind).toSet(), {'nid', 'birth'});
+    expect(rows.every((r) => r.phone == '01711111111'), isTrue);
+    expect(rows.firstWhere((r) => r.kind == 'nid').bytes, [1, 2]);
+    expect(rows.firstWhere((r) => r.kind == 'birth').contentType, 'image/png');
+    expect(await store.countPendingPhotos(), 2);
+    expect(await store.countPending(), 0, reason: 'photos are counted apart from ফোনে N');
+  });
+
+  test('v1 database opens as v2 with empty txn_info and photos tables', () async {
+    final dir = Directory.systemTemp.createTempSync('hisab-v1');
+    final file = File('${dir.path}/v1.db');
+    // Build a v1 file: the current schema minus the new tables, user_version 1.
+    final raw = AppDatabase(NativeDatabase(file));
+    await raw.customStatement('drop table txn_info');
+    await raw.customStatement('drop table photos');
+    await raw.customStatement('pragma user_version = 1');
+    await raw.close();
+    final v2 = AppDatabase(NativeDatabase(file));
+    expect(await v2.select(v2.txnInfo).get(), isEmpty);
+    expect(await v2.select(v2.photos).get(), isEmpty);
+    final version = await v2.customSelect('pragma user_version').getSingle();
+    expect(version.data.values.single, 2);
+    await v2.close();
+    dir.deleteSync(recursive: true);
   });
 }
