@@ -266,18 +266,20 @@ void main() {
     expect(await store.countPending(), 0, reason: 'photos are counted apart from ফোনে N');
   });
 
-  test('v1 database opens as v2 with empty txn_info and photos tables', () async {
+  test('v1 database opens as v2 with empty txn_info and photos tables and settings.info_json', () async {
     final dir = Directory.systemTemp.createTempSync('hisab-v1');
     final file = File('${dir.path}/v1.db');
     // Build a v1 file: the current schema minus the new tables, user_version 1.
     final raw = AppDatabase(NativeDatabase(file));
     await raw.customStatement('drop table txn_info');
     await raw.customStatement('drop table photos');
+    await raw.customStatement('alter table settings drop column info_json');
     await raw.customStatement('pragma user_version = 1');
     await raw.close();
     final v2 = AppDatabase(NativeDatabase(file));
     expect(await v2.select(v2.txnInfo).get(), isEmpty);
     expect(await v2.select(v2.photos).get(), isEmpty);
+    expect((await LocalStore(v2).settings()).infoJson, isNull);
     final version = await v2.customSelect('pragma user_version').getSingle();
     expect(version.data.values.single, 2);
     await v2.close();

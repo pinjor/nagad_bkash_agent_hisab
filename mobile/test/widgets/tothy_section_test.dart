@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hisab360/core/db/database.dart';
+import 'package:hisab360/core/db/local_store.dart';
 import 'package:hisab360/features/entry/photo_source.dart';
 import 'package:hisab360/features/entry/tothy_logic.dart';
 
@@ -187,6 +190,26 @@ void main() {
     await t.pump();
     expect(t.widget<TextField>(_name).controller!.text, 'করিম');
     expect(t.widget<TextField>(_address).controller!.text, 'ঢাকা');
+    expect(find.text('আগের ছবি আছে: ১ টি'), findsOneWidget);
+  });
+
+  testWidgets('offline, a phone in the cached records fills name and address', (t) async {
+    final h = await pumpApp(t, location: '/entry?info=1', online: false, overrides: [photoSourceProvider.overrideWithValue(src)]);
+    await t.runAsync(() => LocalStore(h.db).updateSettings(SettingsCompanion(
+          infoJson: Value(jsonEncode([
+            for (final (id, name, at) in [('old', 'পুরনো নাম', 1), ('new', 'সালমা', 2)])
+              {
+                'txn_id': id, 'date': '2026-12-25', 'created_at': at, 'txn_type': 'CASH_IN', 'amount_paisa': 100,
+                'pocket_id': 'BKASH', 'status': 'active', 'phone': '01733333333', 'name': name, 'address': 'খুলনা',
+                'remarks': '', 'writer': '', 'photo_count': 1,
+              },
+          ])),
+        )));
+    await typeInto(t, _entryPhone, '01733333333');
+    await settle(t);
+    await t.pump();
+    expect(t.widget<TextField>(_name).controller!.text, 'সালমা');
+    expect(t.widget<TextField>(_address).controller!.text, 'খুলনা');
     expect(find.text('আগের ছবি আছে: ১ টি'), findsOneWidget);
   });
 

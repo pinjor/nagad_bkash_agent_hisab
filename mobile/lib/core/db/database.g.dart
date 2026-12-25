@@ -3216,6 +3216,17 @@ class $SettingsTable extends Settings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _infoJsonMeta = const VerificationMeta(
+    'infoJson',
+  );
+  @override
+  late final GeneratedColumn<String> infoJson = GeneratedColumn<String>(
+    'info_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -3236,6 +3247,7 @@ class $SettingsTable extends Settings
     digits,
     configured,
     cacheJson,
+    infoJson,
     updatedAt,
   ];
   @override
@@ -3289,6 +3301,12 @@ class $SettingsTable extends Settings
         cacheJson.isAcceptableOrUnknown(data['cache_json']!, _cacheJsonMeta),
       );
     }
+    if (data.containsKey('info_json')) {
+      context.handle(
+        _infoJsonMeta,
+        infoJson.isAcceptableOrUnknown(data['info_json']!, _infoJsonMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -3334,6 +3352,10 @@ class $SettingsTable extends Settings
         DriftSqlType.string,
         data['${effectivePrefix}cache_json'],
       ),
+      infoJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}info_json'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}updated_at'],
@@ -3357,6 +3379,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
 
   /// The server copy (`LedgerCache`) as JSON, like the web's `settings.main.cache`.
   final String? cacheJson;
+
+  /// The last fetched তথ্য list (`GET /api/info` records) as JSON, for offline (v2).
+  final String? infoJson;
   final int updatedAt;
   const SettingsRow({
     required this.id,
@@ -3366,6 +3391,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.digits,
     required this.configured,
     this.cacheJson,
+    this.infoJson,
     required this.updatedAt,
   });
   @override
@@ -3381,6 +3407,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['configured'] = Variable<bool>(configured);
     if (!nullToAbsent || cacheJson != null) {
       map['cache_json'] = Variable<String>(cacheJson);
+    }
+    if (!nullToAbsent || infoJson != null) {
+      map['info_json'] = Variable<String>(infoJson);
     }
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -3399,6 +3428,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       cacheJson: cacheJson == null && nullToAbsent
           ? const Value.absent()
           : Value(cacheJson),
+      infoJson: infoJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(infoJson),
       updatedAt: Value(updatedAt),
     );
   }
@@ -3416,6 +3448,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       digits: serializer.fromJson<String>(json['digits']),
       configured: serializer.fromJson<bool>(json['configured']),
       cacheJson: serializer.fromJson<String?>(json['cacheJson']),
+      infoJson: serializer.fromJson<String?>(json['infoJson']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
   }
@@ -3430,6 +3463,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'digits': serializer.toJson<String>(digits),
       'configured': serializer.toJson<bool>(configured),
       'cacheJson': serializer.toJson<String?>(cacheJson),
+      'infoJson': serializer.toJson<String?>(infoJson),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
   }
@@ -3442,6 +3476,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     String? digits,
     bool? configured,
     Value<String?> cacheJson = const Value.absent(),
+    Value<String?> infoJson = const Value.absent(),
     int? updatedAt,
   }) => SettingsRow(
     id: id ?? this.id,
@@ -3451,6 +3486,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     digits: digits ?? this.digits,
     configured: configured ?? this.configured,
     cacheJson: cacheJson.present ? cacheJson.value : this.cacheJson,
+    infoJson: infoJson.present ? infoJson.value : this.infoJson,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   SettingsRow copyWithCompanion(SettingsCompanion data) {
@@ -3464,6 +3500,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ? data.configured.value
           : this.configured,
       cacheJson: data.cacheJson.present ? data.cacheJson.value : this.cacheJson,
+      infoJson: data.infoJson.present ? data.infoJson.value : this.infoJson,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -3478,6 +3515,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('digits: $digits, ')
           ..write('configured: $configured, ')
           ..write('cacheJson: $cacheJson, ')
+          ..write('infoJson: $infoJson, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3492,6 +3530,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     digits,
     configured,
     cacheJson,
+    infoJson,
     updatedAt,
   );
   @override
@@ -3505,6 +3544,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.digits == this.digits &&
           other.configured == this.configured &&
           other.cacheJson == this.cacheJson &&
+          other.infoJson == this.infoJson &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -3516,6 +3556,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<String> digits;
   final Value<bool> configured;
   final Value<String?> cacheJson;
+  final Value<String?> infoJson;
   final Value<int> updatedAt;
   final Value<int> rowid;
   const SettingsCompanion({
@@ -3526,6 +3567,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     this.digits = const Value.absent(),
     this.configured = const Value.absent(),
     this.cacheJson = const Value.absent(),
+    this.infoJson = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3537,6 +3579,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     this.digits = const Value.absent(),
     this.configured = const Value.absent(),
     this.cacheJson = const Value.absent(),
+    this.infoJson = const Value.absent(),
     required int updatedAt,
     this.rowid = const Value.absent(),
   }) : updatedAt = Value(updatedAt);
@@ -3548,6 +3591,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     Expression<String>? digits,
     Expression<bool>? configured,
     Expression<String>? cacheJson,
+    Expression<String>? infoJson,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -3559,6 +3603,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
       if (digits != null) 'digits': digits,
       if (configured != null) 'configured': configured,
       if (cacheJson != null) 'cache_json': cacheJson,
+      if (infoJson != null) 'info_json': infoJson,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3572,6 +3617,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     Value<String>? digits,
     Value<bool>? configured,
     Value<String?>? cacheJson,
+    Value<String?>? infoJson,
     Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -3583,6 +3629,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
       digits: digits ?? this.digits,
       configured: configured ?? this.configured,
       cacheJson: cacheJson ?? this.cacheJson,
+      infoJson: infoJson ?? this.infoJson,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -3612,6 +3659,9 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     if (cacheJson.present) {
       map['cache_json'] = Variable<String>(cacheJson.value);
     }
+    if (infoJson.present) {
+      map['info_json'] = Variable<String>(infoJson.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<int>(updatedAt.value);
     }
@@ -3631,6 +3681,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
           ..write('digits: $digits, ')
           ..write('configured: $configured, ')
           ..write('cacheJson: $cacheJson, ')
+          ..write('infoJson: $infoJson, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -6161,6 +6212,7 @@ typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   Value<String> digits,
   Value<bool> configured,
   Value<String?> cacheJson,
+  Value<String?> infoJson,
   required int updatedAt,
   Value<int> rowid,
 });
@@ -6172,6 +6224,7 @@ typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
   Value<String> digits,
   Value<bool> configured,
   Value<String?> cacheJson,
+  Value<String?> infoJson,
   Value<int> updatedAt,
   Value<int> rowid,
 });
@@ -6217,6 +6270,11 @@ class $$SettingsTableFilterComposer
 
   ColumnFilters<String> get cacheJson => $composableBuilder(
     column: $table.cacheJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get infoJson => $composableBuilder(
+    column: $table.infoJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6270,6 +6328,11 @@ class $$SettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get infoJson => $composableBuilder(
+    column: $table.infoJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -6307,6 +6370,9 @@ class $$SettingsTableAnnotationComposer
 
   GeneratedColumn<String> get cacheJson =>
       $composableBuilder(column: $table.cacheJson, builder: (column) => column);
+
+  GeneratedColumn<String> get infoJson =>
+      $composableBuilder(column: $table.infoJson, builder: (column) => column);
 
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -6350,6 +6416,7 @@ class $$SettingsTableTableManager
                 Value<String> digits = const Value.absent(),
                 Value<bool> configured = const Value.absent(),
                 Value<String?> cacheJson = const Value.absent(),
+                Value<String?> infoJson = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SettingsCompanion(
@@ -6360,6 +6427,7 @@ class $$SettingsTableTableManager
                 digits: digits,
                 configured: configured,
                 cacheJson: cacheJson,
+                infoJson: infoJson,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -6372,6 +6440,7 @@ class $$SettingsTableTableManager
                 Value<String> digits = const Value.absent(),
                 Value<bool> configured = const Value.absent(),
                 Value<String?> cacheJson = const Value.absent(),
+                Value<String?> infoJson = const Value.absent(),
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => SettingsCompanion.insert(
@@ -6382,6 +6451,7 @@ class $$SettingsTableTableManager
                 digits: digits,
                 configured: configured,
                 cacheJson: cacheJson,
+                infoJson: infoJson,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

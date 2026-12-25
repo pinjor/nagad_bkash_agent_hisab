@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../core/ui/tokens.dart';
 import '../../core/widgets/send_card.dart';
 import '../../core/widgets/taka_field.dart';
+import '../reports/tothy_cache.dart';
 import 'photo_source.dart';
 import 'tothy_logic.dart';
 
@@ -116,26 +117,36 @@ class _TothySectionState extends ConsumerState<TothySection> {
     _lookup();
   }
 
-  /// When the phone becomes valid: fill name and address from the server and show the photo count.
+  /// When the phone becomes valid: fill name and address from the server, or offline
+  /// from the last fetched records, and show how many photos it already has.
   void _lookup() {
     if (!mounted) return;
     final phone = tothyPhone(_form.value, widget.pocket, widget.entryPhone.text);
-    final key = _form.open && phoneOk(phone) && ref.read(hisabControllerProvider).online ? phone : '';
+    final key = _form.open && phoneOk(phone) ? phone : '';
     if (key == _looked) return;
     _looked = key;
     if (_known != 0) setState(() => _known = 0);
     if (key.isEmpty) return;
     unawaited(() async {
-      try {
-        final hit = await ref.read(hisabApiProvider).customer(key);
-        if (!mounted || _looked != key || !hit.found) return;
-        setState(() => _known = hit.photoCount);
-        if (_form.name.text.trim().isEmpty && _form.address.text.trim().isEmpty) {
-          _form.name.text = hit.name;
-          _form.address.text = hit.address;
+      ({String name, String address, int photos})? hit;
+      if (ref.read(hisabControllerProvider).online) {
+        try {
+          final c = await ref.read(hisabApiProvider).customer(key);
+          if (c.found) hit = (name: c.name, address: c.address, photos: c.photoCount);
+        } on ApiError {
+          // server unreachable: fall back to the cached records below
         }
-      } on ApiError {
-        // no lookup offline or on a server error; the user types the details
+      }
+      if (hit == null) {
+        final r = latestFor(await loadInfoCache(ref.read(localStoreProvider)), key);
+        if (r != null) hit = (name: r.name, address: r.address, photos: r.photoCount);
+      }
+      if (!mounted || _looked != key || hit == null) return;
+      final found = hit;
+      setState(() => _known = found.photos);
+      if (_form.name.text.trim().isEmpty && _form.address.text.trim().isEmpty) {
+        _form.name.text = found.name;
+        _form.address.text = found.address;
       }
     }());
   }

@@ -12,6 +12,7 @@ class FakeReply {
 
 /// A Dio adapter that records requests and serves canned replies.
 /// Unknown routes reply 404. A route mapped to `null` throws a connection error.
+/// A [Uint8List] body is sent as raw image bytes.
 class FakeHttp implements HttpClientAdapter {
   final Map<String, FakeReply?> routes = {};
   final List<RequestOptions> requests = [];
@@ -35,6 +36,12 @@ class FakeHttp implements HttpClientAdapter {
       throw DioException.connectionError(requestOptions: options, reason: 'offline');
     }
     final reply = routes[key] ?? const FakeReply(404, {'error': 'not_found'});
+    final body = reply.body;
+    if (body is Uint8List) {
+      return ResponseBody.fromBytes(body, reply.status, headers: {
+        Headers.contentTypeHeader: ['image/png'],
+      });
+    }
     return ResponseBody.fromString(
       jsonEncode(reply.body),
       reply.status,

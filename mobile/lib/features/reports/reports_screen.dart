@@ -16,6 +16,7 @@ import 'report_cards.dart';
 import 'report_filter_sheet.dart';
 import 'report_logic.dart';
 import 'report_parts.dart';
+import 'tothy_list.dart';
 
 /// রিপোর্ট (web Reports.tsx). [initial] comes from `/reports?pocket=&kind=&range=`; a
 /// pocket or kind there opens the focused view.
@@ -31,6 +32,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   late ReportFilter filter = widget.initial;
   late final bool focused = widget.initial.pocket.isNotEmpty || widget.initial.kind.isNotEmpty;
   bool finding = false;
+
+  /// হিসাব | তথ্য (BR-36); the focused view from হোম has no switch.
+  String tab = 'hisab';
   final _query = TextEditingController();
   List<ReportDay> server = const [];
   List<PendingLine> pending = const [];
@@ -138,7 +142,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       ]);
     }
 
+    final tabs = HxSegmented<String>(
+      key: const Key('report-tabs'),
+      options: const [('hisab', 'হিসাব', MoneyKind.neutral), ('info', 'তথ্য', MoneyKind.neutral)],
+      value: tab,
+      onChanged: (id) => setState(() => tab = id),
+    );
+    if (tab == 'info') return TothyPane(header: tabs);
+
     return ReportPage(children: [
+      if (chosen == null) tabs,
       if (chosen == null)
         RangeChips(
           value: filter.range,

@@ -186,6 +186,12 @@ class LocalStore {
 
   Future<int> countPendingPhotos() => db.photos.count().getSingle();
 
+  /// Phones that still have a photo to upload (reads no image bytes).
+  Future<Set<String>> pendingPhotoPhones() async {
+    final q = db.selectOnly(db.photos, distinct: true)..addColumns([db.photos.phone]);
+    return {for (final row in await q.get()) row.read(db.photos.phone)!};
+  }
+
   Future<String> queuePerson(String name, String phone) async {
     final id = _newId();
     await db.into(db.people).insert(PeopleCompanion.insert(

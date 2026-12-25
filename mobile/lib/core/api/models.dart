@@ -445,6 +445,7 @@ class InfoRecord {
     required this.remarks,
     required this.writer,
     required this.photoCount,
+    this.pending = false,
   });
   factory InfoRecord.fromJson(Json j) => InfoRecord(
         txnId: asStr(j['txn_id']),
@@ -478,6 +479,26 @@ class InfoRecord {
       };
   final String txnId, date, txnType, pocketId, status, phone, name, address, remarks, writer;
   final int createdAt, amountPaisa, photoCount;
+
+  /// Still in the phone's outbox (not from the server, not cached).
+  final bool pending;
+
+  InfoRecord copyWith({bool? pending}) => InfoRecord(
+        txnId: txnId,
+        date: date,
+        createdAt: createdAt,
+        txnType: txnType,
+        amountPaisa: amountPaisa,
+        pocketId: pocketId,
+        status: status,
+        phone: phone,
+        name: name,
+        address: address,
+        remarks: remarks,
+        writer: writer,
+        photoCount: photoCount,
+        pending: pending ?? this.pending,
+      );
 }
 
 class CustomerPhoto {

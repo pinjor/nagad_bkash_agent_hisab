@@ -115,6 +115,9 @@ class Settings extends Table {
 
   /// The server copy (`LedgerCache`) as JSON, like the web's `settings.main.cache`.
   TextColumn get cacheJson => text().nullable()();
+
+  /// The last fetched তথ্য list (`GET /api/info` records) as JSON, for offline (v2).
+  TextColumn get infoJson => text().nullable()();
   IntColumn get updatedAt => integer()();
 
   @override
@@ -173,6 +176,7 @@ class AppDatabase extends _$AppDatabase {
             // v2: তথ্য (ADR-0013)
             await m.createTable(txnInfo);
             await m.createTable(photos);
+            await m.addColumn(settings, settings.infoJson);
           }
         },
         beforeOpen: (details) async {
