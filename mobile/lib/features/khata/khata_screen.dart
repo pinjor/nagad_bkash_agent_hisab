@@ -15,6 +15,7 @@ import 'khata_filter_sheet.dart';
 import 'khata_list.dart';
 import 'khata_logic.dart';
 import 'new_person_sheet.dart';
+import '../../core/ui/pull_refresh.dart';
 
 /// খাতা (web People.tsx): the tabs নতুন লিখি / খাতা দেখি, the people and loans.
 class KhataScreen extends ConsumerStatefulWidget {
@@ -105,7 +106,8 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
         ),
       ),
     );
-    return ListView(
+    return PullRefresh(then: reload, child: ListView(
+      physics: pullPhysics,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         if (open != null)
@@ -146,6 +148,6 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
         ],
         compose,
       ],
-    );
+    ));
   }
 }

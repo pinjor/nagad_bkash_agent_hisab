@@ -16,6 +16,7 @@ import 'pin_change_sheet.dart';
 import 'profile_card.dart';
 import 'settings_pages.dart';
 import 'settings_parts.dart';
+import '../../core/ui/pull_refresh.dart';
 
 /// সেটিংস (web Settings.tsx).
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -155,7 +156,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     if (_page.isNotEmpty) {
       const titles = {'profile': 'প্রোফাইল সেটিংস', 'help': 'সাহায্য কেন্দ্র', 'legal': 'আইন ও গোপনীয়তা'};
-      return ListView(
+      return PullRefresh(then: _load, child: ListView(
+        physics: pullPhysics,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           PageChrome(
@@ -179,10 +181,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             },
           ),
         ],
-      );
+      ));
     }
 
-    return ListView(
+    return PullRefresh(then: _load, child: ListView(
+      physics: pullPhysics,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
         Column(
@@ -261,7 +264,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
         ),
       ],
-    );
+    ));
   }
 }
 

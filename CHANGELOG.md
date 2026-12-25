@@ -36,6 +36,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
   - KI-12: report day-card labels and amounts never overlap; amounts shrink to fit on narrow phones
   - KI-13: the Nagad mark is the same size as the others
   - every save button ignores taps while its save is running, so a double tap writes one row
+  - pull down on হোম, খাতা, রিপোর্ট (হিসাব and তথ্য), সেটিংস and কর্মচারী to refresh: it sends anything waiting, fetches the server copy and reloads the page (the web uses the browser's reload)
 - `public/privacy.html`: the privacy policy page for Google Play (draft; the owner fills in the contact and date before merging).
 
 ### Changed

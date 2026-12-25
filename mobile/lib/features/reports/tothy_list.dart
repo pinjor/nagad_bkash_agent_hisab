@@ -176,7 +176,7 @@ class _TothyPaneState extends ConsumerState<TothyPane> {
     }
     final rows = mergeInfo(_server, _pending).where((r) => infoMatches(r, _query.text)).toList();
     return Stack(children: [
-      ReportPage(children: [
+      ReportPage(onRefresh: _fetch, children: [
         widget.header,
         TextField(
           key: const Key('tothy-search'),

@@ -13,6 +13,7 @@ import '../shell/page_chrome.dart';
 import 'add_staff_sheet.dart';
 import 'staff_detail.dart';
 import 'staff_parts.dart';
+import '../../core/ui/pull_refresh.dart';
 
 /// কর্মচারী (web Employees.tsx): owner only. The list, নতুন কর্মচারী, and one member's detail.
 class EmployeesScreen extends ConsumerStatefulWidget {
@@ -69,7 +70,8 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
       );
     }
     final open = staff.where((m) => m.id == openId).firstOrNull;
-    return ListView(
+    return PullRefresh(then: _load, child: ListView(
+      physics: pullPhysics,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
         if (open != null)
@@ -112,7 +114,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
             ],
           ),
       ],
-    );
+    ));
   }
 }
 

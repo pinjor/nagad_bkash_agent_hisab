@@ -4,6 +4,7 @@ import '../../core/api/models.dart';
 import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/ui/components.dart';
+import '../../core/ui/pull_refresh.dart';
 import '../../core/ui/tokens.dart';
 import 'report_cards.dart';
 import 'report_logic.dart';
@@ -142,14 +143,20 @@ class DayRow extends StatelessWidget {
   );
 }
 
+/// A রিপোর্ট page; pulling it down syncs, then runs [onRefresh] (the page's own fetch).
 class ReportPage extends StatelessWidget {
-  const ReportPage({super.key, required this.children});
+  const ReportPage({super.key, required this.children, this.onRefresh});
   final List<Widget> children;
+  final Future<void> Function()? onRefresh;
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-    children: [Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children)],
+  Widget build(BuildContext context) => PullRefresh(
+    then: onRefresh,
+    child: ListView(
+      physics: pullPhysics,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: children)],
+    ),
   );
 }
 

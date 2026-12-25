@@ -14,6 +14,7 @@ import '../../core/widgets/hisab_sheet.dart';
 import 'home_actions.dart';
 import 'home_pockets.dart';
 import 'opening_wizard.dart';
+import '../../core/ui/pull_refresh.dart';
 
 /// হোম (web Home.tsx).
 class HomeScreen extends ConsumerStatefulWidget {
@@ -82,7 +83,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       });
     }
     return Stack(children: [
-      ListView(
+      PullRefresh(child: ListView(
+        physics: pullPhysics,
         padding: const EdgeInsets.fromLTRB(Hx.s4, Hx.s2, Hx.s4, 96),
         children: [
           if (staff) const _StaffWelcome(),
@@ -95,7 +97,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             HxSection(title: 'পকেট', child: PocketList(state: s)),
           ],
         ],
-      ),
+      )),
       // Floats over the list so it shows however far the page is scrolled.
       if (_error.isNotEmpty)
         Positioned(

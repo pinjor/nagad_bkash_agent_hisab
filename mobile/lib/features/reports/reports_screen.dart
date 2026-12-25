@@ -130,7 +130,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       final title = filter.pocket.isNotEmpty
           ? pocketText(filter.pocket)
           : (reportKinds.where((k) => k.$1 == filter.kind).firstOrNull?.$2 ?? 'হিসাব');
-      return ReportPage(children: [
+      return ReportPage(onRefresh: _fetch, children: [
         PageChrome(
           onBack: () => context.go('/'),
           child: ReportSection(title: title, children: [
@@ -150,7 +150,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
     if (tab == 'info') return TothyPane(header: tabs);
 
-    return ReportPage(children: [
+    return ReportPage(onRefresh: _fetch, children: [
       if (chosen == null) tabs,
       if (chosen == null)
         RangeChips(
