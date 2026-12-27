@@ -52,8 +52,8 @@ describe.skipIf(!url)("reads skip বাতিল loans, repayments and deleted 
     const balances = await ledger.balances(owner);
     expect(balances.lend_open).toBe(10000);
     expect(balances.lend_count).toBe(1);
-    expect((await ledger.people(owner)).map((p) => p.id)).toEqual([personId]);
-    const loans = await ledger.loans(owner);
+    expect(((await ledger.people(owner)) as unknown as { id: string }[]).map((p) => p.id)).toEqual([personId]);
+    const loans = (await ledger.loans(owner)) as unknown as { id: string; remaining_paisa: number; events: { type: string }[] }[];
     expect(loans.map((l) => l.id)).toEqual([keep.loan.id]);
     expect(loans[0]?.remaining_paisa).toBe(10000);
     expect(loans[0]?.events.map((e) => e.type)).toEqual(["open"]);
