@@ -17,7 +17,7 @@ import 'features/shell/app_shell.dart';
 /// makes a new query start a fresh screen (web: the effect that resets on `initial`).
 Widget _reports(Uri uri) {
   final q = uri.queryParameters;
-  final range = const {'today', '7', '30', 'all'}.contains(q['range']) ? q['range']! : '7';
+  final range = const {'today', '7', '30', 'all'}.contains(q['range']) ? q['range']! : reportDefaultRange;
   return ReportsScreen(
     key: ValueKey(uri.toString()),
     initial: ReportFilter(range: range, kind: q['kind'] ?? '', pocket: q['pocket'] ?? ''),

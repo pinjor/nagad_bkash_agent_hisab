@@ -72,7 +72,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 ### Reports (REP)
 | ID | Requirement | Traces |
 |---|---|---|
-| FR-REP-01 | Filters for range (আজ, ৭ দিন, ৩০ দিন, সব, custom from/to), type and pocket. The default is 7 days. | BR-28 · `GET /api/reports/days` |
+| FR-REP-01 | Filters for range (আজ, ৭ দিন, ৩০ দিন, সব, custom from/to), type and pocket. The default is আজ (ADR-0015); সব মুছুন goes back to it. | BR-28 · `GET /api/reports/days` |
 | FR-REP-02 | Owner: the "এই সময়ে" table and the per-day stat grid use the BR-29 formulas. | BR-29 |
 | FR-REP-03 | "দিন ধরে" day cards; opening a day shows its lines and can be narrowed to one stat. | BR-29 |
 | FR-REP-04 | Search across date, type, pocket, phone, party, writer, time and amount. | BR-28 |

@@ -10,6 +10,8 @@ import { api } from '../foundations/sync';
 import { useHisab } from '../foundations/Provider';
 import { usePageBack } from '../foundations/Shell';
 
+/** রিপোর্ট opens on আজ (ADR-0015); সব মুছুন goes back to it. */
+const defaultRange = 'today';
 const ranges = [{ id: 'today', label: 'আজ' }, { id: '7', label: '৭ দিন' }, { id: '30', label: '৩০ দিন' }, { id: 'all', label: 'সব' }] as const;
 const kinds = [{ id: '', label: 'সব ধরন' }, { id: 'CASH_IN', label: 'টাকা ঢুকেছে' }, { id: 'CASH_OUT', label: 'টাকা বের হয়েছে' }, { id: 'FLEXI', label: 'ফ্লেক্সিলোড' }, { id: 'LEND', label: 'ধার দিয়েছি' }, { id: 'BORROW', label: 'ধার নিয়েছি' }, { id: 'REPAY', label: 'ফেরত' }] as const;
 const kindLabel: Record<string, string> = { CASH_IN: 'টাকা ঢুকেছে', CASH_OUT: 'টাকা বের হয়েছে', FLEXI: 'ফ্লেক্সিলোড', LEND: 'ধার দিয়েছি', BORROW: 'ধার নিয়েছি', REPAY_IN: 'ফেরত পেয়েছি', REPAY_OUT: 'ফেরত দিয়েছি' };
@@ -76,7 +78,7 @@ export function dharPaisa(items: { txn_type: string; amount_paisa: number }[]) {
 export function Reports({ initial }: { initial?: { pocket?: string; kind?: string; range?: string } }) {
   const { settings, online, role } = useHisab();
   const historyOnly = role === 'employee';
-  const startRange = initial?.range === 'today' || initial?.range === '7' || initial?.range === '30' || initial?.range === 'all' ? initial.range : '7';
+  const startRange = initial?.range === 'today' || initial?.range === '7' || initial?.range === '30' || initial?.range === 'all' ? initial.range : defaultRange;
   const [range, setRange] = useState<string>(startRange);
   const [fromDay, setFromDay] = useState('');
   const [toDay, setToDay] = useState('');
@@ -86,7 +88,7 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
   useEffect(() => {
     setPocket(initial?.pocket ?? '');
     setKind(initial?.kind ?? '');
-    setRange(initial?.range === 'today' || initial?.range === '7' || initial?.range === '30' || initial?.range === 'all' ? initial.range : '7');
+    setRange(initial?.range === 'today' || initial?.range === '7' || initial?.range === '30' || initial?.range === 'all' ? initial.range : defaultRange);
   }, [initial?.pocket, initial?.kind, initial?.range]);
   const [open, setOpen] = useState(false);
   const [finding, setFinding] = useState(false);
@@ -123,7 +125,7 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
   const listed = days.map((day) => matchesQuery(find, [dayTitle(day.date)]) ? day : { ...day, lines: day.lines.filter((line) => matchesQuery(find, [dayTitle(day.date), ...lineBits(line)])) }).filter((day) => !find.trim() || day.lines.length);
   const lines = listed.flatMap((day) => day.lines);
   const digits = settings?.digits;
-  const filtersOn = range !== '7' || kind !== '' || pocket !== '' || fromDay !== '' || toDay !== '';
+  const filtersOn = range !== defaultRange || kind !== '' || pocket !== '' || fromDay !== '' || toDay !== '';
   const chosen = days.find((day) => day.date === openDate);
   const statHit = (line: Line, stat: string) => {
     if (!stat) return true;
@@ -180,7 +182,7 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
       </div>
     </div>
     {finding && <input className="text-input" aria-label="রিপোর্ট খুঁজুন" placeholder="দিন, নাম, পকেট, টাকা" value={find} autoFocus onChange={(event) => setFind(event.target.value)} />}
-    {open && <div className="modal-shade" onClick={() => setOpen(false)}><section className="wizard" role="dialog" aria-modal="true" aria-label="ফিল্টার" onClick={(event) => event.stopPropagation()}><div className="wizard-header"><h2>ফিল্টার</h2><Button variant="ghost" size="touch" aria-label="বন্ধ করুন" onClick={() => setOpen(false)}><X /></Button></div><div className="wizard-content report-filters"><p className="field-hint">সময়, ধরন, আর পকেট বেছে নিন। তারপর দেখুন চাপুন।</p><div><span>সময়</span><div className="filter-row filter-range">{ranges.map((item) => <button type="button" key={item.id} className={!fromDay && !toDay && range === item.id ? 'on' : ''} aria-pressed={!fromDay && !toDay && range === item.id} onClick={() => { setFromDay(''); setToDay(''); setRange(item.id); }}>{item.label}</button>)}</div><div className="filter-dates"><label>শুরু<input type="date" aria-label="শুরুর দিন" value={fromDay} onChange={(event) => { setFromDay(event.target.value); setRange('custom'); }} /></label><label>শেষ<input type="date" aria-label="শেষ দিন" value={toDay} onChange={(event) => { setToDay(event.target.value); setRange('custom'); }} /></label></div></div><div><span>ধরন</span><div className="filter-row filter-picks">{kinds.map((item) => <button type="button" key={item.id || 'all'} className={kind === item.id ? 'on' : ''} aria-pressed={kind === item.id} onClick={() => setKind(item.id)}>{item.label}</button>)}</div></div><div><span>পকেট</span><div className="filter-row filter-picks"><button type="button" className={pocket === '' ? 'on' : ''} aria-pressed={pocket === ''} onClick={() => setPocket('')}>সব পকেট</button>{seedPockets.map((item) => <button type="button" key={item.id} className={pocket === item.id ? 'on' : ''} aria-pressed={pocket === item.id} onClick={() => setPocket(item.id)}><PocketMark id={item.id} />{item.name_bn}</button>)}</div></div><Button variant="ledger" size="touch" onClick={() => setOpen(false)}>দেখুন</Button>{filtersOn && <Button variant="outline" size="touch" onClick={() => { setRange('7'); setKind(''); setPocket(''); setFromDay(''); setToDay(''); }}>সব মুছুন</Button>}</div></section></div>}
+    {open && <div className="modal-shade" onClick={() => setOpen(false)}><section className="wizard" role="dialog" aria-modal="true" aria-label="ফিল্টার" onClick={(event) => event.stopPropagation()}><div className="wizard-header"><h2>ফিল্টার</h2><Button variant="ghost" size="touch" aria-label="বন্ধ করুন" onClick={() => setOpen(false)}><X /></Button></div><div className="wizard-content report-filters"><p className="field-hint">সময়, ধরন, আর পকেট বেছে নিন। তারপর দেখুন চাপুন।</p><div><span>সময়</span><div className="filter-row filter-range">{ranges.map((item) => <button type="button" key={item.id} className={!fromDay && !toDay && range === item.id ? 'on' : ''} aria-pressed={!fromDay && !toDay && range === item.id} onClick={() => { setFromDay(''); setToDay(''); setRange(item.id); }}>{item.label}</button>)}</div><div className="filter-dates"><label>শুরু<input type="date" aria-label="শুরুর দিন" value={fromDay} onChange={(event) => { setFromDay(event.target.value); setRange('custom'); }} /></label><label>শেষ<input type="date" aria-label="শেষ দিন" value={toDay} onChange={(event) => { setToDay(event.target.value); setRange('custom'); }} /></label></div></div><div><span>ধরন</span><div className="filter-row filter-picks">{kinds.map((item) => <button type="button" key={item.id || 'all'} className={kind === item.id ? 'on' : ''} aria-pressed={kind === item.id} onClick={() => setKind(item.id)}>{item.label}</button>)}</div></div><div><span>পকেট</span><div className="filter-row filter-picks"><button type="button" className={pocket === '' ? 'on' : ''} aria-pressed={pocket === ''} onClick={() => setPocket('')}>সব পকেট</button>{seedPockets.map((item) => <button type="button" key={item.id} className={pocket === item.id ? 'on' : ''} aria-pressed={pocket === item.id} onClick={() => setPocket(item.id)}><PocketMark id={item.id} />{item.name_bn}</button>)}</div></div><Button variant="ledger" size="touch" onClick={() => setOpen(false)}>দেখুন</Button>{filtersOn && <Button variant="outline" size="touch" onClick={() => { setRange(defaultRange); setKind(''); setPocket(''); setFromDay(''); setToDay(''); }}>সব মুছুন</Button>}</div></section></div>}
     {error && <p className="form-error">{error}</p>}
     {!online && <p className="field-hint">অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।</p>}
     {chosen ? <section className="day-card day-detail">

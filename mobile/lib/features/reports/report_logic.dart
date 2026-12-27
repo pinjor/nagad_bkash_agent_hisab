@@ -8,6 +8,9 @@ import '../../core/pockets.dart';
 import '../khata/khata_logic.dart' show wrote;
 
 /// The time chips (web `ranges`).
+/// রিপোর্ট opens on আজ (ADR-0015); সব মুছুন goes back to it.
+const reportDefaultRange = 'today';
+
 const reportRanges = [('today', 'আজ'), ('7', '৭ দিন'), ('30', '৩০ দিন'), ('all', 'সব')];
 
 /// The kind chips (web `kinds`).
@@ -67,10 +70,10 @@ List<PendingLine> pendingReportLines(LocalSnapshot snap) => [
 
 /// The report filter. `query` is the search box; `on` ignores it (web `filtersOn`).
 class ReportFilter {
-  const ReportFilter({this.range = '7', this.kind = '', this.pocket = '', this.from = '', this.to = '', this.query = ''});
+  const ReportFilter({this.range = reportDefaultRange, this.kind = '', this.pocket = '', this.from = '', this.to = '', this.query = ''});
   final String range, kind, pocket, from, to, query;
 
-  bool get on => range != '7' || kind.isNotEmpty || pocket.isNotEmpty || from.isNotEmpty || to.isNotEmpty;
+  bool get on => range != reportDefaultRange || kind.isNotEmpty || pocket.isNotEmpty || from.isNotEmpty || to.isNotEmpty;
 
   ReportFilter copyWith({String? range, String? kind, String? pocket, String? from, String? to, String? query}) =>
       ReportFilter(

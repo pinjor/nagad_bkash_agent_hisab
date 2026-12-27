@@ -89,7 +89,7 @@ class _ReportFilterSheetState extends State<ReportFilterSheet> {
         FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('দেখুন')),
         if (_f.on)
           OutlinedButton(
-            onPressed: () => _set(_f.copyWith(range: '7', kind: '', pocket: '', from: '', to: '')),
+            onPressed: () => _set(_f.copyWith(range: reportDefaultRange, kind: '', pocket: '', from: '', to: '')),
             child: const Text('সব মুছুন'),
           ),
       ],

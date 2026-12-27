@@ -53,14 +53,17 @@ void main() {
   });
 
   test('range precedence and windows', () {
+    expect(const ReportFilter().range, 'today', reason: 'রিপোর্ট opens on আজ (ADR-0015)');
+    expect(const ReportFilter().on, isFalse);
+    expect(const ReportFilter(range: '7').on, isTrue);
     bool hit(String d, ReportFilter f) => inReportRange(d, f, today: today);
     expect(hit('2026-12-24', const ReportFilter(range: 'today')), isTrue);
     expect(hit('2026-12-23', const ReportFilter(range: 'today')), isFalse);
-    expect(hit('2026-12-18', const ReportFilter()), isTrue);
-    expect(hit('2026-12-17', const ReportFilter()), isFalse);
+    expect(hit('2026-12-18', const ReportFilter(range: '7')), isTrue);
+    expect(hit('2026-12-17', const ReportFilter(range: '7')), isFalse);
     expect(hit('2026-11-25', const ReportFilter(range: '30')), isTrue);
     expect(hit('2026-11-24', const ReportFilter(range: '30')), isFalse);
-    expect(hit('2026-12-25', const ReportFilter()), isFalse);
+    expect(hit('2026-12-25', const ReportFilter(range: '7')), isFalse);
     expect(hit('2020-01-01', const ReportFilter(range: 'all')), isTrue);
     expect(hit('2020-01-01', const ReportFilter(range: 'custom')), isTrue);
     // dates win over the chip, and either side may be empty
@@ -80,7 +83,8 @@ void main() {
 
   test('filter on ignores the query', () {
     expect(const ReportFilter(query: 'x').on, isFalse);
-    expect(const ReportFilter(range: 'today').on, isTrue);
+    expect(const ReportFilter(range: 'today').on, isFalse, reason: 'আজ is the default (ADR-0015)');
+    expect(const ReportFilter(range: '7').on, isTrue);
     expect(const ReportFilter(pocket: 'BKASH').on, isTrue);
     expect(const ReportFilter(to: '2026-12-01').on, isTrue);
   });
@@ -97,7 +101,7 @@ void main() {
       pend('2026-12-24', line('p3', 'BORROW', 100, pocket: 'BKASH', pending: true)),
       pend('2026-12-01', line('p4', 'CASH_IN', 100, pending: true)),
     ];
-    final days = mergeReportDays(server, pending, const ReportFilter(), today: today);
+    final days = mergeReportDays(server, pending, const ReportFilter(range: '7'), today: today);
     expect(days.map((d) => d.date), ['2026-12-24', '2026-12-23', '2026-12-22']);
     expect(days[0].lines.map((l) => l.id), ['p2', 'p3']);
     expect(days[2].lines.map((l) => l.id), ['p1', 's1']);
@@ -201,7 +205,8 @@ void main() {
   });
 
   test('range label for chips and custom dates', () {
-    expect(rangeLabel(const ReportFilter()), '৭ দিন');
+    expect(rangeLabel(const ReportFilter()), 'আজ', reason: 'the default is আজ (ADR-0015)');
+    expect(rangeLabel(const ReportFilter(range: '7')), '৭ দিন');
     expect(rangeLabel(const ReportFilter(range: 'today')), 'আজ');
     expect(rangeLabel(const ReportFilter(range: 'all')), 'সব');
     expect(rangeLabel(const ReportFilter(range: 'custom', from: '2026-12-01')), '2026-12-01 – …');

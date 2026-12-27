@@ -56,15 +56,18 @@ Map<String, String> _lastQuery(Harness h) =>
 final _filter = find.byKey(const Key('report-filter'));
 
 void main() {
-  testWidgets('default request is range=7, kind and pocket empty', (t) async {
+  testWidgets('default request is range=today, kind and pocket empty; a bad range link opens on আজ', (t) async {
     final h = await _open(t);
-    expect(_lastQuery(h), {'range': '7', 'kind': '', 'pocket': ''});
+    expect(_lastQuery(h), {'range': 'today', 'kind': '', 'pocket': ''});
+    routerOf(t).go('/reports?pocket=&kind=&range=bad');
+    await settle(t);
+    expect(_lastQuery(h)['range'], 'today');
   });
 
   testWidgets('owner sees এই সময়ে with hint; staff sees lines only', (t) async {
     await _open(t);
     expect(find.text('এই সময়ে'), findsOneWidget);
-    expect(find.text('৭ দিন · সব ধরন · সব পকেট · ২টি হিসাব'), findsOneWidget);
+    expect(find.text('আজ · সব ধরন · সব পকেট · ২টি হিসাব'), findsOneWidget);
     expect(find.text('দিন ধরে'), findsOneWidget);
     expect(find.text(bnDayTitle(_today)), findsOneWidget);
     expect(find.text('ঢুকেছে'), findsWidgets);
@@ -86,7 +89,7 @@ void main() {
     await settle(t);
     expect(find.text('অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।'), findsOneWidget);
     expect(h.http.calls('GET /api/reports/days'), 0);
-    expect(find.text('৭ দিন · সব ধরন · সব পকেট · ১টি হিসাব'), findsOneWidget);
+    expect(find.text('আজ · সব ধরন · সব পকেট · ১টি হিসাব'), findsOneWidget);
     await tapOn(t, find.text(bnDayTitle(_today)));
     expect(find.text('01722222222'), findsOneWidget);
     expect(find.textContaining('ফোনে আছে'), findsOneWidget);
@@ -101,7 +104,7 @@ void main() {
     expect(find.text('এই ফিল্টারে কোনো হিসাব নেই।'), findsOneWidget);
   });
 
-  testWidgets('filter sheet chips, custom dates, সব মুছুন resets to 7 days', (t) async {
+  testWidgets('filter sheet chips, custom dates, সব মুছুন resets to আজ', (t) async {
     final h = await _open(t);
     await tapOn(t, _filter);
     await t.pumpAndSettle();
@@ -125,7 +128,7 @@ void main() {
     expect(q.containsKey('to'), isFalse);
     await tapOn(t, find.text('সব মুছুন'));
     await settle(t);
-    expect(_lastQuery(h), {'range': '7', 'kind': '', 'pocket': ''});
+    expect(_lastQuery(h), {'range': 'today', 'kind': '', 'pocket': ''});
     expect(find.text('সব মুছুন'), findsNothing);
     await tapOn(t, find.text('দেখুন'));
     await t.pumpAndSettle();
@@ -136,13 +139,13 @@ void main() {
     await _open(t);
     await tapOn(t, find.text(bnDayTitle(_today)));
     expect(find.text('২টি হিসাব'), findsOneWidget);
-    expect(find.text('৭ দিন · সব ধরন · সব পকেট'), findsOneWidget);
+    expect(find.text('আজ · সব ধরন · সব পকেট'), findsOneWidget);
     expect(find.text('এই সময়ে'), findsNothing);
     expect(find.text('করিম'), findsOneWidget);
 
     await tapOn(t, find.byKey(Key('stat-$_today-pocket:BKASH')));
     expect(find.text('১টি হিসাব'), findsOneWidget);
-    expect(find.text('৭ দিন · বিকাশ · সব পকেট'), findsOneWidget);
+    expect(find.text('আজ · বিকাশ · সব পকেট'), findsOneWidget);
     expect(find.text('01711111111'), findsOneWidget);
     expect(find.text('করিম'), findsNothing);
     await tapOn(t, find.byKey(Key('stat-$_today-pocket:BKASH')));
@@ -209,7 +212,7 @@ void main() {
     await settle(t);
     expect(find.text('এই ফিল্টারে কোনো হিসাব নেই।'), findsNothing);
     expect(find.text(bnDayTitle(_today)), findsOneWidget);
-    expect(find.text('৭ দিন · সব ধরন · সব পকেট · ১টি হিসাব'), findsOneWidget);
+    expect(find.text('আজ · সব ধরন · সব পকেট · ১টি হিসাব'), findsOneWidget);
   });
 
   testWidgets('search finds lines and says কিছু মেলেনি।', (t) async {
@@ -218,14 +221,14 @@ void main() {
     final box = find.byKey(const Key('report-search'));
     expect(find.text('দিন, নাম, পকেট, টাকা'), findsOneWidget);
     await typeInto(t, box, 'করিম');
-    expect(find.text('৭ দিন · সব ধরন · সব পকেট · ১টি হিসাব'), findsOneWidget);
+    expect(find.text('আজ · সব ধরন · সব পকেট · ১টি হিসাব'), findsOneWidget);
     await typeInto(t, box, 'zzz');
     expect(find.text('কিছু মেলেনি।'), findsOneWidget);
   });
 
   testWidgets('English digits: amounts and counts switch, day titles stay Bangla', (t) async {
     await _open(t, digits: Digits.en);
-    expect(find.text('৭ দিন · সব ধরন · সব পকেট · 2টি হিসাব'), findsOneWidget);
+    expect(find.text('আজ · সব ধরন · সব পকেট · 2টি হিসাব'), findsOneWidget);
     expect(find.text('৳ 2,500'), findsWidgets);
     expect(find.text(bnDayTitle(_today)), findsOneWidget);
     expect(find.textContaining('2টি হিসাব'), findsWidgets);

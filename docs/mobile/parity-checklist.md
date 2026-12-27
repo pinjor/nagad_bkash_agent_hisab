@@ -84,7 +84,7 @@ How to read it:
 
 | | ID | Behaviour | Web source | Mobile proof |
 |---|---|---|---|---|
-| [x] | REP-01 | Filters: range (আজ, ৭ দিন, ৩০ দিন, সব, custom dates), type, pocket. Default 7 days. `সব মুছুন` | reports/Reports.tsx:30, :79 | reports_screen_test › default request is range=7, kind and pocket empty; › filter sheet chips, custom dates, সব মুছুন resets to 7 days; report_logic_test › range precedence and windows |
+| [x] | REP-01 | Filters: range (আজ, ৭ দিন, ৩০ দিন, সব, custom dates), type, pocket. Default আজ (ADR-0015). `সব মুছুন` goes back to আজ | reports/Reports.tsx:30, :79 | reports_screen_test › default request is range=today, kind and pocket empty; › filter sheet chips, custom dates, সব মুছুন resets to আজ; reports-default.test; report_logic_test › range precedence and windows |
 | [x] | REP-02 | Owner: `এই সময়ে` table with its hint; 13 stats in web order, ধার net of repayments | reports/Reports.tsx:137, :157, :193 | reports_screen_test › owner sees এই সময়ে with hint; staff sees lines only; report_logic_test › 13 stats in order with dhar net of repayments |
 | [x] | REP-03 | `দিন ধরে` day cards; a stat tap narrows the day detail; back closes | reports/Reports.tsx:133, :186, :202 | reports_screen_test › day card opens detail; stat tap narrows; back closes |
 | [x] | REP-04 | Search (`দিন, নাম, পকেট, টাকা`) across date, type, pocket, phone, party, writer, time, amount | reports/Reports.tsx:123 | reports_screen_test › search finds lines and says কিছু মেলেনি।; report_logic_test › search by day title keeps whole day; by amount keeps matching lines |
