@@ -3,7 +3,9 @@ import { customerByPhone, listInfo } from "./info";
 import { deletePhoto, getPhoto, PHOTO_MAX_BYTES, putPhoto } from "./photos";
 import { clearSessionCookie, sessionCookie, userFromRequest } from "./auth";
 import { setEmployeeActive, setEmployeeName } from "./staff";
-import { addEmployee, applySync, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnName, setOwnPhone, shopReady, today, voidTransaction } from "./ledger";
+import { editEntry, entryHistory, voidAny } from "./edits";
+import { applySync } from "./sync-apply";
+import { addEmployee, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnName, setOwnPhone, shopReady, today } from "./ledger";
 
 function json(data: unknown, status = 200, headers?: HeadersInit) {
   const head = new Headers(headers);
@@ -11,9 +13,12 @@ function json(data: unknown, status = 200, headers?: HeadersInit) {
   return new Response(JSON.stringify(data), { status, headers: head });
 }
 
+/** Owner edit and বাতিল refusals (ADR-0017). */
+const CONFLICTS = new Set(["already_void", "over_balance", "below_repaid", "unlinked", "not_editable"]);
+
 function fail(error: unknown) {
   const message = error instanceof Error ? error.message : "server";
-  const status = message === "forbidden" ? 403 : message === "bad_login" ? 401 : message === "shop_exists" || message === "name_taken" || message === "phone_taken" ? 409 : message.startsWith("bad_") ? 400 : 500;
+  const status = message === "forbidden" ? 403 : message === "bad_login" ? 401 : message === "shop_exists" || message === "name_taken" || message === "phone_taken" || CONFLICTS.has(message) ? 409 : message.startsWith("bad_") ? 400 : 500;
   if (status === 500) console.error(error);
   return json({ error: status === 500 ? "server" : message }, status);
 }
@@ -48,7 +53,7 @@ export async function handleApi(request: Request) {
     if (request.method === "GET" && path === "/api/loans") return json(await loans(user));
     if (request.method === "GET" && path === "/api/employees") return json(await listEmployees(user, { all: url.searchParams.get("all") === "1" }));
     if (request.method === "GET" && path === "/api/reports/day") return json(await report(user));
-    if (request.method === "GET" && path === "/api/reports/days") return json(await dayHistory(user, { range: url.searchParams.get("range") ?? "", kind: url.searchParams.get("kind") ?? "", pocket: url.searchParams.get("pocket") ?? "", from: url.searchParams.get("from") ?? "", to: url.searchParams.get("to") ?? "" }));
+    if (request.method === "GET" && path === "/api/reports/days") return json(await dayHistory(user, { range: url.searchParams.get("range") ?? "", kind: url.searchParams.get("kind") ?? "", pocket: url.searchParams.get("pocket") ?? "", from: url.searchParams.get("from") ?? "", to: url.searchParams.get("to") ?? "", voided: url.searchParams.get("voided") === "1" }));
     if (request.method === "POST" && path === "/api/sync") return json(await applySync(user, await readJson(request)));
     if (request.method === "POST" && path === "/api/pin") return json(await changeOwnPin(user, await readJson(request)));
     if (request.method === "POST" && path === "/api/me/phone") return json(await setOwnPhone(user, String((await readJson(request)).phone ?? "")));
@@ -70,7 +75,10 @@ export async function handleApi(request: Request) {
     const loanPatch = path.match(/^\/api\/loans\/([^/]+)$/);
     if (request.method === "PATCH" && loanPatch) return json(await repayLoan(user, loanPatch[1], await readJson(request)));
     const voidMatch = path.match(/^\/api\/transactions\/([^/]+)\/void$/);
-    if (request.method === "POST" && voidMatch) return json(await voidTransaction(user, voidMatch[1]));
+    if (request.method === "POST" && voidMatch) return json(await voidAny(user, voidMatch[1] ?? ""));
+    const entryEdit = path.match(/^\/api\/transactions\/([^/]+)\/edit$/);
+    if (request.method === "POST" && entryEdit) return json(await editEntry(user, entryEdit[1] ?? "", await readJson(request)));
+    if (request.method === "GET" && path === "/api/edits") return json(await entryHistory(user, url.searchParams.get("entity") ?? "", url.searchParams.get("id") ?? ""));
     if (request.method === "GET" && path === "/api/info") return json(await listInfo(user, { from: url.searchParams.get("from"), to: url.searchParams.get("to"), q: url.searchParams.get("q") }));
     const customer = path.match(/^\/api\/customers\/([^/]+)$/);
     if (request.method === "GET" && customer) return json(await customerByPhone(user, customer[1]!));

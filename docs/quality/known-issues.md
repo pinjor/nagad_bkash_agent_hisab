@@ -13,7 +13,8 @@ Status for every entry unless stated otherwise: **Kept by owner decision 2026-12
 - **Impact:** The pending count never clears. The entry's amount stays in the balances on that phone (the merge adds pending rows) but never reaches the server.
 - **Fix later:** Return a structured refusal and show it to the user with a "মুছে ফেলুন" action. Purge or mark those rows.
 
-### KI-02 A refused repayment from the phone still moves money
+### KI-02 A refused repayment from the phone still moves money *(fixed, ADR-0017)*
+- **Fixed:** the repayment and its REPAY entry are now accepted or refused together (sync-protocol §5).
 - **What happens:** In `applySync` the server inserts all transactions (src/server/ledger.ts:292) before it processes loan events (src/server/ledger.ts:322). A repayment's REPAY_IN or REPAY_OUT transaction is therefore saved even when its loan event is then refused as `bad_repayment` (for example a repayment larger than what remains, or two phones repaying the same loan).
 - **Impact:** The pocket balance changes but the loan's remaining amount doesn't.
 - **Fix later:** Process repayment events first and skip their paired transaction when refused, or create the transaction server-side (`withTxn: true`, as `PATCH /api/loans/{id}` already does).
@@ -37,7 +38,8 @@ Status for every entry unless stated otherwise: **Kept by owner decision 2026-12
 - **What happens:** The web sets `date` with `new Date().toLocaleDateString('en-CA')` (src/features/foundations/db.ts:84), but the server's "today" is Asia/Dhaka.
 - **Impact:** A phone set to another time zone, or with a wrong clock, files entries under the wrong day. HISAB360 uses the Dhaka date explicitly, which is the same for correctly set Bangladeshi phones.
 
-### KI-07 Who a loan line belongs to is guessed
+### KI-07 Who a loan line belongs to is guessed *(mostly fixed, ADR-0017)*
+- **Fixed:** money entries now carry `loan_id` / `loan_event_id`; older rows are linked once by the exact time and amount, and sync pairs older clients' rows the same way. Only rows with no unique match stay unlinked, and the owner can't change their money (`unlinked`).
 - **What happens:**
   - `dayHistory` finds the person for old LEND, BORROW and REPAY lines without a `party` by matching timestamp and amount (src/server/ledger.ts:468).
   - In `applySync`, a refused LEND transaction is linked to its loan only by equal amount (src/server/ledger.ts:314).

@@ -132,3 +132,62 @@ create table if not exists customer_photos (
   deleted_by uuid references users(id)
 );
 create index if not exists customer_photos_shop_phone on customer_photos (shop_id, phone);
+
+-- Owner edit and বাতিল (ADR-0017). Nothing is ever erased: বাতিল rows stay, edits keep their old values in ledger_edits.
+alter table transactions add column if not exists loan_id uuid;
+alter table transactions add column if not exists loan_event_id uuid;
+alter table transactions add column if not exists voided_by uuid references users(id);
+alter table transactions add column if not exists edited_at timestamptz;
+alter table transactions add column if not exists edited_by uuid references users(id);
+alter table loans add column if not exists voided_at timestamptz;
+alter table loans add column if not exists voided_by uuid references users(id);
+alter table loans add column if not exists void_reason text;
+alter table loans add column if not exists edited_at timestamptz;
+alter table loans add column if not exists edited_by uuid references users(id);
+alter table loan_events add column if not exists voided_at timestamptz;
+alter table loan_events add column if not exists voided_by uuid references users(id);
+alter table people add column if not exists deleted_at timestamptz;
+alter table people add column if not exists deleted_by uuid references users(id);
+alter table people add column if not exists edited_at timestamptz;
+alter table people add column if not exists edited_by uuid references users(id);
+alter table txn_info add column if not exists edited_at timestamptz;
+alter table txn_info add column if not exists edited_by uuid references users(id);
+create table if not exists ledger_edits (
+  id uuid primary key,
+  shop_id uuid not null references shops(id),
+  entity text not null check (entity in ('transaction', 'loan', 'loan_event', 'person', 'txn_info', 'opening')),
+  entity_id uuid not null,
+  action text not null check (action in ('edit', 'void')),
+  before jsonb not null default '{}'::jsonb,
+  after jsonb not null default '{}'::jsonb,
+  actor_id uuid references users(id),
+  at timestamptz not null default now()
+);
+create index if not exists ledger_edits_entity on ledger_edits (shop_id, entity, entity_id);
+-- One money entry per loan and per repayment (I2, I3).
+create unique index if not exists transactions_one_per_loan on transactions (loan_id) where loan_id is not null;
+create unique index if not exists transactions_one_per_event on transactions (loan_event_id) where loan_event_id is not null;
+-- Link older money entries to their loan or repayment by the exact clock reading both were written with.
+-- Only pairs with exactly one candidate on each side are linked; the rest stay unlinked (ADR-0017, `unlinked`).
+with pairs as (
+  select t.id as txn_id, l.id as loan_id,
+    count(*) over (partition by t.id) as per_txn,
+    count(*) over (partition by l.id) as per_loan
+  from transactions t
+  join loans l on l.shop_id = t.shop_id and l.opened_at = t.created_at and l.principal_paisa = t.amount_paisa
+    and t.txn_type = case l.direction when 'lend' then 'LEND' else 'BORROW' end
+  where t.loan_id is null and t.txn_type in ('LEND', 'BORROW')
+    and not exists (select 1 from transactions x where x.loan_id = l.id)
+)
+update transactions t set loan_id = p.loan_id from pairs p where t.id = p.txn_id and p.per_txn = 1 and p.per_loan = 1;
+with pairs as (
+  select t.id as txn_id, e.id as event_id,
+    count(*) over (partition by t.id) as per_txn,
+    count(*) over (partition by e.id) as per_event
+  from transactions t
+  join loan_events e on e.shop_id = t.shop_id and e.type = 'repayment' and e.at = t.created_at and e.amount_paisa = t.amount_paisa
+  join loans l on l.id = e.loan_id and t.txn_type = case l.direction when 'lend' then 'REPAY_IN' else 'REPAY_OUT' end
+  where t.loan_event_id is null and t.txn_type in ('REPAY_IN', 'REPAY_OUT')
+    and not exists (select 1 from transactions x where x.loan_event_id = e.id)
+)
+update transactions t set loan_event_id = p.event_id from pairs p where t.id = p.txn_id and p.per_txn = 1 and p.per_event = 1;

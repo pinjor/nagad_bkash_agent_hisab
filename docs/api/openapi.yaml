@@ -292,11 +292,62 @@ paths:
   /api/transactions/{id}/void:
     post:
       tags: [ledger]
-      summary: Void a transaction (admin; used by the opening-balance undo)
+      summary: "Make an entry বাতিল (admin; ADR-0017). An OPENING keeps the old undo behaviour; CASH_IN/CASH_OUT/FLEXI are checked so the shop total can't go below zero and audited. Loan money is changed in খাতা only (not_editable)."
       operationId: voidTransaction
       parameters: [{ $ref: "#/components/parameters/Id" }]
       responses:
-        "200": { description: Voided, content: { application/json: { schema: { type: object, properties: { id: { type: string } } } } } }
+        "200": { description: Voided, content: { application/json: { schema: { type: object, properties: { id: { type: string }, status: { type: string, enum: [void] } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: "already_void, over_balance or not_editable", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/transactions/{id}/edit:
+    post:
+      tags: [ledger]
+      summary: "Edit a CASH_IN/CASH_OUT/FLEXI entry (admin; ADR-0017): amount, pocket, phone (or party for PHARMA/MOBILE), checked as BR-13. The type and date don't change; the old values go to the audit trail."
+      operationId: editTransaction
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount_paisa, pocket_id]
+              properties:
+                amount_paisa: { $ref: "#/components/schemas/Paisa" }
+                pocket_id: { type: string }
+                phone: { type: string, description: Required unless the pocket is PHARMA or MOBILE }
+                party: { type: string, description: "PHARMA: 'item × qty'; MOBILE: the model" }
+      responses:
+        "200":
+          description: The saved values
+          content: { application/json: { schema: { type: object, properties: { id: { type: string }, amount_paisa: { type: integer }, pocket_id: { type: string }, phone: { type: string }, party: { type: string } } } } }
+        "400": { description: "bad_entry, bad_amount, bad_pocket, bad_phone or bad_party", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: "already_void, over_balance or not_editable", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/edits:
+    get:
+      tags: [ledger]
+      summary: "What changed on one record, by whom and when (admin; ADR-0017)"
+      operationId: editHistory
+      parameters:
+        - { name: entity, in: query, required: true, schema: { type: string, enum: [transaction, loan, loan_event, person, txn_info, opening] } }
+        - { name: id, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    action: { type: string, enum: [edit, void] }
+                    before: { type: object }
+                    after: { type: object }
+                    actor: { type: string }
+                    at: { type: string, format: date-time }
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
   /api/sync:
@@ -340,6 +391,7 @@ paths:
         - { name: pocket, in: query, schema: { type: string, description: "PocketId or empty" } }
         - { name: from, in: query, schema: { type: string, format: date }, description: Overrides range }
         - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: voided, in: query, schema: { type: string, enum: ["1"] }, description: "Also return বাতিল lines (status void). Newer clients only (ADR-0017)." }
       responses:
         "200":
           description: Days
@@ -638,6 +690,8 @@ components:
         pocket_id: { type: string, description: "Pocket of the first negative leg, else the first leg" }
         phone: { type: string }
         party: { type: string, description: Person / medicine / phone model }
+        status: { type: string, enum: [active, void], description: "void only with voided=1 (ADR-0017)" }
+        edited: { type: boolean, description: The owner edited this entry (ADR-0017) }
     StaffActivity:
       type: object
       properties:
@@ -684,6 +738,8 @@ components:
               void_reason: { type: string }
               phone: { type: string }
               party: { type: string }
+              loan_id: { type: string, format: uuid, description: "LEND/BORROW only: the loan this money belongs to (ADR-0017). Older clients leave it out; the server matches by time and amount." }
+              loan_event_id: { type: string, format: uuid, description: "REPAY_IN/REPAY_OUT only: the repayment this money belongs to (ADR-0017)." }
         legs:
           type: array
           items:

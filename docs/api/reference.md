@@ -48,7 +48,9 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `GET /api/people` | any | ✓ | ✓ | Khata people |
 | `GET /api/loans` | any | ✓ | ✓ | Loans with events |
 | `PATCH /api/loans/{id}` | admin | — | — | Server-side repayment (unused) |
-| `POST /api/transactions/{id}/void` | admin | ✓ | ✓ | Void (opening undo) |
+| `POST /api/transactions/{id}/void` | admin | ✓ | ✓ | বাতিল: an entry (shop total can't go below zero, audited) or the opening undo (ADR-0017) |
+| `POST /api/transactions/{id}/edit` | admin | ✓ | ✓ | Edit an entry's amount, pocket, phone / party (ADR-0017) |
+| `GET /api/edits?entity=&id=` | admin | ✓ | ✓ | Change history of one record (ADR-0017) |
 | `POST /api/sync` | any | ✓ | ✓ | Upload outbox |
 | `GET /api/reports/day` | admin | — | — | Today report (unused) |
 | `GET /api/reports/days` | any | ✓ | ✓ | Lines grouped by day |
@@ -188,6 +190,14 @@ curl -s $H/api/reports/day -H "authorization: Bearer $T"
 # {"sale_paisa":…,"cash_out_paisa":…,"lend_paisa":…,"borrow_paisa":…,"txn_count":…,"lend_open":…,"borrow_open":…,"repayments":[…]}
 
 curl -s "$H/api/reports/days?range=7&kind=&pocket=" -H "authorization: Bearer $T"
+# newer clients also ask for বাতিল lines (status "void"); every line has status and edited
+curl -s "$H/api/reports/days?range=today&kind=&pocket=&voided=1" -H "authorization: Bearer $T"
+
+# owner: edit an entry, make it বাতিল, read its history (ADR-0017)
+curl -s -X POST "$H/api/transactions/$ID/edit" -H "authorization: Bearer $T" -H 'content-type: application/json' \
+  -d '{"amount_paisa":70000,"pocket_id":"NAGAD","phone":"01722222222"}'
+curl -s -X POST "$H/api/transactions/$ID/void" -H "authorization: Bearer $T"
+curl -s "$H/api/edits?entity=transaction&id=$ID" -H "authorization: Bearer $T"
 # {"days":[{"date":"2026-12-24","lines":[{"id":"…","txn_type":"CASH_IN","amount_paisa":88800,"created_at":"…","actor":"লিটন","pocket_id":"CASH","phone":"01722222222","party":""}]}]}
 # kind: CASH_IN|CASH_OUT|FLEXI|LEND|BORROW|REPAY · pocket: a pocket id · from/to: YYYY-MM-DD (override range)
 ```

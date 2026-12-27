@@ -1,6 +1,7 @@
 import { checkPin, createSession, hashPin, type SessionUser } from "./auth";
 import { db } from "./db";
-import { POCKETS, reviewSync, type SyncBody } from "./policy";
+import { lockShop, type Tx } from "./edits";
+import { POCKETS } from "./policy";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const pocketSeed = [
@@ -217,13 +218,13 @@ export async function listEmployees(actor: SessionUser, options: { all?: boolean
   `;
   const peopleCounts = await sql<{ created_by: string; count: number }[]>`
     select created_by, count(*)::int as count from people
-    where shop_id = ${actor.shop_id} and created_by is not null
+    where shop_id = ${actor.shop_id} and created_by is not null and deleted_at is null
     group by created_by
   `;
   const loanTotals = await sql<{ created_by: string; direction: string; count: number; amount: string }[]>`
     select created_by, direction, count(*)::int as count, coalesce(sum(principal_paisa), 0)::text as amount
     from loans
-    where shop_id = ${actor.shop_id} and created_by is not null
+    where shop_id = ${actor.shop_id} and created_by is not null and voided_at is null
     group by created_by, direction
   `;
   const events = await sql<{ user_id: string; kind: string; detail: string; amount_paisa: number; at: Date; phone: string }[]>`
@@ -234,11 +235,11 @@ export async function listEmployees(actor: SessionUser, options: { all?: boolean
       union all
       select p.created_by, 'person', p.name, 0, p.created_at, ''
       from people p join users u on u.id = p.created_by
-      where p.shop_id = ${actor.shop_id} and u.role = 'employee' ${onlyActive}
+      where p.shop_id = ${actor.shop_id} and u.role = 'employee' ${onlyActive} and p.deleted_at is null
       union all
       select l.created_by, 'loan', l.direction, l.principal_paisa, l.opened_at, ''
       from loans l join users u on u.id = l.created_by
-      where l.shop_id = ${actor.shop_id} and u.role = 'employee' ${onlyActive}
+      where l.shop_id = ${actor.shop_id} and u.role = 'employee' ${onlyActive} and l.voided_at is null
     ) activity
     order by at desc
     limit 200
@@ -274,91 +275,13 @@ export async function listEmployees(actor: SessionUser, options: { all?: boolean
   });
 }
 
-export async function applySync(actor: SessionUser, body: SyncBody) {
-  const reviewed = reviewSync(actor.role, body);
-  const sql = await db();
-  const accepted = { transactions: [] as string[], legs: [] as string[], people: [] as string[], loans: [] as string[], loan_events: [] as string[], txn_info: [] as string[] };
-  const rejected = [...reviewed.rejected];
-  await sql.begin(async (tx) => {
-    for (const person of reviewed.accept.people) {
-      const id = uuid(person.id);
-      await tx`insert into people (id, shop_id, name, phone, created_at, created_by) values (${id}, ${actor.shop_id}, ${person.name.trim().slice(0, 80)}, ${String(person.phone ?? "").slice(0, 20)}, ${new Date(person.created_at)}, ${actor.id}) on conflict (id) do nothing`;
-      accepted.people.push(id);
-    }
-    const blockedLend: number[] = [];
-    let pool: number | null = null;
-    const cashPool = async () => {
-      if (pool != null) return pool;
-      const rows = await tx`select coalesce(sum(l.amount_paisa), 0)::bigint as amount from txn_legs l join transactions t on t.id = l.txn_id where l.shop_id = ${actor.shop_id} and t.status = 'active'`;
-      pool = Number(rows[0]?.amount ?? 0);
-      return pool;
-    };
-    for (const txn of reviewed.accept.transactions) {
-      const id = uuid(txn.id);
-      const spends = txn.txn_type === "CASH_OUT" || txn.txn_type === "LEND";
-      if (spends && txn.amount_paisa > await cashPool()) {
-        rejected.push({ id, reason: "over_balance" });
-        if (txn.txn_type === "LEND") blockedLend.push(txn.amount_paisa);
-        continue;
-      }
-      await tx`insert into transactions (id, shop_id, txn_type, amount_paisa, date, status, device_id, created_by, created_at, phone, party) values (${id}, ${actor.shop_id}, ${txn.txn_type}, ${txn.amount_paisa}, ${txn.date}, 'active', ${reviewed.accept.device_id}, ${actor.id}, ${new Date(txn.created_at)}, ${txn.phone ?? ""}, ${txn.party ?? ""}) on conflict (id) do nothing`;
-      accepted.transactions.push(id);
-      if (pool != null && (spends || txn.txn_type === "CASH_IN" || txn.txn_type === "BORROW")) pool += spends ? -txn.amount_paisa : txn.amount_paisa;
-    }
-    for (const leg of reviewed.accept.legs) {
-      const id = uuid(leg.id);
-      const rows = await tx`insert into txn_legs (id, shop_id, txn_id, pocket_id, amount_paisa) select ${id}, ${actor.shop_id}, ${leg.txn_id}, ${leg.pocket_id}, ${leg.amount_paisa} where exists (select 1 from transactions t where t.id = ${leg.txn_id} and t.shop_id = ${actor.shop_id}) on conflict (id) do nothing returning id`;
-      const known = rows.length || (await tx`select id from txn_legs where id = ${id} and shop_id = ${actor.shop_id}`).length;
-      if (known) accepted.legs.push(id);
-      else rejected.push({ id, reason: "missing_txn" });
-    }
-    for (const loan of reviewed.accept.loans) {
-      const id = uuid(loan.id);
-      if (loan.direction === "lend") {
-        const hit = blockedLend.indexOf(loan.principal_paisa);
-        if (hit >= 0) { blockedLend.splice(hit, 1); rejected.push({ id, reason: "over_balance" }); continue; }
-      }
-      const rows = await tx`insert into loans (id, shop_id, person_id, direction, principal_paisa, pocket_id, opened_at, due_at, status, created_by) select ${id}, ${actor.shop_id}, ${loan.person_id}, ${loan.direction}, ${loan.principal_paisa}, ${loan.pocket_id}, ${new Date(loan.opened_at)}, ${loan.due_at ? new Date(loan.due_at) : null}, 'open', ${actor.id} where exists (select 1 from people p where p.id = ${loan.person_id} and p.shop_id = ${actor.shop_id}) on conflict (id) do nothing returning id`;
-      const known = rows.length || (await tx`select id from loans where id = ${id} and shop_id = ${actor.shop_id}`).length;
-      if (known) accepted.loans.push(id);
-      else rejected.push({ id, reason: "missing_person" });
-    }
-    for (const event of reviewed.accept.loan_events) {
-      const id = uuid(event.id);
-      if (event.type === "repayment") {
-        const ok = await repay(tx, actor, { loan_id: event.loan_id, amount_paisa: event.amount_paisa, at: event.at, event_id: id, note: event.note ?? "", withTxn: false });
-        if (ok) accepted.loan_events.push(id);
-        else rejected.push({ id, reason: "bad_repayment" });
-        continue;
-      }
-      const rows = await tx`insert into loan_events (id, shop_id, loan_id, type, amount_paisa, at, actor_id, note) select ${id}, ${actor.shop_id}, ${event.loan_id}, 'open', ${event.amount_paisa}, ${new Date(event.at)}, ${actor.id}, ${String(event.note ?? "").slice(0, 120)} where exists (select 1 from loans l where l.id = ${event.loan_id} and l.shop_id = ${actor.shop_id}) on conflict (id) do nothing returning id`;
-      const known = rows.length || (await tx`select id from loan_events where id = ${id} and shop_id = ${actor.shop_id}`).length;
-      if (known) accepted.loan_events.push(id);
-      else rejected.push({ id, reason: "missing_loan" });
-    }
-    for (const info of reviewed.accept.txn_info) {
-      const id = uuid(info.txn_id);
-      // Only rides on an entry of this shop that is on the server (it may have been refused as over_balance above).
-      await tx`insert into txn_info (txn_id, shop_id, phone, name, address, remarks, created_at, created_by) select ${id}, ${actor.shop_id}, ${info.phone}, ${info.name}, ${info.address ?? ""}, ${info.remarks ?? ""}, ${new Date(info.created_at || Date.now())}, ${actor.id} where exists (select 1 from transactions t where t.id = ${id} and t.shop_id = ${actor.shop_id}) on conflict (txn_id) do nothing`;
-      const known = (await tx`select txn_id from txn_info where txn_id = ${id} and shop_id = ${actor.shop_id}`).length;
-      if (known) accepted.txn_info.push(id);
-      else rejected.push({ id, reason: "bad_info" });
-    }
-    for (const txn of reviewed.voids) {
-      await tx`update transactions set status = 'void', void_reason = ${txn.void_reason ?? "void"}, voided_at = now() where id = ${uuid(txn.id)} and shop_id = ${actor.shop_id}`;
-      accepted.transactions.push(txn.id);
-    }
-  });
-  return { accepted, rejected };
-}
-
-async function repay(tx: Awaited<ReturnType<typeof db>>, actor: SessionUser, input: { loan_id: string; amount_paisa: number; at: number; event_id: string; note: string; pocket_id?: string; withTxn: boolean }) {
+export async function repay(tx: Tx, actor: SessionUser, input: { loan_id: string; amount_paisa: number; at: number; event_id: string; note: string; pocket_id?: string; withTxn: boolean }) {
   const already = await tx`select id from loan_events where id = ${input.event_id} and shop_id = ${actor.shop_id}`;
   if (already.length) return true;
-  const loans = await tx`select l.id, l.direction, l.principal_paisa, l.pocket_id, coalesce(p.name, '') as person_name from loans l left join people p on p.id = l.person_id where l.id = ${input.loan_id} and l.shop_id = ${actor.shop_id}`;
+  const loans = await tx`select l.id, l.direction, l.principal_paisa, l.pocket_id, coalesce(p.name, '') as person_name from loans l left join people p on p.id = l.person_id where l.id = ${input.loan_id} and l.shop_id = ${actor.shop_id} and l.voided_at is null`;
   const loan = loans[0];
   if (!loan) return false;
-  const paidRows = await tx`select coalesce(sum(amount_paisa), 0)::bigint as paid from loan_events where loan_id = ${loan.id} and type = 'repayment'`;
+  const paidRows = await tx`select coalesce(sum(amount_paisa), 0)::bigint as paid from loan_events where loan_id = ${loan.id} and type = 'repayment' and voided_at is null`;
   const paid = Number(paidRows[0].paid);
   const remaining = Number(loan.principal_paisa) - paid;
   if (input.amount_paisa <= 0 || input.amount_paisa > remaining) return false;
@@ -371,7 +294,7 @@ async function repay(tx: Awaited<ReturnType<typeof db>>, actor: SessionUser, inp
   const txnId = crypto.randomUUID();
   const txnType = loan.direction === "lend" ? "REPAY_IN" : "REPAY_OUT";
   const signed = loan.direction === "lend" ? input.amount_paisa : -input.amount_paisa;
-  await tx`insert into transactions (id, shop_id, txn_type, amount_paisa, date, status, device_id, created_by, created_at, party) values (${txnId}, ${actor.shop_id}, ${txnType}, ${input.amount_paisa}, ${at.toISOString().slice(0, 10)}, 'active', 'server', ${actor.id}, ${at}, ${String(loan.person_name ?? "")})`;
+  await tx`insert into transactions (id, shop_id, txn_type, amount_paisa, date, status, device_id, created_by, created_at, party, loan_event_id) values (${txnId}, ${actor.shop_id}, ${txnType}, ${input.amount_paisa}, ${at.toISOString().slice(0, 10)}, 'active', 'server', ${actor.id}, ${at}, ${String(loan.person_name ?? "")}, ${input.event_id})`;
   await tx`insert into txn_legs (id, shop_id, txn_id, pocket_id, amount_paisa) values (${crypto.randomUUID()}, ${actor.shop_id}, ${txnId}, ${pocket}, ${signed})`;
   return true;
 }
@@ -379,16 +302,9 @@ async function repay(tx: Awaited<ReturnType<typeof db>>, actor: SessionUser, inp
 export async function repayLoan(actor: SessionUser, loanId: string, input: { amount_paisa: number; at: number; pocket_id?: string }) {
   if (actor.role !== "admin") throw new Error("forbidden");
   const sql = await db();
-  const ok = await sql.begin((tx) => repay(tx, actor, { loan_id: loanId, amount_paisa: input.amount_paisa, at: input.at, event_id: crypto.randomUUID(), note: "", pocket_id: input.pocket_id, withTxn: true }));
+  const ok = await sql.begin(async (tx) => { await lockShop(tx, actor.shop_id); return repay(tx, actor, { loan_id: loanId, amount_paisa: input.amount_paisa, at: input.at, event_id: crypto.randomUUID(), note: "", pocket_id: input.pocket_id, withTxn: true }); });
   if (!ok) throw new Error("bad_repayment");
   return loanDetail(actor, loanId);
-}
-
-export async function voidTransaction(actor: SessionUser, id: string) {
-  if (actor.role !== "admin") throw new Error("forbidden");
-  const sql = await db();
-  await sql`update transactions set status = 'void', void_reason = ${"ফিরিয়ে নিন"}, voided_at = now() where id = ${uuid(id)} and shop_id = ${actor.shop_id}`;
-  return { id };
 }
 
 export async function balances(actor: SessionUser) {
@@ -396,8 +312,8 @@ export async function balances(actor: SessionUser) {
   const legs = await sql`select l.pocket_id, coalesce(sum(l.amount_paisa), 0)::bigint as amount from txn_legs l join transactions t on t.id = l.txn_id where l.shop_id = ${actor.shop_id} and t.status = 'active' group by l.pocket_id`;
   const pockets = Object.fromEntries(POCKETS.map((id) => [id, 0]));
   for (const row of legs) pockets[row.pocket_id] = Number(row.amount);
-  const open = await sql`select direction, count(*)::int as count, coalesce(sum(principal_paisa), 0)::bigint as principal from loans where shop_id = ${actor.shop_id} and status <> 'closed' group by direction`;
-  const paid = await sql`select l.direction, coalesce(sum(e.amount_paisa), 0)::bigint as paid from loan_events e join loans l on l.id = e.loan_id where e.shop_id = ${actor.shop_id} and e.type = 'repayment' and l.status <> 'closed' group by l.direction`;
+  const open = await sql`select direction, count(*)::int as count, coalesce(sum(principal_paisa), 0)::bigint as principal from loans where shop_id = ${actor.shop_id} and status <> 'closed' and voided_at is null group by direction`;
+  const paid = await sql`select l.direction, coalesce(sum(e.amount_paisa), 0)::bigint as paid from loan_events e join loans l on l.id = e.loan_id where e.shop_id = ${actor.shop_id} and e.type = 'repayment' and e.voided_at is null and l.status <> 'closed' and l.voided_at is null group by l.direction`;
   const lend = open.find((row) => row.direction === "lend");
   const borrow = open.find((row) => row.direction === "borrow");
   const configured = await sql`select 1 from transactions where shop_id = ${actor.shop_id} and txn_type = 'OPENING' and status = 'active' limit 1`;
@@ -439,13 +355,13 @@ export async function today(actor: SessionUser) {
 
 export async function people(actor: SessionUser) {
   const sql = await db();
-  return sql`select p.id, p.name, p.phone, p.created_at, coalesce(u.name, '') as writer from people p left join users u on u.id = p.created_by where p.shop_id = ${actor.shop_id} order by p.created_at desc`;
+  return sql`select p.id, p.name, p.phone, p.created_at, coalesce(u.name, '') as writer from people p left join users u on u.id = p.created_by where p.shop_id = ${actor.shop_id} and p.deleted_at is null order by p.created_at desc`;
 }
 
 export async function loans(actor: SessionUser) {
   const sql = await db();
-  const rows = await sql`select l.id, l.person_id, p.name as person_name, l.direction, l.principal_paisa, l.pocket_id, l.opened_at, l.due_at, l.closed_at, l.status, coalesce(u.name, '') as writer, l.principal_paisa - coalesce((select sum(amount_paisa) from loan_events e where e.loan_id = l.id and e.type = 'repayment'), 0) as remaining_paisa from loans l join people p on p.id = l.person_id left join users u on u.id = l.created_by where l.shop_id = ${actor.shop_id} order by l.opened_at desc`;
-  const events = await sql`select e.id, e.loan_id, e.type, e.amount_paisa, e.at, e.note, coalesce(u.name, '') as writer from loan_events e left join users u on u.id = e.actor_id where e.shop_id = ${actor.shop_id} order by e.at`;
+  const rows = await sql`select l.id, l.person_id, p.name as person_name, l.direction, l.principal_paisa, l.pocket_id, l.opened_at, l.due_at, l.closed_at, l.status, coalesce(u.name, '') as writer, l.principal_paisa - coalesce((select sum(amount_paisa) from loan_events e where e.loan_id = l.id and e.type = 'repayment' and e.voided_at is null), 0) as remaining_paisa from loans l join people p on p.id = l.person_id left join users u on u.id = l.created_by where l.shop_id = ${actor.shop_id} and l.voided_at is null order by l.opened_at desc`;
+  const events = await sql`select e.id, e.loan_id, e.type, e.amount_paisa, e.at, e.note, coalesce(u.name, '') as writer from loan_events e left join users u on u.id = e.actor_id where e.shop_id = ${actor.shop_id} and e.voided_at is null order by e.at`;
   return rows.map((loan) => ({ ...loan, principal_paisa: Number(loan.principal_paisa), remaining_paisa: Number(loan.remaining_paisa), events: events.filter((event) => event.loan_id === loan.id).map((event) => ({ ...event, amount_paisa: Number(event.amount_paisa) })) }));
 }
 
@@ -463,7 +379,7 @@ const historyKinds: Record<string, string[]> = {
   REPAY: ["REPAY_IN", "REPAY_OUT"],
 };
 
-export async function dayHistory(actor: SessionUser, query: { range: string; kind: string; pocket: string; from?: string; to?: string }) {
+export async function dayHistory(actor: SessionUser, query: { range: string; kind: string; pocket: string; from?: string; to?: string; voided?: boolean }) {
   const range = query.range === "today" || query.range === "30" || query.range === "all" ? query.range : "7";
   const kinds = historyKinds[query.kind] ?? [];
   const pocket = (POCKETS as readonly string[]).includes(query.pocket) ? query.pocket : "";
@@ -473,8 +389,9 @@ export async function dayHistory(actor: SessionUser, query: { range: string; kin
   const back = from || to ? null : range === "today" ? 0 : range === "30" ? 29 : range === "7" ? 6 : null;
   const since = back === null ? "" : new Date(Date.now() + 6 * 60 * 60 * 1000 - back * 86400000).toISOString().slice(0, 10);
   const sql = await db();
-  const rows = await sql<{ id: string; txn_type: string; amount_paisa: number; date: string; created_at: Date; actor: string; pocket_id: string; phone: string; party: string }[]>`
+  const rows = await sql<{ id: string; txn_type: string; amount_paisa: number; date: string; created_at: Date; actor: string; pocket_id: string; phone: string; party: string; status: string; edited: boolean }[]>`
     select t.id, t.txn_type, t.amount_paisa, t.date::text as date, t.created_at, coalesce(u.name, '') as actor, coalesce(t.phone, '') as phone,
+      t.status, t.edited_at is not null as edited,
       coalesce(nullif(t.party, ''),
         (select p.name from loans l join people p on p.id = l.person_id
           where l.shop_id = t.shop_id and l.opened_at = t.created_at and l.principal_paisa = t.amount_paisa
@@ -493,7 +410,7 @@ export async function dayHistory(actor: SessionUser, query: { range: string; kin
     from transactions t
     left join users u on u.id = t.created_by
     where t.shop_id = ${actor.shop_id}
-      and t.status = 'active'
+      ${query.voided ? sql`` : sql`and t.status = 'active'`}
       and t.txn_type <> 'OPENING'
       ${kinds.length ? sql`and t.txn_type in ${sql(kinds)}` : sql``}
       ${pocket ? sql`and exists (select 1 from txn_legs l where l.txn_id = t.id and l.pocket_id = ${pocket})` : sql``}
@@ -502,7 +419,7 @@ export async function dayHistory(actor: SessionUser, query: { range: string; kin
     order by t.created_at desc
     limit 400
   `;
-  const days: { date: string; lines: { id: string; txn_type: string; amount_paisa: number; created_at: string; actor: string; pocket_id: string; phone: string; party: string }[] }[] = [];
+  const days: { date: string; lines: { id: string; txn_type: string; amount_paisa: number; created_at: string; actor: string; pocket_id: string; phone: string; party: string; status: string; edited: boolean }[] }[] = [];
   for (const row of rows) {
     const date = String(row.date).slice(0, 10);
     let day = days.find((item) => item.date === date);
@@ -510,7 +427,7 @@ export async function dayHistory(actor: SessionUser, query: { range: string; kin
       day = { date, lines: [] };
       days.push(day);
     }
-    day.lines.push({ id: row.id, txn_type: row.txn_type, amount_paisa: Number(row.amount_paisa), created_at: new Date(row.created_at).toISOString(), actor: row.actor, pocket_id: row.pocket_id, phone: row.phone ?? "", party: row.party ?? "" });
+    day.lines.push({ id: row.id, txn_type: row.txn_type, amount_paisa: Number(row.amount_paisa), created_at: new Date(row.created_at).toISOString(), actor: row.actor, pocket_id: row.pocket_id, phone: row.phone ?? "", party: row.party ?? "", status: row.status, edited: Boolean(row.edited) });
   }
   return { days };
 }
@@ -520,6 +437,6 @@ export async function report(actor: SessionUser) {
   const sql = await db();
   const day = await today(actor);
   const open = await balances(actor);
-  const repayments = await sql`select e.at, e.amount_paisa, l.direction, p.name as person_name from loan_events e join loans l on l.id = e.loan_id join people p on p.id = l.person_id where e.shop_id = ${actor.shop_id} and e.type = 'repayment' and (e.at at time zone 'Asia/Dhaka')::date = (now() at time zone 'Asia/Dhaka')::date order by e.at`;
+  const repayments = await sql`select e.at, e.amount_paisa, l.direction, p.name as person_name from loan_events e join loans l on l.id = e.loan_id join people p on p.id = l.person_id where e.shop_id = ${actor.shop_id} and e.type = 'repayment' and e.voided_at is null and l.voided_at is null and (e.at at time zone 'Asia/Dhaka')::date = (now() at time zone 'Asia/Dhaka')::date order by e.at`;
   return { ...day, lend_open: open.lend_open, borrow_open: open.borrow_open, repayments: repayments.map((row) => ({ ...row, amount_paisa: Number(row.amount_paisa) })) };
 }

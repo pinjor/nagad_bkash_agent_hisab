@@ -11,6 +11,10 @@ export interface SyncTxn {
   void_reason?: string;
   phone?: string;
   party?: string;
+  /** The loan this LEND/BORROW belongs to (ADR-0017); older clients leave it out and the server matches it. */
+  loan_id?: string;
+  /** The repayment this REPAY_IN/REPAY_OUT belongs to (ADR-0017). */
+  loan_event_id?: string;
 }
 export interface SyncLeg { id: string; txn_id: string; pocket_id: string; amount_paisa: number }
 export interface SyncPerson { id: string; name: string; phone?: string; created_at: number }
@@ -43,6 +47,7 @@ export interface SyncBody {
   txn_info?: SyncInfo[];
 }
 
+const LINK = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ADD_TYPES = new Set(["CASH_IN", "CASH_OUT", "FLEXI", "LEND", "BORROW", "OPENING", "REPAY_IN", "REPAY_OUT"]);
 const ADMIN_TYPES = new Set(["OPENING", "REPAY_IN", "REPAY_OUT"]);
 /** The entry types নতুন হিসাব writes; only these carry a তথ্য record (BR-36). */
@@ -84,7 +89,8 @@ export function reviewSync(role: Role, body: SyncBody) {
       reject(txn.id, "bad_status");
       continue;
     }
-    transactions.push({ ...txn, phone: String(txn.phone ?? "").replace(/[^\d০-৯]/g, "").slice(0, 15), party: String(txn.party ?? "").trim().slice(0, 80) });
+    const link = (value: unknown) => (typeof value === "string" && LINK.test(value) ? value : undefined);
+    transactions.push({ ...txn, phone: String(txn.phone ?? "").replace(/[^\d০-৯]/g, "").slice(0, 15), party: String(txn.party ?? "").trim().slice(0, 80), loan_id: link(txn.loan_id), loan_event_id: link(txn.loan_event_id) });
   }
   const txnIds = new Set(transactions.map((txn) => txn.id));
   const legs = (body.legs ?? []).filter((leg) => {
