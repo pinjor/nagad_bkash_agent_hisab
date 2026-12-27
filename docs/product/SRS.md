@@ -28,6 +28,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-HOME-04 | Owner, not configured: offer শুরুর হিসাব. | BR-23, BR-25 |
 | FR-HOME-05 | Staff: show only the নতুন হিসাব button. | BR-26 |
 | FR-HOME-06 | Amounts show `৳ ••••` when hidden. | BR-04 |
+| FR-HOME-07 | Owner: a backup reminder when the file was never taken or is over 7 days old; ব্যাকআপ নিন opens সেটিংস. | BR-41 · ADR-0020 |
 
 ### Opening balance (OPEN)
 | ID | Requirement | Traces |
@@ -91,6 +92,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-SET-03 | Owner: edit the shop name online. | `PATCH /api/shop` |
 | FR-SET-04 | Choose Bangla or English digits; stored locally and applied everywhere. | BR-03 |
 | FR-SET-05 | Owner: a staff count and a link to কর্মচারী. Logout for everyone. | `GET /api/employees` |
+| FR-SET-07 | Owner: ডাটা ব্যাকআপ — when it was last taken, and ডাউনলোড করুন (syncs first, then the .xlsx; web saves it, HISAB360 opens the share sheet). | BR-41 · ADR-0020 |
 | FR-SET-06 | Owner: শুরুর হিসাব এডিট — each pocket's opening amount, prefilled from the server; only changed pockets are sent. Online only, after this device has synced. | BR-40 · ADR-0019 |
 
 ### Staff (STAFF)
@@ -143,6 +145,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-KHATA-05, FR-REP-04 (search) | fixture `matchesQuery` |
 | FR-REP-01, NFR-08 | fixture `inDhakaWindow` |
 | FR-REP-02 | fixture `dharPaisa` · `src/features/reports/report-dhar.test.ts` |
+| FR-SET-07, FR-HOME-07, BR-41 | `src/server/xlsx.test.ts` · `src/server/it/export.it.test.ts` · `src/features/settings/backup.test.tsx` · `mobile/test/widgets/backup_test.dart` |
 | FR-TOTHY-07, FR-SET-06, BR-40 | `src/server/it/info-opening.it.test.ts` · `src/features/reports/info-opening-edit.test.tsx` · `mobile/test/widgets/info_opening_edit_test.dart` · `mobile/test/core/hisab_api_test.dart` |
 | FR-KHATA-09, BR-39 | `src/server/it/khata.it.test.ts`, `sync.it.test.ts` (14–16) · `src/features/people/khata-owner.test.tsx` · `mobile/test/widgets/khata_owner_test.dart` · `mobile/test/core/hisab_api_test.dart` |
 | FR-REP-08, BR-38 | `src/server/it/entries.it.test.ts`, `sync.it.test.ts` · `src/features/reports/report-edit.test.tsx` · `src/features/foundations/owner-edit.test.ts` · `mobile/test/widgets/report_edit_test.dart` · `mobile/test/core/owner_edit_test.dart` |

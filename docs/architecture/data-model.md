@@ -12,6 +12,7 @@ The schema is applied in full at every process start (KI-09). Every table carrie
 | id | uuid PK | no | Shop id |
 | name | text | no | Shop name shown in the app (max 60, trimmed in code) |
 | created_at | timestamptz | no, default now() | |
+| last_export_at | timestamptz | yes | When the owner last downloaded the backup file (ADR-0020) |
 
 ### users
 | Column | Type | Null | Meaning |

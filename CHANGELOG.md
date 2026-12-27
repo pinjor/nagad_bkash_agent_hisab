@@ -5,6 +5,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- ডাটা ব্যাকআপ for the shop owner (ADR-0020, BR-41), on the web and in HISAB360:
+  - সেটিংস → **ডাটা ব্যাকআপ** → **ডাউনলোড করুন** gives one Excel file of every entry, person, loan, repayment, তথ্য record, staff member and change, বাতিল ones included. No PINs or photos. The web saves it; the app opens the share sheet to keep it in Files, Drive or WhatsApp.
+  - Home reminds the owner when they've never taken it or it's over 7 days old.
+  - API (additive): `GET /api/export`, and `last_export_at` on `GET /api/me`. HISAB360 adds the `share_plus` dependency.
 - Owner edit and বাতিল in রিপোর্ট (ADR-0017, BR-38), on the web and in HISAB360. Owner only, online only; the server refuses staff:
   - Tap a line to see it with its change history. A টাকা ঢুকেছে, টাকা বের হয়েছে or ফ্লেক্সিলোড line has **এডিট** (amount, pocket, ফোন — or the ওষুধ / মোবাইল name) and **মুছুন**, which asks first and makes the entry **বাতিল**: its money goes back to the pocket, it stops counting everywhere, and it stays in রিপোর্ট, faded, with a বাতিল badge. Edited lines say এডিট হয়েছে. Loan lines say খাতা থেকে বদলান.
   - A change that would take the shop's total below zero is refused (মোট ব্যালেন্স শূন্যের নিচে যাবে). If this phone still has entries waiting to sync it asks to send them first.

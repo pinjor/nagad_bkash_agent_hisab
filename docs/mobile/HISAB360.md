@@ -3,7 +3,7 @@
 HISAB360 is the Android app for আমার হিসাব. It talks to the same backend as the web app, and it mirrors the web's rules and Bangla copy (ADR-0007, ADR-0010). It works offline: every write goes to an on-device outbox first, then syncs.
 
 - Package: `com.apptriangle.hisab360` (permanent)
-- Stack: Flutter 3.47.9 / Dart 3.13, Riverpod 3, go_router, dio, drift (SQLite), flutter_secure_storage, image_picker (তথ্য photos)
+- Stack: Flutter 3.47.9 / Dart 3.13, Riverpod 3, go_router, dio, drift (SQLite), flutter_secure_storage, image_picker (তথ্য photos), share_plus (the backup file)
 - Design: [the HISAB360 design](../superpowers/specs/2026-12-24-hisab360-design.md). Proof of parity with the web: [parity-checklist.md](parity-checklist.md).
 
 ## Folder map

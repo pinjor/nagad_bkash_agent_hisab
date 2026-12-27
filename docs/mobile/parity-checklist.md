@@ -38,6 +38,7 @@ How to read it:
 | [x] | HOME-03b | `আজকের খাতা`: `Nটি সার্ভারে যায়নি`; heading `শুরুর হিসাব সেভ হয়েছে` / `নতুন খাতা, নতুন শুরু`; text `অনলাইনে এলে ফোনের কপি মুছে যাবে` / `আজকের হিসাব সার্ভারে` / `আপনার পকেটে এখন কত টাকা আছে?` | home/Home.tsx:31 | home_screen_test › recent card text for a new shop; › …for a configured shop; › …with a pending entry |
 | [x] | HOME-04 | `শুরুর হিসাব` only for an owner of an unconfigured shop | home/Home.tsx:17, :31 | home_screen_test › recent card text for a configured shop; no শুরুর হিসাব; › staff never gets শুরুর হিসাব |
 | [x] | HOME-05 | Staff: only the `নতুন হিসাব` button | home/Home.tsx:28 | home_screen_test › staff sees only নতুন হিসাব |
+| [x] | HOME-08 | Owner backup reminder: never / over 7 days; none when recent or for staff; ব্যাকআপ নিন → সেটিংস (BR-41) | home/BackupReminder.tsx | backup_test › home reminds the owner when never taken…; › home says when it is over 7 days old…; › no reminder after a recent backup…; › staff home has no reminder |
 | [x] | HOME-06 | `৳ ••••` when hidden | home/Home.tsx:16 | N/A (KI-14: hide-balance has no toggle and is always off) |
 | [x] | HOME-07 | The screen follows local writes and syncs without reopening | foundations/Provider.tsx (useLiveQuery) | home_screen_test › home updates when a pending entry is written |
 
@@ -108,6 +109,7 @@ How to read it:
 | [x] | SET-03 | Owner edits the shop name (`নাম সেভ হয়নি`) | settings/Settings.tsx:61 | settings_screen_test › shop rename updates header |
 | [x] | SET-04 | `সংখ্যা`: `বাংলা` / `English`, saved locally and applied everywhere (dates stay Bangla) | settings/Settings.tsx:62 | settings_screen_test › English digits switch home amounts and stay after restart; reports_screen_test › English digits: amounts and counts switch, day titles stay Bangla |
 | [x] | SET-05 | Owner: `সব কর্মচারী` `N জন` → কর্মচারী. `লগ আউট` for everyone | settings/Settings.tsx:18, :64, :65 | settings_screen_test › staff count and link for owner only; › logout asks first; থাক keeps you in; লগ আউট returns to login |
+| [x] | SET-08 | ডাটা ব্যাকআপ: subtitle, ডাউনলোড করুন syncs then saves (web) / shares (HISAB360) `hisab-backup-YYYY-MM-DD.xlsx`; pending, offline and failure copy; none for staff (BR-41) | settings/BackupRow.tsx, foundations/backup.ts | backup_test › backupDue and backupNote match the web; › ডাউনলোড করুন syncs…; › rows still on this phone…; › offline asks for internet…; › a server error says it failed; › staff see no backup row |
 | [x] | SET-07 | Owner শুরুর হিসাব এডিট: each pocket prefilled, only changed pockets sent, refusals in Bangla, `শুরুর হিসাব এখনো দেওয়া হয়নি`; none for staff (BR-40) | settings/OpeningEdit.tsx, Settings.tsx | info_opening_edit_test › শুরুর হিসাব এডিট loads…; › a refused opening edit…; › with no opening yet…; › staff see no শুরুর হিসাব |
 | [x] | SET-06 | The local PIN hash after a PIN change | settings/Settings.tsx:22 | N/A (KI-14: only the unused PinLock reads it) |
 
