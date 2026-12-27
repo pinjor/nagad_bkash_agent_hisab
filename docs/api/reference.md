@@ -56,6 +56,9 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `POST /api/loans/{id}/edit` | admin | ✓ | ✓ | Edit a loan's amount, pocket, due date (ADR-0018) |
 | `POST /api/loans/{id}/void` | admin | ✓ | ✓ | Make a loan বাতিল with its repayments (ADR-0018) |
 | `POST /api/loan-events/{id}/void` | admin | ✓ | ✓ | Make a repayment বাতিল (ADR-0018) |
+| `POST /api/info/{txn_id}/edit` | admin | ✓ | ✓ | Edit a তথ্য record's name, address, remarks (ADR-0019) |
+| `GET /api/opening` | admin | ✓ | ✓ | The active শুরুর হিসাব, per pocket (ADR-0019) |
+| `POST /api/opening/edit` | admin | ✓ | ✓ | Edit শুরুর হিসাব per pocket (ADR-0019) |
 | `POST /api/sync` | any | ✓ | ✓ | Upload outbox |
 | `GET /api/reports/day` | admin | — | — | Today report (unused) |
 | `GET /api/reports/days` | any | ✓ | ✓ | Lines grouped by day |
@@ -157,6 +160,12 @@ curl -s -X POST $H/api/loans/<loan-id>/void -H "authorization: Bearer $T"
 # {"id":"…","repayments":2}
 curl -s -X POST $H/api/loan-events/<event-id>/void -H "authorization: Bearer $T"
 # {"id":"…","loan_id":"…","status":"partial","remaining_paisa":150000}
+curl -s -X POST $H/api/info/<txn-id>/edit -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"name":"rohim uddin","address":"bazar road","remarks":""}'
+# {"txn_id":"…","phone":"01722222222","name":"rohim uddin","address":"bazar road","remarks":""}
+curl -s $H/api/opening -H "authorization: Bearer $T"
+# {"id":"…","pockets":{"CASH":100000,"BKASH":50000}}
+curl -s -X POST $H/api/opening/edit -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"pockets":{"BKASH":80000}}'
+# {"id":"…","pockets":{"CASH":100000,"BKASH":80000},"amount_paisa":180000}
 
 curl -s -X POST $H/api/transactions/<txn-id>/void -H "authorization: Bearer $T"
 # {"id":"<txn-id>"}

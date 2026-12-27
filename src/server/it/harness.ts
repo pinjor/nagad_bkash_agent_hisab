@@ -219,3 +219,18 @@ export async function syncRepay(actor: SessionUser, input: { loan_id: string; di
   if (!result.accepted.loan_events.includes(event_id)) throw new Error(`repayment refused: ${JSON.stringify(result.rejected)}`);
   return { event_id, txn_id };
 }
+
+/** শুরুর হিসাব as the opening wizard writes it: one OPENING entry with a leg per pocket given. */
+export async function syncOpening(actor: SessionUser, amounts: Record<string, number>) {
+  const { applySync } = await import("../sync-apply");
+  const id = crypto.randomUUID();
+  const total = Object.values(amounts).reduce((a, b) => a + b, 0);
+  const result = await applySync(actor, {
+    device_id: "it",
+    transactions: [{ id, txn_type: "OPENING", amount_paisa: total, date: dhakaDate(), status: "active", created_at: tick(), phone: "", party: "" }],
+    legs: Object.entries(amounts).map(([pocket_id, amount_paisa]) => ({ id: crypto.randomUUID(), txn_id: id, pocket_id, amount_paisa })),
+    people: [], loans: [], loan_events: [], txn_info: [],
+  });
+  if (!result.accepted.transactions.includes(id)) throw new Error(`opening refused: ${JSON.stringify(result.rejected)}`);
+  return id;
+}

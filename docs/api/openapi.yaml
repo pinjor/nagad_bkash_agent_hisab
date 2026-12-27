@@ -572,6 +572,61 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+  /api/info/{id}/edit:
+    post:
+      tags: [tothy]
+      summary: "Edit a তথ্য record (admin; ADR-0019): নাম, ঠিকানা and মন্তব্য. The phone can't change; photos belong to it. {id} is the entry's txn_id."
+      operationId: editInfo
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, description: 1–80 characters, trimmed }
+                address: { type: string, description: at most 200 characters, trimmed }
+                remarks: { type: string, description: at most 300 characters, trimmed }
+      responses:
+        "200":
+          description: The saved record
+          content: { application/json: { schema: { type: object, properties: { txn_id: { type: string }, phone: { type: string }, name: { type: string }, address: { type: string }, remarks: { type: string } } } } }
+        "400": { description: "bad_info (no such record in this shop), bad_name, bad_address or bad_remarks", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: already_void (its entry is বাতিল), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/opening:
+    get:
+      tags: [ledger]
+      summary: "The active শুরুর হিসাব (admin; ADR-0019): its id and each pocket's opening amount, or id null when none"
+      operationId: openingOf
+      responses:
+        "200":
+          description: The opening
+          content: { application/json: { schema: { type: object, properties: { id: { type: [string, "null"] }, pockets: { type: object, additionalProperties: { type: integer }, description: "pocket id → paisa" } } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/opening/edit:
+    post:
+      tags: [ledger]
+      summary: "Edit শুরুর হিসাব (admin; ADR-0019): set the named pockets' opening amounts (≥ 0); pockets left out stay. A pocket without a leg gets one."
+      operationId: editOpening
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pockets]
+              properties:
+                pockets: { type: object, additionalProperties: { $ref: "#/components/schemas/Paisa" }, description: "pocket id → paisa, at least one" }
+      responses:
+        "200":
+          description: The opening after the edit
+          content: { application/json: { schema: { type: object, properties: { id: { type: string }, pockets: { type: object, additionalProperties: { type: integer } }, amount_paisa: { type: integer } } } } }
+        "400": { description: "bad_amount, bad_pocket or bad_opening (no active opening)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: over_balance (the shop total would go below zero), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /api/info:
     get:
       tags: [tothy]

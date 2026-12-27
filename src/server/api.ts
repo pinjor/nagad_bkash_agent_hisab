@@ -5,6 +5,7 @@ import { clearSessionCookie, sessionCookie, userFromRequest } from "./auth";
 import { setEmployeeActive, setEmployeeName } from "./staff";
 import { editEntry, entryHistory, voidAny } from "./edits";
 import { deletePerson, editLoan, editPerson, voidLoan, voidRepayment } from "./khata-edits";
+import { editInfo, editOpening, openingOf } from "./info-opening-edits";
 import { applySync } from "./sync-apply";
 import { addEmployee, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnName, setOwnPhone, shopReady, today } from "./ledger";
 
@@ -90,6 +91,10 @@ export async function handleApi(request: Request) {
     const repayVoid = path.match(/^\/api\/loan-events\/([^/]+)\/void$/);
     if (request.method === "POST" && repayVoid) return json(await voidRepayment(user, repayVoid[1] ?? ""));
     if (request.method === "GET" && path === "/api/edits") return json(await entryHistory(user, url.searchParams.get("entity") ?? "", url.searchParams.get("id") ?? ""));
+    const infoEdit = path.match(/^\/api\/info\/([^/]+)\/edit$/);
+    if (request.method === "POST" && infoEdit) return json(await editInfo(user, infoEdit[1] ?? "", await readJson(request)));
+    if (request.method === "GET" && path === "/api/opening") return json(await openingOf(user));
+    if (request.method === "POST" && path === "/api/opening/edit") return json(await editOpening(user, await readJson(request)));
     if (request.method === "GET" && path === "/api/info") return json(await listInfo(user, { from: url.searchParams.get("from"), to: url.searchParams.get("to"), q: url.searchParams.get("q") }));
     const customer = path.match(/^\/api\/customers\/([^/]+)$/);
     if (request.method === "GET" && customer) return json(await customerByPhone(user, customer[1]!));
