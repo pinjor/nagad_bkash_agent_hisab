@@ -298,6 +298,7 @@ class Me {
     required this.role,
     required this.shopName,
     required this.pin,
+    this.lastExportAt,
   });
   factory Me.fromJson(Json j) => Me(
         id: asStr(j['id']),
@@ -307,8 +308,12 @@ class Me {
         role: asStr(j['role']),
         shopName: asStr(j['shop_name']),
         pin: asStr(j['pin']),
+        lastExportAt: j['last_export_at'] == null ? null : asStr(j['last_export_at']),
       );
   final String id, shopId, name, phone, role, shopName, pin;
+
+  /// When the owner last downloaded the backup file (ADR-0020); null for staff or never.
+  final String? lastExportAt;
 }
 
 class Person {

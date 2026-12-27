@@ -235,6 +235,12 @@ class HisabApi {
 
   Future<void> deletePhoto(String id) => _call('DELETE', '/api/photos/$id');
 
+  /// Owner only (ADR-0020): every row of the shop as one .xlsx; marks `last_export_at`.
+  Future<Uint8List> exportFile() async {
+    final data = await _call('GET', '/api/export', responseType: ResponseType.bytes);
+    return data is Uint8List ? data : Uint8List.fromList((data as List).cast<int>());
+  }
+
   // ---- app ----
 
   Future<AppVersion> appVersion() async => AppVersion.fromJson(await _json('GET', '/api/app/version'));

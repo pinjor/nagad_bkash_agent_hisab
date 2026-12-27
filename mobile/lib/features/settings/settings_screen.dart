@@ -13,6 +13,7 @@ import '../../core/widgets/saved_popup.dart';
 import '../../core/ui/tokens.dart';
 import '../auth/session_actions.dart';
 import '../shell/page_chrome.dart';
+import 'backup_tile.dart';
 import 'opening_edit_sheet.dart';
 import 'pin_change_sheet.dart';
 import 'profile_card.dart';
@@ -30,6 +31,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _phone = '', _pin = '', _error = '';
+  String? _lastBackup;
   int? _staff;
   bool _editingShop = false;
 
@@ -60,6 +62,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         setState(() {
           _phone = me.phone;
           _pin = me.pin;
+          _lastBackup = me.lastExportAt;
         });
       }
     } catch (_) {}
@@ -241,6 +244,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   subtitle: _staff == null ? null : '${formatNumber(_staff!, s.digits)} জন',
                   onTap: () => context.go('/employees'),
                 ),
+              if (admin) BackupTile(last: _lastBackup, onSaved: (at) => setState(() => _lastBackup = at)),
               if (admin)
                 SettingTile(
                   key: const Key('open-opening'),

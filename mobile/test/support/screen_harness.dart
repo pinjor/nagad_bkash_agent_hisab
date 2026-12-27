@@ -109,7 +109,7 @@ Future<Harness> pumpApp(
   });
   serveCache(h, c);
   h.http.routes['GET /api/reports/days'] = const FakeReply(200, {'days': []});
-  h.http.routes['GET /api/me'] = const FakeReply(200, {
+  h.http.routes['GET /api/me'] = FakeReply(200, {
     'id': 'u1',
     'shop_id': 's1',
     'name': 'মালিক',
@@ -117,6 +117,8 @@ Future<Harness> pumpApp(
     'role': 'admin',
     'shop_name': 'রহিম স্টোর',
     'pin': '1234',
+    // a recent backup, so the home reminder (ADR-0020) stays away unless a test asks for it
+    'last_export_at': DateTime.now().toUtc().toIso8601String(),
   });
   h.http.routes['GET /api/employees'] = const FakeReply(200, []);
 

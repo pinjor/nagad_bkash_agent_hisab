@@ -1,3 +1,4 @@
+import 'backup_reminder.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -90,6 +91,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           if (staff) const _StaffWelcome(),
           if (!staff) ...[
             if (canOpen) _StartCard(onOpen: _openWizard),
+            const BackupReminder(),
             if (s.pending > 0) _PendingNote(pending: s.pending, digits: s.digits),
             BalanceCard(state: s),
             HxSection(title: 'আজকের', child: _TodayGroup(state: s)),
