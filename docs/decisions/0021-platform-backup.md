@@ -20,5 +20,6 @@
 - New `.env` names (values never in the repo): `PGBACKREST_REPO1_S3_BUCKET`, `PGBACKREST_REPO1_S3_ENDPOINT`, `PGBACKREST_REPO1_S3_REGION`, `PGBACKREST_REPO1_S3_KEY`, `PGBACKREST_REPO1_S3_KEY_SECRET`, `PGBACKREST_REPO1_CIPHER_PASS`, `BACKUP_HC_NIGHTLY`, `BACKUP_HC_RESTORE_TEST`.
 - Compose gives the whole `.env` to the web container too, so it can see the storage key and passphrase. Accepted: the web container already holds the database password; the key should be limited to this one bucket; Object Lock stops early deletion. A separate env file would need a newer Compose than the VM may have, and a failed `docker compose config` would fail the deploy.
 - **A lost passphrase makes every backup unreadable.** The owner keeps it outside the VM (a password manager and on paper).
-- Storage costs a few dollars a year at today's size.
+- Storage costs a few dollars a year at today's size. That needs a lifecycle rule that removes hidden versions once their lock has passed; B2 keeps them forever by default.
+- The weekly restore test needs free disk on the VM about the size of the database, for a few minutes.
 - Owner steps, in order: create the account, bucket and key; make the passphrase; fill `.env`; merge; run setup; install cron; create the two checks; watch the first restore test. See the runbook.

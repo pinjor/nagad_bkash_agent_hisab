@@ -16,7 +16,7 @@ The owner's Excel file (সেটিংস → ডাটা ব্যাকআ�
 
 Do these in order. Steps 1–4 happen before the merge, so the first deploy already has the settings.
 
-1. **Storage.** Create a Backblaze B2 account (any S3-compatible provider with Object Lock works). Create a **private** bucket with **Object Lock enabled** (B2 lets you turn this on only when creating the bucket). In the bucket settings, set the default retention to **Compliance, 30 days**. Note the bucket's S3 endpoint (`s3.<region>.backblazeb2.com`) and its region (the `<region>` part).
+1. **Storage.** Create a Backblaze B2 account (any S3-compatible provider with Object Lock works). Create a **private** bucket with **Object Lock enabled** (B2 lets you turn this on only when creating the bucket). In the bucket settings, set the default retention to **Compliance, 30 days**, and add a lifecycle rule that deletes hidden (old) versions 31 days after they're hidden. B2 keeps every version forever by default, so without the rule, expired backups keep using storage. Note the bucket's S3 endpoint (`s3.<region>.backblazeb2.com`) and its region (the `<region>` part).
 2. **Key.** Create an application key that is limited to this one bucket, with read and write access. Note its key ID and the key itself; B2 shows the key only once.
 3. **Passphrase.** Run `openssl rand -base64 48`. Keep the result in a password manager **and** on paper somewhere outside the shop. **If it is lost, every backup is unreadable. Nobody can recover it.**
 4. **`.env`.** Add these to `/var/www/hisab/.env`, and also keep a copy of them with the passphrase. A new VM needs them to restore.
@@ -28,6 +28,7 @@ Do these in order. Steps 1–4 happen before the merge, so the first deploy alre
    PGBACKREST_REPO1_S3_KEY_SECRET=<key>
    PGBACKREST_REPO1_CIPHER_PASS=<passphrase>
    ```
+   If you add or change these after the deploy, run `docker compose up -d postgres` so the database container picks them up. It restarts for a few seconds.
 5. **Deploy.** Merge to `main`. The deploy builds the new Postgres image and restarts Postgres once, for a few seconds. Phones keep their entries and send them again.
 6. **Switch it on.**
    ```sh
