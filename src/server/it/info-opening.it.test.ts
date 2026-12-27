@@ -72,6 +72,9 @@ describe.skipIf(!url)("তথ্য and শুরুর হিসাব: owner e
     await edits.editOpening(owner, { pockets: { ROCKET: 20000, CASH: 0 } });
     expect(await pockets(sql, shop_id)).toMatchObject({ CASH: 0, ROCKET: 20000 });
     expect(await edits.openingOf(owner)).toEqual({ id, pockets: { CASH: 0, ROCKET: 20000 } });
+    const same = await edits.editOpening(owner, { pockets: { CASH: 0, ROCKET: 20000, NAGAD: 0 } });
+    expect(same.pockets).toEqual({ CASH: 0, ROCKET: 20000 });
+    expect(await audits(sql, id)).toHaveLength(1);
   });
 
   it("22c: lowering below what the money already spent allows is over_balance and changes nothing", async () => {

@@ -58,7 +58,8 @@ export async function openingOf(actor: SessionUser) {
   return { id, pockets: legMap(legs) };
 }
 
-/** POST /api/opening/edit `{ pockets: { CASH: paisa, … } }`: sets each named pocket's opening amount (≥ 0); others stay. */
+/** POST /api/opening/edit `{ pockets: { CASH: paisa, … } }`: sets each named pocket's opening amount (≥ 0); others stay.
+ * A pocket already at that amount (0 for one with no leg) is left alone, so a form may send every pocket. */
 export async function editOpening(actor: SessionUser, input: { pockets?: unknown }) {
   admin(actor);
   const given = input.pockets;
@@ -82,7 +83,7 @@ export async function editOpening(actor: SessionUser, input: { pockets?: unknown
     let delta = 0;
     for (const [pocket, amount] of Object.entries(next)) {
       const old = was[pocket] ?? 0;
-      if (old === amount && pocket in was) continue;
+      if (old === amount) continue;
       before[pocket] = old;
       after[pocket] = amount;
       delta += amount - old;
@@ -98,7 +99,7 @@ export async function editOpening(actor: SessionUser, input: { pockets?: unknown
         await tx`insert into txn_legs (id, shop_id, txn_id, pocket_id, amount_paisa) values (${crypto.randomUUID()}, ${actor.shop_id}, ${id}, ${pocket}, ${after[pocket] ?? 0})`;
       }
     }
-    const pockets = { ...was, ...next };
+    const pockets = { ...was, ...after };
     const amount = Object.values(pockets).reduce((sum, value) => sum + value, 0);
     if (Object.keys(after).length) {
       await tx`update transactions set amount_paisa = ${amount}, edited_at = now(), edited_by = ${actor.id} where id = ${id}`;

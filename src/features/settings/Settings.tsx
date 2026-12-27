@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Store, Eye, EyeOff, Check, Pencil, Phone, Languages, X, UserPlus, LogOut, User, Lock } from 'lucide-react';
+import { Store, Eye, EyeOff, Check, Pencil, Phone, Languages, X, UserPlus, LogOut, User, Lock, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useHisab } from '../foundations/Provider';
 import { db } from '../foundations/db';
@@ -8,8 +8,9 @@ import { Keypad } from '../foundations/Keypad';
 import { hashPin } from '../foundations/security';
 import { normalizeDigits, number } from '../foundations/money';
 import { ApiError, api } from '../foundations/sync';
+import { OpeningEdit } from './OpeningEdit';
 export function SettingsPage() {
-  const { settings, role, shopName, userName, online } = useHisab(); const [shop, setShop] = useState(''); const [editing, setEditing] = useState(false); const [error, setError] = useState('');
+  const { settings, role, shopName, userName, online, syncNow } = useHisab(); const [opening, setOpening] = useState(false); const [done, setDone] = useState(''); const [shop, setShop] = useState(''); const [editing, setEditing] = useState(false); const [error, setError] = useState('');
   const [ownPhone, setOwnPhone] = useState(''); const [ownPin, setOwnPin] = useState(''); const [showPin, setShowPin] = useState(false);
   const [phoneEdit, setPhoneEdit] = useState(false); const [phoneDraft, setPhoneDraft] = useState('');
   const [naming, setNaming] = useState(false); const [nameDraft, setNameDraft] = useState('');
@@ -59,12 +60,14 @@ export function SettingsPage() {
     <div className="settings-side">
     <section className="settings-group"><h2>দোকান</h2><div className="settings-list">
       <article><Store /><div><h3>দোকানের নাম</h3>{editing ? <input className="text-input" aria-label="দোকানের নাম" value={shop} maxLength={60} onChange={e => setShop(e.target.value)} /> : <p>{shopName}</p>}</div>{role === 'admin' && <Button variant="outline" size="touch" onClick={async () => { if (!editing) { setShop(shopName); setEditing(true); return; } if (!shop.trim()) return; try { await api('/api/shop', { method: 'PATCH', body: JSON.stringify({ name: shop.trim() }) }); await update({ shop_name: shop.trim() }); await db.session.update('main', { shop_name: shop.trim() }); setEditing(false); setError(''); } catch { setError('নাম সেভ হয়নি'); } }}>{editing ? <Check /> : <Pencil />}</Button>}</article>
+      {role === 'admin' && <article><Wallet /><div><h3>শুরুর হিসাব</h3><p>প্রতিটি পকেটে শুরুতে কত টাকা ছিল</p></div><Button variant="outline" size="touch" aria-label="শুরুর হিসাব এডিট" onClick={() => { setDone(''); setOpening(true); }}><Pencil />এডিট</Button></article>}
       <article><Languages /><div><h3>সংখ্যা</h3></div><div className="segmented"><Button variant={settings?.digits === 'bn' ? 'ledger' : 'ghost'} size="touch" onClick={() => update({ digits: 'bn' })}>বাংলা</Button><Button variant={settings?.digits === 'en' ? 'ledger' : 'ghost'} size="touch" onClick={() => update({ digits: 'en' })}>English</Button></div></article>
     </div></section>
     {role === 'admin' && <section className="settings-group"><h2>কর্মচারী</h2><div className="settings-list"><article><UserPlus /><div><h3>সব কর্মচারী</h3>{staffCount != null && <p>{number(staffCount, settings?.digits)} জন</p>}</div><Button className="staff-see" variant="outline" size="touch" asChild><Link to="/employees">দেখুন</Link></Button></article></div></section>}
     <section className="settings-group"><div className="settings-list"><article><LogOut /><div><h3>লগ আউট</h3></div><Button variant="outline" size="touch" onClick={async () => { try { await api('/api/logout', { method: 'POST' }); } catch { /* অফলাইনেও বের হবে */ } await db.session.delete('main'); }}>লগ আউট</Button></article></div></section>
     </div>
-  </div>{error && <p className="form-error" role="alert">{error}</p>}
+  </div>{error && <p className="form-error" role="alert">{error}</p>}{done && <p className="line-done" role="status">{done}</p>}
+  {opening && <OpeningEdit onClose={() => setOpening(false)} onSaved={() => { setOpening(false); setDone('বদলানো হয়েছে'); void syncNow(); }} />}
   {pinMode && <div className="modal-shade"><section className="wizard" role="dialog" aria-label="পিন বদলান"><div className="wizard-header"><h2>{pinStep === 0 ? 'আগের পিন দিন' : pinStep === 1 ? 'নতুন পিন দিন' : 'আবার পিন দিন'}</h2><Button variant="ghost" size="touch" aria-label="বন্ধ করুন" onClick={() => setPinMode(false)}><X /></Button></div><div className="wizard-content"><div className="pin-dots">{Array.from({ length: 4 }, (_, i) => <span key={i} className={i < pin.length ? 'filled' : ''} />)}</div><Keypad value={pin} onChange={setPin} pin digits={settings?.digits} />{error && <p className="form-error">{error}</p>}<Button variant="ledger" size="primary" disabled={pin.length !== 4} onClick={savePin}><Check />ঠিক আছে</Button></div></section></div>}
   </>;
 }

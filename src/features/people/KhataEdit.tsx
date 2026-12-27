@@ -1,37 +1,12 @@
-import { useState, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { seedPockets } from '../foundations/db';
 import { phoneDigits, phoneOk, taka, toPaisa } from '../foundations/money';
 import { useHisab } from '../foundations/Provider';
 import { PocketMark } from '../foundations/PocketMark';
-import { editLoan, editPerson, ownerError, ownerReady } from '../foundations/owner-edit';
+import { editLoan, editPerson } from '../foundations/owner-edit';
+import { Sheet, useOwnerSave } from '../foundations/OwnerSheet';
 import { dhakaDay, dueStamp, loanPocket, type Loan, type PersonGroup } from './khata-shared';
-
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  return <div className="modal-shade" onClick={(event) => { event.stopPropagation(); onClose(); }}>
-    <section className="wizard" role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}>
-      <div className="wizard-header"><h2>{title}</h2><Button variant="ghost" size="touch" aria-label="বন্ধ করুন" onClick={onClose}><X /></Button></div>
-      <div className="wizard-content staff-fields">{children}</div>
-    </section>
-  </div>;
-}
-
-/** Runs one owner change: online, synced, empty outbox (ADR-0017), then [send]. Returns the error to show, or ''. */
-function useOwnerSave() {
-  const { online, syncNow } = useHisab();
-  const [busy, setBusy] = useState(false);
-  return { busy, save: async (send: () => Promise<unknown>, repaid = '') => {
-    if (busy) return '';
-    setBusy(true);
-    try {
-      const why = await ownerReady({ online, syncNow });
-      if (why) return why;
-      await send();
-      return '';
-    } catch (cause) { return ownerError(cause, repaid); } finally { setBusy(false); }
-  } };
-}
 
 /** মানুষ এডিট (ADR-0018): name and phone (empty or BR-30). */
 export function PersonEdit({ person, onSaved, onClose }: { person: PersonGroup; onSaved: () => void; onClose: () => void }) {

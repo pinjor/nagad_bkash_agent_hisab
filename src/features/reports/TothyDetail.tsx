@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Images, Trash2, X } from 'lucide-react';
+import { Images, Pencil, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { db, queuePhotos, type PhotoKind } from '../foundations/db';
 import { number, taka } from '../foundations/money';
@@ -8,6 +8,7 @@ import { api } from '../foundations/sync';
 import { useHisab } from '../foundations/Provider';
 import { kindLabel } from '../entry/tothy';
 import { infoKindLabel, type InfoRecord } from './tothy-list';
+import { InfoEdit } from './InfoEdit';
 
 // One তথ্য record (BR-36). Only the owner sees and deletes photos; staff see a count.
 
@@ -20,15 +21,18 @@ async function photoUrl(id: string) {
   return URL.createObjectURL(await response.blob());
 }
 
-export function TothyDetail({ record, onClose }: { record: InfoRecord; onClose: () => void }) {
+export function TothyDetail({ record: given, onClose }: { record: InfoRecord; onClose: () => void }) {
   const { settings, role, online, syncNow } = useHisab();
   const digits = settings?.digits;
   const owner = role === 'admin';
+  const [record, setRecord] = useState(given);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [count, setCount] = useState(record.photo_count);
   const [big, setBig] = useState<Photo | null>(null);
   const [note, setNote] = useState('');
   const [reload, setReload] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const editable = owner && record.status === 'active' && !record.pending;
 
   useEffect(() => {
     if (!online || record.pending) return;
@@ -65,6 +69,7 @@ export function TothyDetail({ record, onClose }: { record: InfoRecord; onClose: 
     <div className="wizard-header"><h2>{record.name}</h2><Button variant="ghost" size="touch" aria-label="বন্ধ করুন" onClick={onClose}><X /></Button></div>
     <div className="wizard-content">
       {record.status === 'void' && <p className="tothy-badge void">বাতিল</p>}
+      {editable && <Button variant="outline" size="touch" aria-label="তথ্য এডিট" onClick={() => { setNote(''); setEditing(true); }}><Pencil />এডিট</Button>}
       <div className="send-row"><span>ফোন</span><b>{record.phone}</b></div>
       <div className="send-row"><span>টাকা</span><b>{taka(record.amount_paisa, digits)} · {infoKindLabel[record.txn_type] ?? record.txn_type}</b></div>
       {record.address && <div className="send-row"><span>ঠিকানা</span><b>{record.address}</b></div>}
@@ -76,6 +81,7 @@ export function TothyDetail({ record, onClose }: { record: InfoRecord; onClose: 
       <label className="tothy-btn"><Images /><span>ছবি যোগ করুন</span><input type="file" accept="image/*" multiple hidden onChange={(e) => { void add(e.target.files); e.target.value = ''; }} /></label>
       {note && <p className="field-hint" role="status">{note}</p>}
     </div>
+    {editing && <InfoEdit record={record} onClose={() => setEditing(false)} onSaved={(change) => { setEditing(false); setRecord((r) => ({ ...r, ...change })); setNote('বদলানো হয়েছে'); void syncNow(); }} />}
     {big && <div className="modal-shade tothy-big" onClick={() => setBig(null)}><figure onClick={(e) => e.stopPropagation()}>
       <img src={big.url} alt={kindLabel[big.kind]} />
       <figcaption>{kindLabel[big.kind]}<Button variant="outline" size="touch" onClick={() => void remove(big)}><Trash2 />মুছুন</Button></figcaption>

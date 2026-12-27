@@ -20,6 +20,9 @@ const copy: Record<string, string> = {
   bad_phone: 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে',
   bad_party: 'নাম দিন',
   bad_name: 'নাম দিন',
+  bad_address: 'ঠিকানা ২০০ অক্ষরের মধ্যে লিখুন',
+  bad_remarks: 'মন্তব্য ৩০০ অক্ষরের মধ্যে লিখুন',
+  bad_opening: 'শুরুর হিসাব এখনো দেওয়া হয়নি',
 };
 
 /** The Bangla line for a failed owner change; `repaid` fills the below_repaid message. */
@@ -45,3 +48,10 @@ export const deletePerson = (id: string) => post<{ id: string; loans: number; re
 export const editLoan = (id: string, change: { principal_paisa: number; pocket_id: string; due_at: number | null }) => post<{ id: string; status: string; remaining_paisa: number }>(`/api/loans/${id}/edit`, change);
 export const voidLoan = (id: string) => post<{ id: string; repayments: number }>(`/api/loans/${id}/void`);
 export const voidRepayment = (id: string) => post<{ id: string; loan_id: string }>(`/api/loan-events/${id}/void`);
+
+// তথ্য and শুরুর হিসাব (ADR-0019)
+export interface InfoChange { name: string; address: string; remarks: string }
+export interface Opening { id: string | null; pockets: Record<string, number> }
+export const editInfo = (txnId: string, change: InfoChange) => post<InfoChange & { txn_id: string; phone: string }>(`/api/info/${txnId}/edit`, change);
+export const openingOf = () => api<Opening>('/api/opening');
+export const editOpening = (pockets: Record<string, number>) => post<Opening & { amount_paisa: number }>('/api/opening/edit', { pockets });
