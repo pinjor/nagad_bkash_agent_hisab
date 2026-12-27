@@ -188,7 +188,9 @@ export async function checkOwnPin(actor: SessionUser, pin: string) {
 export async function ownProfile(actor: SessionUser) {
   const sql = await db();
   const rows = await sql<{ pin_note: string }[]>`select pin_note from users where id = ${actor.id} and active`;
-  return { ...actor, pin: actor.role === "admin" || actor.role === "employee" ? rows[0]?.pin_note ?? "" : "" };
+  const shop = actor.role === "admin" ? await sql<{ at: Date | null }[]>`select last_export_at as at from shops where id = ${actor.shop_id}` : [];
+  const last = shop[0]?.at;
+  return { ...actor, pin: actor.role === "admin" || actor.role === "employee" ? rows[0]?.pin_note ?? "" : "", last_export_at: last ? new Date(last).toISOString() : null };
 }
 
 export async function renameShop(actor: SessionUser, name: string) {

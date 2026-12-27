@@ -36,7 +36,8 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `POST /api/register` | public | dead path | — | Create shop + admin (KI-08, SR-05) |
 | `POST /api/login` | public | ✓ | ✓ | Phone + PIN → token |
 | `POST /api/logout` | public | ✓ | ✓ | Clear cookie (session row stays; SR-03) |
-| `GET /api/me` | any | ✓ | ✓ | Own profile incl. stored PIN |
+| `GET /api/me` | any | ✓ | ✓ | Own profile incl. stored PIN; `last_export_at` for the owner (ADR-0020) |
+| `GET /api/export` | admin | ✓ | ✓ | The backup file, all shop data as .xlsx (ADR-0020) |
 | `POST /api/pin/check` | any | ✓ | ✓ | Verify own PIN (opening wizard) |
 | `POST /api/pin` | any | ✓ | ✓ | Change own PIN |
 | `POST /api/me/phone` | admin | ✓ | ✓ | Change own phone |
@@ -162,6 +163,8 @@ curl -s -X POST $H/api/loan-events/<event-id>/void -H "authorization: Bearer $T"
 # {"id":"…","loan_id":"…","status":"partial","remaining_paisa":150000}
 curl -s -X POST $H/api/info/<txn-id>/edit -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"name":"rohim uddin","address":"bazar road","remarks":""}'
 # {"txn_id":"…","phone":"01722222222","name":"rohim uddin","address":"bazar road","remarks":""}
+curl -s -o hisab-backup.xlsx $H/api/export -H "authorization: Bearer $T"
+# saves the workbook; GET /api/me then shows "last_export_at":"2026-12-27T08:30:00.000Z"
 curl -s $H/api/opening -H "authorization: Bearer $T"
 # {"id":"…","pockets":{"CASH":100000,"BKASH":50000}}
 curl -s -X POST $H/api/opening/edit -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"pockets":{"BKASH":80000}}'

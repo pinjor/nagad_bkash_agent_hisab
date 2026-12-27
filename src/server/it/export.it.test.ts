@@ -1,0 +1,107 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { db, type Sql } from "../db";
+import type { Sheet } from "../xlsx";
+import { itDatabase, pockets, seedShop, syncEntry, syncLoan, syncOpening, syncPerson, syncRepay } from "./harness";
+
+const url = await itDatabase("export");
+
+/** The rows of a sheet as objects keyed by its header. */
+function table(sheets: Sheet[], name: string) {
+  const sheet = sheets.find((s) => s.name === name);
+  if (!sheet) throw new Error(`no sheet ${name}`);
+  const [head, ...rows] = sheet.rows;
+  return rows.map((row) => Object.fromEntries((head ?? []).map((h, i) => [String(h), row[i] ?? null])));
+}
+
+describe.skipIf(!url)("owner backup file (ADR-0020)", () => {
+  let sql: Sql;
+  let exporter: typeof import("../export");
+  let edits: typeof import("../edits");
+  let khata: typeof import("../khata-edits");
+  let ledger: typeof import("../ledger");
+  beforeAll(async () => {
+    sql = await db();
+    exporter = await import("../export");
+    edits = await import("../edits");
+    khata = await import("../khata-edits");
+    ledger = await import("../ledger");
+  });
+  afterAll(async () => { await sql?.end({ timeout: 1 }); });
+
+  it("holds every row with its state, the balances, and no PIN", async () => {
+    const { shop_id, owner, staff } = await seedShop(sql, "x1");
+    await sql`update users set pin_note = '9753' where id = ${staff.id}`;
+    await syncOpening(owner, { CASH: 100000, BKASH: 50000 });
+    const sale = await syncEntry(staff, { type: "CASH_IN", pocket: "BKASH", amount: 12345, info: { name: "রহিম & <ভাই>", phone: "01722222222" } });
+    const gone = await syncEntry(owner, { type: "CASH_OUT", pocket: "CASH", amount: 5000 });
+    await edits.voidEntry(owner, gone);
+    const karim = await syncPerson(owner, "করিম", "01733333333");
+    const { loan_id } = await syncLoan(owner, { person_id: karim, direction: "lend", amount: 20000, pocket: "CASH" });
+    await syncRepay(owner, { loan_id, direction: "lend", amount: 5000, pocket: "CASH" });
+    const jamal = await syncPerson(owner, "জামাল");
+    const { loan_id: lost } = await syncLoan(owner, { person_id: jamal, direction: "lend", amount: 1000, pocket: "CASH" });
+    await khata.deletePerson(owner, jamal);
+
+    const sheets = await exporter.exportSheets(owner);
+    expect(sheets.map((s) => s.name)).toEqual(["সারাংশ", "হিসাব", "মানুষ", "ধার", "ফেরত", "তথ্য", "কর্মচারী", "বদলের ইতিহাস"]);
+
+    const legs = table(sheets, "হিসাব");
+    expect(legs.find((r) => r["হিসাব আইডি"] === sale)).toMatchObject({ ধরন: "টাকা ঢুকেছে", পকেট: "বিকাশ", টাকা: 123.45, ফোন: "01711111111", অবস্থা: "চালু", "কে লিখেছে": staff.name });
+    expect(legs.find((r) => r["হিসাব আইডি"] === gone)).toMatchObject({ ধরন: "টাকা বের হয়েছে", টাকা: -50, অবস্থা: "বাতিল", "বাতিলের কারণ": "মালিক বাতিল করেছেন" });
+    expect(legs.filter((r) => r["ধরন"] === "শুরুর হিসাব")).toHaveLength(2);
+    const live = await pockets(sql, shop_id);
+    for (const [id, name] of [["CASH", "হাতে নগদ"], ["BKASH", "বিকাশ"]] as const) {
+      const sum = legs.filter((r) => r["পকেট"] === name && r["অবস্থা"] === "চালু").reduce((a, r) => a + Number(r["টাকা"]), 0);
+      expect(Math.round(sum * 100), `${name} adds up`).toBe(live[id]);
+    }
+    const summary = sheets.find((s) => s.name === "সারাংশ")!.rows;
+    expect(summary).toContainEqual(["হাতে নগদ", live.CASH / 100]);
+    expect(summary).toContainEqual(["মোট", Object.values(live).reduce((a, b) => a + b, 0) / 100]);
+
+    expect(table(sheets, "মানুষ")).toEqual(expect.arrayContaining([
+      expect.objectContaining({ নাম: "করিম", ফোন: "01733333333", "মুছে ফেলা হয়েছে": "না" }),
+      expect.objectContaining({ নাম: "জামাল", "মুছে ফেলা হয়েছে": "হ্যাঁ" }),
+    ]));
+    const loans = table(sheets, "ধার");
+    expect(loans.find((r) => r["ধার আইডি"] === loan_id)).toMatchObject({ মানুষ: "করিম", ধরন: "দিয়েছি", মোট: 200, "ফেরত হয়েছে": 50, বাকি: 150, পকেট: "হাতে নগদ", অবস্থা: "আংশিক" });
+    expect(loans.find((r) => r["ধার আইডি"] === lost)).toMatchObject({ অবস্থা: "বাতিল" });
+    expect(table(sheets, "ফেরত")).toEqual([expect.objectContaining({ মানুষ: "করিম", "ধার আইডি": loan_id, টাকা: 50, অবস্থা: "চালু" })]);
+    expect(table(sheets, "তথ্য")).toEqual([expect.objectContaining({ ফোন: "01722222222", নাম: "রহিম & <ভাই>", "হিসাবের ধরন": "টাকা ঢুকেছে", টাকা: 123.45, "হিসাবের অবস্থা": "চালু", ছবি: 0 })]);
+    expect(table(sheets, "কর্মচারী")).toEqual(expect.arrayContaining([
+      expect.objectContaining({ নাম: staff.name, ভূমিকা: "কর্মচারী", অবস্থা: "চালু" }),
+      expect.objectContaining({ নাম: owner.name, ভূমিকা: "মালিক" }),
+    ]));
+    const history = table(sheets, "বদলের ইতিহাস");
+    expect(history.some((r) => r["কী"] === "হিসাব" && r["কাজ"] === "বাতিল" && r["আইডি"] === gone)).toBe(true);
+    expect(history.some((r) => r["কী"] === "মানুষ" && r["আইডি"] === jamal)).toBe(true);
+
+    const cells = sheets.flatMap((s) => s.rows.flat()).map((c) => String(c ?? ""));
+    expect(cells.some((c) => c.includes("9753")), "no PIN in the file").toBe(false);
+  });
+
+  it("an empty shop still gets every sheet with its header; other shops never show", async () => {
+    const busy = await seedShop(sql, "x2");
+    await syncEntry(busy.owner, { type: "CASH_IN", pocket: "CASH", amount: 777 });
+    const { owner } = await seedShop(sql, "x3");
+    const sheets = await exporter.exportSheets(owner);
+    for (const sheet of sheets.filter((s) => s.name !== "সারাংশ" && s.name !== "কর্মচারী")) {
+      expect(sheet.rows, sheet.name).toHaveLength(1);
+    }
+    expect(sheets.flatMap((s) => s.rows.flat())).not.toContain(7.77);
+  });
+
+  it("the file names the Dhaka day and marks when it was taken; staff can't", async () => {
+    const { owner, staff } = await seedShop(sql, "x4");
+    expect((await ledger.ownProfile(owner)).last_export_at).toBeNull();
+    const file = await exporter.exportFile(owner);
+    expect(file.name).toMatch(/^hisab-backup-\d{4}-\d{2}-\d{2}\.xlsx$/);
+    expect(Buffer.from(file.bytes).readUInt32LE(0)).toBe(0x04034b50);
+    const at = (await ledger.ownProfile(owner)).last_export_at;
+    expect(typeof at).toBe("string");
+    expect(Math.abs(Date.parse(at as string) - Date.now())).toBeLessThan(60_000);
+    expect((await ledger.ownProfile(staff)).last_export_at).toBeNull();
+    await expect(exporter.exportSheets(staff)).rejects.toThrow("forbidden");
+    await expect(exporter.exportFile(staff)).rejects.toThrow("forbidden");
+  });
+});

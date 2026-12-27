@@ -191,3 +191,6 @@ with pairs as (
     and not exists (select 1 from transactions x where x.loan_event_id = e.id)
 )
 update transactions t set loan_event_id = p.event_id from pairs p where t.id = p.txn_id and p.per_txn = 1 and p.per_event = 1;
+
+-- When the owner last downloaded the backup file (ADR-0020).
+alter table shops add column if not exists last_export_at timestamptz;

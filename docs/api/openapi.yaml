@@ -151,7 +151,21 @@ paths:
                   role: { $ref: "#/components/schemas/Role" }
                   shop_name: { type: string }
                   pin: { type: string, description: Plaintext pin_note; empty if never logged in since the column was added }
+                  last_export_at: { type: [string, "null"], format: date-time, description: "When the owner last downloaded the backup file (ADR-0020); always null for staff" }
         "401": { $ref: "#/components/responses/Error" }
+  /api/export:
+    get:
+      tags: [profile]
+      summary: "The owner's backup file (admin; ADR-0020): every entry, person, loan, repayment, তথ্য record, staff member and change, as one .xlsx. No PINs or photos. Marks last_export_at."
+      operationId: exportFile
+      responses:
+        "200":
+          description: "The workbook; Content-Disposition names it hisab-backup-YYYY-MM-DD.xlsx (Dhaka date)"
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
   /api/pin/check:
     post:
       tags: [profile]
