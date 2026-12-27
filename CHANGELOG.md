@@ -5,6 +5,12 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- কর্মচারী (ADR-0014, BR-37), on the web and in HISAB360. Owner only; the server refuses staff:
+  - **এডিট**: one form for নাম, ফোন and an optional নতুন পিন (empty keeps the old PIN). It replaces the two inline phone and PIN change rows.
+  - **বন্ধ করুন** (asks first): the staff member is logged out everywhere and can't log in. Their past entries stay, with their name. They are listed under **বন্ধ আছে** and can be switched back on with **আবার চালু করুন**. Nothing is deleted.
+  - **নতুন কর্মচারী** is now a floating button at the bottom right of the list instead of a button at the top right.
+  - API (additive): `POST /api/employees/{id}/name`, `POST /api/employees/{id}/active`, `GET /api/employees?all=1`, and `active` on each staff row.
+  - Adding staff with a switched-off member's phone now says এই ফোন আছে instead of failing with a server error.
 - তথ্য (customer records, BR-36, ADR-0013), on the web and in HISAB360:
   - নতুন হিসাব gets an optional "তথ্য যোগ করুন" section: নাম, ঠিকানা, মন্তব্য and up to 6 photos (এনআইডি, ছবি, জন্ম সনদ, অন্যান্য) from the camera or gallery. Saving the entry saves the record, online or offline. PHARMA and MOBILE entries ask for the customer phone inside the section.
   - A known phone fills in the name and address and shows how many photos are already saved.

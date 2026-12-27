@@ -173,4 +173,41 @@ void main() {
     await expectLater(api.photoBytes(photoId), throwsA(isA<ApiError>().having((e) => e.status, 'status', 404)));
     await performLogout(api, store);
   }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('কর্মচারী: the owner renames, switches off and back on; a switched-off login is refused', () async {
+    expect(['127.0.0.1', 'localhost'], contains(_base.host), reason: 'live tests run against the local backend only');
+    final env = _env();
+    Dio dio() => Dio(BaseOptions(baseUrl: _base.toString(), contentType: Headers.jsonContentType));
+    final owner = HisabApi(dio(), MemoryTokenStore());
+    await owner.login(env['OPENING_PHONE'] ?? '', env['OPENING_PIN'] ?? '');
+    final stamp = DateTime.now().millisecondsSinceEpoch.toString();
+    final phone = '019${stamp.substring(stamp.length - 8)}';
+    const pin = '5858';
+    final name = 'লাইভ $stamp';
+    await owner.addEmployee(name: name, phone: phone, pin: pin);
+    final added = (await owner.employees()).firstWhere((m) => m.phone == phone);
+    expect(added.active, isTrue);
+
+    final staff = HisabApi(dio(), MemoryTokenStore());
+    await staff.login(phone, pin);
+    await expectLater(staff.setEmployeeActive(added.id, false), throwsA(isA<ApiError>().having((e) => e.status, 'status', 403)));
+    await expectLater(staff.setEmployeeName(added.id, 'x'), throwsA(isA<ApiError>().having((e) => e.status, 'status', 403)));
+
+    expect(await owner.setEmployeeName(added.id, '$name ক'), '$name ক');
+    await owner.setEmployeeActive(added.id, false);
+    await expectLater(staff.employees(), throwsA(isA<ApiError>().having((e) => e.status, 'status', 401)),
+        reason: 'switched off: the old session ends');
+    await expectLater(HisabApi(dio(), MemoryTokenStore()).login(phone, pin), throwsA(isA<ApiError>()));
+    expect((await owner.employees()).where((m) => m.id == added.id), isEmpty, reason: 'the plain list is active staff only');
+    final off = (await owner.employees(all: true)).firstWhere((m) => m.id == added.id);
+    expect(off.active, isFalse);
+    expect(off.name, '$name ক');
+
+    await owner.setEmployeeActive(added.id, true);
+    final back = HisabApi(dio(), MemoryTokenStore());
+    await back.login(phone, pin);
+    await back.logout();
+    await owner.setEmployeeActive(added.id, false); // leave the test member switched off
+    await owner.logout();
+  }, timeout: const Timeout(Duration(minutes: 1)));
 }

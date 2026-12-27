@@ -2,6 +2,7 @@ import { appVersion } from "./app-version";
 import { customerByPhone, listInfo } from "./info";
 import { deletePhoto, getPhoto, PHOTO_MAX_BYTES, putPhoto } from "./photos";
 import { clearSessionCookie, sessionCookie, userFromRequest } from "./auth";
+import { setEmployeeActive, setEmployeeName } from "./staff";
 import { addEmployee, applySync, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnName, setOwnPhone, shopReady, today, voidTransaction } from "./ledger";
 
 function json(data: unknown, status = 200, headers?: HeadersInit) {
@@ -45,7 +46,7 @@ export async function handleApi(request: Request) {
     if (request.method === "GET" && path === "/api/entries") return json(await recentEntries(user));
     if (request.method === "GET" && path === "/api/people") return json(await people(user));
     if (request.method === "GET" && path === "/api/loans") return json(await loans(user));
-    if (request.method === "GET" && path === "/api/employees") return json(await listEmployees(user));
+    if (request.method === "GET" && path === "/api/employees") return json(await listEmployees(user, { all: url.searchParams.get("all") === "1" }));
     if (request.method === "GET" && path === "/api/reports/day") return json(await report(user));
     if (request.method === "GET" && path === "/api/reports/days") return json(await dayHistory(user, { range: url.searchParams.get("range") ?? "", kind: url.searchParams.get("kind") ?? "", pocket: url.searchParams.get("pocket") ?? "", from: url.searchParams.get("from") ?? "", to: url.searchParams.get("to") ?? "" }));
     if (request.method === "POST" && path === "/api/sync") return json(await applySync(user, await readJson(request)));
@@ -55,6 +56,14 @@ export async function handleApi(request: Request) {
     if (request.method === "POST" && path === "/api/employees") return json(await addEmployee(user, await readJson(request)));
     const staffPin = path.match(/^\/api\/employees\/([^/]+)\/pin$/);
     if (request.method === "POST" && staffPin) return json(await setEmployeePin(user, staffPin[1], String((await readJson(request)).pin ?? "")));
+    const staffName = path.match(/^\/api\/employees\/([^/]+)\/name$/);
+    if (request.method === "POST" && staffName) return json(await setEmployeeName(user, staffName[1] ?? "", String((await readJson(request)).name ?? "")));
+    const staffActive = path.match(/^\/api\/employees\/([^/]+)\/active$/);
+    if (request.method === "POST" && staffActive) {
+      const active = (await readJson(request)).active;
+      if (typeof active !== "boolean") throw new Error("bad_active");
+      return json(await setEmployeeActive(user, staffActive[1] ?? "", active));
+    }
     const staffPhone = path.match(/^\/api\/employees\/([^/]+)\/phone$/);
     if (request.method === "POST" && staffPhone) return json(await setEmployeePhone(user, staffPhone[1], String((await readJson(request)).phone ?? "")));
     if (request.method === "PATCH" && path === "/api/shop") return json(await renameShop(user, String((await readJson(request)).name ?? "")));

@@ -94,7 +94,7 @@ Sources: src/features/foundations/db.ts:82, :98, :115; src/server/ledger.ts:360.
 | Opening balance, void | ✓ | ✗ (*server* `admin_only`) |
 | রিপোর্ট totals and stat grids | ✓ | ✗ (list only, titled আগের হিসাব) |
 | Edit own name or phone, shop name | ✓ | ✗ (*server* `forbidden`) |
-| কর্মচারী page: add staff, change their phone or PIN, see their PIN | ✓ | ✗ (*server* `forbidden`) |
+| কর্মচারী page: add staff, edit their name, phone or PIN, see their PIN, switch them off and on (BR-37) | ✓ | ✗ (*server* `forbidden`) |
 | See own PIN in সেটিংস | ✓ | ✓ |
 
 Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !== "admin"` checks); src/features/reports/Reports.tsx:78; src/features/home/Home.tsx:18. *Fixture: reviewSync "employee cash in…", "employee void…".*
@@ -135,3 +135,11 @@ Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !=
   - Photos are optional, at most 6 per save, each tagged `nid` এনআইডি, `photo` ছবি, `birth` জন্ম সনদ or `other` অন্যান্য; shrunk on the device to ≤ 1600 px JPEG, ≤ 2,000,000 bytes; JPEG, PNG or WebP. They belong to the customer **phone** in the shop, not to one entry.
   - Owner and staff add records and photos and see the records list. Only the owner sees or deletes photos (soft delete); staff see a count.
   - A record follows its entry: a voided entry's record stays and shows বাতিল. Records are never edited or deleted.
+
+## 13. কর্মচারী (staff)
+
+- **BR-37 Edit and switch off staff** (ADR-0014). Only the owner, and only for `employee` rows of their own shop (*server* `forbidden` / `bad_employee`, src/server/staff.ts).
+  - এডিট changes name (trimmed, ≤ 60 characters, `name_taken`), phone (BR-30, `phone_taken`) and, optionally, the PIN. An empty PIN keeps the old one. Only changed fields are sent: name, then phone, then PIN.
+  - বন্ধ করুন asks first, sets `active = false` and ends all the member's sessions. Login refuses them (`bad_login`). আবার চালু করুন sets it back. A switched-off member can't be edited.
+  - Nothing is deleted: their entries, people and loans stay, with their name. They are listed under বন্ধ আছে (`GET /api/employees?all=1`); the plain list stays active staff only.
+  - Names and phones stay reserved for switched-off members: they are unique across every user of the shop, active or not.

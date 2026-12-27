@@ -85,7 +85,7 @@ class StatTiles extends StatelessWidget {
 
 /// `.profile-row`: icon, a starred label over its value or field, then its buttons.
 class EditRow extends StatelessWidget {
-  const EditRow({super.key, required this.icon, required this.label, required this.value, required this.actions});
+  const EditRow({super.key, required this.icon, required this.label, required this.value, this.actions = const []});
   final String icon, label;
   final Widget value;
   final List<Widget> actions;

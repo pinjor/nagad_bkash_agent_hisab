@@ -153,6 +153,31 @@ void main() {
     expect(await api.setEmployeePin('e1', '2222'), '2222');
   });
 
+  test('employees(all: true) asks for switched-off staff and reads active', () async {
+    http.routes['GET /api/employees'] = const FakeReply(200, [
+      {'id': 'e1', 'name': 'রহিম', 'created_at': '2026-12-01T00:00:00Z', 'active': false, 'activity': []},
+      {'id': 'e2', 'name': 'করিম', 'created_at': '2026-12-01T00:00:00Z', 'activity': []},
+    ]);
+    final rows = await api.employees(all: true);
+    expect(http.requests.single.queryParameters['all'], '1');
+    expect(rows.map((r) => r.active), [false, true], reason: 'a row without active (old server) is active');
+    await api.employees();
+    expect(http.requests.last.queryParameters.containsKey('all'), isFalse);
+  });
+
+  test('setEmployeeName returns the saved name; setEmployeeActive posts the flag', () async {
+    http.routes['POST /api/employees/e1/name'] = const FakeReply(200, {'name': 'রহিম মিয়া'});
+    http.routes['POST /api/employees/e1/active'] = const FakeReply(200, {'active': false});
+    expect(await api.setEmployeeName('e1', 'রহিম মিয়া'), 'রহিম মিয়া');
+    await api.setEmployeeActive('e1', false);
+    expect(http.lastBody('POST /api/employees/e1/active'), {'active': false});
+  });
+
+  test('setEmployeeName maps 409 name_taken to an ApiError', () async {
+    http.routes['POST /api/employees/e1/name'] = const FakeReply(409, {'error': 'name_taken'});
+    await expectLater(api.setEmployeeName('e1', 'করিম'), throwsA(isA<ApiError>().having((e) => e.code, 'code', 'name_taken')));
+  });
+
   test('sync posts the payload and parses accepted + rejected', () async {
     http.routes['POST /api/sync'] = const FakeReply(200, {
       'accepted': {

@@ -56,6 +56,8 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `POST /api/employees` | admin | ✓ | ✓ | Add employee |
 | `POST /api/employees/{id}/pin` | admin | ✓ | ✓ | Set employee PIN |
 | `POST /api/employees/{id}/phone` | admin | ✓ | ✓ | Set employee phone |
+| `POST /api/employees/{id}/name` | admin | ✓ | ✓ | Rename an employee (ADR-0014) |
+| `POST /api/employees/{id}/active` | admin | ✓ | ✓ | Switch an employee off or back on (ADR-0014) |
 | `GET /api/info` | any | ✓ | ✓ | তথ্য records (BR-36) |
 | `GET /api/customers/{phone}` | any | ✓ | ✓ | তথ্য autofill for a phone; photo ids for admin only |
 | `PUT /api/photos/{id}` | any | ✓ | ✓ | Upload a তথ্য photo |
@@ -205,6 +207,15 @@ curl -s -X POST $H/api/employees/<id>/pin -H "authorization: Bearer $T" -H 'cont
 
 curl -s -X POST $H/api/employees/<id>/phone -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"phone":"01711111114"}'
 # {"phone":"01711111114"}
+
+curl -s -X POST $H/api/employees/<id>/name -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"name":"রহিম মিয়া"}'
+# {"name":"রহিম মিয়া"} · 409 name_taken (switched-off staff keep their names) · 400 bad_name / bad_employee
+
+curl -s -X POST $H/api/employees/<id>/active -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"active":false}'
+# {"active":false} — they are logged out everywhere and can't log in; their entries stay. {"active":true} switches them back on.
+
+curl -s "$H/api/employees?all=1" -H "authorization: Bearer $T"
+# the same rows plus switched-off staff, each with "active": true|false
 ```
 
 ## Changing the API

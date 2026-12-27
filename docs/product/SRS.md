@@ -94,7 +94,9 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 |---|---|---|
 | FR-STAFF-01 | Owner only. The list shows name, phone, joined date and stats (entries, in, out, loans). | BR-26 · `GET /api/employees` |
 | FR-STAFF-02 | Add staff (name, phone, 4-digit PIN) online; `এই নাম আছে` and `এই ফোন আছে` on conflicts. | BR-31, BR-33 · `POST /api/employees` |
-| FR-STAFF-03 | Detail: stats, change phone, change PIN, view PIN, and an activity timeline (last 40). | `POST /api/employees/{id}/pin`, `…/phone` |
+| FR-STAFF-03 | Detail: stats, name, phone, view PIN, and an activity timeline (last 40). | `GET /api/employees` |
+| FR-STAFF-04 | এডিট: one form for name, phone and an optional new PIN; only changed fields are sent. | BR-37 · `POST /api/employees/{id}/name`, `…/phone`, `…/pin` |
+| FR-STAFF-05 | বন্ধ করুন (asks first) and আবার চালু করুন; switched-off staff are listed under বন্ধ আছে and can't log in. | BR-37 · `POST /api/employees/{id}/active`, `GET /api/employees?all=1` |
 
 ### Sync (SYNC)
 | ID | Requirement | Traces |

@@ -137,8 +137,18 @@ class HisabApi {
 
   // ---- staff ----
 
-  Future<List<StaffMember>> employees() async =>
-      (await _jsonList('/api/employees')).map(StaffMember.fromJson).toList();
+  /// Active staff; [all] adds switched-off staff (`active: false`, ADR-0014).
+  Future<List<StaffMember>> employees({bool all = false}) async {
+    final rows = (await _call('GET', '/api/employees', query: all ? {'all': '1'} : null)) as List?;
+    return (rows?.cast<Json>() ?? const []).map(StaffMember.fromJson).toList();
+  }
+
+  Future<String> setEmployeeName(String id, String name) async =>
+      asStr((await _json('POST', '/api/employees/$id/name', body: {'name': name}))['name']);
+
+  /// Off: they are logged out everywhere and can't log in; their entries stay.
+  Future<void> setEmployeeActive(String id, bool active) =>
+      _call('POST', '/api/employees/$id/active', body: {'active': active});
 
   Future<void> addEmployee({required String name, required String phone, required String pin}) =>
       _call('POST', '/api/employees', body: {'name': name, 'phone': phone, 'pin': pin});

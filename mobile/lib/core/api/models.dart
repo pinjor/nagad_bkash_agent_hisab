@@ -353,6 +353,7 @@ class StaffMember {
     required this.personCount,
     required this.lastAt,
     required this.activity,
+    this.active = true,
   });
   factory StaffMember.fromJson(Json j) => StaffMember(
         id: asStr(j['id']),
@@ -369,11 +370,33 @@ class StaffMember {
         personCount: asInt(j['person_count']),
         lastAt: asStrOrNull(j['last_at']),
         activity: _list(j['activity']).map(StaffActivity.fromJson).toList(),
+        active: j['active'] != false,
       );
   final String id, name, phone, pin, createdAt;
   final int txnCount, cashInPaisa, cashOutPaisa, flexiPaisa, lendCount, borrowCount, personCount;
   final String? lastAt;
   final List<StaffActivity> activity;
+
+  /// false = switched off by the owner (ADR-0014); only `employees(all: true)` lists them.
+  final bool active;
+
+  StaffMember copyWith({String? name, String? phone, String? pin, bool? active}) => StaffMember(
+        id: id,
+        name: name ?? this.name,
+        phone: phone ?? this.phone,
+        pin: pin ?? this.pin,
+        createdAt: createdAt,
+        txnCount: txnCount,
+        cashInPaisa: cashInPaisa,
+        cashOutPaisa: cashOutPaisa,
+        flexiPaisa: flexiPaisa,
+        lendCount: lendCount,
+        borrowCount: borrowCount,
+        personCount: personCount,
+        lastAt: lastAt,
+        activity: activity,
+        active: active ?? this.active,
+      );
 }
 
 class ReportLine {

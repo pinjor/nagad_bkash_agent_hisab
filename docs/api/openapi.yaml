@@ -363,6 +363,8 @@ paths:
       tags: [staff]
       summary: Employees with stats and recent activity (admin). Includes plaintext PIN (SR-01).
       operationId: employees
+      parameters:
+        - { name: all, in: query, schema: { type: string, enum: ["1"] }, description: "1 = switched-off staff too (each row has active: false). Without it, only active staff, as before (ADR-0014)" }
       responses:
         "200": { description: Staff, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/StaffMember" } } } } }
         "403": { $ref: "#/components/responses/Error" }
@@ -395,6 +397,29 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [pin], properties: { pin: { $ref: "#/components/schemas/Pin" } } } } } }
       responses:
         "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, pin: { type: string } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/employees/{id}/name:
+    post:
+      tags: [staff]
+      summary: Rename an active employee (admin, ADR-0014)
+      operationId: setEmployeeName
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string, maxLength: 60, description: "Trimmed; cut to 60 characters" } } } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { name: { type: string } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/employees/{id}/active:
+    post:
+      tags: [staff]
+      summary: Switch an employee off or back on (admin, ADR-0014). Off ends all their sessions and blocks login; their entries stay
+      operationId: setEmployeeActive
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [active], properties: { active: { type: boolean } } } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { active: { type: boolean } } } } } }
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
   /api/employees/{id}/phone:
@@ -629,6 +654,7 @@ components:
         phone: { type: string }
         pin: { type: string, description: Plaintext (SR-01) }
         created_at: { type: string, format: date-time }
+        active: { type: boolean, description: "false only in ?all=1 lists (ADR-0014)" }
         txn_count: { type: integer }
         cash_in_paisa: { $ref: "#/components/schemas/Paisa" }
         cash_out_paisa: { $ref: "#/components/schemas/Paisa" }

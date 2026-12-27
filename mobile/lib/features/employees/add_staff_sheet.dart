@@ -72,20 +72,20 @@ class _AddStaffSheetState extends ConsumerState<AddStaffSheet> {
     spacing: 12,
     children: [
       const SheetHeader(title: 'নতুন কর্মচারী'),
-      _Field(label: 'নাম', child: TextField(
+      StaffField(label: 'নাম', child: TextField(
         key: const Key('staff-name'),
         controller: _name,
         maxLength: 60,
         decoration: const InputDecoration(hintText: 'যেমন রহিম', counterText: ''),
       )),
-      _Field(label: 'ফোন', child: TextField(
+      StaffField(label: 'ফোন', child: TextField(
         key: const Key('staff-phone'),
         controller: _phone,
         keyboardType: TextInputType.phone,
         inputFormatters: const [phoneDigitsFormatter],
         decoration: const InputDecoration(hintText: 'যেমন ০১৭১১০০০০০০'),
       )),
-      _Field(label: '৪ সংখ্যার পিন', child: PinInput(fieldKey: const Key('staff-pin'), controller: _pin)),
+      StaffField(label: '৪ সংখ্যার পিন', child: PinInput(fieldKey: const Key('staff-pin'), controller: _pin)),
       FilledButton(
         onPressed: _add,
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
@@ -96,8 +96,8 @@ class _AddStaffSheetState extends ConsumerState<AddStaffSheet> {
   );
 }
 
-class _Field extends StatelessWidget {
-  const _Field({required this.label, required this.child});
+class StaffField extends StatelessWidget {
+  const StaffField({super.key, required this.label, required this.child});
   final String label;
   final Widget child;
 

@@ -172,67 +172,177 @@ void main() {
     expect(find.text('ফোন নেই · যোগ ${bnStamp(_created)}'), findsOneWidget);
   });
 
-  testWidgets('phone change paths', (t) async {
+  testWidgets('নতুন কর্মচারী floats at the bottom right and opens the add sheet', (t) async {
+    await _open(t);
+    final fab = find.byKey(const Key('staff-add'));
+    expect(fab, findsOneWidget);
+    final box = t.getRect(fab);
+    final screen = t.view.physicalSize / t.view.devicePixelRatio;
+    expect(box.right, greaterThan(screen.width - 40), reason: 'right edge');
+    expect(box.center.dx, greaterThan(screen.width / 2), reason: 'right half');
+    expect(box.bottom, greaterThan(screen.height * 0.7), reason: 'near the bottom');
+    await t.tap(fab);
+    await t.pumpAndSettle();
+    expect(_add, findsOneWidget);
+    await t.tap(find.byTooltip('বন্ধ করুন'));
+    await t.pumpAndSettle();
+    await _openDetail(t, 'রহিম');
+    expect(find.byKey(const Key('staff-add')), findsNothing, reason: 'not on a staff page');
+  });
+
+  testWidgets('edit sheet: checks in order, offline sends nothing, conflicts, saves only what changed', (t) async {
     final h = await _open(t);
     await _openDetail(t, 'রহিম');
-    await tapOn(t, find.byTooltip('ফোন বদলান'));
-    final field = find.byKey(const Key('staff-next-phone'));
-    await typeInto(t, field, '0172');
-    await tapOn(t, find.byTooltip('ফোন সেভ করুন'));
+    await tapOn(t, find.byKey(const Key('staff-edit')));
+    await t.pumpAndSettle();
+    final name = find.byKey(const Key('staff-edit-name'));
+    final phone = find.byKey(const Key('staff-edit-phone'));
+    final pin = find.byKey(const Key('staff-edit-pin'));
+    final save = find.byKey(const Key('staff-edit-save'));
+    expect(t.widget<TextField>(name).controller!.text, 'রহিম');
+    expect(t.widget<TextField>(phone).controller!.text, '01722222222');
+
+    await typeInto(t, name, '  ');
+    await tapOn(t, save);
+    expect(find.text('নাম দিন'), findsOneWidget);
+    await typeInto(t, name, ' রহিম মিয়া ');
+    await typeInto(t, phone, '0172');
+    await tapOn(t, save);
     expect(find.text('ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে'), findsOneWidget);
-    await typeInto(t, field, '01744444444');
+    await typeInto(t, phone, '০১৭৪৪৪৪৪৪৪৪');
+    await typeInto(t, pin, '12');
+    await tapOn(t, save);
+    expect(find.text('৪ সংখ্যার পিন দিন'), findsOneWidget);
+    await typeInto(t, pin, '');
+
     h.setOnline(false);
     await settle(t);
-    await tapOn(t, find.byTooltip('ফোন সেভ করুন'));
-    expect(find.text('ফোন বদলাতে ইন্টারনেট লাগবে'), findsOneWidget);
-    expect(h.http.calls('POST /api/employees/e1/phone'), 0);
+    await tapOn(t, save);
+    expect(find.text('বদলাতে ইন্টারনেট লাগবে'), findsOneWidget);
+    expect(h.http.calls('POST /api/employees/e1/name'), 0);
     h.setOnline(true);
     await settle(t);
+
+    h.http.routes['POST /api/employees/e1/name'] = const FakeReply(409, {'error': 'name_taken'});
+    await tapOn(t, save);
+    await settle(t);
+    expect(h.http.lastBody('POST /api/employees/e1/name'), {'name': 'রহিম মিয়া'});
+    expect(find.text('এই নাম আছে'), findsOneWidget);
+    expect(h.http.calls('POST /api/employees/e1/phone'), 0, reason: 'stops at the first refusal');
+
+    h.http.routes['POST /api/employees/e1/name'] = const FakeReply(200, {'name': 'রহিম মিয়া'});
     h.http.routes['POST /api/employees/e1/phone'] = const FakeReply(409, {'error': 'phone_taken'});
-    await tapOn(t, find.byTooltip('ফোন সেভ করুন'));
+    await tapOn(t, save);
     await settle(t);
     expect(find.text('এই ফোন আছে'), findsOneWidget);
-    h.http.routes['POST /api/employees/e1/phone'] = const FakeReply(500, {'error': 'x'});
-    await tapOn(t, find.byTooltip('ফোন সেভ করুন'));
-    await settle(t);
-    expect(find.text('ফোন বদলায়নি'), findsOneWidget);
+
     h.http.routes['POST /api/employees/e1/phone'] = const FakeReply(200, {'phone': '01744444444'});
-    await tapOn(t, find.byTooltip('ফোন সেভ করুন'));
+    await tapOn(t, save);
     await settle(t);
+    await t.pumpAndSettle();
+    expect(save, findsNothing, reason: 'the sheet closes');
     expect(h.http.lastBody('POST /api/employees/e1/phone'), {'phone': '01744444444'});
-    expect(find.text('ফোন বদলেছে'), findsOneWidget);
-    expect(find.text('ফোন বদলায়নি'), findsNothing);
-    expect(field, findsNothing);
+    expect(h.http.calls('POST /api/employees/e1/pin'), 0, reason: 'an empty PIN keeps the old one');
+    expect(find.text('সেভ হয়েছে'), findsOneWidget);
+    expect(find.text('রহিম মিয়া'), findsWidgets);
     expect(find.text('01744444444'), findsOneWidget);
   });
 
-  testWidgets('PIN change paths', (t) async {
+  testWidgets('edit sheet with only a new PIN sends only the PIN; 500 says সেভ হয়নি', (t) async {
     final h = await _open(t);
     await _openDetail(t, 'রহিম');
-    final change = find.byKey(const Key('pin-change'));
-    await tapOn(t, change);
-    final field = find.byKey(const Key('staff-next-pin'));
-    await typeInto(t, field, '12');
-    await tapOn(t, change);
-    expect(find.text('৪ সংখ্যার পিন দিন'), findsOneWidget);
-    await typeInto(t, field, '৯৮৭৬');
+    await tapOn(t, find.byKey(const Key('staff-edit')));
+    await t.pumpAndSettle();
+    await typeInto(t, find.byKey(const Key('staff-edit-pin')), '৯৮৭৬');
+    h.http.routes['POST /api/employees/e1/pin'] = const FakeReply(500, {'error': 'x'});
+    await tapOn(t, find.byKey(const Key('staff-edit-save')));
+    await settle(t);
+    expect(find.text('সেভ হয়নি'), findsOneWidget);
+    h.http.routes['POST /api/employees/e1/pin'] = const FakeReply(200, {'pin': '9876'});
+    await tapOn(t, find.byKey(const Key('staff-edit-save')));
+    await settle(t);
+    await t.pumpAndSettle();
+    expect(h.http.lastBody('POST /api/employees/e1/pin'), {'pin': '9876'});
+    expect(h.http.calls('POST /api/employees/e1/name'), 0);
+    expect(h.http.calls('POST /api/employees/e1/phone'), 0);
+    await tapOn(t, find.byTooltip('পিন দেখুন'));
+    expect(find.text('9876'), findsOneWidget);
+  });
+
+  testWidgets('বন্ধ করুন asks first; offline and errors say so; then the member moves to বন্ধ আছে', (t) async {
+    final h = await _open(t);
+    await _openDetail(t, 'রহিম');
+    final off = find.byKey(const Key('staff-off'));
+    await tapOn(t, off);
+    await t.pumpAndSettle();
+    expect(find.text('রহিম কে বন্ধ করবেন?'), findsOneWidget);
+    expect(find.text('বন্ধ করলে আর লগইন করতে পারবে না। আগের হিসাব থেকে যাবে।'), findsOneWidget);
+    await t.tap(find.text('থাক'));
+    await t.pumpAndSettle();
+    expect(h.http.calls('POST /api/employees/e1/active'), 0);
+
     h.setOnline(false);
     await settle(t);
-    await tapOn(t, change);
-    expect(find.text('পিন বদলাতে ইন্টারনেট লাগবে'), findsOneWidget);
-    expect(h.http.calls('POST /api/employees/e1/pin'), 0);
+    await tapOn(t, off);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('staff-off-confirm')));
+    await t.pumpAndSettle();
+    expect(find.text('বন্ধ করতে ইন্টারনেট লাগবে'), findsOneWidget);
+    expect(h.http.calls('POST /api/employees/e1/active'), 0);
     h.setOnline(true);
     await settle(t);
-    h.http.routes['POST /api/employees/e1/pin'] = const FakeReply(500, {'error': 'x'});
-    await tapOn(t, change);
+
+    h.http.routes['POST /api/employees/e1/active'] = const FakeReply(500, {'error': 'x'});
+    await tapOn(t, off);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('staff-off-confirm')));
     await settle(t);
-    expect(find.text('পিন বদলায়নি'), findsOneWidget);
-    h.http.routes['POST /api/employees/e1/pin'] = const FakeReply(200, {'pin': '9876'});
-    await tapOn(t, change);
+    await t.pumpAndSettle();
+    expect(find.text('বন্ধ হয়নি'), findsOneWidget);
+
+    h.http.routes['POST /api/employees/e1/active'] = const FakeReply(200, {'active': false});
+    await tapOn(t, off);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('staff-off-confirm')));
     await settle(t);
-    expect(h.http.lastBody('POST /api/employees/e1/pin'), {'pin': '9876'});
-    expect(find.text('পিন বদলেছে'), findsOneWidget);
-    expect(find.text('9876'), findsOneWidget);
+    await t.pumpAndSettle();
+    expect(h.http.lastBody('POST /api/employees/e1/active'), {'active': false});
+    expect(find.text('বন্ধ আছে'), findsOneWidget);
+    expect(find.byKey(const Key('staff-on')), findsOneWidget);
+    expect(find.byKey(const Key('staff-edit')), findsNothing);
+    await tapOn(t, headerBack);
+    expect(find.text('১ জন'), findsWidgets, reason: 'সবাই 1, বন্ধ আছে 1');
+    expect(find.text('বন্ধ আছে'), findsOneWidget);
+  });
+
+  testWidgets('switched-off staff are listed under বন্ধ আছে and can be switched back on', (t) async {
+    final h = await _open(t, staff: [_rahim, {..._karim, 'active': false}]);
+    expect(h.http.requests.where((r) => r.path == '/api/employees').last.queryParameters['all'], '1');
+    expect(find.text('বন্ধ আছে'), findsOneWidget);
+    await _openDetail(t, 'করিম');
+    expect(find.byKey(const Key('staff-edit')), findsNothing);
+    expect(find.byKey(const Key('staff-off')), findsNothing);
+    final on = find.byKey(const Key('staff-on'));
+    h.setOnline(false);
+    await settle(t);
+    await tapOn(t, on);
+    await settle(t);
+    expect(find.text('চালু করতে ইন্টারনেট লাগবে'), findsOneWidget);
+    h.setOnline(true);
+    await settle(t);
+    h.http.routes['POST /api/employees/e2/active'] = const FakeReply(500, {'error': 'x'});
+    await tapOn(t, on);
+    await settle(t);
+    expect(find.text('চালু হয়নি'), findsOneWidget);
+    h.http.routes['POST /api/employees/e2/active'] = const FakeReply(200, {'active': true});
+    await tapOn(t, on);
+    await settle(t);
+    expect(h.http.lastBody('POST /api/employees/e2/active'), {'active': true});
+    expect(find.byKey(const Key('staff-off')), findsOneWidget);
+    expect(find.byKey(const Key('staff-edit')), findsOneWidget);
+    await tapOn(t, headerBack);
+    expect(find.text('বন্ধ আছে'), findsNothing);
+    expect(find.text('২ জন'), findsOneWidget);
   });
 
   testWidgets('see PIN', (t) async {
@@ -258,11 +368,19 @@ void main() {
 
   testWidgets('no overflow at 320 wide', (t) async {
     final h = await pumpApp(t, size: const Size(320, 700));
-    h.http.routes['GET /api/employees'] = FakeReply(200, [_rahim]);
+    h.http.routes['GET /api/employees'] = FakeReply(200, [_rahim, {..._karim, 'active': false}]);
     routerOf(t).go('/employees');
     await settle(t);
     expect(t.takeException(), isNull);
     await _openDetail(t, 'রহিম');
+    expect(t.takeException(), isNull);
+    await tapOn(t, find.byKey(const Key('staff-edit')));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    await t.tap(find.byTooltip('বন্ধ করুন'));
+    await t.pumpAndSettle();
+    await tapOn(t, headerBack);
+    await _openDetail(t, 'করিম');
     expect(t.takeException(), isNull);
   });
 }

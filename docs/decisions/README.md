@@ -17,3 +17,4 @@ Each decision lives in its own file: context, decision, consequences. Add a new 
 | [0011](0011-monorepo-package-logos.md) | Monorepo, package id, real logos | Accepted |
 | [0012](0012-hisab360-mobile-redesign.md) | HISAB360 gets its own mobile-first look | Accepted |
 | [0013](0013-tothy-customer-records.md) | তথ্য customer records ride on the entry | Accepted |
+| [0014](0014-staff-edit-and-switch-off.md) | The owner edits and switches off staff; nothing is deleted | Accepted |
