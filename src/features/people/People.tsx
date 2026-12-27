@@ -9,14 +9,8 @@ import { useHisab } from '../foundations/Provider';
 import { usePageBack, usePageTitle } from '../foundations/Shell';
 import { api } from '../foundations/sync';
 import { SavedPopup } from '../foundations/SavedPopup';
-
-interface Person { id: string; name: string; phone: string; writer?: string; pending?: boolean }
-interface LoanEvent { id: string; type: string; amount_paisa: number; at: string; writer?: string }
-interface Loan { id: string; person_id: string; person_name: string; direction: 'lend' | 'borrow'; principal_paisa: number; remaining_paisa: number; pocket_id: string; opened_at: string; due_at?: string | null; closed_at: string | null; status: string; writer?: string; events: LoanEvent[]; pending?: boolean }
-function wrote(name?: string) {
-  const clean = (name ?? '').trim();
-  return clean || 'কে লিখেছে জানা নেই';
-}
+import { stamp, statusText, wrote, type Loan, type Person } from './khata-shared';
+import { PersonDetail } from './PersonDetail';
 
 function nextDhakaDay() {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
@@ -117,8 +111,6 @@ export function People() {
       await syncNow(); await load();
     } catch { setError('ফেরত সেভ হয়নি'); }
   }
-  const stamp = (value: string) => new Date(value).toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-  const statusText = (loan: Loan) => loan.pending ? 'ফোনে আছে, পরে যাবে' : loan.status === 'closed' ? 'শোধ হয়ে গেছে' : loan.status === 'partial' ? 'কিছু ফিরেছে' : 'এখনো খোলা';
   const groups = new Map<string, { id: string; name: string; phone: string; writer: string; loans: Loan[] }>();
   for (const person of people) groups.set(person.id, { id: person.id, name: person.name, phone: person.phone, writer: person.writer ?? '', loans: [] });
   for (const loan of loans) {
@@ -195,28 +187,6 @@ export function People() {
     {pane === 'list' && error && <p className="form-error" role="alert">{error}</p>}
     <div className="finder"><div className="finder-actions"><button type="button" className={`search-open${finding ? ' on' : ''}`} aria-expanded={finding} onClick={() => { setFinding((open) => !open); setFind(''); }}><Search />খুঁজুন</button><button type="button" className={`filter-open${loanOn ? ' on' : ''}`} aria-haspopup="dialog" aria-expanded={filtering} onClick={() => setFiltering(true)}><SlidersHorizontal />ফিল্টার</button></div>{finding && <input className="text-input" aria-label="খাতা খুঁজুন" placeholder="নাম, ফোন, টাকা" value={find} autoFocus onChange={(event) => setFind(event.target.value)} />}{filtering && <div className="modal-shade" onClick={() => setFiltering(false)}><section className="wizard" role="dialog" aria-modal="true" aria-label="ফিল্টার" onClick={(event) => event.stopPropagation()}><div className="wizard-header"><h2>ফিল্টার</h2><Button variant="ghost" size="touch" aria-label="বন্ধ করুন" onClick={() => setFiltering(false)}><X /></Button></div><div className="wizard-content report-filters"><div><span>সময়</span><div className="filter-row">{[['all', 'সব'], ['today', 'আজ'], ['7', '৭ দিন'], ['30', '৩০ দিন']].map(([id, label]) => <button type="button" key={id} className={!loanFrom && !loanTo && loanWhen === id ? 'on' : ''} aria-pressed={!loanFrom && !loanTo && loanWhen === id} onClick={() => { setLoanWhen(id); setLoanFrom(''); setLoanTo(''); }}>{label}</button>)}</div><div className="filter-dates"><label>শুরু<input type="date" aria-label="শুরুর দিন" value={loanFrom} onChange={(event) => setLoanFrom(event.target.value)} /></label><label>শেষ<input type="date" aria-label="শেষ দিন" value={loanTo} onChange={(event) => setLoanTo(event.target.value)} /></label></div></div><div><span>ধরন</span><div className="filter-row"><button type="button" className={loanWay === '' ? 'on' : ''} aria-pressed={loanWay === ''} onClick={() => setLoanWay('')}>সব</button><button type="button" className={loanWay === 'lend' ? 'on' : ''} aria-pressed={loanWay === 'lend'} onClick={() => setLoanWay('lend')}>আমি দিয়েছি</button><button type="button" className={loanWay === 'borrow' ? 'on' : ''} aria-pressed={loanWay === 'borrow'} onClick={() => setLoanWay('borrow')}>আমি নিয়েছি</button></div></div><div><span>অবস্থা</span><div className="filter-row"><button type="button" className={loanState === '' ? 'on' : ''} aria-pressed={loanState === ''} onClick={() => setLoanState('')}>সব</button><button type="button" className={loanState === 'open' ? 'on' : ''} aria-pressed={loanState === 'open'} onClick={() => setLoanState('open')}>এখনো খোলা</button><button type="button" className={loanState === 'partial' ? 'on' : ''} aria-pressed={loanState === 'partial'} onClick={() => setLoanState('partial')}>কিছু ফিরেছে</button><button type="button" className={loanState === 'closed' ? 'on' : ''} aria-pressed={loanState === 'closed'} onClick={() => setLoanState('closed')}>শোধ হয়ে গেছে</button></div></div><Button variant="ledger" size="touch" onClick={() => setFiltering(false)}>দেখুন</Button>{loanOn && <Button variant="outline" size="touch" onClick={() => { setLoanWay(''); setLoanState(''); setLoanWhen('all'); setLoanFrom(''); setLoanTo(''); }}>সব মুছুন</Button>}</div></section></div>}</div>
     {saved && <SavedPopup title={saved.title} detail={saved.detail} onClose={() => setSaved(null)} />}
-    {open ? <div className="khata-detail">
-      <header className="khata-detail-head"><h2>{open.name}</h2><p>{open.phone || 'ফোন নেই'}</p><p>খাতায় যোগ করেছেন {wrote(open.writer)}</p></header>
-      {open.loans.length === 0 && <p className="khata-empty">এই নামে এখনো ধার নেই।</p>}
-      {open.loans.map((loan) => {
-        const way = loan.direction === 'lend' ? 'আমি দিয়েছি' : 'আমি নিয়েছি';
-        const pocketName = seedPockets.find((item) => item.id === loan.pocket_id)?.name_bn ?? 'পকেট';
-        return <section className="khata-loan-detail" key={loan.id}>
-          <p className={`loan-way ${loan.direction}`}>{way}</p>
-          <p className="khata-status">{statusText(loan)}</p>
-          <p className="loan-left"><span>এখন বাকি</span><strong className={loan.direction === 'lend' ? 'money-gave' : 'money-took'}>{taka(loan.remaining_paisa, settings?.digits)}</strong></p>
-          <div className="khata-facts">
-            <div className="khata-fact"><span>মোট ছিল</span><b>{taka(loan.principal_paisa, settings?.digits)}</b></div>
-            <div className="khata-fact"><span>পকেট</span><b><PocketMark id={loan.pocket_id} />{pocketName}</b></div>
-            <div className="khata-fact"><span>কবে খোলা</span><b>{stamp(loan.opened_at)}</b></div>
-            <div className="khata-fact"><span>কবে ফেরত আশা</span><b>{loan.due_at ? stamp(loan.due_at) : 'দিন ঠিক নেই'}</b></div>
-            <div className="khata-fact"><span>কে লিখেছে</span><b>{wrote(loan.writer)}</b></div>
-          </div>
-          <h3>যা হয়েছে</h3>
-          <ul className="khata-story">{loan.events.map((event) => <li key={event.id}><span>{event.type === 'open' ? (loan.direction === 'lend' ? 'শুরুতে দিয়েছি' : 'শুরুতে নিয়েছি') : (loan.direction === 'lend' ? 'ফেরত পেয়েছি' : 'ফেরত দিয়েছি')}<small>{stamp(event.at)} · {wrote(event.writer)}</small></span><b>{taka(event.amount_paisa, settings?.digits)}</b></li>)}</ul>
-          {role === 'admin' && loan.status !== 'closed' && !loan.pending && <div className="repay-row"><label><span>কত টাকা ফিরে এল<i className="need" aria-hidden>*</i></span><input className="text-input" aria-label="কত টাকা ফিরে এল" placeholder="যেমন ১০০" inputMode="decimal" value={repay[loan.id] ?? ''} onChange={(event) => setRepay({ ...repay, [loan.id]: event.target.value })} /></label><Button variant="outline" size="touch" onClick={() => pay(loan)}>{loan.direction === 'lend' ? 'ফেরত পেয়েছি' : 'ফেরত দিয়েছি'}</Button></div>}
-        </section>;
-      })}
-    </div> : <div className="loan-list">{groups.size === 0 && <p className="khata-empty">এখনো কেউ নেই। নতুন লিখি খুলে নতুন নাম যোগ করুন।</p>}{groups.size > 0 && listed.length === 0 && <p className="khata-empty">কিছু মেলেনি।</p>}{listed.map((group) => <button type="button" className="khata-person-card" key={group.id} onClick={() => { setOpenId(group.id); setPane('list'); }}><span><strong>{group.name}</strong><small>{group.phone || 'ফোন নেই'} · {brief(group)}</small></span><ChevronRight /></button>)}</div>}
+    {open ? <PersonDetail group={open} pending={Boolean(people.find((person) => person.id === open.id)?.pending)} repay={repay} onRepay={(id, value) => setRepay({ ...repay, [id]: value })} onPay={pay} onChanged={() => void load()} onGone={() => { setSaved({ title: 'বাতিল হয়েছে', detail: open.name }); setOpenId(''); }} /> : <div className="loan-list">{groups.size === 0 && <p className="khata-empty">এখনো কেউ নেই। নতুন লিখি খুলে নতুন নাম যোগ করুন।</p>}{groups.size > 0 && listed.length === 0 && <p className="khata-empty">কিছু মেলেনি।</p>}{listed.map((group) => <button type="button" className="khata-person-card" key={group.id} onClick={() => { setOpenId(group.id); setPane('list'); }}><span><strong>{group.name}</strong><small>{group.phone || 'ফোন নেই'} · {brief(group)}</small></span><ChevronRight /></button>)}</div>}
   </div>;
 }

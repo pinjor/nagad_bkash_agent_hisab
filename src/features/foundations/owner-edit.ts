@@ -37,3 +37,11 @@ export interface EditRecord { action: 'edit' | 'void'; before: Record<string, un
 export const editEntry = (id: string, change: EntryChange) => api<EntryChange & { id: string }>(`/api/transactions/${id}/edit`, { method: 'POST', body: JSON.stringify(change) });
 export const voidEntry = (id: string) => api<{ id: string }>(`/api/transactions/${id}/void`, { method: 'POST', body: '{}' });
 export const editHistory = (entity: string, id: string) => api<EditRecord[]>(`/api/edits?${new URLSearchParams({ entity, id })}`);
+
+// খাতা (ADR-0018)
+const post = <T,>(path: string, body: object = {}) => api<T>(path, { method: 'POST', body: JSON.stringify(body) });
+export const editPerson = (id: string, change: { name: string; phone: string }) => post<{ id: string; name: string; phone: string }>(`/api/people/${id}/edit`, change);
+export const deletePerson = (id: string) => post<{ id: string; loans: number; repayments: number }>(`/api/people/${id}/delete`);
+export const editLoan = (id: string, change: { principal_paisa: number; pocket_id: string; due_at: number | null }) => post<{ id: string; status: string; remaining_paisa: number }>(`/api/loans/${id}/edit`, change);
+export const voidLoan = (id: string) => post<{ id: string; repayments: number }>(`/api/loans/${id}/void`);
+export const voidRepayment = (id: string) => post<{ id: string; loan_id: string }>(`/api/loan-events/${id}/void`);

@@ -1392,3 +1392,8 @@ button.staff-card.is-off { opacity: .6; }
 .line-mark { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; vertical-align: middle; background: var(--muted); color: var(--muted-foreground); border: 1px solid var(--border); }
 .line-mark.void { background: color-mix(in oklch, var(--destructive) 12%, var(--card)); color: var(--destructive); border-color: color-mix(in oklch, var(--destructive) 35%, var(--card)); }
 .line-done { text-align: center; font-weight: 600; color: var(--muted-foreground); }
+
+/* খাতা owner edit and বাতিল (ADR-0018) */
+.khata-owner { margin: 8px 0; }
+.khata-story li .story-void { margin-left: 6px; color: var(--destructive); min-width: 36px; min-height: 36px; }
+.khata-story li .story-void svg { width: 16px; height: 16px; }
