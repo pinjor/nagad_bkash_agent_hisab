@@ -19,7 +19,7 @@ The local tables have the same names in Dexie and drift. All timestamps are epoc
 
 | Table | Fields (sent → server) | Local-only fields |
 |---|---|---|
-| `transactions` | `id`, `txn_type`, `amount_paisa` (always positive), `date` (`YYYY-MM-DD`), `status` (`active`\|`void`), `created_at`, `void_reason?`, `phone` (`''` if none), `party` (`''` if none) | `updated_at`, `device_id`, `synced` (false), `version` (1), `deleted` (false), `writer` |
+| `transactions` | `id`, `txn_type`, `amount_paisa` (always positive), `date` (`YYYY-MM-DD`), `status` (`active`\|`void`), `created_at`, `void_reason?`, `phone` (`''` if none), `party` (`''` if none), `loan_id?` (LEND/BORROW: its loan), `loan_event_id?` (REPAY_*: its repayment event) | `updated_at`, `device_id`, `synced` (false), `version` (1), `deleted` (false), `writer` |
 | `txn_legs` | `id`, `txn_id`, `pocket_id`, `amount_paisa` (signed) | — |
 | `people` | `id`, `name`, `phone` (`''` if none), `created_at` | `writer`, `synced` |
 | `loans` | `id`, `person_id`, `direction` (`lend`\|`borrow`), `principal_paisa`, `pocket_id`, `opened_at`, `due_at` (number or `null`) | `status` (`open`), `synced`, `writer` |
@@ -167,7 +167,7 @@ LedgerCache = { pockets, today:{sale_paisa,cash_out_paisa,lend_paisa,borrow_pais
 
 **Reports** (`Reports.tsx`):
 
-- When online, the server days come from `/api/reports/days`.
+- When online, the server days come from `/api/reports/days?…&voided=1` (ADR-0017). বাতিল lines (`status: 'void'`) are shown faded with a `বাতিল` badge and are left out of every count and total; `edited: true` lines say `এডিট হয়েছে`.
 - Pending outbox transactions (active, not OPENING) matching the same range, type and pocket filter are put at the front of their day, and server lines with the same id are removed.
 - Days that exist only locally are added. Days are sorted newest first.
 - When offline, only the pending lines are shown, with `অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।`
@@ -184,6 +184,7 @@ These are never queued; they call the API directly and show an error when offlin
 - own PIN / phone / name and the shop name
 - everything on the employees page
 - reports refresh
+- owner edit and বাতিল (ADR-0017): before sending, the client runs a sync; if anything is still waiting on this device it refuses with `আগে এই ফোনের হিসাব পাঠানো হোক, তারপর আবার চেষ্টা করুন`. Offline: `বদলাতে ইন্টারনেট লাগবে`. After a change it reloads the screen and syncs (which refreshes the cached balances).
 
 ## 9. Invariants the tests guard
 

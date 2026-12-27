@@ -56,6 +56,8 @@ These rows are seeded per shop and not read by the app, which uses the constant 
 | phone | text | no, default '' | Optional, max 20 |
 | created_at | timestamptz | no | The client's timestamp |
 | created_by | uuid → users | yes | The writer |
+| deleted_at, deleted_by | timestamptz, uuid → users | yes | Set when the owner deletes the person (ADR-0018); reads skip them |
+| edited_at, edited_by | timestamptz, uuid → users | yes | Last owner edit |
 
 ### transactions
 | Column | Type | Null | Meaning |
@@ -73,8 +75,12 @@ These rows are seeded per shop and not read by the app, which uses the constant 
 | voided_at | timestamptz | yes | |
 | phone | text | no, default '' | Customer phone (digits, max 15) |
 | party | text | no, default '' | Person / `medicine × qty` / phone model (max 80) |
+| loan_id | uuid → loans | yes | A LEND/BORROW entry: its loan (ADR-0017). Unique while set (`transactions_one_per_loan`) |
+| loan_event_id | uuid → loan_events | yes | A REPAY_IN/REPAY_OUT entry: its repayment. Unique while set (`transactions_one_per_event`) |
+| voided_by | uuid → users | yes | Who made it বাতিল |
+| edited_at, edited_by | timestamptz, uuid → users | yes | Last owner edit; reports mark the line `edited` |
 
-Index: `transactions_shop_date (shop_id, date)`.
+Index: `transactions_shop_date (shop_id, date)`. Old rows were linked once at startup where the match was exact and one to one; the rest stay unlinked (KI-07).
 
 ### txn_legs
 | Column | Type | Null | Meaning |
@@ -99,6 +105,8 @@ Index: `transactions_shop_date (shop_id, date)`.
 | closed_at | timestamptz | yes | Set when remaining reaches 0 |
 | status | text | no, check `open`/`partial`/`closed` | |
 | created_by | uuid → users | yes | |
+| voided_at, voided_by, void_reason | timestamptz, uuid, text | yes | A বাতিল loan (ADR-0018): it and its repayments stop counting |
+| edited_at, edited_by | timestamptz, uuid → users | yes | Last owner edit |
 
 Index: `loans_shop_status (shop_id, status)`. **Remaining** = principal − the sum of the `repayment` events (computed, not stored).
 
@@ -113,6 +121,7 @@ Index: `loans_shop_status (shop_id, status)`. **Remaining** = principal − the 
 | at | timestamptz | no | |
 | actor_id | uuid → users | yes | |
 | note | text | no, default '' | Max 120 |
+| voided_at, voided_by | timestamptz, uuid → users | yes | A বাতিল repayment; remaining goes back up |
 
 ### txn_info (তথ্য, BR-36)
 | Column | Type | Null | Meaning |
@@ -125,8 +134,23 @@ Index: `loans_shop_status (shop_id, status)`. **Remaining** = principal − the 
 | remarks | text | no, default '' | Max 300 |
 | created_at | timestamptz | no | |
 | created_by | uuid → users | yes | |
+| edited_at, edited_by | timestamptz, uuid → users | yes | Last owner edit (ADR-0019) |
 
 Indexes: `(shop_id, phone)`, `(shop_id, created_at)`.
+
+### ledger_edits (owner edit and বাতিল audit, ADR-0017)
+| Column | Type | Null | Meaning |
+|---|---|---|---|
+| id | bigserial PK | no | |
+| shop_id | uuid → shops | no | |
+| entity | text | no, check `transaction`/`loan`/`loan_event`/`person`/`txn_info`/`opening` | What was changed |
+| entity_id | uuid | no | |
+| action | text | no, check `edit`/`void` | |
+| before, after | jsonb | no | The changed fields' old and new values |
+| actor_id | uuid → users | yes | The owner |
+| at | timestamptz | no, default now() | |
+
+Index: `(shop_id, entity, entity_id, at)`. Written in the same database transaction as the change; read by `GET /api/edits`.
 
 ### customer_photos (তথ্য photos, BR-36)
 | Column | Type | Null | Meaning |
@@ -188,6 +212,7 @@ HISAB360 table and column names equal the Dexie field names (snake_case). Timest
 | transactions.void_reason | void_reason | void_reason (text, null) |
 | transactions.phone | phone | phone (text) |
 | transactions.party | party | party (text) |
+| transactions.loan_id / loan_event_id | loan_id? / loan_event_id? (set by the loan and repayment writers) | loan_id / loan_event_id (text, null; drift schema v3) |
 | users.name via created_by | writer | writer (text) |
 | txn_legs.* | txn_legs.id, txn_id, pocket_id, amount_paisa | txn_legs (same, text PK) |
 | people.id, name, phone, created_at | people.* + writer, synced | people (same) |

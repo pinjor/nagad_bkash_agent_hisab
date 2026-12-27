@@ -47,7 +47,7 @@ Not ported, because they are dead on the web (KI-14): hide-balance, voice, PinLo
 - On Android the camera opens through the system camera app, so the app declares no camera permission. A camera-less device still has the gallery.
 - Photos wait in the local `photos` table and upload after each sync (sync-protocol §6a). They are counted apart from `ফোনে N` (`HisabState.pendingPhotos`).
 - The owner's photo bytes are kept in memory only for the session (`photoBytesCacheProvider`); nothing is written to the phone's gallery or files.
-- The local database is at schema version 2: `txn_info`, `photos` and `settings.info_json` (the last fetched তথ্য list, for offline). A v1 database upgrades in place (`onUpgrade`).
+- The local database is at schema version 3. v2 added `txn_info`, `photos` and `settings.info_json` (the last fetched তথ্য list, for offline); v3 added `transactions.loan_id` and `loan_event_id` (ADR-0017). Older databases upgrade in place (`onUpgrade`).
 
 ## Running the app
 

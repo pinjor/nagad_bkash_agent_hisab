@@ -119,6 +119,7 @@ class HisabApi {
     String pocket = '',
     String? from,
     String? to,
+    bool voided = false,
   }) async {
     final body = await _json('GET', '/api/reports/days', query: {
       'range': range,
@@ -126,6 +127,7 @@ class HisabApi {
       'pocket': pocket,
       if (from != null && from.isNotEmpty) 'from': from,
       if (to != null && to.isNotEmpty) 'to': to,
+      if (voided) 'voided': '1',
     });
     return ((body['days'] as List?) ?? const []).cast<Json>().map(ReportDay.fromJson).toList();
   }
@@ -134,6 +136,16 @@ class HisabApi {
       SyncResponse.fromJson(await _json('POST', '/api/sync', body: p.toJson()));
 
   Future<void> voidTransaction(String id) => _call('POST', '/api/transactions/$id/void', body: const <String, dynamic>{});
+
+  /// Owner only (ADR-0017): change a টাকা ঢুকেছে / বের হয়েছে / ফ্লেক্সিলোড entry in place.
+  Future<EntryChange> editEntry(String id, EntryChange change) async =>
+      EntryChange.fromJson(await _json('POST', '/api/transactions/$id/edit', body: change.toJson()));
+
+  /// Owner only: the change history of one record.
+  Future<List<EditRecord>> edits(String entity, String id) async {
+    final rows = await _call('GET', '/api/edits', query: {'entity': entity, 'id': id});
+    return ((rows as List?) ?? const []).cast<Json>().map(EditRecord.fromJson).toList();
+  }
 
   // ---- staff ----
 

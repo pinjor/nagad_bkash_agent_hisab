@@ -173,6 +173,26 @@ class $TransactionsTable extends Transactions
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _loanIdMeta = const VerificationMeta('loanId');
+  @override
+  late final GeneratedColumn<String> loanId = GeneratedColumn<String>(
+    'loan_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _loanEventIdMeta = const VerificationMeta(
+    'loanEventId',
+  );
+  @override
+  late final GeneratedColumn<String> loanEventId = GeneratedColumn<String>(
+    'loan_event_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -190,6 +210,8 @@ class $TransactionsTable extends Transactions
     phone,
     party,
     writer,
+    loanId,
+    loanEventId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -307,6 +329,21 @@ class $TransactionsTable extends Transactions
         writer.isAcceptableOrUnknown(data['writer']!, _writerMeta),
       );
     }
+    if (data.containsKey('loan_id')) {
+      context.handle(
+        _loanIdMeta,
+        loanId.isAcceptableOrUnknown(data['loan_id']!, _loanIdMeta),
+      );
+    }
+    if (data.containsKey('loan_event_id')) {
+      context.handle(
+        _loanEventIdMeta,
+        loanEventId.isAcceptableOrUnknown(
+          data['loan_event_id']!,
+          _loanEventIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -376,6 +413,14 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}writer'],
       )!,
+      loanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}loan_id'],
+      ),
+      loanEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}loan_event_id'],
+      ),
     );
   }
 
@@ -401,6 +446,8 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
   final String phone;
   final String party;
   final String writer;
+  final String? loanId;
+  final String? loanEventId;
   const TxnRow({
     required this.id,
     required this.txnType,
@@ -417,6 +464,8 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
     required this.phone,
     required this.party,
     required this.writer,
+    this.loanId,
+    this.loanEventId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -438,6 +487,12 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
     map['phone'] = Variable<String>(phone);
     map['party'] = Variable<String>(party);
     map['writer'] = Variable<String>(writer);
+    if (!nullToAbsent || loanId != null) {
+      map['loan_id'] = Variable<String>(loanId);
+    }
+    if (!nullToAbsent || loanEventId != null) {
+      map['loan_event_id'] = Variable<String>(loanEventId);
+    }
     return map;
   }
 
@@ -460,6 +515,12 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
       phone: Value(phone),
       party: Value(party),
       writer: Value(writer),
+      loanId: loanId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(loanId),
+      loanEventId: loanEventId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(loanEventId),
     );
   }
 
@@ -484,6 +545,8 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
       phone: serializer.fromJson<String>(json['phone']),
       party: serializer.fromJson<String>(json['party']),
       writer: serializer.fromJson<String>(json['writer']),
+      loanId: serializer.fromJson<String?>(json['loanId']),
+      loanEventId: serializer.fromJson<String?>(json['loanEventId']),
     );
   }
   @override
@@ -505,6 +568,8 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
       'phone': serializer.toJson<String>(phone),
       'party': serializer.toJson<String>(party),
       'writer': serializer.toJson<String>(writer),
+      'loanId': serializer.toJson<String?>(loanId),
+      'loanEventId': serializer.toJson<String?>(loanEventId),
     };
   }
 
@@ -524,6 +589,8 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
     String? phone,
     String? party,
     String? writer,
+    Value<String?> loanId = const Value.absent(),
+    Value<String?> loanEventId = const Value.absent(),
   }) => TxnRow(
     id: id ?? this.id,
     txnType: txnType ?? this.txnType,
@@ -540,6 +607,8 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
     phone: phone ?? this.phone,
     party: party ?? this.party,
     writer: writer ?? this.writer,
+    loanId: loanId.present ? loanId.value : this.loanId,
+    loanEventId: loanEventId.present ? loanEventId.value : this.loanEventId,
   );
   TxnRow copyWithCompanion(TransactionsCompanion data) {
     return TxnRow(
@@ -562,6 +631,10 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
       phone: data.phone.present ? data.phone.value : this.phone,
       party: data.party.present ? data.party.value : this.party,
       writer: data.writer.present ? data.writer.value : this.writer,
+      loanId: data.loanId.present ? data.loanId.value : this.loanId,
+      loanEventId: data.loanEventId.present
+          ? data.loanEventId.value
+          : this.loanEventId,
     );
   }
 
@@ -582,7 +655,9 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
           ..write('voidReason: $voidReason, ')
           ..write('phone: $phone, ')
           ..write('party: $party, ')
-          ..write('writer: $writer')
+          ..write('writer: $writer, ')
+          ..write('loanId: $loanId, ')
+          ..write('loanEventId: $loanEventId')
           ..write(')'))
         .toString();
   }
@@ -604,6 +679,8 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
     phone,
     party,
     writer,
+    loanId,
+    loanEventId,
   );
   @override
   bool operator ==(Object other) =>
@@ -623,7 +700,9 @@ class TxnRow extends DataClass implements Insertable<TxnRow> {
           other.voidReason == this.voidReason &&
           other.phone == this.phone &&
           other.party == this.party &&
-          other.writer == this.writer);
+          other.writer == this.writer &&
+          other.loanId == this.loanId &&
+          other.loanEventId == this.loanEventId);
 }
 
 class TransactionsCompanion extends UpdateCompanion<TxnRow> {
@@ -642,6 +721,8 @@ class TransactionsCompanion extends UpdateCompanion<TxnRow> {
   final Value<String> phone;
   final Value<String> party;
   final Value<String> writer;
+  final Value<String?> loanId;
+  final Value<String?> loanEventId;
   final Value<int> rowid;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -659,6 +740,8 @@ class TransactionsCompanion extends UpdateCompanion<TxnRow> {
     this.phone = const Value.absent(),
     this.party = const Value.absent(),
     this.writer = const Value.absent(),
+    this.loanId = const Value.absent(),
+    this.loanEventId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionsCompanion.insert({
@@ -677,6 +760,8 @@ class TransactionsCompanion extends UpdateCompanion<TxnRow> {
     this.phone = const Value.absent(),
     this.party = const Value.absent(),
     this.writer = const Value.absent(),
+    this.loanId = const Value.absent(),
+    this.loanEventId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        txnType = Value(txnType),
@@ -701,6 +786,8 @@ class TransactionsCompanion extends UpdateCompanion<TxnRow> {
     Expression<String>? phone,
     Expression<String>? party,
     Expression<String>? writer,
+    Expression<String>? loanId,
+    Expression<String>? loanEventId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -719,6 +806,8 @@ class TransactionsCompanion extends UpdateCompanion<TxnRow> {
       if (phone != null) 'phone': phone,
       if (party != null) 'party': party,
       if (writer != null) 'writer': writer,
+      if (loanId != null) 'loan_id': loanId,
+      if (loanEventId != null) 'loan_event_id': loanEventId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -739,6 +828,8 @@ class TransactionsCompanion extends UpdateCompanion<TxnRow> {
     Value<String>? phone,
     Value<String>? party,
     Value<String>? writer,
+    Value<String?>? loanId,
+    Value<String?>? loanEventId,
     Value<int>? rowid,
   }) {
     return TransactionsCompanion(
@@ -757,6 +848,8 @@ class TransactionsCompanion extends UpdateCompanion<TxnRow> {
       phone: phone ?? this.phone,
       party: party ?? this.party,
       writer: writer ?? this.writer,
+      loanId: loanId ?? this.loanId,
+      loanEventId: loanEventId ?? this.loanEventId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -809,6 +902,12 @@ class TransactionsCompanion extends UpdateCompanion<TxnRow> {
     if (writer.present) {
       map['writer'] = Variable<String>(writer.value);
     }
+    if (loanId.present) {
+      map['loan_id'] = Variable<String>(loanId.value);
+    }
+    if (loanEventId.present) {
+      map['loan_event_id'] = Variable<String>(loanEventId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -833,6 +932,8 @@ class TransactionsCompanion extends UpdateCompanion<TxnRow> {
           ..write('phone: $phone, ')
           ..write('party: $party, ')
           ..write('writer: $writer, ')
+          ..write('loanId: $loanId, ')
+          ..write('loanEventId: $loanEventId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4596,6 +4697,8 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<String> phone,
       Value<String> party,
       Value<String> writer,
+      Value<String?> loanId,
+      Value<String?> loanEventId,
       Value<int> rowid,
     });
 typedef $$TransactionsTableUpdateCompanionBuilder =
@@ -4615,6 +4718,8 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<String> phone,
       Value<String> party,
       Value<String> writer,
+      Value<String?> loanId,
+      Value<String?> loanEventId,
       Value<int> rowid,
     });
 
@@ -4699,6 +4804,16 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get writer => $composableBuilder(
     column: $table.writer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get loanId => $composableBuilder(
+    column: $table.loanId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get loanEventId => $composableBuilder(
+    column: $table.loanEventId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4786,6 +4901,16 @@ class $$TransactionsTableOrderingComposer
     column: $table.writer,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get loanId => $composableBuilder(
+    column: $table.loanId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get loanEventId => $composableBuilder(
+    column: $table.loanEventId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TransactionsTableAnnotationComposer
@@ -4845,6 +4970,14 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumn<String> get writer =>
       $composableBuilder(column: $table.writer, builder: (column) => column);
+
+  GeneratedColumn<String> get loanId =>
+      $composableBuilder(column: $table.loanId, builder: (column) => column);
+
+  GeneratedColumn<String> get loanEventId => $composableBuilder(
+    column: $table.loanEventId,
+    builder: (column) => column,
+  );
 }
 
 class $$TransactionsTableTableManager
@@ -4890,6 +5023,8 @@ class $$TransactionsTableTableManager
                 Value<String> phone = const Value.absent(),
                 Value<String> party = const Value.absent(),
                 Value<String> writer = const Value.absent(),
+                Value<String?> loanId = const Value.absent(),
+                Value<String?> loanEventId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
@@ -4907,6 +5042,8 @@ class $$TransactionsTableTableManager
                 phone: phone,
                 party: party,
                 writer: writer,
+                loanId: loanId,
+                loanEventId: loanEventId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4926,6 +5063,8 @@ class $$TransactionsTableTableManager
                 Value<String> phone = const Value.absent(),
                 Value<String> party = const Value.absent(),
                 Value<String> writer = const Value.absent(),
+                Value<String?> loanId = const Value.absent(),
+                Value<String?> loanEventId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
@@ -4943,6 +5082,8 @@ class $$TransactionsTableTableManager
                 phone: phone,
                 party: party,
                 writer: writer,
+                loanId: loanId,
+                loanEventId: loanEventId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

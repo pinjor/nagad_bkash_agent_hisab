@@ -266,7 +266,7 @@ void main() {
     expect(await store.countPending(), 0, reason: 'photos are counted apart from ফোনে N');
   });
 
-  test('v1 database opens as v2 with empty txn_info and photos tables and settings.info_json', () async {
+  test('v1 database opens as v3 with empty txn_info and photos tables and settings.info_json', () async {
     final dir = Directory.systemTemp.createTempSync('hisab-v1');
     final file = File('${dir.path}/v1.db');
     // Build a v1 file: the current schema minus the new tables, user_version 1.
@@ -274,6 +274,8 @@ void main() {
     await raw.customStatement('drop table txn_info');
     await raw.customStatement('drop table photos');
     await raw.customStatement('alter table settings drop column info_json');
+    await raw.customStatement('alter table transactions drop column loan_id');
+    await raw.customStatement('alter table transactions drop column loan_event_id');
     await raw.customStatement('pragma user_version = 1');
     await raw.close();
     final v2 = AppDatabase(NativeDatabase(file));
@@ -281,8 +283,29 @@ void main() {
     expect(await v2.select(v2.photos).get(), isEmpty);
     expect((await LocalStore(v2).settings()).infoJson, isNull);
     final version = await v2.customSelect('pragma user_version').getSingle();
-    expect(version.data.values.single, 2);
+    expect(version.data.values.single, 3);
     await v2.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  test('v2 database opens as v3 with loan links on transactions (ADR-0017)', () async {
+    final dir = Directory.systemTemp.createTempSync('hisab-v2');
+    final file = File('${dir.path}/v2.db');
+    final raw = AppDatabase(NativeDatabase(file));
+    await raw.customStatement('alter table transactions drop column loan_id');
+    await raw.customStatement('alter table transactions drop column loan_event_id');
+    await raw.customStatement('pragma user_version = 2');
+    await raw.close();
+    final v3 = AppDatabase(NativeDatabase(file));
+    final store = LocalStore(v3);
+    final personId = await store.queuePerson('করিম', '01711111111');
+    final loanId = await store.queueLoan(personId: personId, direction: 'lend', principalPaisa: 500, pocketId: 'CASH');
+    final money = await v3.select(v3.transactions).getSingle();
+    expect(money.loanId, loanId);
+    expect(money.loanEventId, isNull);
+    final version = await v3.customSelect('pragma user_version').getSingle();
+    expect(version.data.values.single, 3);
+    await v3.close();
     dir.deleteSync(recursive: true);
   });
 }

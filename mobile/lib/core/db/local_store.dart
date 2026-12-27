@@ -93,6 +93,8 @@ class LocalStore {
     required int now,
     String phone = '',
     String party = '',
+    String? loanId,
+    String? loanEventId,
   }) =>
       TransactionsCompanion.insert(
         id: id,
@@ -105,6 +107,8 @@ class LocalStore {
         phone: Value(phone),
         party: Value(party),
         writer: Value(writer),
+        loanId: Value(loanId),
+        loanEventId: Value(loanEventId),
       );
 
   // ---- writers ----
@@ -245,6 +249,7 @@ class LocalStore {
             writer: writer,
             now: now,
             party: party,
+            loanId: id,
           ));
       await db.into(db.txnLegs).insert(
             LegRow(id: _newId(), txnId: txnId, pocketId: pocketId, amountPaisa: lend ? -principalPaisa : principalPaisa),
@@ -270,9 +275,10 @@ class LocalStore {
       cached?['person_name'] as String? ?? '',
     );
     final lend = direction == 'lend';
+    final eventId = _newId();
     await db.transaction(() async {
       await db.into(db.loanEvents).insert(LoanEventsCompanion.insert(
-            id: _newId(),
+            id: eventId,
             loanId: loanId,
             type: 'repayment',
             amountPaisa: amountPaisa,
@@ -288,6 +294,7 @@ class LocalStore {
             writer: writer,
             now: now,
             party: party,
+            loanEventId: eventId,
           ));
       await db.into(db.txnLegs).insert(
             LegRow(id: _newId(), txnId: txnId, pocketId: pocketId, amountPaisa: lend ? amountPaisa : -amountPaisa),

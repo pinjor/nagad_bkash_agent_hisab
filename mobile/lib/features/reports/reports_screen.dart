@@ -15,6 +15,7 @@ import '../shell/page_chrome.dart';
 import 'report_cards.dart';
 import 'report_filter_sheet.dart';
 import 'report_logic.dart';
+import 'line_detail_sheet.dart';
 import 'report_parts.dart';
 import 'tothy_list.dart';
 
@@ -73,7 +74,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     try {
       final days = await ref
           .read(hisabApiProvider)
-          .reportDays(range: f.range, kind: f.kind, pocket: f.pocket, from: f.from, to: f.to);
+          .reportDays(range: f.range, kind: f.kind, pocket: f.pocket, from: f.from, to: f.to, voided: true);
       if (mounted && ticket == _fetches) {
         setState(() {
           server = days;
@@ -107,6 +108,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     builder: (_) => ReportFilterSheet(initial: filter, onChanged: _setFilter),
   );
 
+  /// Owner only (ADR-0017): a line's detail with এডিট, মুছুন and its history; রিপোর্ট reloads after a change.
+  Future<void> _openLine(ReportLine line) => showHisabSheet<void>(
+    context,
+    builder: (_) => LineDetailSheet(line: line, onChanged: () => unawaited(_fetch())),
+  );
+
   void _openDay(String date, String stat) => setState(() {
     openDate = date;
     dayStat = stat;
@@ -125,6 +132,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final lines = [for (final d in listed) ...d.lines];
     final chosen = days.where((d) => d.date == openDate).firstOrNull;
     String count(int n) => '${formatNumber(n, digits)}টি হিসাব';
+    final onOpen = s.role == 'admin' ? _openLine : null;
 
     if (focused) {
       final title = filter.pocket.isNotEmpty
@@ -134,9 +142,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         PageChrome(
           onBack: () => context.go('/'),
           child: ReportSection(title: title, children: [
-            ReportHint(count(lines.length)),
+            ReportHint(count(countedLines(lines))),
             if (lines.isEmpty) const ReportEmpty('এই ফিল্টারে কোনো হিসাব নেই।'),
-            HisabCards(items: lines, digits: digits),
+            HisabCards(items: lines, digits: digits, onOpen: onOpen),
           ]),
         ),
       ]);
@@ -183,6 +191,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             digits: digits,
             historyOnly: historyOnly,
             onStat: (stat) => setState(() => dayStat = stat),
+            onOpen: onOpen,
           ),
         )
       else ...[
@@ -191,7 +200,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ReportSummary(
               items: lines,
               digits: digits,
-              hint: '${rangeLabel(filter)} · ${kindText(filter.kind)} · ${pocketText(filter.pocket)} · ${count(lines.length)}',
+              hint: '${rangeLabel(filter)} · ${kindText(filter.kind)} · ${pocketText(filter.pocket)} · ${count(countedLines(lines))}',
             ),
           ]),
         ReportSection(title: 'দিন ধরে', children: [

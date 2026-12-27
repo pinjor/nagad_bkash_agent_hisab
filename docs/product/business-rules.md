@@ -95,6 +95,7 @@ Sources: src/features/foundations/db.ts:82, :98, :115; src/server/ledger.ts:360.
 | রিপোর্ট totals and stat grids | ✓ | ✗ (list only, titled আগের হিসাব) |
 | Edit own name or phone, shop name | ✓ | ✗ (*server* `forbidden`) |
 | কর্মচারী page: add staff, edit their name, phone or PIN, see their PIN, switch them off and on (BR-37) | ✓ | ✗ (*server* `forbidden`) |
+| রিপোর্ট: open a line, edit it or make it বাতিল, see its history (BR-38) | ✓ | ✗ (lines don't open; *server* `forbidden`) |
 | See own PIN in সেটিংস | ✓ | ✓ |
 
 Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !== "admin"` checks); src/features/reports/Reports.tsx:78; src/features/home/Home.tsx:18. *Fixture: reviewSync "employee cash in…", "employee void…".*
@@ -143,3 +144,9 @@ Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !=
   - বন্ধ করুন asks first, sets `active = false` and ends all the member's sessions. Login refuses them (`bad_login`). আবার চালু করুন sets it back. A switched-off member can't be edited.
   - Nothing is deleted: their entries, people and loans stay, with their name. They are listed under বন্ধ আছে (`GET /api/employees?all=1`); the plain list stays active staff only.
   - Names and phones stay reserved for switched-off members: they are unique across every user of the shop, active or not.
+- **BR-38 Owner edit and বাতিল of an entry** (ADR-0017). Only the owner, only online, and only when this device has nothing waiting to sync (*server* `forbidden`; clients `ownerReady`, src/features/foundations/owner-edit.ts, mobile/lib/core/owner_edit.dart).
+  - What can change: a single-leg টাকা ঢুকেছে, টাকা বের হয়েছে or ফ্লেক্সিলোড entry, from রিপোর্ট. Its amount (> 0), its pocket, and its ফোন (BR-30) — or for ফার্মেসি / মোবাইল its item text (`bad_party`). The kind can't change. The leg keeps its own sign. Anything else is `not_editable`; loan money is changed in খাতা only (ADR-0018), and those lines say `খাতা থেকে বদলান`.
+  - মুছুন never erases: the entry becomes **বাতিল** (`status = 'void'`, `void_reason = মালিক বাতিল করেছেন`). It stops counting everywhere — pockets, home today, রিপোর্ট, staff totals — and stays visible in রিপোর্ট, faded, with a `বাতিল` badge. Its তথ্য record stays and shows বাতিল. A second বাতিল, or an edit of a বাতিল entry, is `already_void`.
+  - A change may not take the shop's total below zero: refused as `over_balance` when the new total is < 0 **and** lower than before (src/server/edits.ts `guardTotal`).
+  - Edits are in place. Each edit and বাতিল writes one `ledger_edits` row (before, after, who, when) in the same database transaction; the line detail shows that history. The রিপোর্ট line is marked `এডিট হয়েছে`.
+  - Sync pairs loan money by link (`loan_id`, `loan_event_id`), and a loan or repayment arrives with its money entry or not at all (sync-protocol §5).

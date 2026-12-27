@@ -219,4 +219,12 @@ void main() {
     expect(pocketText('NAGAD'), 'নগদ');
     expect(pocketText('XYZ'), 'পকেট');
   });
+
+  test('a বাতিল line never counts in totals or the count (ADR-0017)', () {
+    final gone = line('v', 'CASH_OUT', 20000).copyWith(status: 'void');
+    final rows = reportStats([line('a', 'CASH_IN', 50000), gone], Digits.bn);
+    expect(rows.firstWhere((r) => r.key == 'CASH_OUT').amount, taka(0));
+    expect(rows.firstWhere((r) => r.key == 'pocket:CASH').amount, taka(50000));
+    expect(countedLines([line('a', 'CASH_IN', 50000), gone]), 1);
+  });
 }

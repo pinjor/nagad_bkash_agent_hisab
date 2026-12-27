@@ -91,8 +91,9 @@ void main() {
     final p = (await engine.buildOutbox()).toJson();
     expect(p['device_id'], 'dev-1');
     final txn = (p['transactions'] as List).single as Map;
-    expect(txn.keys.toSet(), {'id', 'txn_type', 'amount_paisa', 'date', 'status', 'created_at', 'phone', 'party'});
+    expect(txn.keys.toSet(), {'id', 'txn_type', 'amount_paisa', 'date', 'status', 'created_at', 'phone', 'party', 'loan_id'});
     expect(txn['party'], 'করিম');
+    expect(txn['loan_id'], (p['loans'] as List).single['id'], reason: 'ADR-0017: the loan money names its loan');
     final leg = (p['legs'] as List).single as Map;
     expect(leg.keys.toSet(), {'id', 'txn_id', 'pocket_id', 'amount_paisa'});
     final person = (p['people'] as List).single as Map;
@@ -102,6 +103,22 @@ void main() {
     expect(loan['due_at'], isNull);
     final event = (p['loan_events'] as List).single as Map;
     expect(event.keys.toSet(), {'id', 'loan_id', 'type', 'amount_paisa', 'at'});
+  });
+
+  test('a repayment\'s money names its event; a plain entry names neither (ADR-0017)', () async {
+    final personId = await store.queuePerson('করিম', '01711111111');
+    final loanId = await store.queueLoan(personId: personId, direction: 'borrow', principalPaisa: 500, pocketId: 'BKASH');
+    await store.queueRepayment(loanId: loanId, amountPaisa: 200, pocketId: 'BKASH', direction: 'borrow');
+    await store.queueEntry(txnType: 'CASH_IN', pocketId: 'CASH', amountPaisa: 100, phone: '01722222222');
+    final p = (await engine.buildOutbox()).toJson();
+    final txns = (p['transactions'] as List).cast<Map>();
+    final repay = txns.singleWhere((t) => t['txn_type'] == 'REPAY_OUT');
+    final event = (p['loan_events'] as List).cast<Map>().singleWhere((e) => e['type'] == 'repayment');
+    expect(repay['loan_event_id'], event['id']);
+    expect(repay.containsKey('loan_id'), isFalse);
+    final plain = txns.singleWhere((t) => t['txn_type'] == 'CASH_IN');
+    expect(plain.containsKey('loan_id'), isFalse);
+    expect(plain.containsKey('loan_event_id'), isFalse);
   });
 
   test('accepted rows are purged, over_balance rows stay', () async {

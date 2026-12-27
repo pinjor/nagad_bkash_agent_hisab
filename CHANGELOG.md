@@ -5,6 +5,11 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- Owner edit and বাতিল in রিপোর্ট (ADR-0017, BR-38), on the web and in HISAB360. Owner only, online only; the server refuses staff:
+  - Tap a line to see it with its change history. A টাকা ঢুকেছে, টাকা বের হয়েছে or ফ্লেক্সিলোড line has **এডিট** (amount, pocket, ফোন — or the ওষুধ / মোবাইল name) and **মুছুন**, which asks first and makes the entry **বাতিল**: its money goes back to the pocket, it stops counting everywhere, and it stays in রিপোর্ট, faded, with a বাতিল badge. Edited lines say এডিট হয়েছে. Loan lines say খাতা থেকে বদলান.
+  - A change that would take the shop's total below zero is refused (মোট ব্যালেন্স শূন্যের নিচে যাবে). If this phone still has entries waiting to sync it asks to send them first.
+  - API (additive): `POST /api/transactions/{id}/edit`, `GET /api/edits`, `voided=1` on `GET /api/reports/days` (lines gain `status` and `edited`). `POST /api/transactions/{id}/void` now also checks the total and keeps an audit row.
+  - Sync: loan and repayment money entries carry `loan_id` / `loan_event_id`; a loan or repayment is accepted with its money entry or not at all. HISAB360's local database moves to schema v3.
 - কর্মচারী (ADR-0014, BR-37), on the web and in HISAB360. Owner only; the server refuses staff:
   - **এডিট**: one form for নাম, ফোন and an optional নতুন পিন (empty keeps the old PIN). It replaces the two inline phone and PIN change rows.
   - **বন্ধ করুন** (asks first): the staff member is logged out everywhere and can't log in. Their past entries stay, with their name. They are listed under **বন্ধ আছে** and can be switched back on with **আবার চালু করুন**. Nothing is deleted.
@@ -44,6 +49,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
   - every save button ignores taps while its save is running, so a double tap writes one row
   - pull down on হোম, খাতা, রিপোর্ট (হিসাব and তথ্য), সেটিংস and কর্মচারী to refresh: it sends anything waiting, fetches the server copy and reloads the page (the web uses the browser's reload)
 - `public/privacy.html`: the privacy policy page for Google Play (draft; the owner fills in the contact and date before merging).
+
+### Fixed
+- A repayment the server refuses no longer moves money anyway: the repayment and its money entry are accepted or refused together (KI-02, ADR-0017).
+- Loan money is matched to its loan by an exact link instead of a guess (KI-07). Older rows were linked where the match was exact and one to one.
 
 ### Changed
 - নতুন হিসাব asks for the পকেট first, then টাকার পরিমাণ, then ফোন, on the web and in HISAB360 (ADR-0016).

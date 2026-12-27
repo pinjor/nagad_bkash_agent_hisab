@@ -410,6 +410,8 @@ class ReportLine {
     required this.phone,
     required this.party,
     this.pending = false,
+    this.status = 'active',
+    this.edited = false,
   });
   factory ReportLine.fromJson(Json j) => ReportLine(
         id: asStr(j['id']),
@@ -420,12 +422,61 @@ class ReportLine {
         pocketId: asStr(j['pocket_id']),
         phone: asStr(j['phone']),
         party: asStr(j['party']),
+        status: j['status'] == 'void' ? 'void' : 'active',
+        edited: j['edited'] == true,
       );
   final String id, txnType, createdAt, actor, pocketId, phone, party;
   final int amountPaisa;
 
   /// A local row not yet on the server (web: `pending: true`).
   final bool pending;
+
+  /// `void` for a বাতিল line (sent only with `voided=1`); it never counts (ADR-0017).
+  final String status;
+  final bool edited;
+  bool get isVoid => status == 'void';
+
+  ReportLine copyWith({int? amountPaisa, String? pocketId, String? phone, String? party, String? status, bool? edited}) => ReportLine(
+        id: id,
+        txnType: txnType,
+        amountPaisa: amountPaisa ?? this.amountPaisa,
+        createdAt: createdAt,
+        actor: actor,
+        pocketId: pocketId ?? this.pocketId,
+        phone: phone ?? this.phone,
+        party: party ?? this.party,
+        pending: pending,
+        status: status ?? this.status,
+        edited: edited ?? this.edited,
+      );
+}
+
+/// What an owner edit of an entry sends and gets back (`POST /api/transactions/{id}/edit`).
+class EntryChange {
+  const EntryChange({required this.amountPaisa, required this.pocketId, required this.phone, required this.party});
+  factory EntryChange.fromJson(Json j) => EntryChange(
+        amountPaisa: asInt(j['amount_paisa']),
+        pocketId: asStr(j['pocket_id']),
+        phone: asStr(j['phone']),
+        party: asStr(j['party']),
+      );
+  final int amountPaisa;
+  final String pocketId, phone, party;
+  Json toJson() => {'amount_paisa': amountPaisa, 'pocket_id': pocketId, 'phone': phone, 'party': party};
+}
+
+/// One row of `GET /api/edits`: what changed, by whom, when.
+class EditRecord {
+  const EditRecord({required this.action, required this.before, required this.after, required this.actor, required this.at});
+  factory EditRecord.fromJson(Json j) => EditRecord(
+        action: asStr(j['action']),
+        before: (j['before'] as Map?)?.cast<String, dynamic>() ?? const {},
+        after: (j['after'] as Map?)?.cast<String, dynamic>() ?? const {},
+        actor: asStr(j['actor']),
+        at: asStr(j['at']),
+      );
+  final String action, actor, at;
+  final Json before, after;
 }
 
 class ReportDay {

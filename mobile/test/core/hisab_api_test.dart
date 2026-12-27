@@ -141,6 +141,56 @@ void main() {
     expect(days.single.lines.single.pocketId, 'BKASH');
   });
 
+  group('owner edit and বাতিল (ADR-0017)', () {
+    test('reportDays(voided: true) asks for বাতিল lines and reads status and edited', () async {
+      http.routes['GET /api/reports/days'] = const FakeReply(200, {
+        'days': [
+          {
+            'date': '2026-12-27',
+            'lines': [
+              {'id': 't1', 'txn_type': 'CASH_IN', 'amount_paisa': 100, 'created_at': '', 'actor': '', 'pocket_id': 'CASH', 'phone': '', 'party': '', 'status': 'void', 'edited': true},
+              {'id': 't2', 'txn_type': 'CASH_IN', 'amount_paisa': 100, 'created_at': '', 'actor': '', 'pocket_id': 'CASH', 'phone': '', 'party': ''},
+            ],
+          },
+        ],
+      });
+      final days = await api.reportDays(range: 'today', voided: true);
+      expect(http.requests.single.queryParameters['voided'], '1');
+      final [gone, old] = days.single.lines;
+      expect(gone.isVoid, isTrue);
+      expect(gone.edited, isTrue);
+      expect(old.isVoid, isFalse, reason: 'an old server sends no status: active');
+      expect(old.edited, isFalse);
+    });
+
+    test('editEntry posts the change and reads it back', () async {
+      http.routes['POST /api/transactions/t1/edit'] = const FakeReply(200, {'id': 't1', 'amount_paisa': 70000, 'pocket_id': 'NAGAD', 'phone': '01711111111', 'party': ''});
+      final done = await api.editEntry('t1', const EntryChange(amountPaisa: 70000, pocketId: 'NAGAD', phone: '01711111111', party: ''));
+      expect(http.lastBody('POST /api/transactions/t1/edit'), {'amount_paisa': 70000, 'pocket_id': 'NAGAD', 'phone': '01711111111', 'party': ''});
+      expect(done.amountPaisa, 70000);
+      expect(done.pocketId, 'NAGAD');
+    });
+
+    test('a refused edit is an ApiError with the server code', () async {
+      http.routes['POST /api/transactions/t1/edit'] = const FakeReply(409, {'error': 'over_balance'});
+      await expectLater(
+        api.editEntry('t1', const EntryChange(amountPaisa: 1, pocketId: 'CASH', phone: '01711111111', party: '')),
+        throwsA(isA<ApiError>().having((e) => e.code, 'code', 'over_balance')),
+      );
+    });
+
+    test('edits reads the history', () async {
+      http.routes['GET /api/edits'] = const FakeReply(200, [
+        {'action': 'edit', 'before': {'amount_paisa': 40000}, 'after': {'amount_paisa': 50000}, 'actor': 'মালিক', 'at': '2026-12-27T10:00:00.000Z'},
+      ]);
+      final rows = await api.edits('transaction', 't1');
+      expect(http.requests.single.queryParameters, {'entity': 'transaction', 'id': 't1'});
+      expect(rows.single.action, 'edit');
+      expect(rows.single.before['amount_paisa'], 40000);
+      expect(rows.single.actor, 'মালিক');
+    });
+  });
+
   test('reportDays with from/to sends them', () async {
     http.routes['GET /api/reports/days'] = const FakeReply(200, {'days': []});
     await api.reportDays(from: '2026-12-01', to: '2026-12-24');

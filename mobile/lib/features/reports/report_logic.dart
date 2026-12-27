@@ -167,8 +167,13 @@ class StatRow {
   final MoneyTone money;
 }
 
+/// How many lines count: a বাতিল line is shown but never counted (ADR-0017).
+int countedLines(Iterable<ReportLine> lines) => lines.where((l) => !l.isVoid).length;
+
 /// The 13 totals, in the web's order (web `stats`). FLEXI sums FLEXI lines: always ৳ ০ (KI-03).
-List<StatRow> reportStats(List<ReportLine> items, Digits digits) {
+/// বাতিল lines are left out (ADR-0017).
+List<StatRow> reportStats(List<ReportLine> all, Digits digits) {
+  final items = [for (final l in all) if (!l.isVoid) l];
   final dhar = dharPaisa([for (final l in items) (txnType: l.txnType, amountPaisa: l.amountPaisa)]);
   int sum(String type) => items.where((l) => l.txnType == type).fold(0, (t, l) => t + l.amountPaisa);
   int pocket(String id) => items.where((l) => l.pocketId == id).fold(0, (t, l) => t + l.amountPaisa);

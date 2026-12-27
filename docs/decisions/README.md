@@ -20,3 +20,4 @@ Each decision lives in its own file: context, decision, consequences. Add a new 
 | [0014](0014-staff-edit-and-switch-off.md) | The owner edits and switches off staff; nothing is deleted | Accepted |
 | [0015](0015-reports-open-on-today.md) | রিপোর্ট opens on আজ | Accepted |
 | [0016](0016-entry-pocket-first.md) | নতুন হিসাব asks for the pocket first | Accepted |
+| [0017](0017-owner-edit-and-void-entries.md) | The owner edits and বাতিল entries; nothing is erased | Accepted |

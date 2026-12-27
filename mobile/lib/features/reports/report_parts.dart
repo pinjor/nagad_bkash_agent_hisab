@@ -21,6 +21,7 @@ class DayDetail extends StatelessWidget {
     required this.digits,
     required this.historyOnly,
     required this.onStat,
+    this.onOpen,
   });
   final ReportDay day;
   final ReportFilter filter;
@@ -28,6 +29,9 @@ class DayDetail extends StatelessWidget {
   final Digits digits;
   final bool historyOnly;
   final ValueChanged<String> onStat;
+
+  /// Owner only: opens a line's detail (ADR-0017).
+  final ValueChanged<ReportLine>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +49,7 @@ class DayDetail extends StatelessWidget {
           children: [
             Expanded(child: Text(bnDayTitle(day.date), style: Hx.heading)),
             const SizedBox(width: 8),
-            Text('${formatNumber(lines.length, digits)}টি হিসাব', style: Hx.label),
+            Text('${formatNumber(countedLines(lines), digits)}টি হিসাব', style: Hx.label),
           ],
         ),
         ReportHint('${rangeLabel(filter)} · $statLabel · ${pocketText(filter.pocket)}'),
@@ -59,7 +63,7 @@ class DayDetail extends StatelessWidget {
                 onTap: () => onStat(r.key == stat ? '' : r.key),
               ),
           ]),
-        HisabCards(items: lines, digits: digits),
+        HisabCards(items: lines, digits: digits, onOpen: onOpen),
       ],
     );
   }
@@ -137,7 +141,7 @@ class DayRow extends StatelessWidget {
   Widget build(BuildContext context) => HxRow(
     leading: const HxBadge(icon: 'chart-no-axes-combined', size: 36),
     title: bnDayTitle(day.date),
-    trailing: Text('${formatNumber(day.lines.length, digits)}টি হিসাব', style: Hx.label),
+    trailing: Text('${formatNumber(countedLines(day.lines), digits)}টি হিসাব', style: Hx.label),
     chevron: true,
     onTap: onOpen,
   );

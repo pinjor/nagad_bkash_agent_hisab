@@ -54,6 +54,8 @@ class SyncEngine {
             if (t.voidReason != null) 'void_reason': t.voidReason,
             'phone': t.phone,
             'party': t.party,
+            if (t.loanId != null) 'loan_id': t.loanId,
+            if (t.loanEventId != null) 'loan_event_id': t.loanEventId,
           },
       ],
       legs: [

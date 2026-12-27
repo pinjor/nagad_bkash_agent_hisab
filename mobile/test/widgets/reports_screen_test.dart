@@ -58,7 +58,7 @@ final _filter = find.byKey(const Key('report-filter'));
 void main() {
   testWidgets('default request is range=today, kind and pocket empty; a bad range link opens on আজ', (t) async {
     final h = await _open(t);
-    expect(_lastQuery(h), {'range': 'today', 'kind': '', 'pocket': ''});
+    expect(_lastQuery(h), {'range': 'today', 'kind': '', 'pocket': '', 'voided': '1'});
     routerOf(t).go('/reports?pocket=&kind=&range=bad');
     await settle(t);
     expect(_lastQuery(h)['range'], 'today');
@@ -116,7 +116,7 @@ void main() {
     await tapOn(t, find.text('ফেরত'));
     await tapOn(t, find.text('বিকাশ').last);
     await settle(t);
-    expect(_lastQuery(h), {'range': 'today', 'kind': 'REPAY', 'pocket': 'BKASH'});
+    expect(_lastQuery(h), {'range': 'today', 'kind': 'REPAY', 'pocket': 'BKASH', 'voided': '1'});
     await tapOn(t, find.byKey(const Key('report-from')));
     await t.pumpAndSettle();
     await t.tap(find.text('OK'));
@@ -128,7 +128,7 @@ void main() {
     expect(q.containsKey('to'), isFalse);
     await tapOn(t, find.text('সব মুছুন'));
     await settle(t);
-    expect(_lastQuery(h), {'range': 'today', 'kind': '', 'pocket': ''});
+    expect(_lastQuery(h), {'range': 'today', 'kind': '', 'pocket': '', 'voided': '1'});
     expect(find.text('সব মুছুন'), findsNothing);
     await tapOn(t, find.text('দেখুন'));
     await t.pumpAndSettle();
@@ -171,7 +171,7 @@ void main() {
 
   testWidgets('focused pocket view from /reports?pocket=BKASH&kind=&range=all; back goes home', (t) async {
     final h = await _open(t, location: '/reports?pocket=BKASH&kind=&range=all', lines: [_two.first]);
-    expect(_lastQuery(h), {'range': 'all', 'kind': '', 'pocket': 'BKASH'});
+    expect(_lastQuery(h), {'range': 'all', 'kind': '', 'pocket': 'BKASH', 'voided': '1'});
     expect(find.text('বিকাশ'), findsWidgets);
     expect(find.text('১টি হিসাব'), findsOneWidget);
     expect(find.text('01711111111'), findsOneWidget);

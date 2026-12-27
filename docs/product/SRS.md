@@ -79,6 +79,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-REP-05 | Staff: titled `আগের হিসাব`, lines only, no totals. | BR-26 |
 | FR-REP-06 | Pending local lines are merged in, and are the only lines when offline. | sync-protocol §7 |
 | FR-REP-07 | Opened from a home pocket, it shows a focused list for that pocket or type. | FR-HOME-02 |
+| FR-REP-08 | বাতিল lines are shown faded with a `বাতিল` badge and never counted; edited lines say `এডিট হয়েছে`. The owner opens a line: এডিট and মুছুন (asks first) for টাকা ঢুকেছে / বের হয়েছে / ফ্লেক্সিলোড, `খাতা থেকে বদলান` for loan lines, and the change history. Online only, after this device has synced. | BR-38 · ADR-0017 |
 
 ### Settings (SET)
 | ID | Requirement | Traces |
@@ -139,6 +140,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-KHATA-05, FR-REP-04 (search) | fixture `matchesQuery` |
 | FR-REP-01, NFR-08 | fixture `inDhakaWindow` |
 | FR-REP-02 | fixture `dharPaisa` · `src/features/reports/report-dhar.test.ts` |
+| FR-REP-08, BR-38 | `src/server/it/entries.it.test.ts`, `sync.it.test.ts` · `src/features/reports/report-edit.test.tsx` · `src/features/foundations/owner-edit.test.ts` · `mobile/test/widgets/report_edit_test.dart` · `mobile/test/core/owner_edit_test.dart` |
 | FR-HOME-01…03, FR-SYNC-01, NFR-03 | fixture `mergeLedger` · `src/features/foundations/ledger-view.test.ts` · `mobile/test/core/ledger_view_test.dart` |
 | FR-SYNC-05 | fixture `reviewSync` · `src/server/policy.test.ts` |
 | FR-SYNC-03 | `src/features/foundations/sync.test.ts` · `mobile/test/core/sync_engine_test.dart` |

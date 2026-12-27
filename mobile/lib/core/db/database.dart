@@ -25,6 +25,9 @@ class Transactions extends Table {
   TextColumn get phone => text().withDefault(const Constant(''))();
   TextColumn get party => text().withDefault(const Constant(''))();
   TextColumn get writer => text().withDefault(const Constant(''))();
+  // v3 (ADR-0017): the loan or repayment this money entry belongs to.
+  TextColumn get loanId => text().nullable()();
+  TextColumn get loanEventId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -167,7 +170,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.memory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -177,6 +180,11 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(txnInfo);
             await m.createTable(photos);
             await m.addColumn(settings, settings.infoJson);
+          }
+          if (from < 3) {
+            // v3: loan links on outbox money entries (ADR-0017)
+            await m.addColumn(transactions, transactions.loanId);
+            await m.addColumn(transactions, transactions.loanEventId);
           }
         },
         beforeOpen: (details) async {

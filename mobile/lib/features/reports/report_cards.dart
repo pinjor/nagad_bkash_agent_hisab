@@ -11,27 +11,35 @@ import '../khata/khata_logic.dart' show wrote;
 import 'report_logic.dart';
 
 /// Every line of the view, as rows in one surface (web `HisabCards`).
+/// With [onOpen] (owner only, ADR-0017) a server line opens its detail; a phone-only line doesn't.
 class HisabCards extends StatelessWidget {
-  const HisabCards({super.key, required this.items, required this.digits});
+  const HisabCards({super.key, required this.items, required this.digits, this.onOpen});
   final List<ReportLine> items;
   final Digits digits;
+  final ValueChanged<ReportLine>? onOpen;
 
   @override
   Widget build(BuildContext context) => items.isEmpty
       ? const SizedBox.shrink()
-      : HxGroup(children: [for (final l in items) _HisabRow(line: l, digits: digits)]);
+      : HxGroup(children: [
+          for (final l in items)
+            onOpen == null || l.pending
+                ? HisabRow(line: l, digits: digits)
+                : InkWell(key: Key('line-${l.id}'), onTap: () => onOpen!(l), child: HisabRow(line: l, digits: digits)),
+        ]);
 }
 
 /// One line: pocket logo, title, `pocket · time · ফোনে আছে`, the writer; amount and kind on the right.
-class _HisabRow extends StatelessWidget {
-  const _HisabRow({required this.line, required this.digits});
+/// A বাতিল line is faded with its amount struck through and a `বাতিল` badge; an edited one says so.
+class HisabRow extends StatelessWidget {
+  const HisabRow({super.key, required this.line, required this.digits});
   final ReportLine line;
   final Digits digits;
 
   @override
   Widget build(BuildContext context) {
     final pocket = seedPockets.where((p) => p.id == line.pocketId).firstOrNull?.nameBn ?? 'পকেট';
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: Hx.s4, vertical: Hx.s3),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         PocketAvatar(pocketId: line.pocketId, size: 38),
@@ -41,6 +49,8 @@ class _HisabRow extends StatelessWidget {
             Text(lineTitle(line), style: Hx.bodyStrong),
             Text('$pocket · ${bnTime(line.createdAt)}${line.pending ? ' · ফোনে আছে' : ''}', style: Hx.caption),
             Text('লিখেছে ${wrote(line.actor)}', style: Hx.caption),
+            if (line.isVoid) const LineMark('বাতিল', colour: HisabColors.destructive),
+            if (!line.isVoid && line.edited) const LineMark('এডিট হয়েছে'),
           ]),
         ),
         const SizedBox(width: Hx.s2),
@@ -48,14 +58,39 @@ class _HisabRow extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.end, spacing: 4, children: [
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(taka(line.amountPaisa, digits), style: Hx.bodyStrong.copyWith(fontSize: 17, fontWeight: FontWeight.w700)),
+              child: Text(
+                taka(line.amountPaisa, digits),
+                style: Hx.bodyStrong.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  decoration: line.isVoid ? TextDecoration.lineThrough : null,
+                ),
+              ),
             ),
             KindChip(type: line.txnType),
           ]),
         ),
       ]),
     );
+    return line.isVoid ? Opacity(opacity: .6, child: row) : row;
   }
+}
+
+/// A small pill under a line: `বাতিল` or `এডিট হয়েছে` (web `.line-mark`).
+class LineMark extends StatelessWidget {
+  const LineMark(this.text, {super.key, this.colour = HisabColors.mutedForeground});
+  final String text;
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+    decoration: BoxDecoration(
+      color: Color.alphaBlend(colour.withValues(alpha: .12), HisabColors.card),
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colour)),
+  );
 }
 
 /// `.loan-way.<chipTone>`: the kind pill on a card.
