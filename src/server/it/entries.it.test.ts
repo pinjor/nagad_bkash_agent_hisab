@@ -119,4 +119,17 @@ describe.skipIf(!url)("entries: owner edit and বাতিল (ADR-0017, sequen
     await expect(edits.voidEntry(owner, id)).rejects.toThrow("not_editable");
     await expect(edits.voidEntry(owner, crypto.randomUUID())).rejects.toThrow("bad_entry");
   });
+
+  it("an edit keeps the leg's sign: an old ফ্লেক্সিলোড that took money out stays out", async () => {
+    const { shop_id, owner } = await seedShop(sql, "e-flexi");
+    await fund(owner, "FLEXI", 10000);
+    const id = await syncEntry(owner, { type: "FLEXI", pocket: "FLEXI", amount: 3000 });
+    await sql`update txn_legs set amount_paisa = -amount_paisa where txn_id = ${id}`;
+    expect((await pockets(sql, shop_id)).FLEXI).toBe(7000);
+    await edits.editEntry(owner, id, { amount_paisa: 4000, pocket_id: "FLEXI", phone: "01711111111", party: "" });
+    expect((await pockets(sql, shop_id)).FLEXI).toBe(6000);
+    await edits.voidEntry(owner, id);
+    expect((await pockets(sql, shop_id)).FLEXI).toBe(10000);
+    expect(await invariants(sql, shop_id)).toEqual([]);
+  });
 });

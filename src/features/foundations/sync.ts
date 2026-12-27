@@ -46,7 +46,7 @@ export async function buildOutbox() {
   ]);
   return {
     device_id: session?.device_id ?? 'local',
-    transactions: transactions.map((txn) => ({ id: txn.id, txn_type: txn.txn_type, amount_paisa: txn.amount_paisa, date: txn.date, status: txn.status, created_at: txn.created_at, void_reason: txn.void_reason, phone: txn.phone ?? '', party: txn.party ?? '' })),
+    transactions: transactions.map((txn) => ({ id: txn.id, txn_type: txn.txn_type, amount_paisa: txn.amount_paisa, date: txn.date, status: txn.status, created_at: txn.created_at, void_reason: txn.void_reason, phone: txn.phone ?? '', party: txn.party ?? '', ...(txn.loan_id ? { loan_id: txn.loan_id } : {}), ...(txn.loan_event_id ? { loan_event_id: txn.loan_event_id } : {}) })),
     legs: legs.map((leg) => ({ id: leg.id, txn_id: leg.txn_id, pocket_id: leg.pocket_id, amount_paisa: leg.amount_paisa })),
     people: people.map((person) => ({ id: person.id, name: String(person.name ?? ''), phone: String(person.phone ?? ''), created_at: Number(person.created_at ?? Date.now()) })),
     loans: loans.map((loan) => ({ id: loan.id, person_id: loan.person_id, direction: loan.direction, principal_paisa: loan.principal_paisa, pocket_id: loan.pocket_id, opened_at: loan.opened_at, due_at: loan.due_at ?? null })),

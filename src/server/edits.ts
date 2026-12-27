@@ -84,7 +84,8 @@ export async function editEntry(actor: SessionUser, rawId: string, input: EntryE
   return sql.begin(async (tx) => {
     await lockShop(tx, actor.shop_id);
     const row = await lockedEntry(tx, actor, id);
-    const sign = row.txn_type === "CASH_OUT" ? -1 : 1;
+    // Keep the leg's own sign: CASH_OUT is out, CASH_IN in, and an old FLEXI may be either.
+    const sign = Number(row.leg_amount) < 0 ? -1 : 1;
     const signed = sign * next.amount;
     await guardTotal(tx, actor.shop_id, signed - Number(row.leg_amount));
     await tx`update transactions set amount_paisa = ${next.amount}, phone = ${next.phone}, party = ${next.party}, edited_at = now(), edited_by = ${actor.id} where id = ${id}`;

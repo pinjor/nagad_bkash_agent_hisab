@@ -7,7 +7,7 @@ export interface LedgerCache { pockets: Record<string, number>; today: { sale_pa
 export interface DoorPerson { id: string; name: string; role: 'admin' | 'employee' }
 export interface Settings { id: string; shop_name: string; shop_id?: string; owner_name: string; door_people?: DoorPerson[]; digits: Digits; pin_hash?: string; pin_salt?: string; configured: boolean; privacy_default: boolean; voice_on: boolean; updated_at: number; failed_attempts: number; blocked_until: number; cache?: LedgerCache }
 export interface Pocket { id: string; code: string; name_bn: string; type: string; color: string; icon: string; active: boolean; sort: number; opening_balance_paisa: number }
-export interface Transaction extends MoneyTransaction { txn_type: string; amount_paisa: number; date: string; created_at: number; updated_at: number; device_id: string; synced: boolean; version: number; deleted: boolean; void_reason?: string; phone?: string; party?: string; writer?: string }
+export interface Transaction extends MoneyTransaction { txn_type: string; amount_paisa: number; date: string; created_at: number; updated_at: number; device_id: string; synced: boolean; version: number; deleted: boolean; void_reason?: string; phone?: string; party?: string; writer?: string; loan_id?: string; loan_event_id?: string }
 export interface Leg extends MoneyLeg { id: string }
 export interface LocalRow { id: string; created_at?: number; updated_at?: number; deleted?: boolean; [key: string]: unknown }
 export interface SessionRow { id: 'main'; token: string; role: 'admin' | 'employee'; user_id: string; shop_id: string; name: string; phone?: string; shop_name: string; pending: boolean; pin?: string; device_id: string }
@@ -127,7 +127,7 @@ export async function queueLoan(input: { person_id: string; direction: 'lend' | 
     await db.loans.add({ id, ...input, opened_at: now, status: 'open', synced: false, writer });
     await db.loan_events.add({ id: newId(), loan_id: id, type: 'open', amount_paisa: input.principal_paisa, at: now, synced: false, writer });
     const txn_id = newId();
-    await db.transactions.add({ id: txn_id, txn_type, amount_paisa: input.principal_paisa, party, writer, date: new Date().toLocaleDateString('en-CA'), created_at: now, updated_at: now, device_id, synced: false, version: 1, deleted: false, status: 'active' });
+    await db.transactions.add({ id: txn_id, txn_type, amount_paisa: input.principal_paisa, party, writer, loan_id: id, date: new Date().toLocaleDateString('en-CA'), created_at: now, updated_at: now, device_id, synced: false, version: 1, deleted: false, status: 'active' });
     await db.txn_legs.add({ id: newId(), txn_id, pocket_id: input.pocket_id, amount_paisa: signed });
   });
   return id;
@@ -141,9 +141,10 @@ export async function queueRepayment(input: { loan_id: string; amount_paisa: num
   const txn_type = input.direction === 'lend' ? 'REPAY_IN' : 'REPAY_OUT';
   const signed = input.direction === 'lend' ? input.amount_paisa : -input.amount_paisa;
   await db.transaction('rw', db.loan_events, db.transactions, db.txn_legs, async () => {
-    await db.loan_events.add({ id: newId(), loan_id: input.loan_id, type: 'repayment', amount_paisa: input.amount_paisa, at: now, synced: false, writer });
+    const loan_event_id = newId();
+    await db.loan_events.add({ id: loan_event_id, loan_id: input.loan_id, type: 'repayment', amount_paisa: input.amount_paisa, at: now, synced: false, writer });
     const txn_id = newId();
-    await db.transactions.add({ id: txn_id, txn_type, amount_paisa: input.amount_paisa, party, writer, date: new Date().toLocaleDateString('en-CA'), created_at: now, updated_at: now, device_id, synced: false, version: 1, deleted: false, status: 'active' });
+    await db.transactions.add({ id: txn_id, txn_type, amount_paisa: input.amount_paisa, party, writer, loan_event_id, date: new Date().toLocaleDateString('en-CA'), created_at: now, updated_at: now, device_id, synced: false, version: 1, deleted: false, status: 'active' });
     await db.txn_legs.add({ id: newId(), txn_id, pocket_id: input.pocket_id, amount_paisa: signed });
   });
 }

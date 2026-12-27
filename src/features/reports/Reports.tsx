@@ -4,20 +4,19 @@ import { useNavigate } from '@tanstack/react-router';
 import { ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { db, seedPockets } from '../foundations/db';
-import { PocketMark } from '../foundations/PocketMark';
 import { matchesQuery, number, taka } from '../foundations/money';
 import { api } from '../foundations/sync';
 import { useHisab } from '../foundations/Provider';
+import { PocketMark } from '../foundations/PocketMark';
 import { usePageBack } from '../foundations/Shell';
+import { counted, HisabCards, kindLabel, pocketName, stamp, wrote, type Line } from './report-lines';
+import { LineDetail } from './LineDetail';
 
 /** রিপোর্ট opens on আজ (ADR-0015); সব মুছুন goes back to it. */
 const defaultRange = 'today';
 const ranges = [{ id: 'today', label: 'আজ' }, { id: '7', label: '৭ দিন' }, { id: '30', label: '৩০ দিন' }, { id: 'all', label: 'সব' }] as const;
 const kinds = [{ id: '', label: 'সব ধরন' }, { id: 'CASH_IN', label: 'টাকা ঢুকেছে' }, { id: 'CASH_OUT', label: 'টাকা বের হয়েছে' }, { id: 'FLEXI', label: 'ফ্লেক্সিলোড' }, { id: 'LEND', label: 'ধার দিয়েছি' }, { id: 'BORROW', label: 'ধার নিয়েছি' }, { id: 'REPAY', label: 'ফেরত' }] as const;
-const kindLabel: Record<string, string> = { CASH_IN: 'টাকা ঢুকেছে', CASH_OUT: 'টাকা বের হয়েছে', FLEXI: 'ফ্লেক্সিলোড', LEND: 'ধার দিয়েছি', BORROW: 'ধার নিয়েছি', REPAY_IN: 'ফেরত পেয়েছি', REPAY_OUT: 'ফেরত দিয়েছি' };
-const pocketName = Object.fromEntries(seedPockets.map((pocket) => [pocket.id, pocket.name_bn]));
 
-interface Line { id: string; txn_type: string; amount_paisa: number; created_at: string; actor: string; pocket_id: string; phone?: string; party?: string; pending?: boolean }
 interface Day { date: string; lines: Line[] }
 
 function dhakaToday() {
@@ -43,31 +42,8 @@ function matchesKind(type: string, kind: string) {
 function dayTitle(date: string) {
   return new Date(`${date}T12:00:00+06:00`).toLocaleDateString('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', year: 'numeric' });
 }
-function stamp(value: string) {
-  return new Date(value).toLocaleTimeString('bn-BD', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit' });
-}
 function sum(lines: Line[], type: string) {
   return lines.filter((line) => line.txn_type === type).reduce((total, line) => total + line.amount_paisa, 0);
-}
-function wrote(name?: string) {
-  const clean = (name ?? '').trim();
-  return clean || 'কে লিখেছে জানা নেই';
-}
-const dharTypes = new Set(['LEND', 'BORROW', 'REPAY_IN', 'REPAY_OUT']);
-function chipClass(type: string) {
-  if (type === 'LEND') return 'lend';
-  if (type === 'BORROW') return 'borrow';
-  if (type === 'REPAY_IN' || type === 'CASH_IN') return 'repay-in';
-  if (type === 'FLEXI') return 'flexi';
-  return 'repay-out';
-}
-function lineTitle(line: Line) {
-  if (dharTypes.has(line.txn_type) || line.pocket_id === 'PHARMA' || line.pocket_id === 'MOBILE') return (line.party ?? '').trim() || 'নাম নেই';
-  return (line.phone ?? '').trim() || 'ফোন নেই';
-}
-function HisabCards({ items, digits }: { items: Line[]; digits: Parameters<typeof taka>[1] }) {
-  if (!items.length) return null;
-  return <div className="hisab-cards">{items.map((line) => <article className="hisab-card" key={line.id}><header><strong>{lineTitle(line)}</strong><span className={`loan-way ${chipClass(line.txn_type)}`}>{kindLabel[line.txn_type] ?? line.txn_type}</span></header><p className="loan-left"><strong>{taka(line.amount_paisa, digits)}</strong></p><p className="hisab-meta"><PocketMark id={line.pocket_id} />{pocketName[line.pocket_id] ?? 'পকেট'} · {stamp(line.created_at)}{line.pending ? ' · ফোনে আছে' : ''}</p><p className="hisab-writer">লিখেছে {wrote(line.actor)}</p></article>)}</div>;
 }
 
 export function dharPaisa(items: { txn_type: string; amount_paisa: number }[]) {
@@ -97,6 +73,8 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
   const [dayStat, setDayStat] = useState('');
   const [server, setServer] = useState<Day[]>([]);
   const [error, setError] = useState('');
+  const [detail, setDetail] = useState<Line | null>(null);
+  const [version, setVersion] = useState(0);
   const local = useLiveQuery(async () => {
     const txns = await db.transactions.filter((txn) => txn.status === 'active' && txn.txn_type !== 'OPENING').toArray();
     const legs = await db.txn_legs.toArray();
@@ -108,11 +86,11 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
   }, []);
   useEffect(() => {
     if (!online) return;
-    const query = new URLSearchParams({ range, kind, pocket });
+    const query = new URLSearchParams({ range, kind, pocket, voided: '1' });
     if (fromDay) query.set('from', fromDay);
     if (toDay) query.set('to', toDay);
     api<{ days: Day[] }>(`/api/reports/days?${query}`).then((body) => { setServer(body.days); setError(''); }).catch(() => setError('রিপোর্ট আসেনি'));
-  }, [online, range, kind, pocket, fromDay, toDay]);
+  }, [online, range, kind, pocket, fromDay, toDay, version]);
   const pending = (local ?? []).filter((row) => inRange(row.date, range, fromDay, toDay) && matchesKind(row.txn_type, kind) && (!pocket || row.pocket_id === pocket));
   const seen = new Set(pending.map((row) => row.id));
   const days: Day[] = server.filter((day) => inRange(day.date, range, fromDay, toDay)).map((day) => ({ date: day.date, lines: [...pending.filter((row) => row.date === day.date), ...day.lines.filter((line) => !seen.has(line.id))] }));
@@ -136,7 +114,8 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
   const rangeLabel = fromDay || toDay ? `${fromDay || '…'} – ${toDay || '…'}` : (ranges.find((item) => item.id === range)?.label ?? '');
   const kindText = kinds.find((item) => item.id === kind)?.label ?? 'সব ধরন';
   const pocketText = pocket ? (pocketName[pocket] ?? 'পকেট') : 'সব পকেট';
-  const stats = (items: Line[]) => {
+  const stats = (all: Line[]) => {
+    const items = all.filter(counted);
     const dhar = dharPaisa(items);
     const pocket = (id: string) => items.filter((line) => line.pocket_id === id).reduce((total, line) => total + line.amount_paisa, 0);
     return [
@@ -164,15 +143,18 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
   const pairRows = (rows: ReturnType<typeof stats>) => rows.reduce<Array<ReturnType<typeof stats>>>((pairs, row, index, all) => index % 2 ? pairs : [...pairs, all.slice(index, index + 2)], []);
   const openDay = (date: string, stat: string) => { setOpenDate(date); setDayStat(stat); };
   const goHome = useNavigate();
+  const opener = role === 'admin' ? setDetail : undefined;
+  const lineDetail = detail && <LineDetail line={detail} digits={digits} onChanged={() => setVersion((n) => n + 1)} onClose={() => setDetail(null)} />;
   usePageBack(focused || Boolean(chosen), () => { if (focused) void goHome({ to: '/' }); else openDay('', ''); });
   const focusTitle = pocket ? (pocketName[pocket] ?? 'পকেট') : (kinds.find((item) => item.id === kind)?.label ?? 'হিসাব');
   if (focused) return <div className="report-page">
     <section className="settings-group">
       <h2>{focusTitle}</h2>
-      <p className="field-hint">{number(lines.length, digits)}টি হিসাব</p>
+      <p className="field-hint">{number(lines.filter(counted).length, digits)}টি হিসাব</p>
       {lines.length === 0 && <p className="khata-empty">এই ফিল্টারে কোনো হিসাব নেই।</p>}
-      <HisabCards items={lines} digits={digits} />
+      <HisabCards items={lines} digits={digits} onOpen={opener} />
     </section>
+    {lineDetail}
   </div>;
   return <div className="report-page">
     <div className="report-top">
@@ -186,14 +168,14 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
     {error && <p className="form-error">{error}</p>}
     {!online && <p className="field-hint">অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।</p>}
     {chosen ? <section className="day-card day-detail">
-      <header><h2>{dayTitle(chosen.date)}</h2><span>{number(chosenLines.length, digits)}টি হিসাব</span></header>
+      <header><h2>{dayTitle(chosen.date)}</h2><span>{number(chosenLines.filter(counted).length, digits)}টি হিসাব</span></header>
       <p className="field-hint">{rangeLabel} · {dayStat ? (stats([]).find((row) => row.key === dayStat)?.label ?? kindText) : kindText} · {pocketText}</p>
       {!historyOnly && <div className="day-rows">{stats(chosenLines).map((row) => <div key={row.key}><span><i className={`tone ${row.tone}`} />{row.label}</span><b className={row.money}>{row.amount}</b></div>)}</div>}
-      <HisabCards items={chosenLines} digits={digits} />
+      <HisabCards items={chosenLines} digits={digits} onOpen={opener} />
     </section> : <>
     {!historyOnly && <section className="settings-group">
       <h2>এই সময়ে</h2>
-      <p className="field-hint">{rangeLabel} · {kindText} · {pocketText} · {number(lines.length, digits)}টি হিসাব</p>
+      <p className="field-hint">{rangeLabel} · {kindText} · {pocketText} · {number(lines.filter(counted).length, digits)}টি হিসাব</p>
       <table className="report-table">
         <tbody>
           {(() => { const { rest, loans, mobile } = splitStats(lines); return [...pairRows(rest), [loans[0], loans[1]], [loans[2], loans[3]], [mobile]]; })().map((pair) => <tr key={pair[0].key}>{pair.map((row) => <td key={row.key}><span className="report-cell"><span><i className={`tone ${row.tone}`} />{row.label}</span><b className={row.money}>{row.amount}</b></span></td>)}</tr>)}
@@ -205,9 +187,10 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
       {days.length === 0 && <p className="khata-empty">এই ফিল্টারে কোনো হিসাব নেই।</p>}
       {days.length > 0 && listed.length === 0 && <p className="khata-empty">কিছু মেলেনি।</p>}
       <div className="day-list">{listed.map((day) => <article className="day-card day-summary" key={day.date}>
-        <button type="button" className="day-open" onClick={() => openDay(day.date, '')}><span>{dayTitle(day.date)}</span><b>{number(day.lines.length, digits)}টি হিসাব<ChevronRight /></b></button>
+        <button type="button" className="day-open" onClick={() => openDay(day.date, '')}><span>{dayTitle(day.date)}</span><b>{number(day.lines.filter(counted).length, digits)}টি হিসাব<ChevronRight /></b></button>
         {!historyOnly && <div className="stat-grid">{(() => { const { rest, loans, mobile } = splitStats(day.lines); const button = (row: ReturnType<typeof stats>[number]) => <button type="button" key={row.key} onClick={() => openDay(day.date, row.key)}><span><i className={`tone ${row.tone}`} />{row.label}</span><b className={row.money}>{row.amount}<ChevronRight /></b></button>; return <>{rest.map(button)}<div className="stat-pair">{loans.slice(0, 2).map(button)}</div><div className="stat-pair">{loans.slice(2).map(button)}</div>{button(mobile)}</>; })()}</div>}
       </article>)}</div>
     </section></>}
+    {lineDetail}
   </div>;
 }

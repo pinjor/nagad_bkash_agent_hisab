@@ -1381,3 +1381,14 @@ html, body, .app-shell, .main-shell, .page-content { background: #fff; }
 button.staff-card.is-off { opacity: .6; }
 .report-page:has(.staff-fab) { padding-bottom: 72px; }
 @media (max-width: 800px) { .staff-fab { right: 14px; bottom: 84px; } }
+
+/* রিপোর্ট line detail, owner edit and বাতিল (ADR-0017) */
+.hisab-card { position: relative; }
+.hisab-open { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.hisab-open:hover { background: color-mix(in oklch, var(--foreground) 4%, transparent); }
+.hisab-open:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.hisab-card.void { opacity: .6; background: var(--muted); }
+.hisab-card.void .loan-left strong { text-decoration: line-through; }
+.line-mark { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; vertical-align: middle; background: var(--muted); color: var(--muted-foreground); border: 1px solid var(--border); }
+.line-mark.void { background: color-mix(in oklch, var(--destructive) 12%, var(--card)); color: var(--destructive); border-color: color-mix(in oklch, var(--destructive) 35%, var(--card)); }
+.line-done { text-align: center; font-weight: 600; color: var(--muted-foreground); }
