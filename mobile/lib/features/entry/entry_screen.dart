@@ -168,6 +168,11 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
               value: _kind,
               onChanged: (id) => setState(() => _kind = id),
             ),
+            // পকেট, then টাকার পরিমাণ, then ফোন (ADR-0016).
+            const SizedBox(height: Hx.s5),
+            const Text('পকেট', style: Hx.heading),
+            const SizedBox(height: Hx.s2),
+            PocketPicker(value: _pocket, onChanged: (id) => setState(() => _pocket = id)),
             SendCard(
               children: [
                 TakaField(controller: _amount, fieldKey: const Key('entry-amount')),
@@ -178,10 +183,6 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: Hx.s5),
-            const Text('পকেট', style: Hx.heading),
-            const SizedBox(height: Hx.s2),
-            PocketPicker(value: _pocket, onChanged: (id) => setState(() => _pocket = id)),
             if (!skipsPhone(_pocket) || _pocket == 'PHARMA' || _pocket == 'MOBILE')
               SendCard(
                 children: [

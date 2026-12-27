@@ -79,10 +79,23 @@ export function Entry({ infoOpen = false }: { infoOpen?: boolean }) {
       <div className="send-kinds" role="group" aria-label="ধরন">
         {kinds.map((item) => <button type="button" key={item.id} className={`${item.id === 'CASH_IN' ? 'kind-in' : 'kind-out'}${kind === item.id ? ' on' : ''}`} aria-pressed={kind === item.id} onClick={() => setKind(item.id)}>{item.label}</button>)}
       </div>
+      {/* পকেট, then টাকার পরিমাণ, then ফোন (ADR-0016). */}
       <section className="send-card">
       <div className="pocket-circles entry-pockets" role="group" aria-label="পকেট">
         {seedPockets.map((item) => <button type="button" key={item.id} className={`pocket-circle ${item.color}${pocket === item.id ? ' on' : ''}`} aria-pressed={pocket === item.id} onClick={() => setPocket(item.id)}><span className="pocket-bubble"><PocketMark id={item.id} /></span><span className="pocket-name">{item.name_bn}</span></button>)}
       </div>
+      </section>
+      <section className="send-card">
+      <section className="send-amount">
+        <p>টাকার পরিমাণ<i className="need" aria-hidden>*</i></p>
+        <label className={`send-figure${value ? ' has-value' : ''}`}>
+          <span aria-hidden>৳</span>
+          <input aria-label="টাকার পরিমাণ" inputMode="decimal" placeholder="0" value={value} onChange={(event) => setValue(event.target.value)} />
+        </label>
+      </section>
+      <p className="send-balance">ব্যবহারযোগ্য ব্যালেন্স: {money(balance)}</p>
+      </section>
+      <section className="send-card">
       {!skipPhone && <section className="send-block">
         <p>ফোন<i className="need" aria-hidden>*</i></p>
         <input className="send-phone" aria-label="ফোন" placeholder="ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা" inputMode="tel" maxLength={11} value={phone} onChange={(event) => setPhone(phoneDigits(event.target.value))} />
@@ -97,16 +110,6 @@ export function Entry({ infoOpen = false }: { infoOpen?: boolean }) {
         <p>মোবাইলের নাম<i className="need" aria-hidden>*</i></p>
         <input className="send-phone" aria-label="মোবাইলের নাম" placeholder="যেমন Symphony Z60" maxLength={80} value={item} onChange={(event) => setItem(event.target.value)} />
       </section>}
-      </section>
-      <section className="send-card">
-      <section className="send-amount">
-        <p>টাকার পরিমাণ<i className="need" aria-hidden>*</i></p>
-        <label className={`send-figure${value ? ' has-value' : ''}`}>
-          <span aria-hidden>৳</span>
-          <input aria-label="টাকার পরিমাণ" inputMode="decimal" placeholder="0" value={value} onChange={(event) => setValue(event.target.value)} />
-        </label>
-      </section>
-      <p className="send-balance">ব্যবহারযোগ্য ব্যালেন্স: {money(balance)}</p>
       </section>
       <TothySection pocket={pocket} entryPhone={dial} value={tothy} onChange={setTothy} online={online} digits={digits} />
       {error && <p className="form-error send-error" role="alert">{error}</p>}

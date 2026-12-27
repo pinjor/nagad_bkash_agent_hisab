@@ -46,6 +46,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - `public/privacy.html`: the privacy policy page for Google Play (draft; the owner fills in the contact and date before merging).
 
 ### Changed
+- নতুন হিসাব asks for the পকেট first, then টাকার পরিমাণ, then ফোন, on the web and in HISAB360 (ADR-0016).
 - রিপোর্ট → হিসাব now opens on **আজ** instead of ৭ দিন, on the web and in HISAB360 (ADR-0015). সব মুছুন in the filter goes back to আজ.
 - HISAB360 redesign (ADR-0012), same features and rules:
   - one design system (`mobile/lib/core/ui/`): light canvas, flat white surfaces, fixed money colours, no gradients

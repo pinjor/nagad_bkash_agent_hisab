@@ -39,7 +39,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 ### New entry (ENTRY)
 | ID | Requirement | Traces |
 |---|---|---|
-| FR-ENTRY-01 | Choose টাকা ঢুকেছে or টাকা বের হয়েছে and one of 7 pockets (default হাতে নগদ). | BR-08, BR-09, BR-12 |
+| FR-ENTRY-01 | Choose টাকা ঢুকেছে or টাকা বের হয়েছে and one of 7 pockets (default হাতে নগদ). The form goes পকেট, টাকার পরিমাণ, then ফোন (ADR-0016). | BR-08, BR-09, BR-12 |
 | FR-ENTRY-02 | Validate in BR-13 order and show its exact messages. | BR-02, BR-13, BR-30 |
 | FR-ENTRY-03 | PHARMA asks for a medicine name and quantity, and MOBILE for a phone model. Neither asks for a phone. Store party as in BR-14. | BR-14 |
 | FR-ENTRY-04 | পরবর্তী shows a summary; সেভ করুন writes the entry, shows `হিসাব সেভ হয়েছে`, resets the form, and syncs. | BR-15 · sync-protocol §3 |

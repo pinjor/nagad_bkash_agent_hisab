@@ -35,6 +35,19 @@ void main() {
     expect(_inSheet('হাতে নগদ'), findsOneWidget);
   });
 
+  testWidgets('fields go পকেট, then টাকার পরিমাণ, then ফোন; ওষুধ fields come after the amount', (t) async {
+    await pumpApp(t, location: '/entry');
+    double top(Finder f) => t.getTopLeft(f).dy;
+    final pockets = find.text('পকেট');
+    expect(top(find.text('টাকা ঢুকেছে')), lessThan(top(pockets)), reason: 'the kind toggle stays first');
+    expect(top(pockets), lessThan(top(find.text('হাতে নগদ'))));
+    expect(top(find.text('ফার্মেসি')), lessThan(top(_amount)), reason: 'every pocket is above the amount');
+    expect(top(_amount), lessThan(top(_phone)));
+    await tapOn(t, find.text('ফার্মেসি'));
+    expect(top(_amount), lessThan(top(_item)));
+    expect(top(_item), lessThan(top(_qty)));
+  });
+
   testWidgets('pharmacy and mobile hide the phone field', (t) async {
     await pumpApp(t, location: '/entry');
     expect(_phone, findsOneWidget);
