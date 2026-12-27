@@ -1397,3 +1397,9 @@ button.staff-card.is-off { opacity: .6; }
 .khata-owner { margin: 8px 0; }
 .khata-story li .story-void { margin-left: 6px; color: var(--destructive); min-width: 36px; min-height: 36px; }
 .khata-story li .story-void svg { width: 16px; height: 16px; }
+
+/* Home: the owner's backup reminder (ADR-0020) */
+.backup-reminder { display: flex; align-items: center; gap: 0.75rem; padding: 0.875rem 1rem; border-radius: 1rem; background: color-mix(in oklab, var(--color-amber-500, #f59e0b) 14%, var(--card, #fff)); color: var(--foreground); }
+.backup-reminder svg { flex: none; width: 1.4rem; height: 1.4rem; }
+.backup-reminder p { flex: 1; margin: 0; font-weight: 600; }
+.backup-reminder a { flex: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
