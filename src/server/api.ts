@@ -4,6 +4,7 @@ import { deletePhoto, getPhoto, PHOTO_MAX_BYTES, putPhoto } from "./photos";
 import { clearSessionCookie, sessionCookie, userFromRequest } from "./auth";
 import { setEmployeeActive, setEmployeeName } from "./staff";
 import { editEntry, entryHistory, voidAny } from "./edits";
+import { deletePerson, editLoan, editPerson, voidLoan, voidRepayment } from "./khata-edits";
 import { applySync } from "./sync-apply";
 import { addEmployee, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnName, setOwnPhone, shopReady, today } from "./ledger";
 
@@ -78,6 +79,16 @@ export async function handleApi(request: Request) {
     if (request.method === "POST" && voidMatch) return json(await voidAny(user, voidMatch[1] ?? ""));
     const entryEdit = path.match(/^\/api\/transactions\/([^/]+)\/edit$/);
     if (request.method === "POST" && entryEdit) return json(await editEntry(user, entryEdit[1] ?? "", await readJson(request)));
+    const personEdit = path.match(/^\/api\/people\/([^/]+)\/edit$/);
+    if (request.method === "POST" && personEdit) return json(await editPerson(user, personEdit[1] ?? "", await readJson(request)));
+    const personDelete = path.match(/^\/api\/people\/([^/]+)\/delete$/);
+    if (request.method === "POST" && personDelete) return json(await deletePerson(user, personDelete[1] ?? ""));
+    const loanEdit = path.match(/^\/api\/loans\/([^/]+)\/edit$/);
+    if (request.method === "POST" && loanEdit) return json(await editLoan(user, loanEdit[1] ?? "", await readJson(request)));
+    const loanVoid = path.match(/^\/api\/loans\/([^/]+)\/void$/);
+    if (request.method === "POST" && loanVoid) return json(await voidLoan(user, loanVoid[1] ?? ""));
+    const repayVoid = path.match(/^\/api\/loan-events\/([^/]+)\/void$/);
+    if (request.method === "POST" && repayVoid) return json(await voidRepayment(user, repayVoid[1] ?? ""));
     if (request.method === "GET" && path === "/api/edits") return json(await entryHistory(user, url.searchParams.get("entity") ?? "", url.searchParams.get("id") ?? ""));
     if (request.method === "GET" && path === "/api/info") return json(await listInfo(user, { from: url.searchParams.get("from"), to: url.searchParams.get("to"), q: url.searchParams.get("q") }));
     const customer = path.match(/^\/api\/customers\/([^/]+)$/);

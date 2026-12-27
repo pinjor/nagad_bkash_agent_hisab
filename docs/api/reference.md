@@ -51,6 +51,11 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `POST /api/transactions/{id}/void` | admin | ✓ | ✓ | বাতিল: an entry (shop total can't go below zero, audited) or the opening undo (ADR-0017) |
 | `POST /api/transactions/{id}/edit` | admin | ✓ | ✓ | Edit an entry's amount, pocket, phone / party (ADR-0017) |
 | `GET /api/edits?entity=&id=` | admin | ✓ | ✓ | Change history of one record (ADR-0017) |
+| `POST /api/people/{id}/edit` | admin | ✓ | ✓ | Edit a person's name and phone (ADR-0018) |
+| `POST /api/people/{id}/delete` | admin | ✓ | ✓ | Delete a person: their loans and repayments become বাতিল (ADR-0018) |
+| `POST /api/loans/{id}/edit` | admin | ✓ | ✓ | Edit a loan's amount, pocket, due date (ADR-0018) |
+| `POST /api/loans/{id}/void` | admin | ✓ | ✓ | Make a loan বাতিল with its repayments (ADR-0018) |
+| `POST /api/loan-events/{id}/void` | admin | ✓ | ✓ | Make a repayment বাতিল (ADR-0018) |
 | `POST /api/sync` | any | ✓ | ✓ | Upload outbox |
 | `GET /api/reports/day` | admin | — | — | Today report (unused) |
 | `GET /api/reports/days` | any | ✓ | ✓ | Lines grouped by day |
@@ -140,6 +145,18 @@ curl -s $H/api/loans -H "authorization: Bearer $T"
 
 curl -s -X PATCH $H/api/loans/<loan-id> -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"amount_paisa":100000,"at":1766556000000}'
 # the updated loan object (same shape as /api/loans items) · 400 bad_repayment
+
+# owner: খাতা edit and বাতিল (ADR-0018) · 409 already_void, over_balance, below_repaid, unlinked
+curl -s -X POST $H/api/people/<person-id>/edit -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"name":"korim mia","phone":"01733333333"}'
+# {"id":"…","name":"korim mia","phone":"01733333333"}
+curl -s -X POST $H/api/people/<person-id>/delete -H "authorization: Bearer $T"
+# {"id":"…","loans":2,"repayments":3}
+curl -s -X POST $H/api/loans/<loan-id>/edit -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"principal_paisa":600000,"pocket_id":"NAGAD","due_at":null}'
+# {"id":"…","principal_paisa":600000,"pocket_id":"NAGAD","due_at":null,"status":"open","remaining_paisa":600000}
+curl -s -X POST $H/api/loans/<loan-id>/void -H "authorization: Bearer $T"
+# {"id":"…","repayments":2}
+curl -s -X POST $H/api/loan-events/<event-id>/void -H "authorization: Bearer $T"
+# {"id":"…","loan_id":"…","status":"partial","remaining_paisa":150000}
 
 curl -s -X POST $H/api/transactions/<txn-id>/void -H "authorization: Bearer $T"
 # {"id":"<txn-id>"}

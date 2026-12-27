@@ -325,6 +325,92 @@ paths:
         "400": { description: "bad_entry, bad_amount, bad_pocket, bad_phone or bad_party", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "403": { $ref: "#/components/responses/Error" }
         "409": { description: "already_void, over_balance or not_editable", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/people/{id}/edit:
+    post:
+      tags: [ledger]
+      summary: "Edit a person's name and phone (admin; ADR-0018). The money entries of their loans and repayments take the new name."
+      operationId: editPerson
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, description: 1–80 characters, trimmed }
+                phone: { type: string, description: "'' or 11 digits starting 01 (BR-30)" }
+      responses:
+        "200":
+          description: The saved values
+          content: { application/json: { schema: { type: object, properties: { id: { type: string }, name: { type: string }, phone: { type: string } } } } }
+        "400": { description: "bad_person, bad_name or bad_phone", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: already_void (the person was deleted), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/people/{id}/delete:
+    post:
+      tags: [ledger]
+      summary: "Delete a person (admin; ADR-0018): every active loan becomes বাতিল with its repayments, then the person is hidden. Nothing is erased."
+      operationId: deletePerson
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: How many loans and repayments became বাতিল
+          content: { application/json: { schema: { type: object, properties: { id: { type: string }, loans: { type: integer }, repayments: { type: integer } } } } }
+        "400": { description: bad_person, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: "already_void, over_balance (the shop total would go below zero) or unlinked (an old loan has no money entry)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/loans/{id}/edit:
+    post:
+      tags: [ledger]
+      summary: "Edit a loan (admin; ADR-0018): amount (> 0, not below what was repaid), pocket and due date. Its money entry and open event follow; the status is recomputed."
+      operationId: editLoan
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [principal_paisa, pocket_id]
+              properties:
+                principal_paisa: { $ref: "#/components/schemas/Paisa" }
+                pocket_id: { type: string, description: "Not PHARMA or MOBILE; not FLEXI for a borrow" }
+                due_at: { type: [integer, "null"], description: Epoch ms, or null for no due date }
+      responses:
+        "200":
+          description: The saved values
+          content: { application/json: { schema: { type: object, properties: { id: { type: string }, principal_paisa: { type: integer }, pocket_id: { type: string }, due_at: { type: [string, "null"] }, status: { type: string }, remaining_paisa: { type: integer } } } } }
+        "400": { description: "bad_loan, bad_amount, bad_pocket or bad_due", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: "already_void, below_repaid, over_balance or unlinked (amount or pocket of an old loan with no money entry; the due date can still change)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/loans/{id}/void:
+    post:
+      tags: [ledger]
+      summary: "Make a loan বাতিল (admin; ADR-0018): the loan, its money entry, its repayments and their money entries"
+      operationId: voidLoan
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: How many repayments went with it
+          content: { application/json: { schema: { type: object, properties: { id: { type: string }, repayments: { type: integer } } } } }
+        "400": { description: bad_loan, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: "already_void, over_balance or unlinked", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/loan-events/{id}/void:
+    post:
+      tags: [ledger]
+      summary: "Make a repayment বাতিল (admin; ADR-0018): it and its money entry; the loan's remaining goes back up"
+      operationId: voidRepayment
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The loan's new state
+          content: { application/json: { schema: { type: object, properties: { id: { type: string }, loan_id: { type: string }, status: { type: string }, remaining_paisa: { type: integer } } } } }
+        "400": { description: bad_repayment, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: "already_void (the repayment or its loan), over_balance or unlinked", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /api/edits:
     get:
       tags: [ledger]

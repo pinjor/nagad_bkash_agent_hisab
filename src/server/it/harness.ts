@@ -170,3 +170,52 @@ export async function audits(sql: Sql, entity_id: string) {
   return sql<{ entity: string; action: string; before: Values; after: Values; actor_id: string }[]>`
     select entity, action, before, after, actor_id from ledger_edits where entity_id = ${entity_id} order by at, id`;
 }
+
+/** A person, synced as a client writes one. */
+export async function syncPerson(actor: SessionUser, name = "করিম", phone = "") {
+  const { applySync } = await import("../sync-apply");
+  const id = crypto.randomUUID();
+  const result = await applySync(actor, { device_id: "it", transactions: [], legs: [], people: [{ id, name, phone, created_at: Date.now() }], loans: [], loan_events: [], txn_info: [] });
+  if (!result.accepted.people.includes(id)) throw new Error(`person refused: ${JSON.stringify(result.rejected)}`);
+  return id;
+}
+
+let clock = Date.now();
+const tick = () => (clock = Math.max(clock + 1, Date.now()));
+
+/** A নতুন ধার with links, as a new client writes it: loan, open event, LEND/BORROW entry and its leg. */
+export async function syncLoan(actor: SessionUser, input: { person_id: string; direction: "lend" | "borrow"; amount: number; pocket?: string; party?: string }) {
+  const { applySync } = await import("../sync-apply");
+  const at = tick();
+  const loan_id = crypto.randomUUID();
+  const txn_id = crypto.randomUUID();
+  const pocket = input.pocket ?? "CASH";
+  const result = await applySync(actor, {
+    device_id: "it",
+    people: [],
+    loans: [{ id: loan_id, person_id: input.person_id, direction: input.direction, principal_paisa: input.amount, pocket_id: pocket, opened_at: at, due_at: null }],
+    loan_events: [{ id: crypto.randomUUID(), loan_id, type: "open", amount_paisa: input.amount, at }],
+    transactions: [{ id: txn_id, txn_type: input.direction === "lend" ? "LEND" : "BORROW", amount_paisa: input.amount, date: dhakaDate(), status: "active", created_at: at, phone: "", party: input.party ?? "", loan_id }],
+    legs: [{ id: crypto.randomUUID(), txn_id, pocket_id: pocket, amount_paisa: input.direction === "lend" ? -input.amount : input.amount }],
+    txn_info: [],
+  });
+  if (!result.accepted.loans.includes(loan_id)) throw new Error(`loan refused: ${JSON.stringify(result.rejected)}`);
+  return { loan_id, txn_id };
+}
+
+/** A ফেরত with links (owner only, BR-26). */
+export async function syncRepay(actor: SessionUser, input: { loan_id: string; direction: "lend" | "borrow"; amount: number; pocket?: string }) {
+  const { applySync } = await import("../sync-apply");
+  const at = tick();
+  const event_id = crypto.randomUUID();
+  const txn_id = crypto.randomUUID();
+  const result = await applySync(actor, {
+    device_id: "it",
+    people: [], loans: [], txn_info: [],
+    loan_events: [{ id: event_id, loan_id: input.loan_id, type: "repayment", amount_paisa: input.amount, at }],
+    transactions: [{ id: txn_id, txn_type: input.direction === "lend" ? "REPAY_IN" : "REPAY_OUT", amount_paisa: input.amount, date: dhakaDate(), status: "active", created_at: at, phone: "", party: "", loan_event_id: event_id }],
+    legs: [{ id: crypto.randomUUID(), txn_id, pocket_id: input.pocket ?? "CASH", amount_paisa: input.direction === "lend" ? input.amount : -input.amount }],
+  });
+  if (!result.accepted.loan_events.includes(event_id)) throw new Error(`repayment refused: ${JSON.stringify(result.rejected)}`);
+  return { event_id, txn_id };
+}
