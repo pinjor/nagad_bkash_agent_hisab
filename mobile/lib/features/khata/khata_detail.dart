@@ -13,6 +13,7 @@ import '../../core/widgets/pocket_mark.dart';
 import '../../core/widgets/taka_field.dart';
 import 'khata_fact.dart';
 import 'khata_logic.dart';
+import 'khata_owner_actions.dart';
 
 /// One person's page (People.tsx `khata-detail`): who, then each loan with its facts,
 /// its history, and — for the owner — a repayment row.
@@ -23,6 +24,8 @@ class KhataDetail extends ConsumerStatefulWidget {
     required this.isAdmin,
     required this.digits,
     required this.onRepaid,
+    required this.onChanged,
+    required this.onGone,
   });
 
   final KhataGroup group;
@@ -32,14 +35,25 @@ class KhataDetail extends ConsumerStatefulWidget {
   /// After a repayment is queued: popup with [detail], sync, reload.
   final Future<void> Function(String detail) onRepaid;
 
+  /// After an owner এডিট or বাতিল (ADR-0018): sync and reload.
+  final Future<void> Function() onChanged;
+
+  /// After the person is deleted: close the page.
+  final VoidCallback onGone;
+
   @override
   ConsumerState<KhataDetail> createState() => _KhataDetailState();
 }
 
-class _KhataDetailState extends ConsumerState<KhataDetail> {
+class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerActions {
   final _repay = <String, TextEditingController>{};
   final _busy = <String>{};
-  String _error = '';
+  String _error = '', _note = '';
+
+  @override
+  void showOutcome({String note = '', String error = ''}) {
+    if (mounted) setState(() { _note = note; _error = error; });
+  }
 
   @override
   void dispose() {
@@ -80,7 +94,6 @@ class _KhataDetailState extends ConsumerState<KhataDetail> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        if (_error.isNotEmpty) FormError(_error),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -89,6 +102,9 @@ class _KhataDetailState extends ConsumerState<KhataDetail> {
             Text('খাতায় যোগ করেছেন ${wrote(g.writer)}', style: muted),
           ],
         ),
+        personTools(),
+        if (_note.isNotEmpty) Text(_note, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: HisabColors.mutedForeground)),
+        if (_error.isNotEmpty) FormError(_error),
         if (g.loans.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
@@ -167,6 +183,7 @@ class _KhataDetailState extends ConsumerState<KhataDetail> {
               KhataFact('কে লিখেছে', wrote(loan.writer)),
             ],
           ),
+          if (changeable(loan)) loanTools(loan),
           const Text('যা হয়েছে', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           Column(
             children: [
@@ -175,6 +192,7 @@ class _KhataDetailState extends ConsumerState<KhataDetail> {
                   e.type == 'open' ? (lend ? 'শুরুতে দিয়েছি' : 'শুরুতে নিয়েছি') : _backLabel(loan.direction),
                   taka(e.amountPaisa, d),
                   note: '${bnStamp(e.at)} · ${wrote(e.writer)}',
+                  trailing: changeable(loan) && e.type == 'repayment' ? repaymentTool(e.id) : null,
                 ),
             ],
           ),

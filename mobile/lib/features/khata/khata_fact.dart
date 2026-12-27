@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/hisab_colors.dart';
 
-/// `.khata-fact` / `.khata-story li`: label (with an optional [note] under it) and value.
+/// `.khata-fact` / `.khata-story li`: label (with an optional [note] under it) and value,
+/// then an optional [trailing] (the owner's ফেরত মুছুন).
 class KhataFact extends StatelessWidget {
-  const KhataFact(this.label, this.value, {super.key, this.leading, this.note});
+  const KhataFact(this.label, this.value, {super.key, this.leading, this.note, this.trailing});
   final String label, value;
-  final Widget? leading;
+  final Widget? leading, trailing;
   final String? note;
 
   @override
@@ -58,6 +59,7 @@ class KhataFact extends StatelessWidget {
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                   ),
+                  ?trailing,
                 ],
               ),
             ),

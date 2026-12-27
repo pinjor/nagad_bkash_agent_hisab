@@ -13,12 +13,16 @@ class KhataGroup {
     required this.phone,
     required this.writer,
     required this.loans,
+    this.pending = false,
   });
   final String id, name, phone, writer;
   final List<LoanView> loans;
 
+  /// The person is still only on this phone: no owner এডিট / মুছুন yet.
+  final bool pending;
+
   KhataGroup withLoans(List<LoanView> loans) =>
-      KhataGroup(id: id, name: name, phone: phone, writer: writer, loans: loans);
+      KhataGroup(id: id, name: name, phone: phone, writer: writer, loans: loans, pending: pending);
 }
 
 /// The khata filter sheet's choices. [when] is `all`, `today`, `7` or `30`;
@@ -65,7 +69,7 @@ List<Pocket> loanPockets(String direction) => seedPockets
 /// People first (in order), then people known only from a loan, named by the loan.
 List<KhataGroup> khataGroups(KhataData data) {
   final groups = <String, KhataGroup>{
-    for (final p in data.people) p.id: KhataGroup(id: p.id, name: p.name, phone: p.phone, writer: p.writer, loans: []),
+    for (final p in data.people) p.id: KhataGroup(id: p.id, name: p.name, phone: p.phone, writer: p.writer, loans: [], pending: p.pending),
   };
   for (final loan in data.loans) {
     final group = groups.putIfAbsent(

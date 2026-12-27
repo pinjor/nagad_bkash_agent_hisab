@@ -68,6 +68,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-KHATA-06 | The person detail shows each loan: state, remaining, principal, pocket, opened, due, writer, and the event history. | BR-22 |
 | FR-KHATA-07 | Owner: record a repayment on a synced, not-closed loan into the loan's pocket. | BR-21 · sync-protocol §3 |
 | FR-KHATA-08 | When offline, show cached people and loans plus pending ones. | sync-protocol §7 |
+| FR-KHATA-09 | Owner, on a person's page: এডিট and মুছুন for the person, each loan and each repayment, asking first before any বাতিল. Online only, after this device has synced; nothing for staff or for rows still waiting to sync. | BR-39 · ADR-0018 |
 
 ### Reports (REP)
 | ID | Requirement | Traces |
@@ -140,6 +141,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-KHATA-05, FR-REP-04 (search) | fixture `matchesQuery` |
 | FR-REP-01, NFR-08 | fixture `inDhakaWindow` |
 | FR-REP-02 | fixture `dharPaisa` · `src/features/reports/report-dhar.test.ts` |
+| FR-KHATA-09, BR-39 | `src/server/it/khata.it.test.ts`, `sync.it.test.ts` (14–16) · `src/features/people/khata-owner.test.tsx` · `mobile/test/widgets/khata_owner_test.dart` · `mobile/test/core/hisab_api_test.dart` |
 | FR-REP-08, BR-38 | `src/server/it/entries.it.test.ts`, `sync.it.test.ts` · `src/features/reports/report-edit.test.tsx` · `src/features/foundations/owner-edit.test.ts` · `mobile/test/widgets/report_edit_test.dart` · `mobile/test/core/owner_edit_test.dart` |
 | FR-HOME-01…03, FR-SYNC-01, NFR-03 | fixture `mergeLedger` · `src/features/foundations/ledger-view.test.ts` · `mobile/test/core/ledger_view_test.dart` |
 | FR-SYNC-05 | fixture `reviewSync` · `src/server/policy.test.ts` |

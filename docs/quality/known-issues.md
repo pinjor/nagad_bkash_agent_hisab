@@ -63,8 +63,8 @@ Status for every entry unless stated otherwise: **Kept by owner decision 2026-12
 
 ### KI-11 Mistakes can't be corrected; staff can't be removed *(partly fixed)*
 - **What happened:** There was no UI to edit or void an entry or a loan, and no way to deactivate an employee. Only the opening balance could be undone, within 10 seconds.
-- **Fixed:** staff can be edited and switched off (ADR-0014). The owner can edit or বাতিল a টাকা ঢুকেছে / বের হয়েছে / ফ্লেক্সিলোড entry from রিপোর্ট (ADR-0017, BR-38).
-- **Still open:** loans, repayments and people (খাতা, ADR-0018); তথ্য records and the opening balance (ADR-0019).
+- **Fixed:** staff can be edited and switched off (ADR-0014). The owner can edit or বাতিল a টাকা ঢুকেছে / বের হয়েছে / ফ্লেক্সিলোড entry from রিপোর্ট (ADR-0017, BR-38), and edit or delete people, loans and repayments in খাতা (ADR-0018, BR-39).
+- **Still open:** তথ্য records and the opening balance (ADR-0019).
 
 ### KI-12 Day-card text overlaps on narrow phones
 - **What happens:** In রিপোর্ট → দিন ধরে, a label and its amount collide (`ঢুকেছে৳ ২,৫০,০০১` on screenshot 1).

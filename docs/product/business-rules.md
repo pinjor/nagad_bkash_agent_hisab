@@ -96,6 +96,7 @@ Sources: src/features/foundations/db.ts:82, :98, :115; src/server/ledger.ts:360.
 | Edit own name or phone, shop name | ✓ | ✗ (*server* `forbidden`) |
 | কর্মচারী page: add staff, edit their name, phone or PIN, see their PIN, switch them off and on (BR-37) | ✓ | ✗ (*server* `forbidden`) |
 | রিপোর্ট: open a line, edit it or make it বাতিল, see its history (BR-38) | ✓ | ✗ (lines don't open; *server* `forbidden`) |
+| খাতা: edit or delete a person, edit or বাতিল a loan, বাতিল a repayment (BR-39) | ✓ | ✗ (no buttons; *server* `forbidden`) |
 | See own PIN in সেটিংস | ✓ | ✓ |
 
 Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !== "admin"` checks); src/features/reports/Reports.tsx:78; src/features/home/Home.tsx:18. *Fixture: reviewSync "employee cash in…", "employee void…".*
@@ -150,3 +151,11 @@ Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !=
   - A change may not take the shop's total below zero: refused as `over_balance` when the new total is < 0 **and** lower than before (src/server/edits.ts `guardTotal`).
   - Edits are in place. Each edit and বাতিল writes one `ledger_edits` row (before, after, who, when) in the same database transaction; the line detail shows that history. The রিপোর্ট line is marked `এডিট হয়েছে`.
   - Sync pairs loan money by link (`loan_id`, `loan_event_id`), and a loan or repayment arrives with its money entry or not at all (sync-protocol §5).
+- **BR-39 Owner edit and বাতিল in খাতা** (ADR-0018). The BR-38 rules (owner, online, synced, never erased, audited, total not below zero) apply on one person's page (src/server/khata-edits.ts; src/features/people/PersonDetail.tsx, KhataEdit.tsx; mobile/lib/features/khata/khata_owner.dart, khata_owner_actions.dart).
+  - **Person:** name 1–80 (`bad_name`) and phone empty or BR-30 (`bad_phone`). The `party` of their loans' and repayments' money entries becomes the new name; rows synced later get the current name too.
+  - **Delete a person** (asks `{নাম} কে মুছবেন?` · `{n}টি ধার আর {m}টি ফেরত বাতিল হবে। টাকা পকেটে ফিরে যাবে।`): every loan and repayment becomes বাতিল with its money entries, checked against the total once; the person is hidden from every list (`deleted_at`). A loan or repayment that syncs later for them is stored বাতিল and reported accepted.
+  - **Loan edit:** amount > 0 and ≥ what was repaid (`below_repaid`: `ফেরত হয়েছে {টাকা}, এর কম করা যাবে না`), a pocket allowed for its direction (BR-18; `bad_pocket`), and a due date or none. The money entry, its leg, the loan and its open event change together; the status is recomputed (BR-22: repaid = amount → closed, else partial or open).
+  - **Loan বাতিল** (asks `এই ধার বাতিল করবেন?` · `এর {n}টি ফেরতও বাতিল হবে। টাকা পকেটে ফিরে যাবে।`, or `টাকা পকেটে ফিরে যাবে।` with none): the loan, its repayments and their money entries become বাতিল. A repayment that syncs later for it is stored বাতিল and accepted.
+  - **Repayment বাতিল** (asks `এই ফেরত বাতিল করবেন?` · `বাকি আবার বাড়বে।`): the repayment and its money entry become বাতিল; the remaining amount grows back and the status is recomputed.
+  - A loan or repayment without a linked money entry: amount, pocket and বাতিল are refused (`unlinked`); the due date can still change. A second বাতিল is `already_void`.
+  - No buttons for staff, or for a person or loan still waiting to sync from this device.

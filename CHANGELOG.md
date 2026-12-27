@@ -10,6 +10,12 @@ All notable changes to this project are listed here. The format follows [Keep a 
   - A change that would take the shop's total below zero is refused (মোট ব্যালেন্স শূন্যের নিচে যাবে). If this phone still has entries waiting to sync it asks to send them first.
   - API (additive): `POST /api/transactions/{id}/edit`, `GET /api/edits`, `voided=1` on `GET /api/reports/days` (lines gain `status` and `edited`). `POST /api/transactions/{id}/void` now also checks the total and keeps an audit row.
   - Sync: loan and repayment money entries carry `loan_id` / `loan_event_id`; a loan or repayment is accepted with its money entry or not at all. HISAB360's local database moves to schema v3.
+- Owner edit and বাতিল in খাতা (ADR-0018, BR-39), on the web and in HISAB360. On a person's page the owner gets **এডিট** and **মুছুন**:
+  - for the person: name and phone (their loans in রিপোর্ট take the new name); মুছুন makes all their loans and repayments বাতিল, puts the money back in the pockets and removes them from the list.
+  - for each loan: amount (not below what was already repaid), pocket and due date; মুছুন makes the loan and its repayments বাতিল.
+  - for each repayment: মুছুন makes it বাতিল, and the remaining amount grows back.
+  - Each মুছুন asks first and says what goes with it. Staff see no buttons. Rows that sync later for a deleted person or a বাতিল loan are kept as বাতিল.
+  - API (additive): `POST /api/people/{id}/edit`, `/api/people/{id}/delete`, `/api/loans/{id}/edit`, `/api/loans/{id}/void`, `/api/loan-events/{id}/void`.
 - কর্মচারী (ADR-0014, BR-37), on the web and in HISAB360. Owner only; the server refuses staff:
   - **এডিট**: one form for নাম, ফোন and an optional নতুন পিন (empty keeps the old PIN). It replaces the two inline phone and PIN change rows.
   - **বন্ধ করুন** (asks first): the staff member is logged out everywhere and can't log in. Their past entries stay, with their name. They are listed under **বন্ধ আছে** and can be switched back on with **আবার চালু করুন**. Nothing is deleted.

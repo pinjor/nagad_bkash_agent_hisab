@@ -141,6 +141,22 @@ class HisabApi {
   Future<EntryChange> editEntry(String id, EntryChange change) async =>
       EntryChange.fromJson(await _json('POST', '/api/transactions/$id/edit', body: change.toJson()));
 
+  // ---- খাতা owner edit and বাতিল (ADR-0018) ----
+
+  Future<void> editPerson(String id, {required String name, required String phone}) =>
+      _call('POST', '/api/people/$id/edit', body: {'name': name, 'phone': phone});
+
+  /// Every active loan of the person becomes বাতিল with its repayments; the person is hidden.
+  Future<void> deletePerson(String id) => _call('POST', '/api/people/$id/delete', body: const <String, dynamic>{});
+
+  /// [dueAt]: epoch ms, or null for no due date.
+  Future<void> editLoan(String id, {required int principalPaisa, required String pocketId, required int? dueAt}) =>
+      _call('POST', '/api/loans/$id/edit', body: {'principal_paisa': principalPaisa, 'pocket_id': pocketId, 'due_at': dueAt});
+
+  Future<void> voidLoan(String id) => _call('POST', '/api/loans/$id/void', body: const <String, dynamic>{});
+
+  Future<void> voidRepayment(String id) => _call('POST', '/api/loan-events/$id/void', body: const <String, dynamic>{});
+
   /// Owner only: the change history of one record.
   Future<List<EditRecord>> edits(String entity, String id) async {
     final rows = await _call('GET', '/api/edits', query: {'entity': entity, 'id': id});

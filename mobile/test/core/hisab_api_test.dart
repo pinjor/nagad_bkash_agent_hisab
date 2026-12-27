@@ -191,6 +191,34 @@ void main() {
     });
   });
 
+  group('খাতা owner edit and বাতিল (ADR-0018)', () {
+    test('editPerson, deletePerson, editLoan, voidLoan and voidRepayment post to their routes', () async {
+      http.routes['POST /api/people/p1/edit'] = const FakeReply(200, {'id': 'p1', 'name': 'রহিম', 'phone': ''});
+      http.routes['POST /api/people/p1/delete'] = const FakeReply(200, {'id': 'p1', 'loans': 2, 'repayments': 3});
+      http.routes['POST /api/loans/l1/edit'] = const FakeReply(200, {'id': 'l1', 'status': 'open', 'remaining_paisa': 6000});
+      http.routes['POST /api/loans/l1/void'] = const FakeReply(200, {'id': 'l1', 'repayments': 1});
+      http.routes['POST /api/loan-events/e1/void'] = const FakeReply(200, {'id': 'e1', 'loan_id': 'l1'});
+      await api.editPerson('p1', name: 'রহিম', phone: '');
+      expect(http.lastBody('POST /api/people/p1/edit'), {'name': 'রহিম', 'phone': ''});
+      await api.deletePerson('p1');
+      await api.editLoan('l1', principalPaisa: 6000, pocketId: 'NAGAD', dueAt: null);
+      expect(http.lastBody('POST /api/loans/l1/edit'), {'principal_paisa': 6000, 'pocket_id': 'NAGAD', 'due_at': null});
+      await api.voidLoan('l1');
+      await api.voidRepayment('e1');
+      expect(http.requests.map((r) => '${r.method} ${r.path}'), [
+        'POST /api/people/p1/edit', 'POST /api/people/p1/delete', 'POST /api/loans/l1/edit', 'POST /api/loans/l1/void', 'POST /api/loan-events/e1/void',
+      ]);
+    });
+
+    test('a refusal is an ApiError with the code', () async {
+      http.routes['POST /api/loans/l1/edit'] = const FakeReply(409, {'error': 'below_repaid'});
+      await expectLater(
+        api.editLoan('l1', principalPaisa: 1, pocketId: 'CASH', dueAt: null),
+        throwsA(isA<ApiError>().having((e) => e.code, 'code', 'below_repaid')),
+      );
+    });
+  });
+
   test('reportDays with from/to sends them', () async {
     http.routes['GET /api/reports/days'] = const FakeReply(200, {'days': []});
     await api.reportDays(from: '2026-12-01', to: '2026-12-24');

@@ -75,6 +75,12 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
     await reload();
   }
 
+  /// After an owner এডিট or বাতিল (ADR-0018): the server already has it; sync and reload.
+  Future<void> _afterOwner() async {
+    await ref.read(hisabControllerProvider.notifier).syncNow();
+    await reload();
+  }
+
   Future<void> _addPerson() async {
     final made = await showHisabSheet<NewPerson>(context, builder: (_) => const NewPersonSheet());
     if (made == null || !mounted) return;
@@ -119,6 +125,11 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
               isAdmin: s.isAdmin,
               digits: s.digits,
               onRepaid: (detail) => _afterSave('ফেরত সেভ হয়েছে', detail),
+              onChanged: _afterOwner,
+              onGone: () {
+                setState(() => openId = '');
+                unawaited(showSavedPopup(context, title: 'বাতিল হয়েছে', detail: open.name));
+              },
             ),
           )
         else ...[
