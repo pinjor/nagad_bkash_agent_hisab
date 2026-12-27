@@ -1,0 +1,53 @@
+#!/bin/sh
+# pgBackRest with the shop's defaults (ADR-0021). Secrets and the store come from the
+# environment (PGBACKREST_REPO1_S3_*, PGBACKREST_REPO1_CIPHER_PASS); see docs/operations/backup.md.
+set -e
+: "${PGBACKREST_STANZA:=hisab}"
+: "${PGBACKREST_PG1_PATH:=/var/lib/postgresql/data}"
+: "${PGBACKREST_CMD:=/usr/local/bin/hisab-pgbackrest}"
+: "${PGBACKREST_LOG_PATH:=/var/lib/pgbackrest/log}"
+: "${PGBACKREST_SPOOL_PATH:=/var/lib/pgbackrest/spool}"
+: "${PGBACKREST_LOCK_PATH:=/tmp/pgbackrest}"
+: "${PGBACKREST_LOG_LEVEL_CONSOLE:=warn}"
+: "${PGBACKREST_LOG_LEVEL_FILE:=info}"
+: "${PGBACKREST_ARCHIVE_ASYNC:=y}"
+: "${PGBACKREST_ARCHIVE_PUSH_QUEUE_MAX:=2GiB}"
+: "${PGBACKREST_PROCESS_MAX:=2}"
+: "${PGBACKREST_START_FAST:=y}"
+# repo 1: every night, any moment of the last 30 days (35 days of full backups)
+: "${PGBACKREST_REPO1_TYPE:=s3}"
+: "${PGBACKREST_REPO1_PATH:=/hisab}"
+: "${PGBACKREST_REPO1_S3_URI_STYLE:=host}"
+: "${PGBACKREST_REPO1_CIPHER_TYPE:=aes-256-cbc}"
+: "${PGBACKREST_REPO1_RETENTION_FULL_TYPE:=time}"
+: "${PGBACKREST_REPO1_RETENTION_FULL:=35}"
+# repo 2: the same store and key, another folder; one full backup a month, kept 12
+: "${PGBACKREST_REPO2_TYPE:=$PGBACKREST_REPO1_TYPE}"
+: "${PGBACKREST_REPO2_PATH:=/hisab-monthly}"
+: "${PGBACKREST_REPO2_S3_BUCKET:=$PGBACKREST_REPO1_S3_BUCKET}"
+: "${PGBACKREST_REPO2_S3_ENDPOINT:=$PGBACKREST_REPO1_S3_ENDPOINT}"
+: "${PGBACKREST_REPO2_S3_REGION:=$PGBACKREST_REPO1_S3_REGION}"
+: "${PGBACKREST_REPO2_S3_KEY:=$PGBACKREST_REPO1_S3_KEY}"
+: "${PGBACKREST_REPO2_S3_KEY_SECRET:=$PGBACKREST_REPO1_S3_KEY_SECRET}"
+: "${PGBACKREST_REPO2_S3_URI_STYLE:=$PGBACKREST_REPO1_S3_URI_STYLE}"
+: "${PGBACKREST_REPO2_CIPHER_TYPE:=$PGBACKREST_REPO1_CIPHER_TYPE}"
+: "${PGBACKREST_REPO2_CIPHER_PASS:=$PGBACKREST_REPO1_CIPHER_PASS}"
+: "${PGBACKREST_REPO2_RETENTION_FULL_TYPE:=count}"
+: "${PGBACKREST_REPO2_RETENTION_FULL:=12}"
+: "${PGBACKREST_REPO2_RETENTION_ARCHIVE_TYPE:=full}"
+: "${PGBACKREST_REPO2_RETENTION_ARCHIVE:=1}"
+[ -z "$PGBACKREST_REPO1_STORAGE_PORT" ] || : "${PGBACKREST_REPO2_STORAGE_PORT:=$PGBACKREST_REPO1_STORAGE_PORT}"
+[ -z "$PGBACKREST_REPO1_STORAGE_VERIFY_TLS" ] || : "${PGBACKREST_REPO2_STORAGE_VERIFY_TLS:=$PGBACKREST_REPO1_STORAGE_VERIFY_TLS}"
+if [ -z "$PGBACKREST_REPO1_S3_BUCKET" ] || [ -z "$PGBACKREST_REPO1_CIPHER_PASS" ]; then
+  echo "hisab-pgbackrest: PGBACKREST_REPO1_S3_BUCKET and PGBACKREST_REPO1_CIPHER_PASS must be set (docs/operations/backup.md)" >&2
+  exit 3
+fi
+mkdir -p "$PGBACKREST_LOG_PATH" "$PGBACKREST_SPOOL_PATH" "$PGBACKREST_LOCK_PATH"
+# Hand pgbackrest every PGBACKREST_* that has a value. The defaults above are shell variables,
+# which `set` lists too. Empty ones are dropped: compose passes unset names as "" and
+# pgbackrest refuses an empty option.
+for name in $(set | sed -n 's/^\(PGBACKREST_[A-Z0-9_]*\)=.*/\1/p'); do
+  eval "value=\${$name}"
+  if [ -n "$value" ]; then export "$name"; else unset "$name"; fi
+done
+exec pgbackrest "$@"

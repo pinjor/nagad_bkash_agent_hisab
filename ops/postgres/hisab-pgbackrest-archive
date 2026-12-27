@@ -1,0 +1,5 @@
+#!/bin/sh
+# archive_command (ADR-0021). Until hisab-pgbackrest-setup has run, report success, as
+# archive_mode=off did, so WAL never piles up on a server that isn't set up yet.
+[ -f /var/lib/pgbackrest/enabled ] || exit 0
+exec /usr/local/bin/hisab-pgbackrest archive-push "$1"

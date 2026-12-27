@@ -5,18 +5,39 @@ services:
   # POSTGRESQL
   # ========================================
   postgres:
-    image: postgres:16-alpine
+    # postgres:16-alpine plus pgBackRest (ops/postgres, ADR-0021); same data volume
+    build: ops/postgres
+    image: hisab-postgres:16
     container_name: hisab-postgres
     restart: unless-stopped
+
+    # Every finished WAL segment goes offsite within a minute. Until the owner runs
+    # hisab-pgbackrest-setup, hisab-pgbackrest-archive only reports success (docs/operations/backup.md).
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=/usr/local/bin/hisab-pgbackrest-archive %p
+      - -c
+      - archive_timeout=60
 
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
       TZ: ${TZ:-Asia/Dhaka}
+      # offsite backup store and encryption key (docs/operations/environment.md)
+      PGBACKREST_REPO1_S3_BUCKET: ${PGBACKREST_REPO1_S3_BUCKET:-}
+      PGBACKREST_REPO1_S3_ENDPOINT: ${PGBACKREST_REPO1_S3_ENDPOINT:-}
+      PGBACKREST_REPO1_S3_REGION: ${PGBACKREST_REPO1_S3_REGION:-}
+      PGBACKREST_REPO1_S3_KEY: ${PGBACKREST_REPO1_S3_KEY:-}
+      PGBACKREST_REPO1_S3_KEY_SECRET: ${PGBACKREST_REPO1_S3_KEY_SECRET:-}
+      PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_REPO1_CIPHER_PASS:-}
 
     volumes:
       - hisab_postgres_data:/var/lib/postgresql/data
+      - hisab_pgbackrest:/var/lib/pgbackrest
 
     ports:
       - "127.0.0.1:${POSTGRES_HOST_PORT:-3318}:5432"
@@ -91,3 +112,4 @@ networks:
 
 volumes:
   hisab_postgres_data:
+  hisab_pgbackrest:

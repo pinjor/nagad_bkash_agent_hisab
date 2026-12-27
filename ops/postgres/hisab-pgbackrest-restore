@@ -1,0 +1,11 @@
+#!/bin/sh
+# Restores a backup into an EMPTY data folder (ADR-0021). Run as root in a container from this
+# image with the data volume mounted; extra arguments go to `pgbackrest restore`
+# (for example --type=time "--target=2026-12-27 10:42:00+06" --target-action=promote).
+set -e
+data="${PGBACKREST_PG1_PATH:-/var/lib/postgresql/data}"
+mkdir -p "$data" /var/lib/pgbackrest
+if [ -n "$(ls -A "$data" 2>/dev/null)" ]; then echo "hisab-pgbackrest-restore: $data is not empty" >&2; exit 4; fi
+chown postgres:postgres "$data" /var/lib/pgbackrest
+chmod 700 "$data"
+exec su-exec postgres /usr/local/bin/hisab-pgbackrest restore "$@"

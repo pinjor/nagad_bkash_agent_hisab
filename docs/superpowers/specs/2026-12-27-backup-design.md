@@ -55,14 +55,14 @@
 
 ## Part 2: the platform's backup (ADR-0021)
 
-- **Our own Postgres image** `ops/postgres/Dockerfile`: `FROM postgres:16-alpine` + `apk add pgbackrest` + a wrapper `hisab-archive`. Compose builds it instead of pulling the image; same data volume, same libc.
-- **Continuous archiving:** `archive_mode=on`, `archive_timeout=60s`, `archive_command='hisab-archive %p'`. The wrapper exits 0 while pgBackRest isn't configured (`PGBACKREST_REPO1_S3_BUCKET` empty), so deploying before the owner's setup changes nothing. Configured, it runs `pgbackrest archive-push` (async, `archive-push-queue-max=2GiB` so an unreachable store can never fill the disk).
+- **Our own Postgres image** `ops/postgres/Dockerfile`: `FROM postgres:16-alpine` + `apk add pgbackrest` + a wrapper `hisab-pgbackrest-archive`. Compose builds it instead of pulling the image; same data volume, same libc.
+- **Continuous archiving:** `archive_mode=on`, `archive_timeout=60s`, `archive_command='hisab-pgbackrest-archive %p'`. The wrapper exits 0 while pgBackRest isn't configured (`PGBACKREST_REPO1_S3_BUCKET` empty), so deploying before the owner's setup changes nothing. Configured, it runs `pgbackrest archive-push` (async, `archive-push-queue-max=2GiB` so an unreachable store can never fill the disk).
 - **Store:** S3-compatible object storage at another company; recommended Backblaze B2, bucket with Object Lock (compliance, 30 days default retention) and versioning. Encrypted by pgBackRest (`aes-256-cbc`, passphrase from `.env`, never in the repo).
 - **Schedule** (host cron, `ops/backup/*.sh`): nightly full backup to repo 1 (kept 35 days → any-moment restore for 30); a full backup to repo 2 on the 1st of each month (kept 12); the existing local `pg_dump` (kept 14) stays; weekly restore test.
 - **Restore test** `ops/backup/restore-test.sh`: restores the latest backup into a throwaway container from the same image, starts it, checks the restored row counts against the live database (equal or slightly behind), then removes it.
 - **Alerts:** healthchecks.io checks pinged by the scripts (start / success / fail); a missed or failed ping emails or messages the owner.
 - **Runbook:** `docs/operations/backup.md` — setup, full restore, point-in-time restore, what to do after a hack (rotate secrets, restore to before the intrusion).
-- **Local proof:** `ops/backup/test/run.sh` runs MinIO (S3 stand-in) and our image, writes rows, archives, backs up, restores to a moment between two writes, and checks the result.
+- **Local proof:** `ops/backup/test/run.sh` runs RustFS (an S3 stand-in with Object Lock; MinIO images are no longer publicly pullable) and our image, writes rows, archives, backs up, restores to a moment between two writes, and checks the result.
 
 **Owner steps** (stop and ask): create the storage account, bucket and key; generate and store the encryption passphrase (lost passphrase = unreadable backups); fill `.env`; merge (the deploy restarts Postgres once, a few seconds); run `stanza-create`; install the cron lines; create the healthchecks; watch the first restore test.
 
