@@ -1,0 +1,4 @@
+# Scripts that run inside Linux containers or on the VM must keep LF endings on every checkout.
+*.sh text eol=lf
+ops/postgres/* text eol=lf
+ops/backup/* text eol=lf
