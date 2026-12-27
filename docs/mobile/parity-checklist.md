@@ -108,6 +108,7 @@ How to read it:
 | [x] | SET-03 | Owner edits the shop name (`নাম সেভ হয়নি`) | settings/Settings.tsx:61 | settings_screen_test › shop rename updates header |
 | [x] | SET-04 | `সংখ্যা`: `বাংলা` / `English`, saved locally and applied everywhere (dates stay Bangla) | settings/Settings.tsx:62 | settings_screen_test › English digits switch home amounts and stay after restart; reports_screen_test › English digits: amounts and counts switch, day titles stay Bangla |
 | [x] | SET-05 | Owner: `সব কর্মচারী` `N জন` → কর্মচারী. `লগ আউট` for everyone | settings/Settings.tsx:18, :64, :65 | settings_screen_test › staff count and link for owner only; › logout asks first; থাক keeps you in; লগ আউট returns to login |
+| [x] | SET-07 | Owner শুরুর হিসাব এডিট: each pocket prefilled, only changed pockets sent, refusals in Bangla, `শুরুর হিসাব এখনো দেওয়া হয়নি`; none for staff (BR-40) | settings/OpeningEdit.tsx, Settings.tsx | info_opening_edit_test › শুরুর হিসাব এডিট loads…; › a refused opening edit…; › with no opening yet…; › staff see no শুরুর হিসাব |
 | [x] | SET-06 | The local PIN hash after a PIN change | settings/Settings.tsx:22 | N/A (KI-14: only the unused PinLock reads it) |
 
 ## FR-STAFF — কর্মচারী (Plan 3 Task 10)
@@ -146,6 +147,7 @@ How to read it:
 | [x] | TOTHY-04 | `txn_info` in the payload; purged with its transaction (accepted or `admin_only`), kept with an `over_balance` one | foundations/sync.ts | sync_engine_test › payload carries txn_info; › accepted.txn_info purges them; › info of a rejected txn is purged; › info of an over_balance txn stays for the next sync |
 | [x] | TOTHY-05 | Photos upload after every sync, also with an empty outbox: 200 deletes, 400 drops, else keeps; after a network error the rest wait | foundations/sync.ts `uploadPhotos` | sync_engine_test › uploadPhotos: 200 deletes, 400 drops…; › photos upload after a sync even when the outbox is empty |
 | [x] | TOTHY-06 | রিপোর্ট → তথ্য: mergeInfo, badges, search, owner photos with a delete confirm, staff count and no photo request | reports/tothy-list.ts, TothyList.tsx, TothyDetail.tsx | tothy_list_test › mergeInfo…; › the তথ্য pane lists records…; › owner detail…; › staff detail… makes no photo request; › search narrows… |
+| [x] | TOTHY-07 | Owner তথ্য এডিট (নাম, ঠিকানা, মন্তব্য; `নাম দিন`); none for staff, বাতিল or pending records (BR-40) | reports/TothyDetail.tsx, InfoEdit.tsx | info_opening_edit_test › তথ্য এডিট saves…; › needs a name; › no তথ্য এডিট for staff…; › …for a বাতিল record; hisab_api_test › তথ্য and শুরুর হিসাব owner edit |
 | [x] | TOTHY-LIVE | Entry with তথ্য and a photo round trip; staff get 403 on photo bytes and delete | — | backend_live_test › তথ্য: entry with info and a photo round trip; staff gets 403 |
 
 ## FR-SHELL — Shell and updates

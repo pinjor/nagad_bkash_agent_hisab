@@ -8,8 +8,10 @@ import '../../core/api/models.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/ui/tokens.dart';
+import '../../core/widgets/hisab_sheet.dart';
 import '../entry/photo_source.dart';
 import '../entry/tothy_logic.dart';
+import 'info_edit_sheet.dart';
 import 'tothy_list.dart' show InfoBadge, infoKindLabel, infoStamp;
 
 /// Owner photo bytes fetched this session, by photo id (spec: kept in memory only).
@@ -18,14 +20,18 @@ final photoBytesCacheProvider = Provider<Map<String, Uint8List>>((ref) => {});
 /// One তথ্য record (BR-36), web TothyDetail.tsx. Only the owner sees and deletes photos;
 /// staff see a count and never ask for photo bytes.
 class TothyDetail extends ConsumerStatefulWidget {
-  const TothyDetail({super.key, required this.record});
+  const TothyDetail({super.key, required this.record, this.onChanged});
   final InfoRecord record;
+
+  /// After the owner's তথ্য এডিট (ADR-0019): the record as saved.
+  final ValueChanged<InfoRecord>? onChanged;
 
   @override
   ConsumerState<TothyDetail> createState() => _TothyDetailState();
 }
 
 class _TothyDetailState extends ConsumerState<TothyDetail> {
+  late InfoRecord _record = widget.record;
   late int _count = widget.record.photoCount;
   List<CustomerPhoto> _photos = const [];
   final Map<String, Uint8List> _bytes = {};
@@ -64,6 +70,18 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
     } catch (_) {
       // offline or a server error: the record still shows
     }
+  }
+
+  Future<void> _edit() async {
+    setState(() => _note = '');
+    final saved = await showHisabSheet<InfoRecord>(context, builder: (_) => InfoEditSheet(record: _record));
+    if (saved == null || !mounted) return;
+    setState(() {
+      _record = saved;
+      _note = 'বদলানো হয়েছে';
+    });
+    widget.onChanged?.call(saved);
+    unawaited(ref.read(hisabControllerProvider.notifier).syncNow());
   }
 
   Future<void> _view(CustomerPhoto p) async {
@@ -147,9 +165,19 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
     final s = ref.watch(hisabControllerProvider);
     final digits = s.digits;
     final owner = s.role == 'admin';
-    final r = widget.record;
+    final r = _record;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Hx.s3, children: [
       if (r.status == 'void') const Align(alignment: Alignment.centerLeft, child: InfoBadge('বাতিল')),
+      if (owner && r.status == 'active' && !r.pending)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const Key('info-edit'),
+            onPressed: _edit,
+            icon: const Icon(Icons.edit_outlined, size: 18),
+            label: const Text('এডিট'),
+          ),
+        ),
       Material(
         color: Hx.surface,
         borderRadius: Hx.surfaceRadius,

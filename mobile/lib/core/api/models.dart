@@ -557,7 +557,7 @@ class InfoRecord {
   /// Still in the phone's outbox (not from the server, not cached).
   final bool pending;
 
-  InfoRecord copyWith({bool? pending}) => InfoRecord(
+  InfoRecord copyWith({bool? pending, String? name, String? address, String? remarks}) => InfoRecord(
         txnId: txnId,
         date: date,
         createdAt: createdAt,
@@ -566,13 +566,24 @@ class InfoRecord {
         pocketId: pocketId,
         status: status,
         phone: phone,
-        name: name,
-        address: address,
-        remarks: remarks,
+        name: name ?? this.name,
+        address: address ?? this.address,
+        remarks: remarks ?? this.remarks,
         writer: writer,
         photoCount: photoCount,
         pending: pending ?? this.pending,
       );
+}
+
+/// GET /api/opening (ADR-0019): the active শুরুর হিসাব, or [id] null.
+class Opening {
+  const Opening({required this.id, required this.pockets});
+  factory Opening.fromJson(Json j) => Opening(
+        id: j['id'] == null ? null : asStr(j['id']),
+        pockets: {for (final e in ((j['pockets'] as Map?) ?? const {}).entries) '${e.key}': asInt(e.value)},
+      );
+  final String? id;
+  final Map<String, int> pockets;
 }
 
 class CustomerPhoto {

@@ -25,6 +25,9 @@ const _copy = {
   'bad_phone': 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে',
   'bad_party': 'নাম দিন',
   'bad_name': 'নাম দিন',
+  'bad_address': 'ঠিকানা ২০০ অক্ষরের মধ্যে লিখুন',
+  'bad_remarks': 'মন্তব্য ৩০০ অক্ষরের মধ্যে লিখুন',
+  'bad_opening': 'শুরুর হিসাব এখনো দেওয়া হয়নি',
 };
 
 /// The Bangla line for a failed owner change; [repaid] fills the below_repaid message.

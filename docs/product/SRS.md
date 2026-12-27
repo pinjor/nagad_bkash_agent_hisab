@@ -55,6 +55,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-TOTHY-03 | The record rides on `POST /api/sync` as `txn_info`. The server accepts it only with its accepted CASH_IN, CASH_OUT or FLEXI transaction in the same payload, otherwise `bad_info`. It leaves the outbox with its transaction. | BR-36 · sync-protocol §5, §6 |
 | FR-TOTHY-04 | Photos upload one at a time after each sync with `PUT /api/photos/{id}`: 200 deletes, 400 drops, anything else keeps them for later. | sync-protocol §6a |
 | FR-TOTHY-05 | When the phone becomes valid, the name and address fill in from `GET /api/customers/{phone}` (HISAB360 offline: from the last fetched list), and `আগের ছবি আছে: N টি` shows. | BR-36 |
+| FR-TOTHY-07 | Owner: তথ্য এডিট on a synced, not-বাতিল record — নাম, ঠিকানা, মন্তব্য; the phone stays. Online only, after this device has synced. | BR-40 · ADR-0019 |
 | FR-TOTHY-06 | রিপোর্ট has a হিসাব \| তথ্য switch: search by name or phone, range chips, newest first, pending rows first, badges বাতিল · ফোনে আছে · ছবি পাঠানো বাকি. Only the owner sees and deletes photos (with a confirm); staff see `ছবি N টি · শুধু মালিক দেখতে পারেন` and never request photos. Both can add photos. | BR-36 · `GET /api/info`, `/api/photos/{id}` |
 
 ### Khata (KHATA)
@@ -90,6 +91,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-SET-03 | Owner: edit the shop name online. | `PATCH /api/shop` |
 | FR-SET-04 | Choose Bangla or English digits; stored locally and applied everywhere. | BR-03 |
 | FR-SET-05 | Owner: a staff count and a link to কর্মচারী. Logout for everyone. | `GET /api/employees` |
+| FR-SET-06 | Owner: শুরুর হিসাব এডিট — each pocket's opening amount, prefilled from the server; only changed pockets are sent. Online only, after this device has synced. | BR-40 · ADR-0019 |
 
 ### Staff (STAFF)
 | ID | Requirement | Traces |
@@ -141,6 +143,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-KHATA-05, FR-REP-04 (search) | fixture `matchesQuery` |
 | FR-REP-01, NFR-08 | fixture `inDhakaWindow` |
 | FR-REP-02 | fixture `dharPaisa` · `src/features/reports/report-dhar.test.ts` |
+| FR-TOTHY-07, FR-SET-06, BR-40 | `src/server/it/info-opening.it.test.ts` · `src/features/reports/info-opening-edit.test.tsx` · `mobile/test/widgets/info_opening_edit_test.dart` · `mobile/test/core/hisab_api_test.dart` |
 | FR-KHATA-09, BR-39 | `src/server/it/khata.it.test.ts`, `sync.it.test.ts` (14–16) · `src/features/people/khata-owner.test.tsx` · `mobile/test/widgets/khata_owner_test.dart` · `mobile/test/core/hisab_api_test.dart` |
 | FR-REP-08, BR-38 | `src/server/it/entries.it.test.ts`, `sync.it.test.ts` · `src/features/reports/report-edit.test.tsx` · `src/features/foundations/owner-edit.test.ts` · `mobile/test/widgets/report_edit_test.dart` · `mobile/test/core/owner_edit_test.dart` |
 | FR-HOME-01…03, FR-SYNC-01, NFR-03 | fixture `mergeLedger` · `src/features/foundations/ledger-view.test.ts` · `mobile/test/core/ledger_view_test.dart` |

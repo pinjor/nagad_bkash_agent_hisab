@@ -157,6 +157,18 @@ class HisabApi {
 
   Future<void> voidRepayment(String id) => _call('POST', '/api/loan-events/$id/void', body: const <String, dynamic>{});
 
+  // ---- তথ্য and শুরুর হিসাব owner edit (ADR-0019) ----
+
+  /// The phone stays; photos belong to it.
+  Future<void> editInfo(String txnId, {required String name, required String address, required String remarks}) =>
+      _call('POST', '/api/info/$txnId/edit', body: {'name': name, 'address': address, 'remarks': remarks});
+
+  /// The active শুরুর হিসাব: its id (null when there is none) and each pocket's amount.
+  Future<Opening> opening() async => Opening.fromJson(await _json('GET', '/api/opening'));
+
+  /// Sets the named pockets' opening amounts; the others stay.
+  Future<void> editOpening(Map<String, int> pockets) => _call('POST', '/api/opening/edit', body: {'pockets': pockets});
+
   /// Owner only: the change history of one record.
   Future<List<EditRecord>> edits(String entity, String id) async {
     final rows = await _call('GET', '/api/edits', query: {'entity': entity, 'id': id});

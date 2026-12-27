@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/ledger/ledger_view.dart';
 import '../../core/money.dart';
+import '../../core/owner_run.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import 'khata_detail.dart';

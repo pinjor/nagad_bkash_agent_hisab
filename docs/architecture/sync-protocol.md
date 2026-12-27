@@ -184,7 +184,7 @@ These are never queued; they call the API directly and show an error when offlin
 - own PIN / phone / name and the shop name
 - everything on the employees page
 - reports refresh
-- owner edit and বাতিল (ADR-0017): before sending, the client runs a sync; if anything is still waiting on this device it refuses with `আগে এই ফোনের হিসাব পাঠানো হোক, তারপর আবার চেষ্টা করুন`. Offline: `বদলাতে ইন্টারনেট লাগবে`. After a change it reloads the screen and syncs (which refreshes the cached balances).
+- owner edit and বাতিল (ADR-0017–0019: রিপোর্ট entries, খাতা, তথ্য, শুরুর হিসাব): before sending, the client runs a sync; if anything is still waiting on this device it refuses with `আগে এই ফোনের হিসাব পাঠানো হোক, তারপর আবার চেষ্টা করুন`. Offline: `বদলাতে ইন্টারনেট লাগবে`. After a change it reloads the screen and syncs (which refreshes the cached balances).
 
 ## 9. Invariants the tests guard
 

@@ -219,6 +219,28 @@ void main() {
     });
   });
 
+  group('তথ্য and শুরুর হিসাব owner edit (ADR-0019)', () {
+    test('editInfo, opening and editOpening use their routes', () async {
+      http.routes['POST /api/info/t1/edit'] = const FakeReply(200, {'txn_id': 't1'});
+      http.routes['GET /api/opening'] = const FakeReply(200, {'id': 'o1', 'pockets': {'CASH': 100000, 'BKASH': '5000'}});
+      http.routes['POST /api/opening/edit'] = const FakeReply(200, {'id': 'o1', 'pockets': {}, 'amount_paisa': 0});
+      await api.editInfo('t1', name: 'রহিম', address: 'বাজার', remarks: '');
+      expect(http.lastBody('POST /api/info/t1/edit'), {'name': 'রহিম', 'address': 'বাজার', 'remarks': ''});
+      final opening = await api.opening();
+      expect(opening.id, 'o1');
+      expect(opening.pockets, {'CASH': 100000, 'BKASH': 5000});
+      await api.editOpening({'BKASH': 80000});
+      expect(http.lastBody('POST /api/opening/edit'), {'pockets': {'BKASH': 80000}});
+    });
+
+    test('no opening yet reads as id null', () async {
+      http.routes['GET /api/opening'] = const FakeReply(200, {'id': null, 'pockets': {}});
+      final opening = await api.opening();
+      expect(opening.id, isNull);
+      expect(opening.pockets, isEmpty);
+    });
+  });
+
   test('reportDays with from/to sends them', () async {
     http.routes['GET /api/reports/days'] = const FakeReply(200, {'days': []});
     await api.reportDays(from: '2026-12-01', to: '2026-12-24');

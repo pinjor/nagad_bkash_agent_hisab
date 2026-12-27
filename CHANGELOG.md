@@ -10,6 +10,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
   - A change that would take the shop's total below zero is refused (মোট ব্যালেন্স শূন্যের নিচে যাবে). If this phone still has entries waiting to sync it asks to send them first.
   - API (additive): `POST /api/transactions/{id}/edit`, `GET /api/edits`, `voided=1` on `GET /api/reports/days` (lines gain `status` and `edited`). `POST /api/transactions/{id}/void` now also checks the total and keeps an audit row.
   - Sync: loan and repayment money entries carry `loan_id` / `loan_event_id`; a loan or repayment is accepted with its money entry or not at all. HISAB360's local database moves to schema v3.
+- Owner edit of তথ্য and শুরুর হিসাব (ADR-0019, BR-40), on the web and in HISAB360:
+  - A তথ্য record's detail gets **এডিট** for নাম, ঠিকানা and মন্তব্য (the phone stays). Not for a বাতিল or unsent record.
+  - সেটিংস → দোকান gets **শুরুর হিসাব**: each pocket's opening amount, which can be raised or lowered, but not below what has already been spent.
+  - API (additive): `POST /api/info/{txn_id}/edit`, `GET /api/opening`, `POST /api/opening/edit`.
 - Owner edit and বাতিল in খাতা (ADR-0018, BR-39), on the web and in HISAB360. On a person's page the owner gets **এডিট** and **মুছুন**:
   - for the person: name and phone (their loans in রিপোর্ট take the new name); মুছুন makes all their loans and repayments বাতিল, puts the money back in the pockets and removes them from the list.
   - for each loan: amount (not below what was already repaid), pocket and due date; মুছুন makes the loan and its repayments বাতিল.

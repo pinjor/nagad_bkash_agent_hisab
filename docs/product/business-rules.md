@@ -97,6 +97,7 @@ Sources: src/features/foundations/db.ts:82, :98, :115; src/server/ledger.ts:360.
 | কর্মচারী page: add staff, edit their name, phone or PIN, see their PIN, switch them off and on (BR-37) | ✓ | ✗ (*server* `forbidden`) |
 | রিপোর্ট: open a line, edit it or make it বাতিল, see its history (BR-38) | ✓ | ✗ (lines don't open; *server* `forbidden`) |
 | খাতা: edit or delete a person, edit or বাতিল a loan, বাতিল a repayment (BR-39) | ✓ | ✗ (no buttons; *server* `forbidden`) |
+| Edit a তথ্য record or শুরুর হিসাব (BR-40) | ✓ | ✗ (no buttons; *server* `forbidden`) |
 | See own PIN in সেটিংস | ✓ | ✓ |
 
 Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !== "admin"` checks); src/features/reports/Reports.tsx:78; src/features/home/Home.tsx:18. *Fixture: reviewSync "employee cash in…", "employee void…".*
@@ -159,3 +160,6 @@ Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !=
   - **Repayment বাতিল** (asks `এই ফেরত বাতিল করবেন?` · `বাকি আবার বাড়বে।`): the repayment and its money entry become বাতিল; the remaining amount grows back and the status is recomputed.
   - A loan or repayment without a linked money entry: amount, pocket and বাতিল are refused (`unlinked`); the due date can still change. A second বাতিল is `already_void`.
   - No buttons for staff, or for a person or loan still waiting to sync from this device.
+- **BR-40 Owner edit of a তথ্য record and of শুরুর হিসাব** (ADR-0019). The BR-38 rules apply (src/server/info-opening-edits.ts; src/features/reports/InfoEdit.tsx, src/features/settings/OpeningEdit.tsx; mobile/lib/features/reports/info_edit_sheet.dart, mobile/lib/features/settings/opening_edit_sheet.dart).
+  - **তথ্য:** নাম 1–80 (`bad_name`), ঠিকানা ≤ 200 (`bad_address`), মন্তব্য ≤ 300 (`bad_remarks`), all trimmed. The phone never changes. An entry that is বাতিল makes its record `already_void`; a record of another shop or with no record is `bad_info`. No এডিট for a pending record. The record has no মুছুন of its own: it follows its entry.
+  - **শুরুর হিসাব:** the active OPENING entry (`GET /api/opening`; none → `bad_opening`, `শুরুর হিসাব এখনো দেওয়া হয়নি`). Each named pocket's amount is set (integer paisa ≥ 0, `bad_amount`; a known pocket, `bad_pocket`); a pocket already at that amount is left alone, one with no leg gets a leg, and the entry's amount becomes the sum of its legs. Lowering it below what the shop has already spent is `over_balance`. Clients send only the changed pockets. The 10-second undo (FR-OPEN-03) is unchanged.

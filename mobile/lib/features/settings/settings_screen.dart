@@ -9,9 +9,11 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/hisab_sheet.dart';
+import '../../core/widgets/saved_popup.dart';
 import '../../core/ui/tokens.dart';
 import '../auth/session_actions.dart';
 import '../shell/page_chrome.dart';
+import 'opening_edit_sheet.dart';
 import 'pin_change_sheet.dart';
 import 'profile_card.dart';
 import 'settings_pages.dart';
@@ -115,6 +117,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } catch (_) {
       _setError('সেভ হয়নি। আবার চেষ্টা করুন।');
     }
+  }
+
+  /// শুরুর হিসাব এডিট (ADR-0019): the server has it once saved; sync to refresh the pockets.
+  Future<void> _editOpening() async {
+    final saved = await showHisabSheet<bool>(context, builder: (_) => const OpeningEditSheet());
+    if (saved != true || !mounted) return;
+    unawaited(showSavedPopup(context, title: 'বদলানো হয়েছে', detail: 'শুরুর হিসাব'));
+    await ref.read(hisabControllerProvider.notifier).syncNow();
   }
 
   Future<void> _confirmLogout() async {
@@ -230,6 +240,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: 'সব কর্মচারী',
                   subtitle: _staff == null ? null : '${formatNumber(_staff!, s.digits)} জন',
                   onTap: () => context.go('/employees'),
+                ),
+              if (admin)
+                SettingTile(
+                  key: const Key('open-opening'),
+                  icon: Icons.account_balance_wallet_outlined,
+                  title: 'শুরুর হিসাব',
+                  subtitle: 'প্রতিটি পকেটে শুরুতে কত টাকা ছিল',
+                  onTap: _editOpening,
                 ),
             ]),
             SettingsGroup(title: 'সহায়তা', children: [

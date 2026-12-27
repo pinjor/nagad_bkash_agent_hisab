@@ -22,3 +22,4 @@ Each decision lives in its own file: context, decision, consequences. Add a new 
 | [0016](0016-entry-pocket-first.md) | নতুন হিসাব asks for the pocket first | Accepted |
 | [0017](0017-owner-edit-and-void-entries.md) | The owner edits and বাতিল entries; nothing is erased | Accepted |
 | [0018](0018-owner-edit-and-void-khata.md) | The owner edits and বাতিল people, loans and repayments in খাতা | Accepted |
+| [0019](0019-owner-edit-info-and-opening.md) | The owner edits তথ্য records and শুরুর হিসাব | Accepted |
