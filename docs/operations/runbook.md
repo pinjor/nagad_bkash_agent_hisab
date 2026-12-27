@@ -27,6 +27,10 @@ This is usually KI-01: the server refused a row for a reason other than `admin_o
 
 HISAB360 keeps the same rows in its SQLite outbox. The Plan 3 screens show a pending list.
 
+## Data is lost or wrong, or the server was hacked
+
+Don't try fixes on the live database first. Follow [backup.md](backup.md): a full restore for a lost VM, a restore to a moment for bad data, and the steps after a hack. A backup alert from healthchecks.io: see [backup.md § Checking it](backup.md#checking-it).
+
 ## The owner forgot their PIN
 The PIN is visible in plain text to a logged-in owner (সেটিংস → পিন → 👁) and in `users.pin_note` (SR-01). If nobody is logged in:
 

@@ -14,12 +14,16 @@ SECRET=hbt-secret-only-for-this-test
 fail() { echo "FAIL: $*" >&2; exit 1; }
 # quiet NAME CMD...: run CMD, show its output only when it fails
 quiet() { local name=$1 out; shift; out=$("$@" 2>&1) || { echo "$out" | tail -20 >&2; fail "$name"; }; }
+HC_PORT=18765
+work=$(mktemp -d)
+hc_pid=
 cleanup() {
-  docker rm -f $P-store $P-pg-a $P-pg $P-restore $P-hc >/dev/null 2>&1 || true
-  docker volume rm -f $P-certs $P-store-data $P-pgdata $P-pgbr $P-restore-data $P-a-data >/dev/null 2>&1 || true
+  [ -z "$hc_pid" ] || kill "$hc_pid" 2>/dev/null || true
+  docker rm -f $P-store $P-pg-a $P-pg $P-restore $P-rt >/dev/null 2>&1 || true
+  docker volume rm -f $P-certs $P-store-data $P-pgdata $P-pgbr $P-restore-data $P-a-data $P-rt-data >/dev/null 2>&1 || true
   docker network rm $P >/dev/null 2>&1 || true
 }
-trap cleanup EXIT
+trap 'cleanup; rm -rf "$work"' EXIT
 cleanup
 
 echo "== build our image"
@@ -98,5 +102,50 @@ s3_err() { docker run --rm --network $P -e AWS_ACCESS_KEY_ID=$KEY -e AWS_SECRET_
 if out=$(s3_err s3api delete-object --bucket hisab --key "$obj" --version-id "$version"); then fail "a locked version was deleted"; fi
 # refused because of the lock, not for some other reason (a wrong key would also fail)
 echo "$out" | grep -q "COMPLIANCE retention" || fail "delete failed, but not because of the lock: $out"
+
+echo "== C: nightly.sh and restore-test.sh, with a stand-in for healthchecks.io"
+# on Windows (Git Bash) temp files must have paths docker.exe understands too
+if command -v cygpath >/dev/null; then export TMPDIR=$(cygpath -m "$work"); else export TMPDIR=$work; fi
+pings=$TMPDIR/pings.log
+: >"$pings"
+python ops/backup/test/hc_listener.py $HC_PORT "$pings" &
+hc_pid=$!
+cat >"$TMPDIR/env" <<ENV
+POSTGRES_USER=postgres
+POSTGRES_DB=postgres
+BACKUP_HC_NIGHTLY=http://127.0.0.1:$HC_PORT/nightly
+BACKUP_HC_RESTORE_TEST=http://127.0.0.1:$HC_PORT/restore
+ENV
+export HISAB_ENV_FILE=$TMPDIR/env HISAB_PG_CONTAINER=$P-pg HISAB_DUMP_DIR=$TMPDIR/dumps HISAB_RESTORE_TEST_NAME=$P-rt
+for _ in $(seq 20); do curl -fs "http://127.0.0.1:$HC_PORT/ready" >/dev/null && break; sleep 0.5; done
+pinged() { grep -qx "$1" "$pings" || { cat "$pings" >&2; fail "no ping '$1'"; }; }
+
+quiet nightly env HISAB_BACKUP_MONTHLY=1 bash ops/backup/nightly.sh
+pinged "POST /nightly/start"; pinged "POST /nightly"
+ls "$TMPDIR"/dumps/hisab-*.sql.gz >/dev/null 2>&1 || fail "no local dump"
+gunzip -c "$TMPDIR"/dumps/hisab-*.sql.gz | grep -q "CREATE TABLE public.money" || fail "the local dump lacks the money table"
+[ "$(docker exec -u postgres $P-pg hisab-pgbackrest --repo=2 info --output=json | grep -o '"label"' | wc -l)" -ge 2 ] ||
+  fail "the monthly repo should hold two full backups"
+
+quiet "restore test" bash ops/backup/restore-test.sh
+pinged "POST /restore/start"; pinged "POST /restore"
+docker ps -a --format '{{.Names}}' | grep -qx $P-rt && fail "restore-test.sh left its container behind"
+
+echo "== C: failures ping /fail"
+: >"$pings"
+docker network disconnect $P $P-store
+if bash ops/backup/nightly.sh >"$TMPDIR/n.out" 2>&1; then fail "nightly.sh passed with the store unreachable"; fi
+docker network connect --alias store $P $P-store
+pinged "POST /nightly/fail"
+grep -q "FAILED: offsite full backup" "$TMPDIR/n.out" || fail "nightly.sh did not name the failed step"
+grep -q "== local dump" "$TMPDIR/n.out" && grep -A3 "== local dump" "$TMPDIR/n.out" | grep -q "^ok" ||
+  fail "the local dump must still run when the offsite backup fails"
+
+# rows that never reach the store: the restored copy trails by 100 and the check must say so
+docker exec $P-pg rm /var/lib/pgbackrest/enabled
+psql_in $P-pg "insert into money select 'late' from generate_series(1, 100); select pg_switch_wal();" >/dev/null
+if bash ops/backup/restore-test.sh >"$TMPDIR/r.out" 2>&1; then fail "restore-test.sh passed with 100 rows missing"; fi
+grep -q "money 103 3  <- too far apart" "$TMPDIR/r.out" || { cat "$TMPDIR/r.out" >&2; fail "restore-test.sh did not report the gap"; }
+pinged "POST /restore/fail"
 
 echo "backup test ok"

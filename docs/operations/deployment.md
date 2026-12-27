@@ -23,7 +23,7 @@
 - `bun.lock` is the lockfile that counts. A local `package-lock.json` is not used by the build.
 
 **Containers (`docker-compose.yml`, project `hisab`):**
-- `hisab-postgres`: postgres:16-alpine, volume `hisab_postgres_data`, `127.0.0.1:${POSTGRES_HOST_PORT:-3318}`, with a healthcheck.
+- `hisab-postgres`: our image `hisab-postgres:16` (postgres:16-alpine plus pgBackRest, built from `ops/postgres/`, ADR-0021), volumes `hisab_postgres_data` and `hisab_pgbackrest`, `127.0.0.1:${POSTGRES_HOST_PORT:-3318}`, with a healthcheck. It starts with `archive_mode=on`, which sends nothing until backups are set up.
 - `hisab-web`: the app, on `${APP_HOST_PORT:-7011}:3000`. It waits until Postgres is healthy.
 
 The reverse proxy and TLS for `hisab.apptriangle.com` are configured on the host, outside this repo. The proxy must accept request bodies of at least 3 MB (nginx: `client_max_body_size 3m;`) for তথ্য photo uploads (`PUT /api/photos/{id}`, ADR-0013); a smaller limit refuses them with 413. Photos live in Postgres, so the backup below already includes them.
@@ -54,6 +54,10 @@ The next push to `main` will deploy `main` again, so also revert the bad commit 
 
 ## Backup
 
+The platform's backups are continuous and offsite (ADR-0021). Setup, checks and restores are in [backup.md](backup.md). Once it is set up, `ops/backup/nightly.sh` also makes the local dump below every night, so the cron line below is only for a VM where backups aren't set up yet.
+
+A dump taken by hand before a risky deploy:
+
 ```sh
 cd /var/www/hisab
 set -a; . ./.env; set +a
@@ -61,7 +65,7 @@ docker exec hisab-postgres pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-ow
 ls -lh ~/backups | tail -3
 ```
 
-Keep at least the last 7 backups, and copy them off the VM. Suggested cron (daily at 02:30 Dhaka time):
+Without the offsite backup, keep at least the last 7 dumps and copy them off the VM. The old cron line (daily at 02:30 Dhaka time):
 
 ```cron
 30 2 * * * cd /var/www/hisab && set -a && . ./.env && set +a && docker exec hisab-postgres pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner | gzip > /root/backups/hisab-$(date +\%F).sql.gz && find /root/backups -name 'hisab-*.sql.gz' -mtime +14 -delete
@@ -69,7 +73,7 @@ Keep at least the last 7 backups, and copy them off the VM. Suggested cron (dail
 
 ## Restore
 
-This **replaces all data**. Stop the app first.
+To restore from the offsite backup, to the latest state or to any moment of the last 30 days, see [backup.md](backup.md). To load a local dump instead: this **replaces all data**. Stop the app first.
 
 ```sh
 cd /var/www/hisab

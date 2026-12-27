@@ -9,6 +9,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
   - সেটিংস → **ডাটা ব্যাকআপ** → **ডাউনলোড করুন** gives one Excel file of every entry, person, loan, repayment, তথ্য record, staff member and change, বাতিল ones included. No PINs or photos. The web saves it; the app opens the share sheet to keep it in Files, Drive or WhatsApp.
   - Home reminds the owner when they've never taken it or it's over 7 days old.
   - API (additive): `GET /api/export`, and `last_export_at` on `GET /api/me`. HISAB360 adds the `share_plus` dependency.
+- The platform's own backup (ADR-0021, [backup.md](docs/operations/backup.md)). It is off until the owner sets it up, so deploying it changes nothing for the shop:
+  - Postgres runs from our image (`ops/postgres/`: postgres:16-alpine plus pgBackRest). Once set up, every change goes offsite, encrypted, within about a minute, to a bucket with a 30-day Object Lock. Any moment of the last 30 days can be restored, plus a monthly backup kept a year.
+  - `ops/backup/nightly.sh` runs the nightly full backup, the monthly one and the local dump. `ops/backup/restore-test.sh` restores the latest backup every week and compares every table with the live database. Both ping healthchecks.io, which alerts the owner on a failure.
+  - The first deploy restarts Postgres once. New `.env` names are listed in `docs/operations/environment.md`. `bash ops/backup/test/run.sh` proves it all locally.
 - Owner edit and বাতিল in রিপোর্ট (ADR-0017, BR-38), on the web and in HISAB360. Owner only, online only; the server refuses staff:
   - Tap a line to see it with its change history. A টাকা ঢুকেছে, টাকা বের হয়েছে or ফ্লেক্সিলোড line has **এডিট** (amount, pocket, ফোন — or the ওষুধ / মোবাইল name) and **মুছুন**, which asks first and makes the entry **বাতিল**: its money goes back to the pocket, it stops counting everywhere, and it stays in রিপোর্ট, faded, with a বাতিল badge. Edited lines say এডিট হয়েছে. Loan lines say খাতা থেকে বদলান.
   - A change that would take the shop's total below zero is refused (মোট ব্যালেন্স শূন্যের নিচে যাবে). If this phone still has entries waiting to sync it asks to send them first.

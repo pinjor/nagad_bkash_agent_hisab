@@ -1,0 +1,11 @@
+# Backup schedule for the VM (ADR-0021, docs/operations/backup.md).
+# Install as root:  cp /var/www/hisab/ops/backup/cron.example /etc/cron.d/hisab-backup
+# and remove the old pg_dump line from root's crontab (`crontab -e`): nightly.sh makes that dump now.
+# Times are the VM's clock; check it with `timedatectl` (the lines below assume Asia/Dhaka).
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# every night at 02:30: offsite full backup, the monthly one on the 1st, and the local dump
+30 2 * * * root /var/www/hisab/ops/backup/nightly.sh >>/var/log/hisab-backup.log 2>&1
+# every Sunday at 04:00: restore the latest backup into a throwaway container and compare
+0 4 * * 0 root /var/www/hisab/ops/backup/restore-test.sh >>/var/log/hisab-backup.log 2>&1
