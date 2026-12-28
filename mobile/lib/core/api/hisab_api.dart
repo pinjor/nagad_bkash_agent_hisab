@@ -240,9 +240,11 @@ class HisabApi {
 
   Future<void> deletePhoto(String id) => _call('DELETE', '/api/photos/$id');
 
-  /// Owner only (ADR-0020): every row of the shop as one .xlsx; marks `last_export_at`.
-  Future<Uint8List> exportFile() async {
-    final data = await _call('GET', '/api/export', responseType: ResponseType.bytes);
+  /// Admins (ADR-0020): every row of the shop as one .xlsx; marks `last_export_at`.
+  /// With [from] and [to], only that period, and it marks nothing (ADR-0023).
+  Future<Uint8List> exportFile({String? from, String? to}) async {
+    final period = from != null && to != null;
+    final data = await _call('GET', '/api/export', query: period ? {'from': from, 'to': to} : null, responseType: ResponseType.bytes);
     return data is Uint8List ? data : Uint8List.fromList((data as List).cast<int>());
   }
 

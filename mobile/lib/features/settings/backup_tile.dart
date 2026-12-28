@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/backup.dart';
+import '../../core/dates.dart' show daysBefore;
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/ui/tokens.dart';
+import '../../core/widgets/finder.dart' show DateBox;
 import '../../core/widgets/hisab_sheet.dart';
 import 'settings_parts.dart';
 
-/// সেটিংস → ডাটা ব্যাকআপ (owner, ADR-0020), as the web's BackupRow: when it was last taken,
-/// and ডাউনলোড করুন, which syncs first and hands the server's .xlsx to the share sheet.
+const _choices = [('all', 'সব সময়'), ('7', '৭ দিন'), ('30', '১ মাস'), ('pick', 'তারিখ বাছুন')];
+
+/// সেটিংস → ডাটা ব্যাকআপ (admins, ADR-0020), as the web's BackupRow: when it was last taken, the
+/// period (ADR-0023), and ডাউনলোড করুন, which syncs first and hands the server's .xlsx to the share sheet.
+/// Only an all-time file reaches [onSaved].
 class BackupTile extends ConsumerStatefulWidget {
   const BackupTile({super.key, required this.last, required this.onSaved});
   final String? last;
@@ -21,10 +26,19 @@ class BackupTile extends ConsumerStatefulWidget {
 
 class _BackupTileState extends ConsumerState<BackupTile> {
   bool _busy = false;
-  String _note = '', _error = '';
+  String _note = '', _error = '', _choice = 'all';
+  late String _from = daysBefore(dhakaToday(), 6), _to = dhakaToday();
 
   Future<void> _download() async {
     if (_busy) return;
+    final today = dhakaToday();
+    final BackupRange? range;
+    try {
+      range = backupWindow(_choice, today, pick: (from: _from, to: _to));
+    } on String catch (bad) {
+      setState(() { _note = ''; _error = bad; });
+      return;
+    }
     setState(() { _busy = true; _note = ''; _error = ''; });
     var note = '', error = '';
     try {
@@ -33,10 +47,10 @@ class _BackupTileState extends ConsumerState<BackupTile> {
       } else {
         await ref.read(hisabControllerProvider.notifier).syncNow();
         final waiting = await ref.read(localStoreProvider).countPending() > 0;
-        final bytes = await ref.read(hisabApiProvider).exportFile();
-        await ref.read(backupShareProvider)('hisab-backup-${dhakaToday()}.xlsx', bytes);
+        final bytes = await ref.read(hisabApiProvider).exportFile(from: range?.from, to: range?.to);
+        await ref.read(backupShareProvider)(backupFileName(range, today), bytes);
         note = waiting ? backupPending : backupDone;
-        widget.onSaved(DateTime.now().toUtc().toIso8601String());
+        if (range == null) widget.onSaved(DateTime.now().toUtc().toIso8601String());
       }
     } catch (_) {
       error = backupFailed;
@@ -50,6 +64,20 @@ class _BackupTileState extends ConsumerState<BackupTile> {
     title: 'ডাটা ব্যাকআপ',
     subtitle: backupNote(widget.last),
     below: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final (value, label) in _choices)
+          ChoiceChip(
+            key: Key('backup-$value'),
+            label: Text(label),
+            selected: _choice == value,
+            onSelected: (_) => setState(() { _choice = value; _error = ''; }),
+          ),
+      ]),
+      if (_choice == 'pick')
+        Row(spacing: 8, children: [
+          Expanded(child: DateBox(label: 'শুরু', ymd: _from, onChanged: (v) => setState(() => _from = v))),
+          Expanded(child: DateBox(label: 'শেষ', ymd: _to, onChanged: (v) => setState(() => _to = v))),
+        ]),
       OutlinedButton.icon(
         key: const Key('backup-download'),
         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),

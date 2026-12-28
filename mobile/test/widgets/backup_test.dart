@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisab360/core/backup.dart';
+import 'package:hisab360/core/dates.dart' show daysBefore;
 import 'package:hisab360/core/db/local_store.dart';
 import 'package:hisab360/core/money.dart';
 
@@ -132,5 +133,44 @@ void main() {
     h.http.routes['GET /api/me'] = FakeReply(200, _me(null, role: 'employee'));
     await _wait(t);
     expect(find.textContaining('ব্যাকআপ'), findsNothing);
+  });
+
+  group('a chosen period (ADR-0023)', () {
+    test('backupWindow turns each choice into Dhaka days, as the web', () {
+      expect(backupWindow('all', '2026-12-28'), isNull);
+      expect(backupWindow('7', '2026-12-28'), (from: '2026-12-22', to: '2026-12-28'));
+      expect(backupWindow('30', '2026-12-28'), (from: '2026-11-29', to: '2026-12-28'));
+      expect(backupWindow('pick', '2026-12-28', pick: (from: '2026-12-01', to: '2026-12-05')), (from: '2026-12-01', to: '2026-12-05'));
+      expect(() => backupWindow('pick', '2026-12-28', pick: (from: '2026-12-06', to: '2026-12-05')), throwsA(backupBadRange));
+      expect(() => backupWindow('pick', '2026-12-28', pick: (from: '', to: '2026-12-05')), throwsA(backupBadRange));
+      expect(backupFileName((from: '2026-12-01', to: '2026-12-05'), '2026-12-28'), 'hisab-backup-2026-12-01-to-2026-12-05.xlsx');
+      expect(backupFileName(null, '2026-12-28'), 'hisab-backup-2026-12-28.xlsx');
+    });
+
+    testWidgets('৭ দিন shares that week and leaves শেষ ব্যাকআপ alone', (t) async {
+      final (h, shared) = await _settings(t);
+      expect(t.widget<ChoiceChip>(find.byKey(const Key('backup-all'))).selected, isTrue);
+      await tapOn(t, find.byKey(const Key('backup-7')));
+      await tapOn(t, find.byKey(const Key('backup-download')));
+      await _wait(t);
+      final today = dhakaToday();
+      final week = backupWindow('7', today)!;
+      expect(h.http.requests.lastWhere((r) => r.path == '/api/export').queryParameters, {'from': week.from, 'to': week.to});
+      expect(shared.files.single.$1, 'hisab-backup-${week.from}-to-${week.to}.xlsx');
+      expect(find.text('ব্যাকআপ ফাইল তৈরি হয়েছে'), findsOneWidget);
+      expect(find.text('এখনো ব্যাকআপ নেওয়া হয়নি'), findsOneWidget);
+    });
+
+    testWidgets('তারিখ বাছুন shows শুরু and শেষ, a week back by default', (t) async {
+      final (h, shared) = await _settings(t);
+      await tapOn(t, find.byKey(const Key('backup-pick')));
+      expect(find.text('শুরু'), findsOneWidget);
+      expect(find.text('শেষ'), findsOneWidget);
+      await tapOn(t, find.byKey(const Key('backup-download')));
+      await _wait(t);
+      final today = dhakaToday();
+      expect(h.http.requests.lastWhere((r) => r.path == '/api/export').queryParameters, {'from': daysBefore(today, 6), 'to': today});
+      expect(shared.files, hasLength(1));
+    });
   });
 }
