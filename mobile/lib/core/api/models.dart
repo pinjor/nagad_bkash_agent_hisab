@@ -299,6 +299,7 @@ class Me {
     required this.shopName,
     required this.pin,
     this.lastExportAt,
+    this.owner = false,
   });
   factory Me.fromJson(Json j) => Me(
         id: asStr(j['id']),
@@ -309,8 +310,12 @@ class Me {
         shopName: asStr(j['shop_name']),
         pin: asStr(j['pin']),
         lastExportAt: j['last_export_at'] == null ? null : asStr(j['last_export_at']),
+        owner: j['owner'] == true,
       );
   final String id, shopId, name, phone, role, shopName, pin;
+
+  /// The shop's owner (ADR-0022); false for other admins, staff and older servers.
+  final bool owner;
 
   /// When the owner last downloaded the backup file (ADR-0020); null for staff or never.
   final String? lastExportAt;
@@ -359,6 +364,9 @@ class StaffMember {
     required this.lastAt,
     required this.activity,
     this.active = true,
+    this.role = 'employee',
+    this.canManage = true,
+    this.canSetRole = false,
   });
   factory StaffMember.fromJson(Json j) => StaffMember(
         id: asStr(j['id']),
@@ -376,6 +384,9 @@ class StaffMember {
         lastAt: asStrOrNull(j['last_at']),
         activity: _list(j['activity']).map(StaffActivity.fromJson).toList(),
         active: j['active'] != false,
+        role: j['role'] == 'admin' ? 'admin' : 'employee',
+        canManage: j['can_manage'] != false,
+        canSetRole: j['can_set_role'] == true,
       );
   final String id, name, phone, pin, createdAt;
   final int txnCount, cashInPaisa, cashOutPaisa, flexiPaisa, lendCount, borrowCount, personCount;
@@ -385,7 +396,13 @@ class StaffMember {
   /// false = switched off by the owner (ADR-0014); only `employees(all: true)` lists them.
   final bool active;
 
-  StaffMember copyWith({String? name, String? phone, String? pin, bool? active}) => StaffMember(
+  /// ADR-0022: `admin` or `employee`; whether the caller may edit / switch off this row, and change its role.
+  /// Older servers leave them out: an employee the caller may manage.
+  final String role;
+  final bool canManage, canSetRole;
+  bool get isAdmin => role == 'admin';
+
+  StaffMember copyWith({String? name, String? phone, String? pin, bool? active, String? role}) => StaffMember(
         id: id,
         name: name ?? this.name,
         phone: phone ?? this.phone,
@@ -401,6 +418,9 @@ class StaffMember {
         lastAt: lastAt,
         activity: activity,
         active: active ?? this.active,
+        role: role ?? this.role,
+        canManage: canManage,
+        canSetRole: canSetRole,
       );
 }
 

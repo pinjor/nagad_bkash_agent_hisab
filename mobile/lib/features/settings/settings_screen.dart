@@ -32,6 +32,9 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _phone = '', _pin = '', _error = '';
   String? _lastBackup;
+
+  /// From `/api/me` (ADR-0022): null until it loads, so the owner's badge never flashes অ্যাডমিন.
+  bool? _owner;
   int? _staff;
   bool _editingShop = false;
 
@@ -63,6 +66,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _phone = me.phone;
           _pin = me.pin;
           _lastBackup = me.lastExportAt;
+          _owner = me.owner;
         });
       }
     } catch (_) {}
@@ -205,7 +209,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 22,
           children: [
-            _ProfileHeader(name: s.userName, phone: _phone, admin: admin),
+            _ProfileHeader(name: s.userName, phone: _phone, admin: admin, owner: _owner),
             SettingsGroup(title: 'ব্যক্তিগত', children: [
               SettingTile(
                 key: const Key('open-profile'),
@@ -292,9 +296,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
 /// The list's head: the initial in a circle, the name, the phone, and the role.
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.name, required this.phone, required this.admin});
+  const _ProfileHeader({required this.name, required this.phone, required this.admin, required this.owner});
   final String name, phone;
   final bool admin;
+  final bool? owner;
 
   @override
   Widget build(BuildContext context) {
@@ -310,7 +315,7 @@ class _ProfileHeader extends StatelessWidget {
         const SizedBox(height: 4),
         Text(name.isEmpty ? 'নাম' : name, style: Hx.title, textAlign: TextAlign.center),
         Text(phone.isEmpty ? 'ফোন নেই' : phone, style: Hx.label),
-        TilePill(admin ? 'মালিক' : 'কর্মচারী'),
+        TilePill(!admin ? 'কর্মচারী' : owner == false ? 'অ্যাডমিন' : 'মালিক'),
       ]),
     );
   }

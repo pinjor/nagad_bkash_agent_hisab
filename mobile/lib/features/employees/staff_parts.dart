@@ -7,6 +7,7 @@ import '../../core/theme/hisab_colors.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/taka_field.dart' show FieldLabel;
 import '../../core/widgets/tone_dot.dart';
+import 'role_pick.dart' show AdminTag;
 
 const staffHint = TextStyle(fontSize: 15, color: HisabColors.mutedForeground);
 const staffValue = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
@@ -182,7 +183,10 @@ class StaffListCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
-                    Text(m.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                    Row(spacing: 6, children: [
+                      Flexible(child: Text(m.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+                      if (m.isAdmin) const AdminTag(),
+                    ]),
                     Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}', style: staffHint),
                   ]),
                 ),

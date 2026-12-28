@@ -16,7 +16,7 @@ import 'staff_detail.dart';
 import 'staff_parts.dart';
 import '../../core/ui/pull_refresh.dart';
 
-/// কর্মচারী (web Employees.tsx): owner only. The list, নতুন কর্মচারী, and one member's detail.
+/// কর্মচারী (web Employees.tsx): admins only. The list, নতুন কর্মচারী, and one member's detail.
 class EmployeesScreen extends ConsumerStatefulWidget {
   const EmployeesScreen({super.key});
 
@@ -27,6 +27,7 @@ class EmployeesScreen extends ConsumerStatefulWidget {
 class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   List<StaffMember> staff = const [];
   String openId = '', error = '';
+  bool _owner = false;
   int _loads = 0;
 
   @override
@@ -46,11 +47,16 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     } catch (_) {
       if (mounted && ticket == _loads) setState(() => error = 'তালিকা আসেনি');
     }
+    // Only the owner picks ভূমিকা (ADR-0022).
+    try {
+      final owner = (await ref.read(hisabApiProvider).me()).owner;
+      if (mounted) setState(() => _owner = owner);
+    } catch (_) {}
   }
 
   Future<void> _add() async {
     setState(() => error = '');
-    final added = await showHisabSheet<bool>(context, builder: (_) => const AddStaffSheet());
+    final added = await showHisabSheet<bool>(context, builder: (_) => AddStaffSheet(owner: _owner));
     if (added == true) await _load();
   }
 

@@ -114,7 +114,7 @@ Future<Harness> pumpApp(
     'shop_id': 's1',
     'name': 'মালিক',
     'phone': '01711111111',
-    'role': 'admin',
+    'role': role, // the refresh saves /api/me's role (ADR-0022), so it follows the test's
     'shop_name': 'রহিম স্টোর',
     'pin': '1234',
     // a recent backup, so the home reminder (ADR-0020) stays away unless a test asks for it

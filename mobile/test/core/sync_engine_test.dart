@@ -374,4 +374,27 @@ void main() {
       expect(await s.countPendingPhotos(), 0);
     });
   });
+
+  group('role refresh (ADR-0022)', () {
+    void serve() {
+      http.routes['GET /api/balances'] = const FakeReply(200, balancesBody);
+      http.routes['GET /api/today'] = const FakeReply(200, todayBody);
+      http.routes['GET /api/people'] = const FakeReply(200, []);
+      http.routes['GET /api/loans'] = const FakeReply(200, []);
+    }
+
+    test('refresh saves the role /api/me returns when it changed', () async {
+      serve();
+      http.routes['GET /api/me'] = const FakeReply(200, {'id': 'u1', 'role': 'admin', 'owner': false});
+      await engine.refresh();
+      expect((await store.session())!.role, 'admin');
+    });
+
+    test('refresh keeps the saved role when /api/me fails', () async {
+      serve();
+      http.routes['GET /api/me'] = const FakeReply(500, {'error': 'server'});
+      await engine.refresh();
+      expect((await store.session())!.role, 'employee');
+    });
+  });
 }

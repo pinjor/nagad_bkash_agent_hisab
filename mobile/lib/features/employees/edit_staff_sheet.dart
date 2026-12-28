@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/send_card.dart' show phoneDigitsFormatter;
 import 'add_staff_sheet.dart' show PinInput, StaffField;
+import 'role_pick.dart';
 import 'staff_logic.dart';
 import 'staff_parts.dart' show staffHint;
 
@@ -28,6 +29,7 @@ class _EditStaffSheetState extends ConsumerState<EditStaffSheet> {
   late final _phone = TextEditingController(text: widget.member.phone);
   final _pin = TextEditingController();
   late StaffMember _member = widget.member;
+  late String _role = widget.member.role;
   String _error = '';
   bool _busy = false;
 
@@ -69,6 +71,7 @@ class _EditStaffSheetState extends ConsumerState<EditStaffSheet> {
       if (name != _member.name) _keep(_member.copyWith(name: await api.setEmployeeName(id, name)));
       if (phone != _member.phone) _keep(_member.copyWith(phone: await api.setEmployeePhone(id, phone)));
       if (pin.isNotEmpty) _keep(_member.copyWith(pin: await api.setEmployeePin(id, pin)));
+      if (_member.canSetRole && _role != _member.role) _keep(_member.copyWith(role: await api.setEmployeeRole(id, _role)));
       if (mounted) Navigator.of(context).pop(true);
     } catch (cause) {
       final code = cause is ApiError ? cause.code : '';
@@ -102,6 +105,7 @@ class _EditStaffSheetState extends ConsumerState<EditStaffSheet> {
       )),
       StaffField(label: 'নতুন পিন', child: PinInput(fieldKey: const Key('staff-edit-pin'), controller: _pin)),
       const Text('পিন খালি রাখলে আগের পিনই থাকবে', style: staffHint),
+      if (widget.member.canSetRole) RolePick(value: _role, onChanged: (r) => setState(() => _role = r)),
       FilledButton(
         key: const Key('staff-edit-save'),
         onPressed: _save,

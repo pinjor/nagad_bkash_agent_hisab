@@ -190,8 +190,13 @@ class HisabApi {
   Future<void> setEmployeeActive(String id, bool active) =>
       _call('POST', '/api/employees/$id/active', body: {'active': active});
 
-  Future<void> addEmployee({required String name, required String phone, required String pin}) =>
-      _call('POST', '/api/employees', body: {'name': name, 'phone': phone, 'pin': pin});
+  /// [role] goes only when given: the owner picks কর্মচারী or অ্যাডমিন (ADR-0022).
+  Future<void> addEmployee({required String name, required String phone, required String pin, String? role}) =>
+      _call('POST', '/api/employees', body: {'name': name, 'phone': phone, 'pin': pin, 'role': ?role});
+
+  /// Owner only (ADR-0022): makes an active staff member `admin` or `employee`; returns the saved role.
+  Future<String> setEmployeeRole(String id, String role) async =>
+      asStr((await _json('POST', '/api/employees/$id/role', body: {'role': role}))['role']);
 
   /// Returns the saved PIN (falls back to [pin], as the web does).
   Future<String> setEmployeePin(String id, String pin) async {

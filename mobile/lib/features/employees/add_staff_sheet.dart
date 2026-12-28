@@ -8,11 +8,14 @@ import '../../core/providers.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/send_card.dart' show phoneDigitsFormatter;
 import '../../core/widgets/taka_field.dart' show FieldLabel;
+import 'role_pick.dart';
 import 'staff_logic.dart';
 
-/// নতুন কর্মচারী (web Employees.tsx `addStaff`). Pops `true` once the server added them.
+/// নতুন কর্মচারী (web StaffAdd.tsx). Pops `true` once the server added them.
+/// [owner] shows ভূমিকা (ADR-0022).
 class AddStaffSheet extends ConsumerStatefulWidget {
-  const AddStaffSheet({super.key});
+  const AddStaffSheet({super.key, this.owner = false});
+  final bool owner;
 
   @override
   ConsumerState<AddStaffSheet> createState() => _AddStaffSheetState();
@@ -22,7 +25,7 @@ class _AddStaffSheetState extends ConsumerState<AddStaffSheet> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _pin = TextEditingController();
-  String _error = '';
+  String _error = '', _role = 'employee';
   bool _busy = false;
 
   @override
@@ -53,7 +56,7 @@ class _AddStaffSheetState extends ConsumerState<AddStaffSheet> {
     }
     setState(() => _busy = true);
     try {
-      await ref.read(hisabApiProvider).addEmployee(name: name, phone: phone, pin: pin);
+      await ref.read(hisabApiProvider).addEmployee(name: name, phone: phone, pin: pin, role: widget.owner ? _role : null);
       if (mounted) Navigator.of(context).pop(true);
     } catch (cause) {
       final code = cause is ApiError ? cause.code : '';
@@ -86,6 +89,7 @@ class _AddStaffSheetState extends ConsumerState<AddStaffSheet> {
         decoration: const InputDecoration(hintText: 'যেমন ০১৭১১০০০০০০'),
       )),
       StaffField(label: '৪ সংখ্যার পিন', child: PinInput(fieldKey: const Key('staff-pin'), controller: _pin)),
+      if (widget.owner) RolePick(value: _role, onChanged: (r) => setState(() => _role = r)),
       FilledButton(
         onPressed: _add,
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),

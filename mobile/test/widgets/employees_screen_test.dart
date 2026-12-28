@@ -383,4 +383,72 @@ void main() {
     await _openDetail(t, 'করিম');
     expect(t.takeException(), isNull);
   });
+
+  group('অ্যাডমিন (ADR-0022)', () {
+    void owner(Harness h) => h.http.routes['GET /api/me'] = const FakeReply(200, {'id': 'u1', 'role': 'admin', 'owner': true});
+
+    testWidgets('the owner picks অ্যাডমিন when adding someone', (t) async {
+      final h = await pumpApp(t, role: 'admin');
+      owner(h);
+      h.http.routes['GET /api/employees'] = const FakeReply(200, []);
+      h.http.routes['POST /api/employees'] = const FakeReply(200, {'id': 'e9', 'role': 'admin'});
+      routerOf(t).go('/employees');
+      await settle(t);
+      await tapOn(t, find.byKey(const Key('staff-add')));
+      await t.pumpAndSettle();
+      await tapOn(t, find.text('অ্যাডমিন'));
+      await typeInto(t, find.byKey(const Key('staff-name')), 'জামাল');
+      await typeInto(t, find.byKey(const Key('staff-phone')), '01733333333');
+      await typeInto(t, find.byKey(const Key('staff-pin')), '1234');
+      await tapOn(t, _add);
+      await settle(t);
+      expect(h.http.lastBody('POST /api/employees'), {'name': 'জামাল', 'phone': '01733333333', 'pin': '1234', 'role': 'admin'});
+    });
+
+    testWidgets('an admin who isn\'t the owner sees no ভূমিকা choice', (t) async {
+      await _open(t);
+      await tapOn(t, find.byKey(const Key('staff-add')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('staff-name')), findsOneWidget);
+      expect(find.text('অ্যাডমিন'), findsNothing);
+    });
+
+    testWidgets('an admin row says অ্যাডমিন; without can_manage there is no এডিট or বন্ধ করুন', (t) async {
+      await _open(t, staff: [
+        {..._staff('e3', 'জামাল'), 'role': 'admin', 'can_manage': false, 'can_set_role': false},
+      ]);
+      expect(find.text('অ্যাডমিন'), findsOneWidget);
+      await _openDetail(t, 'জামাল');
+      expect(find.byKey(const Key('staff-edit')), findsNothing);
+      expect(find.byKey(const Key('staff-off')), findsNothing);
+    });
+
+    testWidgets('the owner\'s এডিট sends the role last, only when it changed', (t) async {
+      final h = await _open(t, staff: [
+        {..._rahim, 'role': 'employee', 'can_manage': true, 'can_set_role': true},
+      ]);
+      owner(h);
+      h.http.routes['POST /api/employees/e1/role'] = const FakeReply(200, {'role': 'admin'});
+      await _openDetail(t, 'রহিম');
+      await tapOn(t, find.byKey(const Key('staff-edit')));
+      await t.pumpAndSettle();
+      await tapOn(t, find.text('অ্যাডমিন'));
+      await tapOn(t, find.byKey(const Key('staff-edit-save')));
+      await settle(t);
+      await t.pumpAndSettle();
+      expect(h.http.lastBody('POST /api/employees/e1/role'), {'role': 'admin'});
+      expect(h.http.calls('POST /api/employees/e1/name'), 0);
+      expect(find.text('অ্যাডমিন'), findsOneWidget, reason: 'the page shows the tag');
+    });
+
+    testWidgets('without can_set_role the এডিট sheet has no ভূমিকা', (t) async {
+      await _open(t, staff: [
+        {..._rahim, 'role': 'employee', 'can_manage': true, 'can_set_role': false},
+      ]);
+      await _openDetail(t, 'রহিম');
+      await tapOn(t, find.byKey(const Key('staff-edit')));
+      await t.pumpAndSettle();
+      expect(find.text('অ্যাডমিন'), findsNothing);
+    });
+  });
 }

@@ -9,6 +9,7 @@ import '../../core/theme/hisab_colors.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import 'edit_staff_sheet.dart';
+import 'role_pick.dart';
 import 'staff_logic.dart';
 import 'staff_parts.dart';
 
@@ -87,6 +88,7 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
+        if (m.isAdmin) const Align(alignment: Alignment.centerLeft, child: AdminTag()),
         Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}$last', style: staffHint),
         if (!m.active) const _OffBanner(),
         StaffCard(title: 'হিসাব', child: StatTiles(tiles: [
@@ -116,7 +118,7 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
                 ),
               ],
             ),
-            if (m.active)
+            if (m.active && m.canManage)
               OutlinedButton.icon(
                 key: const Key('staff-edit'),
                 onPressed: _edit,
@@ -127,7 +129,9 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
             if (_saved) const Text('সেভ হয়েছে'),
           ],
         )),
-        if (m.active)
+        if (!m.canManage)
+          const SizedBox.shrink()
+        else if (m.active)
           OutlinedButton(
             key: const Key('staff-off'),
             onPressed: _busy ? null : _switchOff,

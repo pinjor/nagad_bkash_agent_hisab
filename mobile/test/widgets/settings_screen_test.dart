@@ -315,4 +315,10 @@ void main() {
     expect(find.byKey(const Key('open-employees')), findsNothing);
     expect(find.text('কর্মচারী'), findsWidgets);
   });
+
+  testWidgets('an admin who isn\'t the owner is labelled অ্যাডমিন (ADR-0022)', (t) async {
+    await _open(t, routes: (h) => h.http.routes['GET /api/me'] = const FakeReply(200, {'id': 'u2', 'name': 'জামাল', 'phone': '01733333333', 'role': 'admin', 'shop_name': 'রহিম স্টোর', 'pin': '', 'owner': false}));
+    expect(find.text('অ্যাডমিন'), findsOneWidget);
+    expect(find.text('মালিক'), findsOneWidget, reason: 'only the test session\'s name, not the badge');
+  });
 }

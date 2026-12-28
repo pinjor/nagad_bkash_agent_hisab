@@ -200,7 +200,22 @@ class SyncEngine {
       cacheJson: Value(jsonEncode(cache.toJson())),
       configured: balances.configured ? const Value(true) : const Value.absent(),
     ));
+    await refreshRole();
     return cache;
+  }
+
+  /// Saves the role `/api/me` returns when it changed (ADR-0022), so menus follow a new role
+  /// without logging out. Errors change nothing (web sync.ts `refreshRole`).
+  Future<void> refreshRole() async {
+    try {
+      final me = await api.me();
+      final session = await store.session();
+      if (session != null && (me.role == 'admin' || me.role == 'employee') && me.role != session.role) {
+        await store.saveSession(session.copyWith(role: me.role));
+      }
+    } on Object {
+      // keep the saved role
+    }
   }
 
   static Object _firstError(ParallelWaitError e) {
