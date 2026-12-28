@@ -14,6 +14,8 @@ The schema is applied in full at every process start (KI-09). Every table carrie
 | created_at | timestamptz | no, default now() | |
 | last_export_at | timestamptz | yes | When the owner last downloaded the backup file (ADR-0020) |
 | owner_id | uuid → users | yes | The shop's owner among its admins (ADR-0022). Backfilled with the earliest admin; set by register and the opening owner |
+| data_epoch | int | no, default 0 | How many test resets the shop has had (ADR-0024). Sent by phones with `/api/sync` |
+| data_reset_at | timestamptz | yes | When the last test reset ran (ADR-0024). Rows from older builds written before it are refused |
 
 ### users
 | Column | Type | Null | Meaning |

@@ -5,6 +5,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- **Testing only:** সেটিংস → **রিসেট (শুধু পরীক্ষার জন্য)** → **সব ডাটা মুছুন** (ADR-0024, BR-42). The owner types রিসেট and their PIN; every entry, person, loan, repayment, তথ্য record, photo, change-history row and the শুরুর হিসাব are erased. Staff accounts, PINs and the shop name stay, and nobody is logged out. Off unless the server sets `HISAB_ALLOW_RESET=1`; it will be removed before the Play Store release. API (additive): `POST /api/reset`, `reset_allowed` on `GET /api/me`, `data_epoch` on `GET /api/balances` and `POST /api/sync` (409 `data_reset`). Schema: `shops.data_epoch`, `shops.data_reset_at`.
 - ডাটা ব্যাকআপ for a chosen period (ADR-0023), on the web and in HISAB360. Under ডাউনলোড করুন: **সব সময়** (default), **৭ দিন**, **১ মাস** or **তারিখ বাছুন**. A period file holds that period's entries, loans, repayments, তথ্য and changes, plus every person and staff member, and names the period on সারাংশ and in the file name. Only a সব সময় download updates শেষ ব্যাকআপ and the Home reminder. API (additive): `from` / `to` on `GET /api/export`.
 - অ্যাডমিন (ADR-0022, BR-26, BR-37), on the web and in HISAB360. The owner picks **কর্মচারী** or **অ্যাডমিন** when adding someone on the কর্মচারী page, and can change it later in এডিট.
   - An admin can do everything the owner can, except make or remove admins, edit or switch off another admin, and reset data. Nobody can switch the owner off or change the owner's account from the staff page.

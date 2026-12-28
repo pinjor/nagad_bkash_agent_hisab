@@ -45,6 +45,31 @@ export interface SyncBody {
   loans: SyncLoan[];
   loan_events: SyncEvent[];
   txn_info?: SyncInfo[];
+  /** The shop's reset count the phone last saw (ADR-0024). Absent from older builds. */
+  data_epoch?: number;
+}
+
+/** Rows written before the shop's test reset, from a build that does not send data_epoch (ADR-0024): drop them with
+ * reason data_reset so the phone purges them. An entry takes its legs and info with it; a loan its open events. */
+export function dropStale(body: SyncBody, resetAt: number) {
+  const rejected: { id: string; reason: string }[] = [];
+  const old = (at: unknown) => { const n = Number(at); return Number.isFinite(n) && n < resetAt; };
+  const keep = <T,>(rows: T[] | undefined, stale: (row: T) => boolean, id: (row: T) => string) =>
+    (rows ?? []).filter((row) => { if (!stale(row)) return true; rejected.push({ id: id(row) ?? "?", reason: "data_reset" }); return false; });
+  const gone = new Set((body.transactions ?? []).filter((t) => old(t?.created_at)).map((t) => t.id));
+  const goneLoans = new Set((body.loans ?? []).filter((l) => old(l?.opened_at)).map((l) => l.id));
+  return {
+    rejected,
+    body: {
+      ...body,
+      transactions: keep(body.transactions, (t) => gone.has(t?.id), (t) => t?.id),
+      legs: keep(body.legs, (l) => gone.has(l?.txn_id), (l) => l?.id),
+      txn_info: keep(body.txn_info, (i) => gone.has(i?.txn_id) || old(i?.created_at), (i) => i?.txn_id),
+      people: keep(body.people, (p) => old(p?.created_at), (p) => p?.id),
+      loans: keep(body.loans, (l) => goneLoans.has(l?.id), (l) => l?.id),
+      loan_events: keep(body.loan_events, (e) => goneLoans.has(e?.loan_id) || old(e?.at), (e) => e?.id),
+    },
+  };
 }
 
 const LINK = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

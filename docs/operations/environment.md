@@ -26,6 +26,7 @@ The values live in `.env`, next to `docker-compose.yml`, on each machine. `.env`
 | `ANDROID_MIN_BUILD` | src/server/app-version.ts | no | `1` | HISAB360 builds below this are blocked with `নতুন আপডেট আছে` |
 | `ANDROID_LATEST_BUILD` | src/server/app-version.ts | no | `1` (never below min) | HISAB360 builds below this show an update banner |
 | `ANDROID_STORE_URL` | src/server/app-version.ts | no | Play listing of `com.apptriangle.hisab360` | Must start with `https://` |
+| `HISAB_ALLOW_RESET` | src/server/reset.ts | no | empty: off | `1` turns on the owner's testing-only **সব ডাটা মুছুন** (ADR-0024). Any other value is off. **Remove it before the Play Store release** |
 | `PGBACKREST_REPO1_S3_BUCKET` | postgres container (ops/postgres/hisab-pgbackrest) | for backups | empty: backups off | The backup bucket (ADR-0021, [backup.md](backup.md)) |
 | `PGBACKREST_REPO1_S3_ENDPOINT` | postgres container | for backups | — | The bucket's S3 endpoint, e.g. `s3.<region>.backblazeb2.com` |
 | `PGBACKREST_REPO1_S3_REGION` | postgres container | for backups | — | The bucket's region |

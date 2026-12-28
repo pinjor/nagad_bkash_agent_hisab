@@ -201,3 +201,8 @@ alter table shops add column if not exists owner_id uuid references users(id);
 update shops s set owner_id = (
   select u.id from users u where u.shop_id = s.id and u.role = 'admin' order by u.created_at, u.id limit 1
 ) where s.owner_id is null;
+
+-- The testing-only reset (ADR-0024). data_epoch counts resets; phones send it with /api/sync so rows written before a
+-- reset are refused. data_reset_at lets the server drop such rows from builds that do not send the epoch.
+alter table shops add column if not exists data_epoch int not null default 0;
+alter table shops add column if not exists data_reset_at timestamptz;

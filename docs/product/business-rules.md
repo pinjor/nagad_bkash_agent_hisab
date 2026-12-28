@@ -99,6 +99,7 @@ Sources: src/features/foundations/db.ts:82, :98, :115; src/server/ledger.ts:360.
 | খাতা: edit or delete a person, edit or বাতিল a loan, বাতিল a repayment (BR-39) | ✓ | ✗ (no buttons; *server* `forbidden`) |
 | Edit a তথ্য record or শুরুর হিসাব (BR-40) | ✓ | ✗ (no buttons; *server* `forbidden`) |
 | Download the backup file; see its home reminder (BR-41) | ✓ | ✗ (no row; *server* `forbidden`) |
+| সব ডাটা মুছুন, testing only (BR-42) | owner only, while switched on | ✗ (no row; *server* `forbidden`) |
 | See own PIN in সেটিংস | ✓ | ✓ |
 
 Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !== "admin"` checks); src/features/reports/Reports.tsx:78; src/features/home/Home.tsx:18. *Fixture: reviewSync "employee cash in…", "employee void…".*
@@ -170,3 +171,8 @@ Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !=
   - সেটিংস → ডাটা ব্যাকআপ: `শেষ ব্যাকআপ: {সময়}` or `এখনো ব্যাকআপ নেওয়া হয়নি`; ডাউনলোড করুন (`তৈরি হচ্ছে…`) syncs first. Then `ব্যাকআপ ফাইল তৈরি হয়েছে`, or `এই ফোনের কিছু হিসাব এখনো পাঠানো হয়নি, সেগুলো এই ফাইলে নেই` when rows still wait; offline `ব্যাকআপ নিতে ইন্টারনেট লাগবে`; failure `ব্যাকআপ নেওয়া যায়নি`.
   - A period (ADR-0023): under ডাউনলোড করুন the choice **সব সময়** (default), **৭ দিন** (today−6 to today, Dhaka), **১ মাস** (today−29 to today) or **তারিখ বাছুন** (শুরু and শেষ, default today−6 and today; শুরু after শেষ says `শুরুর তারিখ শেষের তারিখের পরে হতে পারে না`). The file then holds that period's হিসাব and তথ্য (by entry date), ধার (opened), ফেরত and বদলের ইতিহাস (by Dhaka day), all মানুষ and কর্মচারী, and `সময়কাল` on সারাংশ; it is named `hisab-backup-FROM-to-TO.xlsx` (*server* `bad_range`).
   - Each সব সময় download sets `shops.last_export_at`; a period doesn't. Home shows the owner `এখনো ডাটা ব্যাকআপ নেওয়া হয়নি` (never) or `৭ দিনের বেশি ডাটা ব্যাকআপ নেওয়া হয়নি` (more than 7 days) with ব্যাকআপ নিন → সেটিংস.
+- **BR-42 Test reset: সব ডাটা মুছুন** (ADR-0024). **Testing only; removed before the Play Store release.** Owner only, online only, and only while the server env `HISAB_ALLOW_RESET=1` (*server* `reset_off` 403 / `forbidden`; src/server/reset.ts, src/server/sync-apply.ts, src/server/policy.ts `dropStale`).
+  - The owner types `রিসেট` and their PIN (*server* `bad_confirm`, `bad_pin`).
+  - Erased, for this shop only: every entry (the শুরুর হিসাব too), person, loan, repayment, তথ্য record, customer photo and change-history row. `last_export_at` is cleared.
+  - Kept: the shop and its name, the pockets, every user with their PIN, phone, role and on/off state, and every session (nobody is logged out).
+  - The shop's `data_epoch` goes up by one. A phone that sends an older epoch with `/api/sync` is refused whole (`data_reset`, 409). From a build that sends none, rows written before the reset are rejected `data_reset` (sync-protocol §5 Step 0).

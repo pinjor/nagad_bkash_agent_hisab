@@ -5,7 +5,7 @@ import type { SessionUser } from "./auth";
 import { db } from "./db";
 import { lockShop, type Tx } from "./edits";
 import { repay } from "./ledger";
-import { reviewSync, type SyncBody, type SyncEvent, type SyncLeg, type SyncLoan, type SyncTxn } from "./policy";
+import { dropStale, reviewSync, type SyncBody, type SyncEvent, type SyncLeg, type SyncLoan, type SyncTxn } from "./policy";
 
 const PERSON_GONE = "মানুষ মুছে ফেলা হয়েছে";
 const LOAN_GONE = "ধার বাতিল হয়েছে";
@@ -14,14 +14,21 @@ const isLoanMoney = (t: SyncTxn) => t.txn_type === "LEND" || t.txn_type === "BOR
 const isRepayMoney = (t: SyncTxn) => t.txn_type === "REPAY_IN" || t.txn_type === "REPAY_OUT";
 
 export async function applySync(actor: SessionUser, body: SyncBody) {
-  const reviewed = reviewSync(actor.role, body);
-  const { transactions, legs, people, loans, loan_events } = reviewed.accept;
   const sql = await db();
   const accepted: Ids = { transactions: [], legs: [], people: [], loans: [], loan_events: [], txn_info: [] };
-  const rejected = [...reviewed.rejected];
+  const rejected: { id: string; reason: string }[] = [];
   const shop = actor.shop_id;
   await sql.begin(async (tx) => {
     await lockShop(tx, shop);
+    // The test reset (ADR-0024): a phone that saw an older epoch is refused whole; a build that sends none loses only
+    // the rows written before the reset. Read under the lock, so a reset can't land between the check and the inserts.
+    const state = (await tx<{ data_epoch: number; data_reset_at: Date | null }[]>`select data_epoch, data_reset_at from shops where id = ${shop}`)[0];
+    const sent = typeof body.data_epoch === "number" ? body.data_epoch : null;
+    if (sent != null && sent !== Number(state?.data_epoch ?? 0)) throw new Error("data_reset");
+    const fresh = sent == null && state?.data_reset_at ? dropStale(body, new Date(state.data_reset_at).getTime()) : { body, rejected: [] };
+    const reviewed = reviewSync(actor.role, fresh.body);
+    const { transactions, legs, people, loans, loan_events } = reviewed.accept;
+    rejected.push(...fresh.rejected, ...reviewed.rejected);
     for (const person of people) {
       await tx`insert into people (id, shop_id, name, phone, created_at, created_by) values (${person.id}, ${shop}, ${person.name.trim().slice(0, 80)}, ${String(person.phone ?? "").slice(0, 20)}, ${new Date(person.created_at)}, ${actor.id}) on conflict (id) do nothing`;
       accepted.people.push(person.id);

@@ -36,14 +36,15 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `POST /api/register` | public | dead path | — | Create shop + admin (KI-08, SR-05) |
 | `POST /api/login` | public | ✓ | ✓ | Phone + PIN → token |
 | `POST /api/logout` | public | ✓ | ✓ | Clear cookie (session row stays; SR-03) |
-| `GET /api/me` | any | ✓ | ✓ | Own profile incl. stored PIN; `last_export_at` for the owner (ADR-0020) |
+| `GET /api/me` | any | ✓ | ✓ | Own profile incl. stored PIN; `last_export_at` for the owner (ADR-0020); `reset_allowed` (ADR-0024) |
 | `GET /api/export` | admin | ✓ | ✓ | The backup file, all shop data as .xlsx (ADR-0020); `from`/`to` for a period (ADR-0023) |
 | `POST /api/pin/check` | any | ✓ | ✓ | Verify own PIN (opening wizard) |
+| `POST /api/reset` | owner | ✓ | ✓ | Testing only: erase the shop's data, keep staff and the shop name; needs `HISAB_ALLOW_RESET=1` (ADR-0024) |
 | `POST /api/pin` | any | ✓ | ✓ | Change own PIN |
 | `POST /api/me/phone` | admin | ✓ | ✓ | Change own phone |
 | `POST /api/me/name` | admin | ✓ | ✓ | Change own name |
 | `PATCH /api/shop` | admin | ✓ | ✓ | Rename shop |
-| `GET /api/balances` | any | ✓ | ✓ | Pocket balances, open loans, configured |
+| `GET /api/balances` | any | ✓ | ✓ | Pocket balances, open loans, configured, `data_epoch` (ADR-0024) |
 | `GET /api/today` | any | ✓ | ✓ | Today's totals (Asia/Dhaka) |
 | `GET /api/entries` | any | — | — | Last 40 cash entries (unused) |
 | `GET /api/people` | any | ✓ | ✓ | Khata people |
@@ -60,7 +61,7 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `POST /api/info/{txn_id}/edit` | admin | ✓ | ✓ | Edit a তথ্য record's name, address, remarks (ADR-0019) |
 | `GET /api/opening` | admin | ✓ | ✓ | The active শুরুর হিসাব, per pocket (ADR-0019) |
 | `POST /api/opening/edit` | admin | ✓ | ✓ | Edit শুরুর হিসাব per pocket (ADR-0019) |
-| `POST /api/sync` | any | ✓ | ✓ | Upload outbox |
+| `POST /api/sync` | any | ✓ | ✓ | Upload outbox; optional `data_epoch`, 409 `data_reset` (ADR-0024) |
 | `GET /api/reports/day` | admin | — | — | Today report (unused) |
 | `GET /api/reports/days` | any | ✓ | ✓ | Lines grouped by day |
 | `GET /api/employees` | admin | ✓ | ✓ | Staff list with stats and activity |
@@ -168,6 +169,10 @@ curl -s -o hisab-backup.xlsx $H/api/export -H "authorization: Bearer $T"
 # saves the workbook; GET /api/me then shows "last_export_at":"2026-12-27T08:30:00.000Z"
 curl -s -o hisab-week.xlsx "$H/api/export?from=2026-12-21&to=2026-12-27" -H "authorization: Bearer $T"
 # only that week's rows (people and staff whole); named hisab-backup-2026-12-21-to-2026-12-27.xlsx; last_export_at unchanged · 400 bad_range
+
+# owner, testing only (ADR-0024): needs HISAB_ALLOW_RESET=1 on the server
+curl -s -X POST $H/api/reset -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"pin":"1234","confirm":"রিসেট"}'
+# {"ok":true,"data_epoch":1} · 403 reset_off, forbidden · 400 bad_confirm, bad_pin
 curl -s $H/api/opening -H "authorization: Bearer $T"
 # {"id":"…","pockets":{"CASH":100000,"BKASH":50000}}
 curl -s -X POST $H/api/opening/edit -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"pockets":{"BKASH":80000}}'
@@ -191,7 +196,9 @@ curl -s -X POST $H/api/sync -H "authorization: Bearer $T" -H 'content-type: appl
 # {"accepted":{"transactions":["<t>"],"legs":["<l>"],"people":[],"loans":[],"loan_events":[],"txn_info":["<t>"]},"rejected":[]}
 ```
 
-`txn_info` is optional (BR-36). Rejection reasons: `bad_txn`, `admin_only`, `bad_status`, `bad_leg`, `bad_person`, `bad_loan`, `bad_event`, `missing_loan`, `missing_person`, `missing_txn`, `over_balance`, `bad_repayment`, `bad_info`.
+`txn_info` is optional (BR-36). Rejection reasons: `bad_txn`, `admin_only`, `bad_status`, `bad_leg`, `bad_person`, `bad_loan`, `bad_event`, `missing_loan`, `missing_person`, `missing_txn`, `over_balance`, `bad_repayment`, `bad_info`, `data_reset` (a row from before the shop's test reset, sent without `data_epoch`; ADR-0024).
+
+Send `"data_epoch": <n>` (from `/api/balances`) to have the server refuse the whole sync with **409 `data_reset`** if the shop was reset since; nothing is stored, and the phone wipes its outbox and cache.
 
 ### তথ্য (customer records)
 

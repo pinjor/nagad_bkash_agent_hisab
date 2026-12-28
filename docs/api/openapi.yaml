@@ -153,6 +153,7 @@ paths:
                   pin: { type: string, description: Plaintext pin_note; empty if never logged in since the column was added }
                   last_export_at: { type: [string, "null"], format: date-time, description: "When the owner last downloaded the backup file (ADR-0020); always null for staff" }
                   owner: { type: boolean, description: "true for the shop's owner (shops.owner_id); false for other admins and staff (ADR-0022)" }
+                  reset_allowed: { type: boolean, description: "true only for the owner while the server env HISAB_ALLOW_RESET=1: show the testing-only reset (ADR-0024)" }
         "401": { $ref: "#/components/responses/Error" }
   /api/export:
     get:
@@ -181,6 +182,17 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Ok" } } } }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
+  /api/reset:
+    post:
+      tags: [profile]
+      summary: "Testing only (owner; ADR-0024, BR-42): erase the shop's entries, people, loans, repayments, তথ্য, photos, change history and opening. Keeps the shop, its name, pockets, users and sessions. Off unless the server env HISAB_ALLOW_RESET=1; removed before the Play Store release."
+      operationId: resetShop
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [pin, confirm], properties: { pin: { $ref: "#/components/schemas/Pin" }, confirm: { type: string, enum: ["রিসেট"], description: The word রিসেট, typed by the owner } } } } } }
+      responses:
+        "200": { description: Reset done, content: { application/json: { schema: { type: object, required: [ok, data_epoch], properties: { ok: { type: boolean }, data_epoch: { type: integer, description: The shop's new reset count } } } } } }
+        "400": { description: "bad_confirm (the word is wrong) or bad_pin", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { description: "reset_off (the switch is off) or forbidden (not the owner)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /api/pin:
     post:
       tags: [profile]
@@ -464,6 +476,7 @@ paths:
       responses:
         "200": { description: Per-row result, content: { application/json: { schema: { $ref: "#/components/schemas/SyncResult" } } } }
         "401": { $ref: "#/components/responses/Error" }
+        "409": { description: "data_reset: data_epoch is older than the shop's (ADR-0024). Nothing was stored; wipe the local outbox and cache", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /api/reports/day:
     get:
       tags: [reports]
@@ -804,6 +817,7 @@ components:
         lend_count: { type: integer }
         borrow_count: { type: integer }
         configured: { type: boolean, description: An active OPENING transaction exists }
+        data_epoch: { type: integer, description: "How many test resets the shop has had (ADR-0024). Absent from older servers" }
     Today:
       type: object
       required: [sale_paisa, cash_out_paisa, lend_paisa, borrow_paisa, txn_count]
@@ -898,6 +912,7 @@ components:
       required: [device_id, transactions, legs, people, loans, loan_events]
       properties:
         device_id: { type: string, maxLength: 64 }
+        data_epoch: { type: integer, description: "Optional (ADR-0024): the shop's reset count from the phone's last /api/balances. If it differs, the whole sync is refused with 409 data_reset. Without it, rows written before the last reset are rejected with reason data_reset" }
         transactions:
           type: array
           items:
@@ -994,4 +1009,4 @@ components:
             required: [id, reason]
             properties:
               id: { type: string }
-              reason: { type: string, enum: [bad_txn, admin_only, bad_status, bad_leg, bad_person, bad_loan, bad_event, missing_loan, missing_person, missing_txn, over_balance, bad_repayment, bad_info] }
+              reason: { type: string, enum: [bad_txn, admin_only, bad_status, bad_leg, bad_person, bad_loan, bad_event, missing_loan, missing_person, missing_txn, over_balance, bad_repayment, bad_info, data_reset] }

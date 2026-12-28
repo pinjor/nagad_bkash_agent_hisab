@@ -7,6 +7,7 @@ import { editEntry, entryHistory, voidAny } from "./edits";
 import { deletePerson, editLoan, editPerson, voidLoan, voidRepayment } from "./khata-edits";
 import { editInfo, editOpening, openingOf } from "./info-opening-edits";
 import { exportFile, exportRange } from "./export";
+import { resetShop } from "./reset";
 import { applySync } from "./sync-apply";
 import { addEmployee, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnName, setOwnPhone, shopReady, today } from "./ledger";
 
@@ -17,11 +18,11 @@ function json(data: unknown, status = 200, headers?: HeadersInit) {
 }
 
 /** Owner edit and বাতিল refusals (ADR-0017). */
-const CONFLICTS = new Set(["already_void", "over_balance", "below_repaid", "unlinked", "not_editable"]);
+const CONFLICTS = new Set(["already_void", "over_balance", "below_repaid", "unlinked", "not_editable", "data_reset"]);
 
 function fail(error: unknown) {
   const message = error instanceof Error ? error.message : "server";
-  const status = message === "forbidden" ? 403 : message === "bad_login" ? 401 : message === "shop_exists" || message === "name_taken" || message === "phone_taken" || CONFLICTS.has(message) ? 409 : message.startsWith("bad_") ? 400 : 500;
+  const status = message === "forbidden" || message === "reset_off" ? 403 : message === "bad_login" ? 401 : message === "shop_exists" || message === "name_taken" || message === "phone_taken" || CONFLICTS.has(message) ? 409 : message.startsWith("bad_") ? 400 : 500;
   if (status === 500) console.error(error);
   return json({ error: status === 500 ? "server" : message }, status);
 }
@@ -57,6 +58,7 @@ export async function handleApi(request: Request) {
     if (request.method === "GET" && path === "/api/employees") return json(await listEmployees(user, { all: url.searchParams.get("all") === "1" }));
     if (request.method === "GET" && path === "/api/reports/day") return json(await report(user));
     if (request.method === "GET" && path === "/api/reports/days") return json(await dayHistory(user, { range: url.searchParams.get("range") ?? "", kind: url.searchParams.get("kind") ?? "", pocket: url.searchParams.get("pocket") ?? "", from: url.searchParams.get("from") ?? "", to: url.searchParams.get("to") ?? "", voided: url.searchParams.get("voided") === "1" }));
+    if (request.method === "POST" && path === "/api/reset") return json(await resetShop(user, await readJson(request)));
     if (request.method === "POST" && path === "/api/sync") return json(await applySync(user, await readJson(request)));
     if (request.method === "POST" && path === "/api/pin") return json(await changeOwnPin(user, await readJson(request)));
     if (request.method === "POST" && path === "/api/me/phone") return json(await setOwnPhone(user, String((await readJson(request)).phone ?? "")));

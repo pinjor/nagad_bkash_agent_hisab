@@ -2,6 +2,7 @@ import { checkPin, createSession, hashPin, type SessionUser } from "./auth";
 import { db } from "./db";
 import { lockShop, type Tx } from "./edits";
 import { POCKETS } from "./policy";
+import { resetAllowed } from "./reset";
 import { roleOf, staffTarget } from "./staff";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -196,7 +197,7 @@ export async function ownProfile(actor: SessionUser) {
   const rows = await sql<{ pin_note: string }[]>`select pin_note from users where id = ${actor.id} and active`;
   const shop = actor.role === "admin" ? await sql<{ at: Date | null }[]>`select last_export_at as at from shops where id = ${actor.shop_id}` : [];
   const last = shop[0]?.at;
-  return { ...actor, pin: actor.role === "admin" || actor.role === "employee" ? rows[0]?.pin_note ?? "" : "", last_export_at: last ? new Date(last).toISOString() : null };
+  return { ...actor, pin: actor.role === "admin" || actor.role === "employee" ? rows[0]?.pin_note ?? "" : "", last_export_at: last ? new Date(last).toISOString() : null, reset_allowed: resetAllowed(actor) };
 }
 
 export async function renameShop(actor: SessionUser, name: string) {
@@ -333,6 +334,7 @@ export async function balances(actor: SessionUser) {
   const lend = open.find((row) => row.direction === "lend");
   const borrow = open.find((row) => row.direction === "borrow");
   const configured = await sql`select 1 from transactions where shop_id = ${actor.shop_id} and txn_type = 'OPENING' and status = 'active' limit 1`;
+  const shop = await sql<{ data_epoch: number }[]>`select data_epoch from shops where id = ${actor.shop_id}`;
   return {
     pockets,
     lend_open: Number(lend?.principal ?? 0) - Number(paid.find((row) => row.direction === "lend")?.paid ?? 0),
@@ -340,6 +342,8 @@ export async function balances(actor: SessionUser) {
     lend_count: Number(lend?.count ?? 0),
     borrow_count: Number(borrow?.count ?? 0),
     configured: configured.length > 0,
+    /** How many test resets the shop has had (ADR-0024); phones compare it with their cache. */
+    data_epoch: Number(shop[0]?.data_epoch ?? 0),
   };
 }
 

@@ -64,7 +64,15 @@ Response:
 
 `accepted.transactions` also includes the ids of accepted voids. `txn_info` is optional in the request (older clients send none, read as `[]`).
 
+`data_epoch` (optional, ADR-0024) is the shop's reset count from the phone's last `/api/balances`. Builds before 0.1.2+3 and web versions before the reset send none.
+
 ## 5. Server processing (in this order)
+
+**Step 0. The test reset** (ADR-0024), under the shop lock of Step 2, before anything else:
+
+- `data_epoch` sent and different from `shops.data_epoch` → the whole sync is refused with **409 `data_reset`**. Nothing is stored.
+- `data_epoch` not sent and the shop has been reset (`shops.data_reset_at`) → `dropStale` (`policy.ts`) removes the rows written before the reset, by the phone's clock: transactions with `created_at` before it (with their legs and তথ্য), people with `created_at` before it, loans with `opened_at` before it (with their events), and events with `at` before it. Each is rejected with reason `data_reset`. The rest go on to Step 1. A phone whose clock runs behind can lose a new row this way; builds that send `data_epoch` are exact.
+- Otherwise nothing changes.
 
 **Step 1. Review** (`reviewSync`, pure, `policy.ts`). For each transaction, in this order:
 
@@ -82,7 +90,7 @@ The other row types:
 - **তথ্য (`txn_info`):** refused as `bad_info` (with `id` = its `txn_id`) unless its `txn_id` is an accepted transaction in **this payload** of type `CASH_IN`, `CASH_OUT` or `FLEXI`, the phone is valid by BR-30 after Bangla digits are converted, and the trimmed name is not empty. Accepted rows are trimmed; name cut to 80, address to 200, remarks to 300; the phone is stored as 11 ASCII digits.
 - **Loan events:** refused as `bad_event` if malformed. A `repayment` by an employee is refused as `admin_only`. An `open` event whose loan is not in this payload is refused as `missing_loan`.
 
-**Step 2. Apply** (`applySync`, `src/server/sync-apply.ts`), in **one database transaction** that first locks the shop row (owner edits take the same lock, ADR-0017):
+**Step 2. Apply** (`applySync`, `src/server/sync-apply.ts`), in **one database transaction** that first locks the shop row (owner edits and the test reset take the same lock, ADR-0017, ADR-0024):
 
 1. **People:** inserted.
 2. **Pairing (ADR-0017):** each LEND/BORROW transaction is paired with its loan, and each REPAY_IN/REPAY_OUT with its repayment event. Newer clients name them (`loan_id`, `loan_event_id`); for older clients the server pairs by the exact values every writer uses: same `created_at` = `opened_at` (or event `at`), same amount, matching direction.
