@@ -221,7 +221,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               SettingTile(
                 icon: Icons.translate_rounded,
-                title: 'সংখ্যা',
+                title: 'ভাষা',
                 below: DigitsSwitch(value: s.digits, onChanged: _digits),
               ),
             ]),

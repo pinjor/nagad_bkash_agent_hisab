@@ -38,6 +38,12 @@ Future<void> _profile(WidgetTester t) async {
 }
 
 void main() {
+  testWidgets('the বাংলা/English switch is labelled ভাষা', (t) async {
+    await _open(t);
+    expect(find.text('ভাষা'), findsOneWidget);
+    expect(find.text('সংখ্যা'), findsNothing);
+  });
+
   testWidgets('profile shows phone and masked PIN from /api/me; eye reveals', (t) async {
     await _open(t);
     expect(find.text('মালিক'), findsWidgets);

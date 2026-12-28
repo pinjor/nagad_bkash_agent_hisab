@@ -51,6 +51,15 @@ describe("backup rules", () => {
   });
 });
 
+describe("সেটিংস → ভাষা", () => {
+  it("labels the বাংলা/English switch ভাষা", async () => {
+    stub();
+    render(<SettingsPage />);
+    expect(await screen.findByRole("heading", { name: "ভাষা" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "সংখ্যা" })).toBeNull();
+  });
+});
+
 describe("সেটিংস → ডাটা ব্যাকআপ", () => {
   it("downloads the file after a sync and shows when", async () => {
     const calls = stub();
