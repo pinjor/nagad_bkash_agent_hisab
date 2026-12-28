@@ -2,7 +2,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, type Sql } from "../db";
 import type { Sheet } from "../xlsx";
-import { itDatabase, pockets, seedShop, syncEntry, syncLoan, syncOpening, syncPerson, syncRepay } from "./harness";
+import { dhakaToday } from "../photos";
+import { fund, itDatabase, pockets, seedShop, syncEntry, syncLoan, syncOpening, syncPerson, syncRepay } from "./harness";
 
 const url = await itDatabase("export");
 
@@ -103,5 +104,67 @@ describe.skipIf(!url)("owner backup file (ADR-0020)", () => {
     expect((await ledger.ownProfile(staff)).last_export_at).toBeNull();
     await expect(exporter.exportSheets(staff)).rejects.toThrow("forbidden");
     await expect(exporter.exportFile(staff)).rejects.toThrow("forbidden");
+  });
+
+  describe("a chosen period (ADR-0023)", () => {
+    const OLD = "2026-11-01";
+    const cell = (sheets: Sheet[], name: string, key: string) => table(sheets, name).map((r) => r[key]);
+    const summary = (sheets: Sheet[]) => Object.fromEntries((sheets.find((s) => s.name === "সারাংশ")?.rows ?? []).map((r) => [String(r[0]), r[1]]));
+
+    async function shopWithOldAndNew(tag: string) {
+      const { shop_id, owner, staff } = await seedShop(sql, tag);
+      await fund(owner, "CASH", 100000);
+      const old = await syncEntry(staff, { type: "CASH_IN", pocket: "BKASH", amount: 1000, info: { name: "পুরনো", phone: "01722222222" } });
+      const karim = await syncPerson(owner, "করিম");
+      const { loan_id: oldLoan } = await syncLoan(owner, { person_id: karim, direction: "lend", amount: 500, pocket: "CASH" });
+      await syncRepay(owner, { loan_id: oldLoan, direction: "lend", amount: 100, pocket: "CASH" });
+      await edits.voidEntry(owner, old);
+      const at = `${OLD}T06:00:00Z`;
+      await sql`update transactions set date = ${OLD}, created_at = ${at} where shop_id = ${shop_id}`;
+      await sql`update loans set opened_at = ${at} where shop_id = ${shop_id}`;
+      await sql`update loan_events set at = ${at} where shop_id = ${shop_id}`;
+      await sql`update ledger_edits set at = ${at} where shop_id = ${shop_id}`;
+      await sql`update people set created_at = ${at} where shop_id = ${shop_id}`;
+      const fresh = await syncEntry(staff, { type: "CASH_IN", pocket: "BKASH", amount: 2000, info: { name: "নতুন", phone: "01733333333" } });
+      const { loan_id: newLoan } = await syncLoan(owner, { person_id: karim, direction: "lend", amount: 700, pocket: "CASH" });
+      return { shop_id, owner, old, fresh, oldLoan, newLoan };
+    }
+
+    it("holds only the period's entries, loans, repayments, তথ্য and changes, but every person", async () => {
+      const { owner, old, fresh, oldLoan, newLoan } = await shopWithOldAndNew("p1");
+      const today = dhakaToday();
+      const now = await exporter.exportSheets(owner, { from: today, to: today });
+      expect(cell(now, "হিসাব", "হিসাব আইডি")).toContain(fresh);
+      expect(cell(now, "হিসাব", "হিসাব আইডি")).not.toContain(old);
+      expect(cell(now, "তথ্য", "নাম")).toEqual(["নতুন"]);
+      expect(cell(now, "ধার", "ধার আইডি")).toEqual([newLoan]);
+      expect(table(now, "ফেরত")).toEqual([]);
+      expect(table(now, "বদলের ইতিহাস")).toEqual([]);
+      expect(cell(now, "মানুষ", "নাম")).toContain("করিম");
+      expect(summary(now)["সময়কাল"]).toBe(`${today} থেকে ${today}`);
+
+      const then = await exporter.exportSheets(owner, { from: OLD, to: OLD });
+      expect(cell(then, "হিসাব", "হিসাব আইডি")).toContain(old);
+      expect(cell(then, "হিসাব", "হিসাব আইডি")).not.toContain(fresh);
+      expect(cell(then, "ধার", "ধার আইডি")).toEqual([oldLoan]);
+      expect(table(then, "ফেরত")).toHaveLength(1);
+      expect(table(then, "বদলের ইতিহাস").length).toBeGreaterThan(0);
+    });
+
+    it("names the file by the period and leaves last_export_at alone; all time says সব সময়", async () => {
+      const { owner } = await shopWithOldAndNew("p2");
+      const file = await exporter.exportFile(owner, { from: OLD, to: "2026-11-30" });
+      expect(file.name).toBe(`hisab-backup-${OLD}-to-2026-11-30.xlsx`);
+      expect((await ledger.ownProfile(owner)).last_export_at).toBeNull();
+      expect(summary(await exporter.exportSheets(owner))["সময়কাল"]).toBe("সব সময়");
+    });
+
+    it("a period needs both ends, real dates, start not after end", () => {
+      expect(exporter.exportRange(null, null)).toBeUndefined();
+      expect(exporter.exportRange("2026-12-01", "2026-12-07")).toEqual({ from: "2026-12-01", to: "2026-12-07" });
+      for (const [from, to] of [["2026-12-01", null], [null, "2026-12-01"], ["x", "y"], ["2026-02-30", "2026-03-01"], ["2026-12-02", "2026-12-01"]] as const) {
+        expect(() => exporter.exportRange(from, to)).toThrow("bad_range");
+      }
+    });
   });
 });

@@ -17,10 +17,25 @@ const pocket = (id: unknown) => POCKET_NAME[String(id ?? "")] ?? String(id ?? ""
 const yes = (value: unknown) => (value ? "হ্যাঁ" : "না");
 const state = (status: unknown) => (status === "active" ? "চালু" : "বাতিল");
 
-export async function exportSheets(actor: SessionUser): Promise<Sheet[]> {
+/** A period of Dhaka days, both ends included (ADR-0023). */
+export type ExportRange = { from: string; to: string };
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const realDay = (value: string) => DAY.test(value) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+
+/** `from`/`to` query values: neither means all time; both must be real days, start not after end, else bad_range. */
+export function exportRange(from: string | null, to: string | null): ExportRange | undefined {
+  if (!from && !to) return undefined;
+  if (!from || !to || !realDay(from) || !realDay(to) || from > to) throw new Error("bad_range");
+  return { from, to };
+}
+
+export async function exportSheets(actor: SessionUser, range?: ExportRange): Promise<Sheet[]> {
   admin(actor);
   const sql = await db();
   const shop = actor.shop_id;
+  // A period keeps the rows of its Dhaka days; people and staff are always whole (ADR-0023).
+  const onDay = (column: ReturnType<typeof sql>) => (range ? sql`and ${column} between ${range.from} and ${range.to}` : sql``);
   const [meta] = await sql<{ name: string; now: string }[]>`select name, to_char(now() at time zone 'Asia/Dhaka', ${DHAKA}) as now from shops where id = ${shop}`;
   const balances = await sql<{ pocket_id: string; amount: string }[]>`
     select l.pocket_id, sum(l.amount_paisa)::text as amount from txn_legs l join transactions t on t.id = l.txn_id
@@ -29,7 +44,7 @@ export async function exportSheets(actor: SessionUser): Promise<Sheet[]> {
     select t.id, t.txn_type, t.date::text as date, to_char(t.created_at at time zone 'Asia/Dhaka', 'HH24:MI') as time, l.pocket_id, l.amount_paisa,
       t.phone, t.party, t.status, coalesce(t.void_reason, '') as void_reason, t.edited_at is not null as edited, coalesce(u.name, '') as writer
     from transactions t left join txn_legs l on l.txn_id = t.id and l.shop_id = t.shop_id left join users u on u.id = t.created_by
-    where t.shop_id = ${shop} order by t.created_at, t.id, l.id`;
+    where t.shop_id = ${shop} ${onDay(sql`t.date`)} order by t.created_at, t.id, l.id`;
   const people = await sql<{ name: string; phone: string; at: string; writer: string; deleted: boolean }[]>`
     select p.name, p.phone, to_char(p.created_at at time zone 'Asia/Dhaka', ${DHAKA}) as at, coalesce(u.name, '') as writer, p.deleted_at is not null as deleted
     from people p left join users u on u.id = p.created_by where p.shop_id = ${shop} order by p.created_at, p.id`;
@@ -37,22 +52,22 @@ export async function exportSheets(actor: SessionUser): Promise<Sheet[]> {
     select l.id, coalesce(p.name, '') as person, l.direction, l.principal_paisa, l.pocket_id, l.status, l.voided_at is not null as voided,
       to_char(l.opened_at at time zone 'Asia/Dhaka', ${DHAKA}) as opened, to_char(l.due_at at time zone 'Asia/Dhaka', ${DHAKA}) as due, coalesce(u.name, '') as writer,
       coalesce((select sum(e.amount_paisa) from loan_events e where e.loan_id = l.id and e.type = 'repayment' and e.voided_at is null), 0) as repaid
-    from loans l left join people p on p.id = l.person_id left join users u on u.id = l.created_by where l.shop_id = ${shop} order by l.opened_at, l.id`;
+    from loans l left join people p on p.id = l.person_id left join users u on u.id = l.created_by where l.shop_id = ${shop} ${onDay(sql`(l.opened_at at time zone 'Asia/Dhaka')::date`)} order by l.opened_at, l.id`;
   const repayments = await sql<{ id: string; loan_id: string; person: string; amount_paisa: string; at: string; writer: string; voided: boolean }[]>`
     select e.id, e.loan_id, coalesce(p.name, '') as person, e.amount_paisa, to_char(e.at at time zone 'Asia/Dhaka', ${DHAKA}) as at, coalesce(u.name, '') as writer, e.voided_at is not null as voided
     from loan_events e join loans l on l.id = e.loan_id left join people p on p.id = l.person_id left join users u on u.id = e.actor_id
-    where e.shop_id = ${shop} and e.type = 'repayment' order by e.at, e.id`;
+    where e.shop_id = ${shop} and e.type = 'repayment' ${onDay(sql`(e.at at time zone 'Asia/Dhaka')::date`)} order by e.at, e.id`;
   const info = await sql<{ date: string; phone: string; name: string; address: string; remarks: string; txn_type: string; amount_paisa: string; status: string; writer: string; photos: number }[]>`
     select t.date::text as date, i.phone, i.name, i.address, i.remarks, t.txn_type, t.amount_paisa, t.status, coalesce(u.name, '') as writer,
       (select count(*)::int from customer_photos c where c.shop_id = i.shop_id and c.phone = i.phone and c.deleted_at is null) as photos
     from txn_info i join transactions t on t.id = i.txn_id and t.shop_id = i.shop_id left join users u on u.id = t.created_by
-    where i.shop_id = ${shop} order by t.created_at, i.txn_id`;
+    where i.shop_id = ${shop} ${onDay(sql`t.date`)} order by t.created_at, i.txn_id`;
   const users = await sql<{ name: string; phone: string; role: string; active: boolean; owner: boolean }[]>`
     select u.name, u.phone, u.role, u.active, coalesce(s.owner_id = u.id, false) as owner from users u join shops s on s.id = u.shop_id
     where u.shop_id = ${shop} order by (s.owner_id = u.id) desc nulls last, u.role, u.created_at, u.id`;
   const changes = await sql<{ at: string; actor: string; entity: string; action: string; before: string; after: string; entity_id: string }[]>`
     select to_char(e.at at time zone 'Asia/Dhaka', ${DHAKA}) as at, coalesce(u.name, '') as actor, e.entity, e.action, e.before::text as before, e.after::text as after, e.entity_id
-    from ledger_edits e left join users u on u.id = e.actor_id where e.shop_id = ${shop} order by e.at, e.id`;
+    from ledger_edits e left join users u on u.id = e.actor_id where e.shop_id = ${shop} ${onDay(sql`(e.at at time zone 'Asia/Dhaka')::date`)} order by e.at, e.id`;
 
   const sheets: Sheet[] = [
     { name: "হিসাব", rows: [["তারিখ", "সময়", "ধরন", "পকেট", "টাকা", "ফোন", "নাম / বিবরণ", "অবস্থা", "বাতিলের কারণ", "এডিট হয়েছে", "কে লিখেছে", "হিসাব আইডি"],
@@ -77,6 +92,7 @@ export async function exportSheets(actor: SessionUser): Promise<Sheet[]> {
     ["বিষয়", "মান"],
     ["দোকান", meta?.name ?? ""],
     ["ফাইল তৈরির সময়", meta?.now ?? ""],
+    ["সময়কাল", range ? `${range.from} থেকে ${range.to}` : "সব সময়"],
     ...POCKETS.map((id): Cell[] => [POCKET_NAME[id] ?? id, taka(byPocket.get(id) ?? 0)]),
     ["মোট", taka(total)],
     ...sheets.map((s): Cell[] => [`${s.name}: সারি`, s.rows.length - 1]),
@@ -86,9 +102,13 @@ export async function exportSheets(actor: SessionUser): Promise<Sheet[]> {
   return [summary, ...sheets];
 }
 
-/** GET /api/export: the file, named by today's Dhaka date; marks when the owner last took it. */
-export async function exportFile(actor: SessionUser) {
-  const sheets = await exportSheets(actor);
+/**
+ * GET /api/export: the file, named by today's Dhaka date; marks when the owner last took it.
+ * With a period it is named by the period and marks nothing: it isn't a whole backup (ADR-0023).
+ */
+export async function exportFile(actor: SessionUser, range?: ExportRange) {
+  const sheets = await exportSheets(actor, range);
+  if (range) return { name: `hisab-backup-${range.from}-to-${range.to}.xlsx`, bytes: workbook(sheets) };
   const sql = await db();
   const [stamp] = await sql<{ day: string }[]>`update shops set last_export_at = now() where id = ${actor.shop_id} returning to_char(now() at time zone 'Asia/Dhaka', 'YYYY-MM-DD') as day`;
   return { name: `hisab-backup-${stamp?.day ?? "file"}.xlsx`, bytes: workbook(sheets) };

@@ -157,14 +157,18 @@ paths:
   /api/export:
     get:
       tags: [profile]
-      summary: "The owner's backup file (admin; ADR-0020): every entry, person, loan, repayment, তথ্য record, staff member and change, as one .xlsx. No PINs or photos. Marks last_export_at."
+      summary: "The owner's backup file (admin; ADR-0020): every entry, person, loan, repayment, তথ্য record, staff member and change, as one .xlsx. No PINs or photos. Marks last_export_at. With from and to, only that period (ADR-0023)."
       operationId: exportFile
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date }, description: "First Dhaka day of a period (ADR-0023). Give both from and to, or neither (all time)" }
+        - { name: to, in: query, schema: { type: string, format: date }, description: "Last Dhaka day, included. One end alone, a bad date or from after to is 400 bad_range" }
       responses:
         "200":
-          description: "The workbook; Content-Disposition names it hisab-backup-YYYY-MM-DD.xlsx (Dhaka date)"
+          description: "The workbook; Content-Disposition names it hisab-backup-YYYY-MM-DD.xlsx (Dhaka date), or hisab-backup-FROM-to-TO.xlsx for a period. A period holds that period's হিসাব, ধার, ফেরত, তথ্য and বদলের ইতিহাস rows plus all মানুষ and কর্মচারী, says সময়কাল on সারাংশ, and does not mark last_export_at"
           content:
             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
               schema: { type: string, format: binary }
+        "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
   /api/pin/check:

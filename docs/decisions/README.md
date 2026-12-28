@@ -26,3 +26,4 @@ Each decision lives in its own file: context, decision, consequences. Add a new 
 | [0020](0020-owner-backup-file.md) | The owner downloads all shop data as one Excel file | Accepted |
 | [0021](0021-platform-backup.md) | The platform backs up continuously to locked offsite storage | Accepted |
 | [0022](0022-owner-chooses-admins.md) | The owner makes staff admins; only the owner manages admins | Accepted |
+| [0023](0023-backup-for-a-period.md) | The backup file can cover a chosen period | Accepted |

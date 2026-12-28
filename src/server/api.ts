@@ -6,7 +6,7 @@ import { setEmployeeActive, setEmployeeName, setEmployeeRole } from "./staff";
 import { editEntry, entryHistory, voidAny } from "./edits";
 import { deletePerson, editLoan, editPerson, voidLoan, voidRepayment } from "./khata-edits";
 import { editInfo, editOpening, openingOf } from "./info-opening-edits";
-import { exportFile } from "./export";
+import { exportFile, exportRange } from "./export";
 import { applySync } from "./sync-apply";
 import { addEmployee, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnName, setOwnPhone, shopReady, today } from "./ledger";
 
@@ -98,7 +98,7 @@ export async function handleApi(request: Request) {
     if (request.method === "POST" && infoEdit) return json(await editInfo(user, infoEdit[1] ?? "", await readJson(request)));
     if (request.method === "GET" && path === "/api/opening") return json(await openingOf(user));
     if (request.method === "GET" && path === "/api/export") {
-      const file = await exportFile(user);
+      const file = await exportFile(user, exportRange(url.searchParams.get("from"), url.searchParams.get("to")));
       return new Response(new Blob([file.bytes as BlobPart]), { headers: { "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "content-disposition": `attachment; filename="${file.name}"`, "cache-control": "no-store" } });
     }
     if (request.method === "POST" && path === "/api/opening/edit") return json(await editOpening(user, await readJson(request)));
