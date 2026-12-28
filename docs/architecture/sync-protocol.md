@@ -121,8 +121,9 @@ HISAB360 also makes overlapping calls share one request (single-flight).
 
 **`syncPending`:**
 
-1. With an empty outbox, send nothing.
-2. Otherwise send everything.
+1. With an empty outbox, send nothing, unless photos wait and the cached `data_epoch` is known: then an empty sync goes first, so photos from before a test reset are never uploaded (ADR-0024).
+2. Otherwise send everything, with `data_epoch` from the cached `/api/balances` when there is one.
+   - **409 `data_reset`** (the shop was reset since): **wipe** this device — the outbox tables, the queued photos and the cached ledger; `configured = false`; the session and settings stay. Then refresh as usual, and Home asks for শুরুর হিসাব.
 3. **Purge** with `blocked` = the ids of the rejections whose reason is `admin_only`. Delete from the outbox:
 
 | Table | Delete ids |
@@ -134,7 +135,11 @@ HISAB360 also makes overlapping calls share one request (single-flight).
 | loan_events | `accepted.loan_events` + `blocked` |
 | txn_info | rows whose `txn_id` is in `accepted.transactions` or `blocked`: a তথ্য row leaves the outbox with its transaction, and is never sent alone |
 
+Rows refused as `data_reset` are deleted from every outbox table by id (a তথ্য row by its `txn_id`, legs also by their `txn_id`).
+
 Every other rejection **stays in the outbox** and is sent again on the next sync (KI-01).
+
+**Refresh** compares the `data_epoch` of `/api/balances` with the cached one. Only when both are known and the server's is higher, the device wipes itself as above before storing the new cache (a phone that was offline during the reset, or had nothing to send).
 
 **Pending count** = rows in transactions + people + loans + loan_events (legs and txn_info are not counted; photos are counted separately, §6a).
 
@@ -198,5 +203,5 @@ These are never queued; they call the API directly and show an error when offlin
 
 - A writer's rows appear together or not at all.
 - Sending the same outbox twice never creates duplicates on the server (ids plus `on conflict do nothing`).
-- Nothing is deleted from the outbox unless the server named its id as accepted, or refused it as `admin_only`.
+- Nothing is deleted from the outbox unless the server named its id as accepted, or refused it as `admin_only` or `data_reset`, or the shop's test reset was seen (ADR-0024).
 - Web and HISAB360 give identical `mergeLedger` output for identical input (`parity-cases.json`).

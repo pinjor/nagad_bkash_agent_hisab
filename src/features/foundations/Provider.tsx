@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, initialize, type CachedLoan, type CachedPerson, type LedgerCache, type Settings } from './db';
 import { Login } from './Login';
 import { registerOffline } from './pwa';
-import { countPending, syncPending, api, refreshRole, type HomeBalances, type Today } from './sync';
+import { countPending, syncPending, api, refreshRole, epochChanged, wipeLocal, type HomeBalances, type Today } from './sync';
 import { mergeLedger } from './ledger-view';
 
 interface AppState { settings?: Settings; ready: boolean; totals: Record<string, number>; hidden: boolean; setHidden: (value: boolean) => void; lock: () => void; storage: string; online: boolean; error: string; serverOk: boolean; speak: (text: string) => void; role: 'admin' | 'employee' | null; userName: string; pending: number; configured: boolean; today: Today; lendOpen: number; borrowOpen: number; lendCount: number; borrowCount: number; syncNow: () => Promise<void>; authed: boolean; shopName: string }
@@ -21,13 +21,15 @@ export function HisabProvider({ children }: { children: ReactNode }) {
   const gate = data ?? held.current;
   const refresh = async () => {
     const [balancesBody, todayBody] = await Promise.all([api<HomeBalances>('/api/balances'), api<Today>('/api/today'), refreshRole()]);
-    const previous = (await db.settings.get('main'))?.cache;
+    let previous = (await db.settings.get('main'))?.cache;
+    // The shop was reset since this device last looked (ADR-0024): drop everything it holds from before.
+    if (epochChanged(previous?.data_epoch, balancesBody.data_epoch)) { await wipeLocal(); previous = undefined; setPending(await countPending()); }
     let people: CachedPerson[] = previous?.people ?? [];
     let loans: CachedLoan[] = previous?.loans ?? [];
     try {
       [people, loans] = await Promise.all([api<CachedPerson[]>('/api/people'), api<CachedLoan[]>('/api/loans')]);
     } catch { /* phone keeps the last khata copy */ }
-    const cache: LedgerCache = { pockets: balancesBody.pockets, today: todayBody, lend_open: balancesBody.lend_open, borrow_open: balancesBody.borrow_open, lend_count: balancesBody.lend_count, borrow_count: balancesBody.borrow_count, configured: balancesBody.configured, people, loans };
+    const cache: LedgerCache = { pockets: balancesBody.pockets, today: todayBody, lend_open: balancesBody.lend_open, borrow_open: balancesBody.borrow_open, lend_count: balancesBody.lend_count, borrow_count: balancesBody.borrow_count, configured: balancesBody.configured, people, loans, ...(typeof balancesBody.data_epoch === 'number' ? { data_epoch: balancesBody.data_epoch } : {}) };
     setServer({ balances: balancesBody, today: todayBody });
     await db.settings.update('main', { cache, ...(balancesBody.configured ? { configured: true } : {}) });
   };

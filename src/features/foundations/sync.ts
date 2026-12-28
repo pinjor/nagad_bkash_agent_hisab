@@ -19,7 +19,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export interface Accepted { transactions: string[]; legs: string[]; people: string[]; loans: string[]; loan_events: string[]; txn_info?: string[] }
-export interface HomeBalances { pockets: Record<string, number>; lend_open: number; borrow_open: number; lend_count: number; borrow_count: number; configured: boolean }
+export interface HomeBalances { pockets: Record<string, number>; lend_open: number; borrow_open: number; lend_count: number; borrow_count: number; configured: boolean; data_epoch?: number }
 export interface Today { sale_paisa: number; cash_out_paisa: number; lend_paisa: number; borrow_paisa: number; txn_count: number }
 
 export async function purgeAccepted(accepted: Accepted) {
@@ -34,6 +34,31 @@ export async function purgeAccepted(accepted: Accepted) {
   });
 }
 
+/** Empties this device after the shop's test reset (ADR-0024): the outbox, queued photos and the cached ledger. The
+ * session and the settings row stay, so nobody is logged out; Home asks for শুরুর হিসাব again. */
+export async function wipeLocal() {
+  await db.transaction('rw', [db.transactions, db.txn_legs, db.people, db.loans, db.loan_events, db.txn_info, db.photos, db.settings], async () => {
+    for (const table of [db.transactions, db.txn_legs, db.people, db.loans, db.loan_events, db.txn_info, db.photos]) await table.clear();
+    await db.settings.update('main', (row) => { delete row.cache; row.configured = false; row.updated_at = Date.now(); });
+  });
+}
+
+/** True when the server's reset count is ahead of the one this device cached: the shop was reset (ADR-0024). */
+export function epochChanged(cached?: number, server?: number) {
+  return typeof cached === 'number' && typeof server === 'number' && server > cached;
+}
+
+/** Every row the server refused as data_reset (written before the shop's reset): gone from every outbox table. */
+async function dropReset(rejected: { id: string; reason: string }[]) {
+  const ids = rejected.filter((row) => row.reason === 'data_reset').map((row) => row.id);
+  if (!ids.length) return;
+  await db.transaction('rw', [db.transactions, db.txn_legs, db.people, db.loans, db.loan_events, db.txn_info], async () => {
+    for (const table of [db.transactions, db.txn_legs, db.people, db.loans, db.loan_events]) await table.bulkDelete(ids);
+    await db.txn_info.bulkDelete(ids);
+    await db.txn_legs.where('txn_id').anyOf(ids).delete();
+  });
+}
+
 export async function countPending() {
   const [txns, people, loans, events] = await Promise.all([db.transactions.count(), db.people.count(), db.loans.count(), db.loan_events.count()]);
   return txns + people + loans + events;
@@ -41,11 +66,13 @@ export async function countPending() {
 
 export async function buildOutbox() {
   const session = await db.session.get('main');
+  const epoch = (await db.settings.get('main'))?.cache?.data_epoch;
   const [transactions, legs, people, loans, loan_events, txn_info] = await Promise.all([
     db.transactions.toArray(), db.txn_legs.toArray(), db.people.toArray(), db.loans.toArray(), db.loan_events.toArray(), db.txn_info.toArray(),
   ]);
   return {
     device_id: session?.device_id ?? 'local',
+    ...(typeof epoch === 'number' ? { data_epoch: epoch } : {}),
     transactions: transactions.map((txn) => ({ id: txn.id, txn_type: txn.txn_type, amount_paisa: txn.amount_paisa, date: txn.date, status: txn.status, created_at: txn.created_at, void_reason: txn.void_reason, phone: txn.phone ?? '', party: txn.party ?? '', ...(txn.loan_id ? { loan_id: txn.loan_id } : {}), ...(txn.loan_event_id ? { loan_event_id: txn.loan_event_id } : {}) })),
     legs: legs.map((leg) => ({ id: leg.id, txn_id: leg.txn_id, pocket_id: leg.pocket_id, amount_paisa: leg.amount_paisa })),
     people: people.map((person) => ({ id: person.id, name: String(person.name ?? ''), phone: String(person.phone ?? ''), created_at: Number(person.created_at ?? Date.now()) })),
@@ -106,11 +133,19 @@ export async function syncPending() {
   }
   const payload = await buildOutbox();
   const empty = !payload.transactions.length && !payload.people.length && !payload.loans.length && !payload.loan_events.length;
-  if (empty) {
+  // With only photos waiting, an empty sync still runs when the epoch is known, so photos from before a reset never upload.
+  if (empty && (payload.data_epoch === undefined || !(await countPendingPhotos()))) {
     await uploadPhotos();
     return { pending: 0, rejected: [] as { id: string; reason: string }[] };
   }
-  const result = await api<{ accepted: Accepted; rejected: { id: string; reason: string }[] }>('/api/sync', { method: 'POST', body: JSON.stringify(payload) });
+  let result: { accepted: Accepted; rejected: { id: string; reason: string }[] };
+  try {
+    result = await api('/api/sync', { method: 'POST', body: JSON.stringify(payload) });
+  } catch (cause) {
+    if (!(cause instanceof ApiError && cause.status === 409 && cause.message === 'data_reset')) throw cause;
+    await wipeLocal();
+    return { pending: 0, rejected: [] as { id: string; reason: string }[] };
+  }
   const blocked = result.rejected.filter((row) => row.reason === "admin_only").map((row) => row.id);
   const blockedLegs = (await db.txn_legs.toArray()).filter((leg) => blocked.includes(leg.txn_id)).map((leg) => leg.id);
   await purgeAccepted({
@@ -120,6 +155,7 @@ export async function syncPending() {
     loans: result.accepted.loans,
     loan_events: [...result.accepted.loan_events, ...blocked],
   });
+  await dropReset(result.rejected);
   await uploadPhotos();
   return { pending: await countPending(), rejected: result.rejected };
 }

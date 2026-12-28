@@ -10,13 +10,15 @@ import { normalizeDigits, number } from '../foundations/money';
 import { ApiError, api } from '../foundations/sync';
 import { OpeningEdit } from './OpeningEdit';
 import { BackupRow } from './BackupRow';
+import { ResetRow } from './ResetRow';
 export function SettingsPage() {
   const { settings, role, shopName, userName, online, syncNow } = useHisab(); const [opening, setOpening] = useState(false); const [done, setDone] = useState(''); const [lastBackup, setLastBackup] = useState<string | null>(null); const [shop, setShop] = useState(''); const [editing, setEditing] = useState(false); const [error, setError] = useState('');
   const [ownPhone, setOwnPhone] = useState(''); const [ownPin, setOwnPin] = useState(''); const [showPin, setShowPin] = useState(false);
   const [phoneEdit, setPhoneEdit] = useState(false); const [phoneDraft, setPhoneDraft] = useState('');
   const [naming, setNaming] = useState(false); const [nameDraft, setNameDraft] = useState('');
   const [staffCount, setStaffCount] = useState<number | null>(null);
-  useEffect(() => { if (!online) return; api<{ phone?: string; pin?: string; last_export_at?: string | null }>('/api/me').then((me) => { setOwnPhone(me.phone ?? ''); setOwnPin(me.pin ?? ''); setLastBackup(me.last_export_at ?? null); }).catch(() => undefined); }, [online]);
+  const [resetAllowed, setResetAllowed] = useState(false);
+  useEffect(() => { if (!online) return; api<{ phone?: string; pin?: string; last_export_at?: string | null; owner?: boolean; reset_allowed?: boolean }>('/api/me').then((me) => { setOwnPhone(me.phone ?? ''); setOwnPin(me.pin ?? ''); setLastBackup(me.last_export_at ?? null); setResetAllowed(Boolean(me.owner && me.reset_allowed)); }).catch(() => undefined); }, [online]);
   useEffect(() => { if (!online || role !== 'admin') return; api<unknown[]>('/api/employees').then((rows) => setStaffCount(rows.length)).catch(() => setStaffCount(null)); }, [online, role]);
   const [pinMode, setPinMode] = useState(false); const [pin, setPin] = useState(''); const [oldPin, setOldPin] = useState(''); const [first, setFirst] = useState(''); const [pinStep, setPinStep] = useState(0);
   async function update(fields: Partial<NonNullable<typeof settings>>) { try { await db.settings.update('main', { ...fields, updated_at: Date.now() }); } catch { setError('সেভ হয়নি। আবার চেষ্টা করুন।'); } }
@@ -66,6 +68,7 @@ export function SettingsPage() {
       <article><Languages /><div><h3>ভাষা</h3></div><div className="segmented"><Button variant={settings?.digits === 'bn' ? 'ledger' : 'ghost'} size="touch" onClick={() => update({ digits: 'bn' })}>বাংলা</Button><Button variant={settings?.digits === 'en' ? 'ledger' : 'ghost'} size="touch" onClick={() => update({ digits: 'en' })}>English</Button></div></article>
     </div></section>
     {role === 'admin' && <section className="settings-group"><h2>কর্মচারী</h2><div className="settings-list"><article><UserPlus /><div><h3>সব কর্মচারী</h3>{staffCount != null && <p>{number(staffCount, settings?.digits)} জন</p>}</div><Button className="staff-see" variant="outline" size="touch" asChild><Link to="/employees">দেখুন</Link></Button></article></div></section>}
+    {role === 'admin' && resetAllowed && <ResetRow onBackup={setLastBackup} />}
     <section className="settings-group"><div className="settings-list"><article><LogOut /><div><h3>লগ আউট</h3></div><Button variant="outline" size="touch" onClick={async () => { try { await api('/api/logout', { method: 'POST' }); } catch { /* অফলাইনেও বের হবে */ } await db.session.delete('main'); }}>লগ আউট</Button></article></div></section>
     </div>
   </div>{error && <p className="form-error" role="alert">{error}</p>}{done && <p className="line-done" role="status">{done}</p>}
