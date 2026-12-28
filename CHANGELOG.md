@@ -79,6 +79,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Loan money is matched to its loan by an exact link instead of a guess (KI-07). Older rows were linked where the match was exact and one to one.
 
 ### Changed
+- HISAB360 is version **0.1.2+3** (team APK build 3): অ্যাডমিন, ভাষা, the backup period and the testing-only reset.
 - সেটিংস: the বাংলা / English switch is now titled **ভাষা** instead of সংখ্যা, on the web and in HISAB360. It still changes the digits only.
 - নতুন হিসাব asks for the পকেট first, then টাকার পরিমাণ, then ফোন, on the web and in HISAB360 (ADR-0016).
 - রিপোর্ট → হিসাব now opens on **আজ** instead of ৭ দিন, on the web and in HISAB360 (ADR-0015). সব মুছুন in the filter goes back to আজ.

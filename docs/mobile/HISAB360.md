@@ -101,6 +101,17 @@ flutter build appbundle --release --dart-define-from-file=env/prod.json
 
 Without `android/key.properties`, the release build is signed with the debug key. Google Play refuses that bundle. CI builds this way on purpose.
 
+### Team test APK (before Play)
+
+For the team's phones, build an APK instead and name it after the version:
+
+```sh
+flutter build apk --release --dart-define-from-file=env/prod.json
+# copy build/app/outputs/flutter-apk/app-release.apk to hisab360-<version>-build<N>.apk, e.g. hisab360-0.1.2-build3.apk
+```
+
+Build 3 (0.1.2+3) is the first with the testing-only **সব ডাটা মুছুন** (ADR-0024) and the `data_epoch` sync. It shows only while the server sets `HISAB_ALLOW_RESET=1`. Set `ANDROID_MIN_BUILD=3` before the first reset, so no older build uploads rows or photos from before it. **Before the Play release**, unset `HISAB_ALLOW_RESET` and remove the reset (the release skill's step 0).
+
 ### Creating the upload key (once, by the owner)
 
 1. Create the key **outside the repo** and choose strong passwords:
