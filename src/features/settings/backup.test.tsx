@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/features/foundations/db";
-import { backupDue, backupNote } from "@/features/foundations/backup";
+import { backupDue, backupNote, backupWindow } from "@/features/foundations/backup";
 import { BackupReminder } from "@/features/home/BackupReminder";
 import { SettingsPage } from "@/features/settings/Settings";
 
@@ -22,13 +22,14 @@ function stub(exportReply: () => Response = () => new Response(new Blob(["PK"]),
     const method = init?.method ?? "GET";
     calls.push({ url, method, auth: new Headers(init?.headers).get("authorization") });
     if (url === "/api/me") return Response.json({ phone: "", pin: "", last_export_at: last });
-    if (url === "/api/export") return exportReply();
+    if (url.startsWith("/api/export")) return exportReply();
     if (url === "/api/employees") return Response.json([]);
     return Response.json({});
   }));
   return calls;
 }
-const exports = (calls: Call[]) => calls.filter((c) => c.url === "/api/export");
+const exports = (calls: Call[]) => calls.filter((c) => c.url.startsWith("/api/export"));
+const dhakaToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
 let clicked: string[] = [];
 
 beforeEach(async () => {
@@ -102,6 +103,46 @@ describe("সেটিংস → ডাটা ব্যাকআপ", () => {
     state.role = "employee";
     render(<SettingsPage />);
     expect(screen.queryByText("ডাটা ব্যাকআপ")).toBeNull();
+  });
+});
+
+describe("a chosen period (ADR-0023)", () => {
+  it("turns each choice into Dhaka days", () => {
+    expect(backupWindow("all", "2026-12-28")).toBeNull();
+    expect(backupWindow("7", "2026-12-28")).toEqual({ from: "2026-12-22", to: "2026-12-28" });
+    expect(backupWindow("30", "2026-12-28")).toEqual({ from: "2026-11-29", to: "2026-12-28" });
+    expect(backupWindow("pick", "2026-12-28", { from: "2026-12-01", to: "2026-12-05" })).toEqual({ from: "2026-12-01", to: "2026-12-05" });
+    expect(backupWindow("pick", "2026-12-28", { from: "2026-12-06", to: "2026-12-05" })).toBe("bad");
+    expect(backupWindow("pick", "2026-12-28", { from: "", to: "2026-12-05" })).toBe("bad");
+  });
+
+  it("৭ দিন downloads that week and leaves শেষ ব্যাকআপ alone", async () => {
+    const calls = stub();
+    render(<SettingsPage />);
+    expect(await screen.findByText("এখনো ব্যাকআপ নেওয়া হয়নি")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "সব সময়" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "৭ দিন" }));
+    fireEvent.click(screen.getByRole("button", { name: "ডাউনলোড করুন" }));
+    expect(await screen.findByText("ব্যাকআপ ফাইল তৈরি হয়েছে")).toBeTruthy();
+    const today = dhakaToday();
+    const week = backupWindow("7", today) as { from: string; to: string };
+    expect(exports(calls).map((c) => c.url)).toEqual([`/api/export?from=${week.from}&to=${week.to}`]);
+    expect(screen.getByText("এখনো ব্যাকআপ নেওয়া হয়নি")).toBeTruthy();
+  });
+
+  it("তারিখ বাছুন refuses a start after the end and downloads nothing", async () => {
+    const calls = stub();
+    render(<SettingsPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "তারিখ বাছুন" }));
+    fireEvent.change(screen.getByLabelText("শুরু"), { target: { value: "2026-12-10" } });
+    fireEvent.change(screen.getByLabelText("শেষ"), { target: { value: "2026-12-05" } });
+    fireEvent.click(screen.getByRole("button", { name: "ডাউনলোড করুন" }));
+    expect(await screen.findByText("শুরুর তারিখ শেষের তারিখের পরে হতে পারে না")).toBeTruthy();
+    expect(exports(calls)).toEqual([]);
+    fireEvent.change(screen.getByLabelText("শেষ"), { target: { value: "2026-12-12" } });
+    fireEvent.click(screen.getByRole("button", { name: "ডাউনলোড করুন" }));
+    expect(await screen.findByText("ব্যাকআপ ফাইল তৈরি হয়েছে")).toBeTruthy();
+    expect(exports(calls).map((c) => c.url)).toEqual(["/api/export?from=2026-12-10&to=2026-12-12"]);
   });
 });
 
