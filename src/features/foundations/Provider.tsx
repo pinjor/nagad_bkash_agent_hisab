@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, initialize, type CachedLoan, type CachedPerson, type LedgerCache, type Settings } from './db';
 import { Login } from './Login';
 import { registerOffline } from './pwa';
-import { countPending, syncPending, api, type HomeBalances, type Today } from './sync';
+import { countPending, syncPending, api, refreshRole, type HomeBalances, type Today } from './sync';
 import { mergeLedger } from './ledger-view';
 
 interface AppState { settings?: Settings; ready: boolean; totals: Record<string, number>; hidden: boolean; setHidden: (value: boolean) => void; lock: () => void; storage: string; online: boolean; error: string; serverOk: boolean; speak: (text: string) => void; role: 'admin' | 'employee' | null; userName: string; pending: number; configured: boolean; today: Today; lendOpen: number; borrowOpen: number; lendCount: number; borrowCount: number; syncNow: () => Promise<void>; authed: boolean; shopName: string }
@@ -20,7 +20,7 @@ export function HisabProvider({ children }: { children: ReactNode }) {
   if (data) held.current = data;
   const gate = data ?? held.current;
   const refresh = async () => {
-    const [balancesBody, todayBody] = await Promise.all([api<HomeBalances>('/api/balances'), api<Today>('/api/today')]);
+    const [balancesBody, todayBody] = await Promise.all([api<HomeBalances>('/api/balances'), api<Today>('/api/today'), refreshRole()]);
     const previous = (await db.settings.get('main'))?.cache;
     let people: CachedPerson[] = previous?.people ?? [];
     let loans: CachedLoan[] = previous?.loans ?? [];

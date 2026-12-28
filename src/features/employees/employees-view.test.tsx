@@ -12,6 +12,7 @@ vi.mock("../foundations/Shell", () => ({ usePageTitle: () => {}, usePageBack: ()
 const base = { created_at: "2026-12-01T04:00:00Z", txn_count: 0, cash_in_paisa: 0, cash_out_paisa: 0, flexi_paisa: 0, lend_count: 0, borrow_count: 0, person_count: 0, last_at: null, activity: [] };
 const rahim = { ...base, id: "6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e51", name: "রহিম", phone: "01711111111", pin: "1111", active: true };
 const karim = { ...base, id: "6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e52", name: "করিম", phone: "01722222222", pin: "2222", active: false };
+const jamal = { ...base, id: "6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e53", name: "জামাল", phone: "01733333333", pin: "3333", active: true, role: "admin", can_manage: false, can_set_role: false };
 
 type Call = { url: string; method: string; body: unknown };
 function stubFetch(staff: object[], replies: Record<string, [number, object]> = {}) {
@@ -19,7 +20,7 @@ function stubFetch(staff: object[], replies: Record<string, [number, object]> = 
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
     calls.push({ url, method, body: init?.body ? JSON.parse(String(init.body)) : undefined });
-    const [status, body] = replies[`${method} ${url}`] ?? (url.startsWith("/api/employees?") ? [200, staff] : [404, { error: "x" }]);
+    const [status, body] = replies[`${method} ${url}`] ?? (url.startsWith("/api/employees?") ? [200, staff] : url === "/api/me" ? [200, { role: "admin", owner: false }] : [404, { error: "x" }]);
     return new Response(JSON.stringify(body), { status });
   }));
   return calls;
@@ -115,5 +116,68 @@ describe("কর্মচারী", () => {
     render(<EmployeesPage />);
     expect(screen.getByText("শুধু মালিক দেখতে পারেন।")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /নতুন কর্মচারী/ })).toBeNull();
+  });
+});
+
+describe("অ্যাডমিন (ADR-0022)", () => {
+  const owner = { "GET /api/me": [200, { role: "admin", owner: true }] as [number, object] };
+
+  it("the owner picks অ্যাডমিন when adding someone", async () => {
+    const calls = stubFetch([], { ...owner, "POST /api/employees": [200, { id: "x", role: "admin" }] });
+    render(<EmployeesPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /নতুন কর্মচারী/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "অ্যাডমিন" }));
+    fireEvent.change(screen.getByLabelText("কর্মচারীর নাম"), { target: { value: "জামাল" } });
+    fireEvent.change(screen.getByLabelText("কর্মচারীর ফোন"), { target: { value: "01733333333" } });
+    fireEvent.change(screen.getByLabelText("কর্মচারীর পিন"), { target: { value: "1234" } });
+    fireEvent.click(screen.getByRole("button", { name: "যোগ করুন" }));
+    await screen.findByText("এখনো কোনো কর্মচারী নেই।");
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ name: "জামাল", phone: "01733333333", pin: "1234", role: "admin" });
+  });
+
+  it("an admin who isn't the owner sees no ভূমিকা choice", async () => {
+    stubFetch([]);
+    render(<EmployeesPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /নতুন কর্মচারী/ }));
+    expect(screen.getByLabelText("কর্মচারীর নাম")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "অ্যাডমিন" })).toBeNull();
+  });
+
+  it("an admin row says অ্যাডমিন; without can_manage there is no এডিট or বন্ধ করুন", async () => {
+    stubFetch([jamal]);
+    render(<EmployeesPage />);
+    expect(await screen.findByText("অ্যাডমিন")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("জামাল"));
+    expect(screen.queryByRole("button", { name: /এডিট/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /বন্ধ করুন/ })).toBeNull();
+  });
+
+  it("the owner's এডিট sends the role last, only when it changed", async () => {
+    const managed = { ...rahim, role: "employee", can_manage: true, can_set_role: true };
+    const calls = stubFetch([managed], {
+      ...owner,
+      [`POST /api/employees/${rahim.id}/name`]: [200, { name: "রহিম মিয়া" }],
+      [`POST /api/employees/${rahim.id}/role`]: [200, { role: "admin" }],
+    });
+    render(<EmployeesPage />);
+    fireEvent.click(await screen.findByText("রহিম"));
+    fireEvent.click(screen.getByRole("button", { name: /এডিট/ }));
+    fireEvent.change(screen.getByLabelText("কর্মচারীর নাম"), { target: { value: "রহিম মিয়া" } });
+    fireEvent.click(screen.getByRole("button", { name: "অ্যাডমিন" }));
+    fireEvent.click(screen.getByRole("button", { name: "সেভ করুন" }));
+    expect(await screen.findByText("সেভ হয়েছে")).toBeInTheDocument();
+    expect(calls.filter((c) => c.method === "POST").map((c) => [c.url, c.body])).toEqual([
+      [`/api/employees/${rahim.id}/name`, { name: "রহিম মিয়া" }],
+      [`/api/employees/${rahim.id}/role`, { role: "admin" }],
+    ]);
+    expect(screen.getByText("অ্যাডমিন")).toBeInTheDocument();
+  });
+
+  it("without can_set_role the এডিট form has no ভূমিকা", async () => {
+    stubFetch([{ ...rahim, role: "employee", can_manage: true, can_set_role: false }]);
+    render(<EmployeesPage />);
+    fireEvent.click(await screen.findByText("রহিম"));
+    fireEvent.click(screen.getByRole("button", { name: /এডিট/ }));
+    expect(screen.queryByRole("button", { name: "অ্যাডমিন" })).toBeNull();
   });
 });

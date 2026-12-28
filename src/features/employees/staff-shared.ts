@@ -8,9 +8,16 @@ export interface StaffMember {
   last_at: string | null; activity: StaffActivity[];
   /** false once the owner switched them off (ADR-0014). Older servers leave it out: on. */
   active?: boolean;
+  /** ADR-0022. Older servers leave these out: an employee the caller may manage. */
+  role?: StaffRole;
+  can_manage?: boolean;
+  can_set_role?: boolean;
 }
+export type StaffRole = 'admin' | 'employee';
 
 export const isOn = (member: StaffMember) => member.active !== false;
+export const isAdminRow = (member: StaffMember) => member.role === 'admin';
+export const canManage = (member: StaffMember) => member.can_manage !== false;
 export const phoneOk = (phone: string) => /^01\d{9}$/.test(phone);
 
 export function pinDigits(value: string) {

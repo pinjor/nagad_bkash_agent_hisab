@@ -124,6 +124,15 @@ export async function syncPending() {
   return { pending: await countPending(), rejected: result.rejected };
 }
 
+/** Saves the role `/api/me` returns when it changed (ADR-0022), so menus follow a new role without logging out. Errors change nothing. */
+export async function refreshRole() {
+  try {
+    const me = await api<{ role?: 'admin' | 'employee' }>('/api/me');
+    const session = await db.session.get('main');
+    if (session && (me.role === 'admin' || me.role === 'employee') && me.role !== session.role) await db.session.update('main', { role: me.role });
+  } catch { /* keep the saved role */ }
+}
+
 export async function undoOpening(id: string) {
   const row = await db.transactions.get(id);
   if (row) {
