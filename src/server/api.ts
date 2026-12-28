@@ -2,7 +2,7 @@ import { appVersion } from "./app-version";
 import { customerByPhone, listInfo } from "./info";
 import { deletePhoto, getPhoto, PHOTO_MAX_BYTES, putPhoto } from "./photos";
 import { clearSessionCookie, sessionCookie, userFromRequest } from "./auth";
-import { setEmployeeActive, setEmployeeName } from "./staff";
+import { setEmployeeActive, setEmployeeName, setEmployeeRole } from "./staff";
 import { editEntry, entryHistory, voidAny } from "./edits";
 import { deletePerson, editLoan, editPerson, voidLoan, voidRepayment } from "./khata-edits";
 import { editInfo, editOpening, openingOf } from "./info-opening-edits";
@@ -72,6 +72,8 @@ export async function handleApi(request: Request) {
       if (typeof active !== "boolean") throw new Error("bad_active");
       return json(await setEmployeeActive(user, staffActive[1] ?? "", active));
     }
+    const staffRole = path.match(/^\/api\/employees\/([^/]+)\/role$/);
+    if (request.method === "POST" && staffRole) return json(await setEmployeeRole(user, staffRole[1] ?? "", (await readJson(request)).role));
     const staffPhone = path.match(/^\/api\/employees\/([^/]+)\/phone$/);
     if (request.method === "POST" && staffPhone) return json(await setEmployeePhone(user, staffPhone[1], String((await readJson(request)).phone ?? "")));
     if (request.method === "PATCH" && path === "/api/shop") return json(await renameShop(user, String((await readJson(request)).name ?? "")));

@@ -194,3 +194,10 @@ update transactions t set loan_event_id = p.event_id from pairs p where t.id = p
 
 -- When the owner last downloaded the backup file (ADR-0020).
 alter table shops add column if not exists last_export_at timestamptz;
+
+-- The shop's owner among its admins (ADR-0022). Only the owner makes or removes admins and changes another admin.
+-- Backfilled once with each shop's earliest admin.
+alter table shops add column if not exists owner_id uuid references users(id);
+update shops s set owner_id = (
+  select u.id from users u where u.shop_id = s.id and u.role = 'admin' order by u.created_at, u.id limit 1
+) where s.owner_id is null;

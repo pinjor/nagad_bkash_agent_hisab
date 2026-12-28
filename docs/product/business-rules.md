@@ -82,7 +82,7 @@ Sources: src/features/foundations/db.ts:82, :98, :115; src/server/ledger.ts:360.
 
 ## 7. Roles
 
-- **BR-26 Two roles:** `admin` (owner, মালিক) and `employee` (কর্মচারী).
+- **BR-26 Two roles:** `admin` and `employee` (কর্মচারী). One admin per shop is the **owner** (মালিক, `shops.owner_id`, the shop's first admin). The owner can make other staff admins (অ্যাডমিন, ADR-0022). Every admin has the admin column below, except that only the owner makes or removes admins, edits or switches off another admin, and resets data (BR-42). Nobody changes the owner's row through the staff routes (*server* `forbidden` / `bad_employee`, src/server/staff.ts `staffTarget`).
 
 | Capability | admin | employee |
 |---|---|---|
@@ -142,7 +142,8 @@ Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !=
 
 ## 13. কর্মচারী (staff)
 
-- **BR-37 Edit and switch off staff** (ADR-0014). Only the owner, and only for `employee` rows of their own shop (*server* `forbidden` / `bad_employee`, src/server/staff.ts).
+- **BR-37 Edit and switch off staff** (ADR-0014, ADR-0022). Admins, for `employee` rows of their own shop; the owner also for other admins' rows. Never the owner's row (*server* `forbidden` / `bad_employee`, src/server/staff.ts).
+  - ভূমিকা (ADR-0022): the owner picks কর্মচারী or অ্যাডমিন when adding someone (`POST /api/employees` `role`) and in এডিট (`POST /api/employees/{id}/role`). It takes effect at once; the member's sessions stay and their phone's menus follow at the next refresh. The list shows every user but the owner, with an অ্যাডমিন tag, and hides এডিট and বন্ধ করুন where `can_manage` is false.
   - এডিট changes name (trimmed, ≤ 60 characters, `name_taken`), phone (BR-30, `phone_taken`) and, optionally, the PIN. An empty PIN keeps the old one. Only changed fields are sent: name, then phone, then PIN.
   - বন্ধ করুন asks first, sets `active = false` and ends all the member's sessions. Login refuses them (`bad_login`). আবার চালু করুন sets it back. A switched-off member can't be edited.
   - Nothing is deleted: their entries, people and loans stay, with their name. They are listed under বন্ধ আছে (`GET /api/employees?all=1`); the plain list stays active staff only.

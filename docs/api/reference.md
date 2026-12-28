@@ -69,6 +69,7 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `POST /api/employees/{id}/phone` | admin | ✓ | ✓ | Set employee phone |
 | `POST /api/employees/{id}/name` | admin | ✓ | ✓ | Rename an employee (ADR-0014) |
 | `POST /api/employees/{id}/active` | admin | ✓ | ✓ | Switch an employee off or back on (ADR-0014) |
+| `POST /api/employees/{id}/role` | owner | ✓ | ✓ | Make a staff member admin or employee (ADR-0022) |
 | `GET /api/info` | any | ✓ | ✓ | তথ্য records (BR-36) |
 | `GET /api/customers/{phone}` | any | ✓ | ✓ | তথ্য autofill for a phone; photo ids for admin only |
 | `PUT /api/photos/{id}` | any | ✓ | ✓ | Upload a তথ্য photo |
@@ -255,6 +256,11 @@ curl -s -X POST $H/api/employees/<id>/active -H "authorization: Bearer $T" -H 'c
 
 curl -s "$H/api/employees?all=1" -H "authorization: Bearer $T"
 # the same rows plus switched-off staff, each with "active": true|false
+# every row also has "role", "can_manage" and "can_set_role"; the owner is never listed (ADR-0022)
+
+curl -s -X POST $H/api/employees/<id>/role -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"role":"admin"}'
+# {"role":"admin"} · owner only (403 forbidden for others) · 400 bad_role / bad_employee (the owner's own row too)
+# Adding an admin straight away: POST /api/employees with "role":"admin" (owner only).
 ```
 
 ## Changing the API

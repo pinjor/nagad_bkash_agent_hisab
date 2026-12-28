@@ -50,6 +50,7 @@ export async function seedOpeningOwner(sql: Sql, env: NodeJS.ProcessEnv = proces
     if (again.length) return;
     await tx`insert into shops (id, name) values (${shopId}, ${creds.shopName})`;
     await tx`insert into users (id, shop_id, name, phone, role, pin_hash, pin_salt, pin_note) values (${userId}, ${shopId}, ${creds.name}, ${creds.phone}, 'admin', ${hash}, ${salt}, ${creds.pin})`;
+    await tx`update shops set owner_id = ${userId} where id = ${shopId}`;
     for (const [id, nameBn, sort] of pockets) {
       await tx`insert into pockets (shop_id, id, name_bn, sort) values (${shopId}, ${id}, ${nameBn}, ${sort}) on conflict do nothing`;
     }

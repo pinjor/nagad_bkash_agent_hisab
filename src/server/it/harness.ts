@@ -56,12 +56,13 @@ type Sql = ReturnType<typeof postgres>;
 /** A fresh shop with an owner and a staff member; returns their session users. */
 export async function seedShop(sql: Sql, tag: string) {
   const shop_id = crypto.randomUUID();
-  const owner: SessionUser = { id: crypto.randomUUID(), shop_id, name: `মালিক ${tag}`, phone: "", role: "admin", shop_name: `দোকান ${tag}` };
-  const staff: SessionUser = { id: crypto.randomUUID(), shop_id, name: `লিটন ${tag}`, phone: "", role: "employee", shop_name: owner.shop_name };
+  const owner: SessionUser = { id: crypto.randomUUID(), shop_id, name: `মালিক ${tag}`, phone: "", role: "admin", shop_name: `দোকান ${tag}`, owner: true };
+  const staff: SessionUser = { id: crypto.randomUUID(), shop_id, name: `লিটন ${tag}`, phone: "", role: "employee", shop_name: owner.shop_name, owner: false };
   await sql`insert into shops (id, name) values (${shop_id}, ${owner.shop_name})`;
   for (const user of [owner, staff]) {
     await sql`insert into users (id, shop_id, name, role, pin_hash, pin_salt) values (${user.id}, ${shop_id}, ${user.name}, ${user.role}, 'x', 'x')`;
   }
+  await sql`update shops set owner_id = ${owner.id} where id = ${shop_id}`;
   for (const [i, id] of POCKET_IDS.entries()) {
     await sql`insert into pockets (shop_id, id, name_bn, sort) values (${shop_id}, ${id}, ${id}, ${i}) on conflict do nothing`;
   }

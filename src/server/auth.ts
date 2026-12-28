@@ -1,7 +1,9 @@
 import { pbkdf2Sync, randomBytes, timingSafeEqual } from "node:crypto";
 import { db } from "./db";
 
-export type SessionUser = { id: string; shop_id: string; name: string; phone: string; role: "admin" | "employee"; shop_name: string };
+export type SessionUser = { id: string; shop_id: string; name: string; phone: string; role: "admin" | "employee"; shop_name: string;
+  /** The shop's owner (`shops.owner_id`, ADR-0022); other admins are false. Missing in old test fixtures = false. */
+  owner?: boolean };
 
 export function hashPin(pin: string, salt = randomBytes(16).toString("hex")) {
   const hash = pbkdf2Sync(pin, salt, 100_000, 32, "sha256").toString("hex");
@@ -48,7 +50,7 @@ export async function userFromRequest(request: Request): Promise<SessionUser | n
   if (!token) return null;
   const sql = await db();
   const rows = await sql<SessionUser[]>`
-    select u.id, u.shop_id, u.name, u.phone, u.role, s.name as shop_name
+    select u.id, u.shop_id, u.name, u.phone, u.role, s.name as shop_name, coalesce(s.owner_id = u.id, false) as owner
     from sessions sess
     join users u on u.id = sess.user_id
     join shops s on s.id = sess.shop_id

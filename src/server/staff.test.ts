@@ -11,7 +11,7 @@ vi.mock("./db", () => {
   return { db: async () => sql };
 });
 
-import { setEmployeeActive, setEmployeeName } from "./staff";
+import { roleOf, setEmployeeActive, setEmployeeName, setEmployeeRole } from "./staff";
 
 const ID = "6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f";
 const owner: SessionUser = { id: "a1", shop_id: "s1", name: "মালিক", phone: "01711111111", role: "admin", shop_name: "দোকান" };
@@ -31,20 +31,21 @@ describe("staff name", () => {
   });
 
   it("a name another user of the shop has is name_taken, switched off or not", async () => {
-    state.answers = [[{ id: "other" }]];
+    state.answers = [[{ role: "employee" }], [{ id: "other" }]];
     await expect(setEmployeeName(owner, ID, "করিম")).rejects.toThrow("name_taken");
-    expect(state.queries[0]).not.toContain("active");
+    expect(state.queries[1]).not.toContain("active");
   });
 
   it("renames an active employee of this shop, trimmed to 60 characters", async () => {
-    state.answers = [[], [{ id: ID }]];
+    state.answers = [[{ role: "employee" }], [], [{ id: ID }]];
     const long = ` ${"ক".repeat(70)} `;
     expect(await setEmployeeName(owner, ID, long)).toEqual({ name: "ক".repeat(60) });
-    expect(state.queries[1]).toMatch(/update users set name = \? where id = \? and shop_id = \? and role = 'employee' and active/);
+    expect(state.queries[0]).toMatch(/u\.id is distinct from s\.owner_id/);
+    expect(state.queries[2]).toMatch(/update users set name = \? where id = \? and shop_id = \? and active/);
   });
 
-  it("an id that isn't an active employee of this shop is bad_employee", async () => {
-    state.answers = [[], []];
+  it("the owner, another shop's user or a missing id is bad_employee", async () => {
+    state.answers = [[]];
     await expect(setEmployeeName(owner, ID, "রহিম")).rejects.toThrow("bad_employee");
   });
 });
@@ -56,20 +57,44 @@ describe("staff on and off", () => {
   });
 
   it("switching off marks the employee inactive and ends all their sessions", async () => {
-    state.answers = [[{ id: ID }], []];
+    state.answers = [[{ role: "employee" }], [{ id: ID }], []];
     expect(await setEmployeeActive(owner, ID, false)).toEqual({ active: false });
-    expect(state.queries[0]).toMatch(/update users set active = \? where id = \? and shop_id = \? and role = 'employee'/);
-    expect(state.queries[1]).toMatch(/delete from sessions where user_id = \? and shop_id = \?/);
+    expect(state.queries[1]).toMatch(/update users set active = \? where id = \? and shop_id = \? returning id/);
+    expect(state.queries[2]).toMatch(/delete from sessions where user_id = \? and shop_id = \?/);
   });
 
   it("switching back on keeps sessions alone", async () => {
-    state.answers = [[{ id: ID }]];
+    state.answers = [[{ role: "employee" }], [{ id: ID }]];
     expect(await setEmployeeActive(owner, ID, true)).toEqual({ active: true });
-    expect(state.queries).toHaveLength(1);
+    expect(state.queries).toHaveLength(2);
   });
 
   it("the owner's own account or another shop's user is bad_employee", async () => {
     state.answers = [[]];
     await expect(setEmployeeActive(owner, ID, false)).rejects.toThrow("bad_employee");
+  });
+});
+
+describe("admins (ADR-0022)", () => {
+  const boss: SessionUser = { ...owner, owner: true };
+  const admin: SessionUser = { ...owner, id: "a2", owner: false };
+
+  it("an admin who isn't the owner can't change another admin", async () => {
+    state.answers = [[{ role: "admin" }]];
+    await expect(setEmployeeActive(admin, ID, false)).rejects.toThrow("forbidden");
+    expect(state.queries).toHaveLength(1);
+  });
+
+  it("only the owner sets a role; anything but admin or employee is bad_role", async () => {
+    await expect(setEmployeeRole(admin, ID, "admin")).rejects.toThrow("forbidden");
+    await expect(setEmployeeRole(boss, ID, "boss")).rejects.toThrow("bad_role");
+    expect(roleOf("employee")).toBe("employee");
+    expect(state.queries).toEqual([]);
+  });
+
+  it("the owner makes an active staff member admin", async () => {
+    state.answers = [[{ role: "employee" }], [{ id: ID }]];
+    expect(await setEmployeeRole(boss, ID, "admin")).toEqual({ role: "admin" });
+    expect(state.queries[1]).toMatch(/update users set role = \? where id = \? and shop_id = \? and active/);
   });
 });

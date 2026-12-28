@@ -5,6 +5,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- অ্যাডমিন (ADR-0022, BR-26, BR-37), on the web and in HISAB360. The owner picks **কর্মচারী** or **অ্যাডমিন** when adding someone on the কর্মচারী page, and can change it later in এডিট.
+  - An admin can do everything the owner can, except make or remove admins, edit or switch off another admin, and reset data. Nobody can switch the owner off or change the owner's account from the staff page.
+  - The list shows every member with an অ্যাডমিন tag where it applies. A role change takes effect at once, without logging out. The backup file says মালিক, অ্যাডমিন or কর্মচারী.
+  - API (additive): `owner` on `GET /api/me`, `role` on `POST /api/employees`, `POST /api/employees/{id}/role`, and `role` / `can_manage` / `can_set_role` on each staff row. Schema: `shops.owner_id`.
 - ডাটা ব্যাকআপ for the shop owner (ADR-0020, BR-41), on the web and in HISAB360:
   - সেটিংস → **ডাটা ব্যাকআপ** → **ডাউনলোড করুন** gives one Excel file of every entry, person, loan, repayment, তথ্য record, staff member and change, বাতিল ones included. No PINs or photos. The web saves it; the app opens the share sheet to keep it in Files, Drive or WhatsApp.
   - Home reminds the owner when they've never taken it or it's over 7 days old.

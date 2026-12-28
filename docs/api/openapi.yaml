@@ -152,6 +152,7 @@ paths:
                   shop_name: { type: string }
                   pin: { type: string, description: Plaintext pin_note; empty if never logged in since the column was added }
                   last_export_at: { type: [string, "null"], format: date-time, description: "When the owner last downloaded the backup file (ADR-0020); always null for staff" }
+                  owner: { type: boolean, description: "true for the shop's owner (shops.owner_id); false for other admins and staff (ADR-0022)" }
         "401": { $ref: "#/components/responses/Error" }
   /api/export:
     get:
@@ -513,7 +514,7 @@ paths:
   /api/employees:
     get:
       tags: [staff]
-      summary: Employees with stats and recent activity (admin). Includes plaintext PIN (SR-01).
+      summary: "Everyone but the owner, admins included (ADR-0022), with stats and recent activity (admin). Includes plaintext PIN (SR-01)."
       operationId: employees
       parameters:
         - { name: all, in: query, schema: { type: string, enum: ["1"] }, description: "1 = switched-off staff too (each row has active: false). Without it, only active staff, as before (ADR-0014)" }
@@ -522,7 +523,7 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
     post:
       tags: [staff]
-      summary: Add an employee (admin)
+      summary: "Add a staff member (admin). role admin only from the owner, else 403 forbidden (ADR-0022)"
       operationId: addEmployee
       requestBody:
         required: true
@@ -535,8 +536,9 @@ paths:
                 name: { type: string, maxLength: 60 }
                 phone: { $ref: "#/components/schemas/Phone" }
                 pin: { $ref: "#/components/schemas/Pin" }
+                role: { $ref: "#/components/schemas/Role", description: "Optional, default employee; anything else is 400 bad_role (ADR-0022)" }
       responses:
-        "200": { description: Added, content: { application/json: { schema: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, phone: { type: string }, role: { const: employee } } } } } }
+        "200": { description: Added, content: { application/json: { schema: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, phone: { type: string }, role: { $ref: "#/components/schemas/Role" } } } } } }
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
@@ -572,6 +574,17 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [active], properties: { active: { type: boolean } } } } } }
       responses:
         "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { active: { type: boolean } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/employees/{id}/role:
+    post:
+      tags: [staff]
+      summary: "The owner makes an active staff member admin or employee (ADR-0022). Their sessions stay; the role is read on every request. Not the owner's own row (400 bad_employee)"
+      operationId: setEmployeeRole
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [role], properties: { role: { $ref: "#/components/schemas/Role" } } } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { role: { $ref: "#/components/schemas/Role" } } } } } }
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
   /api/employees/{id}/phone:
@@ -864,6 +877,9 @@ components:
         pin: { type: string, description: Plaintext (SR-01) }
         created_at: { type: string, format: date-time }
         active: { type: boolean, description: "false only in ?all=1 lists (ADR-0014)" }
+        role: { $ref: "#/components/schemas/Role" }
+        can_manage: { type: boolean, description: "The caller may edit and switch this row off: the owner always, other admins only for employees (ADR-0022)" }
+        can_set_role: { type: boolean, description: "The caller is the owner and may change this row's role (ADR-0022)" }
         txn_count: { type: integer }
         cash_in_paisa: { $ref: "#/components/schemas/Paisa" }
         cash_out_paisa: { $ref: "#/components/schemas/Paisa" }

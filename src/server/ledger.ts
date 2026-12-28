@@ -2,6 +2,7 @@ import { checkPin, createSession, hashPin, type SessionUser } from "./auth";
 import { db } from "./db";
 import { lockShop, type Tx } from "./edits";
 import { POCKETS } from "./policy";
+import { roleOf, staffTarget } from "./staff";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const pocketSeed = [
@@ -48,9 +49,11 @@ export async function registerShop(input: { shop_id: string; shop_name: string; 
   const { hash, salt } = hashPin(pin);
   await sql.begin(async (tx) => {
     await tx`insert into shops (id, name) values (${shopId}, ${shopName}) on conflict (id) do nothing`;
-    const admins = await tx`select id from users where shop_id = ${shopId} and role = 'admin'`;
-    if (admins.length && admins[0].id !== userId) throw new Error("shop_exists");
+    // The shop's owner, or before the owner column was filled its earliest admin (ADR-0022).
+    const owners = await tx<{ id: string | null }[]>`select coalesce(s.owner_id, (select u.id from users u where u.shop_id = s.id and u.role = 'admin' order by u.created_at, u.id limit 1)) as id from shops s where s.id = ${shopId}`;
+    if (owners[0]?.id && owners[0].id !== userId) throw new Error("shop_exists");
     await tx`insert into users (id, shop_id, name, phone, role, pin_hash, pin_salt) values (${userId}, ${shopId}, ${name}, ${phone}, 'admin', ${hash}, ${salt}) on conflict (id) do nothing`;
+    await tx`update shops set owner_id = ${userId} where id = ${shopId} and owner_id is null`;
     for (const [id, nameBn, sort] of pocketSeed) {
       await tx`insert into pockets (shop_id, id, name_bn, sort) values (${shopId}, ${id}, ${nameBn}, ${sort}) on conflict do nothing`;
     }
@@ -103,8 +106,11 @@ async function findLoginUser(sql: Awaited<ReturnType<typeof db>>, input: { user_
   return rows.length === 1 ? rows[0] : undefined;
 }
 
-export async function addEmployee(actor: SessionUser, input: { name: string; phone?: string; pin: string }) {
+export async function addEmployee(actor: SessionUser, input: { name: string; phone?: string; pin: string; role?: unknown }) {
   if (actor.role !== "admin") throw new Error("forbidden");
+  // Staff by default; only the owner adds an admin (ADR-0022).
+  const role = input.role === undefined || input.role === null || input.role === "" ? "employee" : roleOf(input.role);
+  if (role === "admin" && !actor.owner) throw new Error("forbidden");
   const pin = pinOf(input.pin);
   const phone = phoneOf(input.phone);
   const name = input.name.trim().slice(0, 60);
@@ -115,9 +121,9 @@ export async function addEmployee(actor: SessionUser, input: { name: string; pho
   // Phones are unique per shop for every user, switched-off staff included (users_shop_phone).
   const taken = await sql`select id from users where shop_id = ${actor.shop_id} and phone = ${phone}`;
   if (taken.length) throw new Error("phone_taken");
-  const rows = await sql`insert into users (id, shop_id, name, phone, role, pin_hash, pin_salt, pin_note) values (${id}, ${actor.shop_id}, ${name}, ${phone}, 'employee', ${hash}, ${salt}, ${pin}) on conflict (shop_id, name) do nothing returning id`;
+  const rows = await sql`insert into users (id, shop_id, name, phone, role, pin_hash, pin_salt, pin_note) values (${id}, ${actor.shop_id}, ${name}, ${phone}, ${role}, ${hash}, ${salt}, ${pin}) on conflict (shop_id, name) do nothing returning id`;
   if (!rows.length) throw new Error("name_taken");
-  return { id, name, phone, role: "employee" as const };
+  return { id, name, phone, role };
 }
 
 export async function setOwnName(actor: SessionUser, name: string) {
@@ -144,11 +150,11 @@ export async function setOwnPhone(actor: SessionUser, phone: string) {
 export async function setEmployeePhone(actor: SessionUser, id: string, phone: string) {
   if (actor.role !== "admin") throw new Error("forbidden");
   const next = phoneOf(phone);
-  const employeeId = uuid(id);
   const sql = await db();
+  const employeeId = (await staffTarget(sql, actor, id)).id;
   const taken = await sql`select id from users where shop_id = ${actor.shop_id} and phone = ${next} and id <> ${employeeId} and active`;
   if (taken.length) throw new Error("phone_taken");
-  const rows = await sql`update users set phone = ${next} where id = ${employeeId} and shop_id = ${actor.shop_id} and role = 'employee' and active returning id`;
+  const rows = await sql`update users set phone = ${next} where id = ${employeeId} and shop_id = ${actor.shop_id} and active returning id`;
   if (!rows.length) throw new Error("bad_employee");
   return { phone: next };
 }
@@ -168,10 +174,10 @@ export async function changeOwnPin(actor: SessionUser, input: { current?: string
 export async function setEmployeePin(actor: SessionUser, id: string, pin: string) {
   if (actor.role !== "admin") throw new Error("forbidden");
   const nextPin = pinOf(pin);
-  const employeeId = uuid(id);
   const sql = await db();
+  const employeeId = (await staffTarget(sql, actor, id)).id;
   const { hash, salt } = hashPin(nextPin);
-  const rows = await sql`update users set pin_hash = ${hash}, pin_salt = ${salt}, pin_note = ${nextPin} where id = ${employeeId} and shop_id = ${actor.shop_id} and role = 'employee' and active returning id`;
+  const rows = await sql`update users set pin_hash = ${hash}, pin_salt = ${salt}, pin_note = ${nextPin} where id = ${employeeId} and shop_id = ${actor.shop_id} and active returning id`;
   if (!rows.length) throw new Error("bad_employee");
   return { ok: true, pin: nextPin };
 }
@@ -202,14 +208,19 @@ export async function renameShop(actor: SessionUser, name: string) {
   return { shop_name: next };
 }
 
-/** Active staff; with `all`, switched-off staff too (ADR-0014). Each row says `active`. */
+/**
+ * Everyone but the owner, admins included (ADR-0014, ADR-0022); with `all`, switched-off ones too.
+ * Each row says `active`, `role`, and what the caller may do: `can_manage` (edit, switch off) and `can_set_role`.
+ */
 export async function listEmployees(actor: SessionUser, options: { all?: boolean } = {}) {
   if (actor.role !== "admin") throw new Error("forbidden");
   const sql = await db();
   const onlyActive = options.all ? sql`` : sql`and u.active`;
-  const staff = await sql<{ id: string; name: string; phone: string; pin_note: string; created_at: Date; active: boolean }[]>`
-    select id, name, phone, pin_note, created_at, active from users
-    where shop_id = ${actor.shop_id} and role = 'employee' ${options.all ? sql`` : sql`and active`}
+  const [shop] = await sql<{ owner_id: string | null }[]>`select owner_id from shops where id = ${actor.shop_id}`;
+  const ownerId = shop?.owner_id ?? null;
+  const staff = await sql<{ id: string; name: string; phone: string; pin_note: string; created_at: Date; active: boolean; role: "admin" | "employee" }[]>`
+    select id, name, phone, pin_note, created_at, active, role from users
+    where shop_id = ${actor.shop_id} and id is distinct from ${ownerId} ${options.all ? sql`` : sql`and active`}
     order by created_at
   `;
   const totals = await sql<{ created_by: string; txn_type: string; count: number; amount: string }[]>`
@@ -233,15 +244,15 @@ export async function listEmployees(actor: SessionUser, options: { all?: boolean
     select * from (
       select t.created_by as user_id, 'txn' as kind, t.txn_type as detail, t.amount_paisa, t.created_at as at, coalesce(t.phone, '') as phone
       from transactions t join users u on u.id = t.created_by
-      where t.shop_id = ${actor.shop_id} and u.role = 'employee' ${onlyActive} and t.status = 'active'
+      where t.shop_id = ${actor.shop_id} and u.id is distinct from ${ownerId} ${onlyActive} and t.status = 'active'
       union all
       select p.created_by, 'person', p.name, 0, p.created_at, ''
       from people p join users u on u.id = p.created_by
-      where p.shop_id = ${actor.shop_id} and u.role = 'employee' ${onlyActive} and p.deleted_at is null
+      where p.shop_id = ${actor.shop_id} and u.id is distinct from ${ownerId} ${onlyActive} and p.deleted_at is null
       union all
       select l.created_by, 'loan', l.direction, l.principal_paisa, l.opened_at, ''
       from loans l join users u on u.id = l.created_by
-      where l.shop_id = ${actor.shop_id} and u.role = 'employee' ${onlyActive} and l.voided_at is null
+      where l.shop_id = ${actor.shop_id} and u.id is distinct from ${ownerId} ${onlyActive} and l.voided_at is null
     ) activity
     order by at desc
     limit 200
@@ -264,6 +275,9 @@ export async function listEmployees(actor: SessionUser, options: { all?: boolean
       pin: person.pin_note ?? "",
       created_at: person.created_at,
       active: person.active,
+      role: person.role,
+      can_manage: Boolean(actor.owner) || person.role === "employee",
+      can_set_role: Boolean(actor.owner),
       txn_count: mine.reduce((sum, row) => sum + Number(row.count), 0),
       cash_in_paisa: amount("CASH_IN"),
       cash_out_paisa: amount("CASH_OUT"),

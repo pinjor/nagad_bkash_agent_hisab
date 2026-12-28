@@ -13,6 +13,7 @@ The schema is applied in full at every process start (KI-09). Every table carrie
 | name | text | no | Shop name shown in the app (max 60, trimmed in code) |
 | created_at | timestamptz | no, default now() | |
 | last_export_at | timestamptz | yes | When the owner last downloaded the backup file (ADR-0020) |
+| owner_id | uuid → users | yes | The shop's owner among its admins (ADR-0022). Backfilled with the earliest admin; set by register and the opening owner |
 
 ### users
 | Column | Type | Null | Meaning |

@@ -25,3 +25,4 @@ Each decision lives in its own file: context, decision, consequences. Add a new 
 | [0019](0019-owner-edit-info-and-opening.md) | The owner edits তথ্য records and শুরুর হিসাব | Accepted |
 | [0020](0020-owner-backup-file.md) | The owner downloads all shop data as one Excel file | Accepted |
 | [0021](0021-platform-backup.md) | The platform backs up continuously to locked offsite storage | Accepted |
+| [0022](0022-owner-chooses-admins.md) | The owner makes staff admins; only the owner manages admins | Accepted |

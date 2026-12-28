@@ -47,7 +47,9 @@ export async function exportSheets(actor: SessionUser): Promise<Sheet[]> {
       (select count(*)::int from customer_photos c where c.shop_id = i.shop_id and c.phone = i.phone and c.deleted_at is null) as photos
     from txn_info i join transactions t on t.id = i.txn_id and t.shop_id = i.shop_id left join users u on u.id = t.created_by
     where i.shop_id = ${shop} order by t.created_at, i.txn_id`;
-  const users = await sql<{ name: string; phone: string; role: string; active: boolean }[]>`select name, phone, role, active from users where shop_id = ${shop} order by role, created_at, id`;
+  const users = await sql<{ name: string; phone: string; role: string; active: boolean; owner: boolean }[]>`
+    select u.name, u.phone, u.role, u.active, coalesce(s.owner_id = u.id, false) as owner from users u join shops s on s.id = u.shop_id
+    where u.shop_id = ${shop} order by (s.owner_id = u.id) desc nulls last, u.role, u.created_at, u.id`;
   const changes = await sql<{ at: string; actor: string; entity: string; action: string; before: string; after: string; entity_id: string }[]>`
     select to_char(e.at at time zone 'Asia/Dhaka', ${DHAKA}) as at, coalesce(u.name, '') as actor, e.entity, e.action, e.before::text as before, e.after::text as after, e.entity_id
     from ledger_edits e left join users u on u.id = e.actor_id where e.shop_id = ${shop} order by e.at, e.id`;
@@ -64,7 +66,7 @@ export async function exportSheets(actor: SessionUser): Promise<Sheet[]> {
     { name: "তথ্য", rows: [["তারিখ", "ফোন", "নাম", "ঠিকানা", "মন্তব্য", "হিসাবের ধরন", "টাকা", "হিসাবের অবস্থা", "ছবি", "কে লিখেছে"],
       ...info.map((r): Cell[] => [String(r.date), String(r.phone), String(r.name), String(r.address), String(r.remarks), KIND[String(r.txn_type)] ?? String(r.txn_type), taka(r.amount_paisa), state(r.status), Number(r.photos), String(r.writer)])] },
     { name: "কর্মচারী", rows: [["নাম", "ফোন", "ভূমিকা", "অবস্থা"],
-      ...users.map((r): Cell[] => [String(r.name), String(r.phone), r.role === "admin" ? "মালিক" : "কর্মচারী", r.active ? "চালু" : "বন্ধ"])] },
+      ...users.map((r): Cell[] => [String(r.name), String(r.phone), r.owner ? "মালিক" : r.role === "admin" ? "অ্যাডমিন" : "কর্মচারী", r.active ? "চালু" : "বন্ধ"])] },
     { name: "বদলের ইতিহাস", rows: [["কখন", "কে", "কী", "কাজ", "আগে", "পরে", "আইডি"],
       ...changes.map((r): Cell[] => [String(r.at), String(r.actor), ENTITY[String(r.entity)] ?? String(r.entity), r.action === "void" ? "বাতিল" : "এডিট", String(r.before), String(r.after), String(r.entity_id)])] },
   ];
