@@ -397,4 +397,115 @@ void main() {
       expect((await store.session())!.role, 'employee');
     });
   });
+
+  group('test reset (ADR-0024)', () {
+    Future<void> cacheEpoch(int epoch) => store.updateSettings(SettingsCompanion(
+          cacheJson: Value(jsonEncode({...balancesBody, 'today': todayBody, 'people': [], 'loans': [], 'data_epoch': epoch})),
+          configured: const Value(true),
+        ));
+    Future<void> seed() async {
+      await store.queueEntry(
+        txnType: 'CASH_IN',
+        pocketId: 'CASH',
+        amountPaisa: 100,
+        phone: '01722222222',
+        info: const TxnInfoInput(phone: '01722222222', name: 'রহিম', address: '', remarks: ''),
+      );
+      await store.queuePerson('করিম', '');
+      await store.queuePhotos('01722222222', [(kind: 'nid', bytes: Uint8List.fromList([1]), contentType: 'image/png')]);
+    }
+
+    Future<void> expectWiped() async {
+      final snap = await store.snapshot();
+      expect([snap.transactions, snap.legs, snap.people, snap.loans, snap.events, snap.info].every((t) => t.isEmpty), isTrue);
+      expect(await store.countPendingPhotos(), 0);
+      final settings = await store.settings();
+      expect(settings.cacheJson, isNull);
+      expect(settings.configured, isFalse);
+      expect(await store.session(), isNotNull, reason: 'nobody is logged out');
+    }
+
+    test('sync sends the cached data_epoch', () async {
+      await cacheEpoch(2);
+      await seed();
+      http.routes['POST /api/sync'] = FakeReply(200, accepted());
+      http.routes['PUT /api/photos/p0'] = const FakeReply(200, {'ok': true});
+      await engine.syncPending();
+      expect((http.lastBody('POST /api/sync') as Map)['data_epoch'], 2);
+    });
+
+    test('a 409 data_reset wipes the outbox, photos and cache', () async {
+      await cacheEpoch(2);
+      await seed();
+      http.routes['POST /api/sync'] = const FakeReply(409, {'error': 'data_reset'});
+      final out = await engine.syncPending();
+      expect(out.pending, 0);
+      await expectWiped();
+      expect(http.requests.where((r) => r.path.startsWith('/api/photos/')), isEmpty);
+    });
+
+    test('with only photos waiting, the epoch is checked before they upload', () async {
+      await cacheEpoch(2);
+      await store.queuePhotos('01722222222', [(kind: 'nid', bytes: Uint8List.fromList([1]), contentType: 'image/png')]);
+      http.routes['POST /api/sync'] = const FakeReply(409, {'error': 'data_reset'});
+      await engine.syncPending();
+      expect(http.requests.map((r) => '${r.method} ${r.path}'), ['POST /api/sync']);
+      expect(await store.countPendingPhotos(), 0);
+    });
+
+    test('rows refused as data_reset are dropped', () async {
+      await seed();
+      final snap = await store.snapshot();
+      http.routes['POST /api/sync'] = FakeReply(200, accepted(rejected: [
+        for (final t in snap.transactions) {'id': t.id, 'reason': 'data_reset'},
+        for (final p in snap.people) {'id': p.id, 'reason': 'data_reset'},
+      ]));
+      final out = await engine.syncPending();
+      expect(out.pending, 0);
+      final after = await store.snapshot();
+      expect(after.legs, isEmpty);
+      expect(after.info, isEmpty);
+    });
+
+    test('refresh wipes the phone when the server epoch is higher, and caches the new one', () async {
+      await cacheEpoch(1);
+      await seed();
+      http.routes['GET /api/balances'] = const FakeReply(200, {
+        'pockets': {'CASH': 1000},
+        'lend_open': 0,
+        'borrow_open': 0,
+        'lend_count': 0,
+        'borrow_count': 0,
+        'configured': false,
+        'data_epoch': 2,
+      });
+      http.routes['GET /api/today'] = const FakeReply(200, todayBody);
+      http.routes['GET /api/people'] = const FakeReply(200, []);
+      http.routes['GET /api/loans'] = const FakeReply(200, []);
+      final cache = await engine.refresh();
+      expect(cache.dataEpoch, 2);
+      expect((await store.snapshot()).transactions, isEmpty);
+      expect(await store.countPendingPhotos(), 0);
+      expect((await store.settings()).configured, isFalse);
+    });
+
+    test('refresh keeps everything when the epoch is the same or unknown', () async {
+      await seed();
+      http.routes['GET /api/balances'] = const FakeReply(200, {...balancesBody, 'data_epoch': 3});
+      http.routes['GET /api/today'] = const FakeReply(200, todayBody);
+      http.routes['GET /api/people'] = const FakeReply(200, []);
+      http.routes['GET /api/loans'] = const FakeReply(200, []);
+      await engine.refresh();
+      await engine.refresh();
+      expect((await store.snapshot()).transactions, hasLength(1));
+    });
+
+    test('epochChanged is true only when both are known and the server is ahead', () {
+      expect(epochChanged(1, 2), isTrue);
+      expect(epochChanged(2, 2), isFalse);
+      expect(epochChanged(3, 2), isFalse);
+      expect(epochChanged(null, 2), isFalse);
+      expect(epochChanged(1, null), isFalse);
+    });
+  });
 }

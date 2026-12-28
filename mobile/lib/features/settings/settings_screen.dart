@@ -14,6 +14,7 @@ import '../../core/ui/tokens.dart';
 import '../auth/session_actions.dart';
 import '../shell/page_chrome.dart';
 import 'backup_tile.dart';
+import 'reset_tile.dart';
 import 'opening_edit_sheet.dart';
 import 'pin_change_sheet.dart';
 import 'profile_card.dart';
@@ -35,6 +36,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   /// From `/api/me` (ADR-0022): null until it loads, so the owner's badge never flashes অ্যাডমিন.
   bool? _owner;
+  bool _resetAllowed = false;
   int? _staff;
   bool _editingShop = false;
 
@@ -67,6 +69,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _pin = me.pin;
           _lastBackup = me.lastExportAt;
           _owner = me.owner;
+          _resetAllowed = me.owner && me.resetAllowed;
         });
       }
     } catch (_) {}
@@ -258,6 +261,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onTap: _editOpening,
                 ),
             ]),
+            if (admin && _resetAllowed)
+              SettingsGroup(title: 'রিসেট (শুধু পরীক্ষার জন্য)', children: [
+                ResetTile(onBackup: (at) => setState(() => _lastBackup = at)),
+              ]),
             SettingsGroup(title: 'সহায়তা', children: [
               SettingTile(
                 key: const Key('open-help'),

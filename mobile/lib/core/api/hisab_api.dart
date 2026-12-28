@@ -90,6 +90,10 @@ class HisabApi {
 
   Future<void> checkPin(String pin) => _call('POST', '/api/pin/check', body: {'pin': pin});
 
+  /// Testing only (ADR-0024): erases the shop's data. Returns the shop's new reset count.
+  Future<int> resetShop({required String pin, required String confirm}) async =>
+      asInt((await _json('POST', '/api/reset', body: {'pin': pin, 'confirm': confirm}))['data_epoch']);
+
   Future<void> changePin(String current, String next) =>
       _call('POST', '/api/pin', body: {'current': current, 'next': next});
 

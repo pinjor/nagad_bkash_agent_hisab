@@ -44,6 +44,7 @@ class Balances {
     required this.lendCount,
     required this.borrowCount,
     required this.configured,
+    this.dataEpoch,
   });
   factory Balances.fromJson(Json j) => Balances(
         pockets: {for (final e in ((j['pockets'] as Map?) ?? const {}).entries) '${e.key}': asInt(e.value)},
@@ -52,10 +53,14 @@ class Balances {
         lendCount: asInt(j['lend_count']),
         borrowCount: asInt(j['borrow_count']),
         configured: j['configured'] == true,
+        dataEpoch: j['data_epoch'] is num ? asInt(j['data_epoch']) : null,
       );
   final Map<String, int> pockets;
   final int lendOpen, borrowOpen, lendCount, borrowCount;
   final bool configured;
+
+  /// How many test resets the shop has had (ADR-0024); null from older servers.
+  final int? dataEpoch;
 }
 
 class TodayTotals {
@@ -192,6 +197,7 @@ class LedgerCache {
     required this.configured,
     this.people = const [],
     this.loans = const [],
+    this.dataEpoch,
   });
   factory LedgerCache.fromJson(Json j) => LedgerCache(
         pockets: {for (final e in ((j['pockets'] as Map?) ?? const {}).entries) '${e.key}': asInt(e.value)},
@@ -203,6 +209,7 @@ class LedgerCache {
         configured: j['configured'] == true,
         people: _list(j['people']).map(CachedPerson.fromJson).toList(),
         loans: _list(j['loans']).map(CachedLoan.fromJson).toList(),
+        dataEpoch: j['data_epoch'] is num ? asInt(j['data_epoch']) : null,
       );
   final Map<String, int> pockets;
   final TodayTotals today;
@@ -210,6 +217,9 @@ class LedgerCache {
   final bool configured;
   final List<CachedPerson> people;
   final List<CachedLoan> loans;
+
+  /// The shop's reset count when this was cached (ADR-0024).
+  final int? dataEpoch;
   Json toJson() => {
         'pockets': pockets,
         'today': today.toJson(),
@@ -220,6 +230,7 @@ class LedgerCache {
         'configured': configured,
         'people': [for (final p in people) p.toJson()],
         'loans': [for (final l in loans) l.toJson()],
+        if (dataEpoch != null) 'data_epoch': dataEpoch,
       };
 }
 
@@ -233,14 +244,19 @@ class SyncPayload {
     required this.loans,
     required this.loanEvents,
     this.txnInfo = const [],
+    this.dataEpoch,
   });
   final String deviceId;
   final List<Json> transactions, legs, people, loans, loanEvents, txnInfo;
+
+  /// The cached reset count (ADR-0024); the server refuses the sync with data_reset when it is old.
+  final int? dataEpoch;
 
   /// As the web: a তথ্য row never makes a payload on its own (sync-protocol §6).
   bool get isEmpty => transactions.isEmpty && people.isEmpty && loans.isEmpty && loanEvents.isEmpty;
   Json toJson() => {
         'device_id': deviceId,
+        if (dataEpoch != null) 'data_epoch': dataEpoch,
         'transactions': transactions,
         'legs': legs,
         'people': people,
@@ -300,6 +316,7 @@ class Me {
     required this.pin,
     this.lastExportAt,
     this.owner = false,
+    this.resetAllowed = false,
   });
   factory Me.fromJson(Json j) => Me(
         id: asStr(j['id']),
@@ -311,8 +328,12 @@ class Me {
         pin: asStr(j['pin']),
         lastExportAt: j['last_export_at'] == null ? null : asStr(j['last_export_at']),
         owner: j['owner'] == true,
+        resetAllowed: j['reset_allowed'] == true,
       );
   final String id, shopId, name, phone, role, shopName, pin;
+
+  /// The owner, while the server allows the testing-only reset (ADR-0024).
+  final bool resetAllowed;
 
   /// The shop's owner (ADR-0022); false for other admins, staff and older servers.
   final bool owner;

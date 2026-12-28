@@ -357,6 +357,29 @@ class LocalStore {
         if (loanEvents.isNotEmpty) await (db.delete(db.loanEvents)..where((e) => e.id.isIn(loanEvents))).go();
       });
 
+  /// Empties the phone after the shop's test reset (ADR-0024; web sync.ts `wipeLocal`): the outbox,
+  /// queued photos and the cached ledger. The session and settings stay; Home asks for শুরুর হিসাব again.
+  Future<void> wipeLocal() => db.transaction(() async {
+        for (final table in <TableInfo>[db.transactions, db.txnLegs, db.people, db.loans, db.loanEvents, db.txnInfo, db.photos]) {
+          await db.delete(table).go();
+        }
+        await updateSettings(const SettingsCompanion(cacheJson: Value(null), configured: Value(false)));
+      });
+
+  /// Rows the server refused as data_reset (written before the shop's reset): gone from every outbox table,
+  /// a তথ্য row by its txn id and legs also by their txn id (web sync.ts `dropReset`).
+  Future<void> dropReset(List<String> ids) async {
+    if (ids.isEmpty) return;
+    await db.transaction(() async {
+      await (db.delete(db.transactions)..where((t) => t.id.isIn(ids))).go();
+      await (db.delete(db.txnLegs)..where((l) => l.id.isIn(ids) | l.txnId.isIn(ids))).go();
+      await (db.delete(db.people)..where((p) => p.id.isIn(ids))).go();
+      await (db.delete(db.loans)..where((l) => l.id.isIn(ids))).go();
+      await (db.delete(db.loanEvents)..where((e) => e.id.isIn(ids))).go();
+      await (db.delete(db.txnInfo)..where((i) => i.txnId.isIn(ids))).go();
+    });
+  }
+
   // ---- reads ----
 
   /// txns + people + loans + loan_events (legs are not counted), as in the web's sync.ts.

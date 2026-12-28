@@ -23,6 +23,9 @@ Duration photoRetryDelay(int fails) {
   return Duration(milliseconds: ms < 3600000 ? ms : 3600000);
 }
 
+/// True when the server's reset count is ahead of the cached one: the shop was reset (ADR-0024; web sync.ts).
+bool epochChanged(int? cached, int? server) => cached != null && server != null && server > cached;
+
 /// Uploads the outbox and refreshes the server copy, exactly as the web's
 /// sync.ts `syncPending` and Provider.tsx `refresh` (docs/architecture/sync-protocol.md).
 class SyncEngine {
@@ -42,6 +45,7 @@ class SyncEngine {
     final snap = await store.snapshot();
     return SyncPayload(
       deviceId: session?.deviceId ?? 'local',
+      dataEpoch: (await _cache())?.dataEpoch,
       transactions: [
         for (final t in snap.transactions)
           {
@@ -108,11 +112,20 @@ class SyncEngine {
   Future<SyncOutcome> _sync() async {
     if (await store.session() == null) return SyncOutcome(pending: await store.countPending());
     final payload = await buildOutbox();
-    if (payload.isEmpty) {
+    // With only photos waiting, an empty sync still runs when the epoch is known, so photos from before
+    // a test reset never upload (ADR-0024, web sync.ts).
+    if (payload.isEmpty && (payload.dataEpoch == null || await store.countPendingPhotos() == 0)) {
       await uploadPhotos();
       return const SyncOutcome(pending: 0);
     }
-    final result = await api.sync(payload);
+    final SyncResponse result;
+    try {
+      result = await api.sync(payload);
+    } on ApiError catch (e) {
+      if (e.status != 409 || e.code != 'data_reset') rethrow;
+      await store.wipeLocal();
+      return const SyncOutcome(pending: 0);
+    }
     final blocked = {
       for (final r in result.rejected)
         if (r.reason == 'admin_only') r.id,
@@ -128,6 +141,10 @@ class SyncEngine {
       loans: result.accepted.loans,
       loanEvents: [...result.accepted.loanEvents, ...blocked],
     );
+    await store.dropReset([
+      for (final r in result.rejected)
+        if (r.reason == 'data_reset') r.id,
+    ]);
     await uploadPhotos();
     return SyncOutcome(pending: await store.countPending(), rejected: result.rejected);
   }
@@ -174,8 +191,12 @@ class SyncEngine {
     final (balances, today) = await (api.balances(), api.today()).wait.catchError(
           (Object e) => throw (e is ParallelWaitError ? _firstError(e) : e),
         );
-    final raw = (await store.settings()).cacheJson;
-    final previous = raw == null || raw.isEmpty ? null : LedgerCache.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    var previous = await _cache();
+    // The shop was reset since this phone last looked (ADR-0024): drop everything it holds from before.
+    if (epochChanged(previous?.dataEpoch, balances.dataEpoch)) {
+      await store.wipeLocal();
+      previous = null;
+    }
     var people = previous?.people ?? const <CachedPerson>[];
     var loans = previous?.loans ?? const <CachedLoan>[];
     try {
@@ -195,6 +216,7 @@ class SyncEngine {
       configured: balances.configured,
       people: people,
       loans: loans,
+      dataEpoch: balances.dataEpoch,
     );
     await store.updateSettings(SettingsCompanion(
       cacheJson: Value(jsonEncode(cache.toJson())),
@@ -216,6 +238,11 @@ class SyncEngine {
     } on Object {
       // keep the saved role
     }
+  }
+
+  Future<LedgerCache?> _cache() async {
+    final raw = (await store.settings()).cacheJson;
+    return raw == null || raw.isEmpty ? null : LedgerCache.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   }
 
   static Object _firstError(ParallelWaitError e) {

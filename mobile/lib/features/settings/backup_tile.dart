@@ -10,6 +10,21 @@ import '../../core/widgets/finder.dart' show DateBox;
 import '../../core/widgets/hisab_sheet.dart';
 import 'settings_parts.dart';
 
+/// One backup download (web `downloadBackup`): syncs first, then hands the server's .xlsx to the share sheet.
+/// [range] null is the all-time file. Shared by ডাটা ব্যাকআপ and the reset sheet's আগে ব্যাকআপ নিন.
+Future<({String note, String error})> takeBackup(WidgetRef ref, BackupRange? range, String today) async {
+  try {
+    if (!ref.read(hisabControllerProvider).online) return (note: '', error: backupOffline);
+    await ref.read(hisabControllerProvider.notifier).syncNow();
+    final waiting = await ref.read(localStoreProvider).countPending() > 0;
+    final bytes = await ref.read(hisabApiProvider).exportFile(from: range?.from, to: range?.to);
+    await ref.read(backupShareProvider)(backupFileName(range, today), bytes);
+    return (note: waiting ? backupPending : backupDone, error: '');
+  } catch (_) {
+    return (note: '', error: backupFailed);
+  }
+}
+
 const _choices = [('all', 'সব সময়'), ('7', '৭ দিন'), ('30', '১ মাস'), ('pick', 'তারিখ বাছুন')];
 
 /// সেটিংস → ডাটা ব্যাকআপ (admins, ADR-0020), as the web's BackupRow: when it was last taken, the
@@ -40,22 +55,9 @@ class _BackupTileState extends ConsumerState<BackupTile> {
       return;
     }
     setState(() { _busy = true; _note = ''; _error = ''; });
-    var note = '', error = '';
-    try {
-      if (!ref.read(hisabControllerProvider).online) {
-        error = backupOffline;
-      } else {
-        await ref.read(hisabControllerProvider.notifier).syncNow();
-        final waiting = await ref.read(localStoreProvider).countPending() > 0;
-        final bytes = await ref.read(hisabApiProvider).exportFile(from: range?.from, to: range?.to);
-        await ref.read(backupShareProvider)(backupFileName(range, today), bytes);
-        note = waiting ? backupPending : backupDone;
-        if (range == null) widget.onSaved(DateTime.now().toUtc().toIso8601String());
-      }
-    } catch (_) {
-      error = backupFailed;
-    }
-    if (mounted) setState(() { _busy = false; _note = note; _error = error; });
+    final result = await takeBackup(ref, range, today);
+    if (range == null && result.error.isEmpty) widget.onSaved(DateTime.now().toUtc().toIso8601String());
+    if (mounted) setState(() { _busy = false; _note = result.note; _error = result.error; });
   }
 
   @override
