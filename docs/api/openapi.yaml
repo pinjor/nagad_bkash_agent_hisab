@@ -159,7 +159,7 @@ paths:
   /api/export:
     get:
       tags: [profile]
-      summary: "The owner's backup file (admin; ADR-0020): every entry, person, loan, repayment, তথ্য record, staff member and change, as one .xlsx. No PINs or photos. Marks last_export_at. With from and to, only that period (ADR-0023)."
+      summary: "The owner's backup file (admin; ADR-0020): every entry, person, loan, repayment, তথ্য record, staff member and change, as one .xlsx. No PINs or photos. Marks last_export_at. With from and to, only that period (ADR-0023). Sheet names, headings and labels are in the downloader's language (users.lang; en is English, else Bangla; ADR-0026); dates stay YYYY-MM-DD HH:MM and the file name is the same."
       operationId: exportFile
       parameters:
         - { name: from, in: query, schema: { type: string, format: date }, description: "First Dhaka day of a period (ADR-0023). Give both from and to, or neither (all time)" }

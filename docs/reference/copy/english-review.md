@@ -3,6 +3,96 @@
 Generated from `src/i18n/messages.json` by `npm run messages` (ADR-0026). Each row is one text: its key, today's Bangla, and the English.
 English goes live only after the owner and the CEO approve this sheet. To change a text, edit `messages.json` (not this file) and run `npm run messages`.
 
+## backup
+
+| Key | বাংলা | English |
+|---|---|---|
+| `backup.active` | চালু | Active |
+| `backup.admin` | অ্যাডমিন | Admin |
+| `backup.allTime` | সব সময় | All time |
+| `backup.borrowed` | নিয়েছি | Borrowed |
+| `backup.col.action` | কাজ | Action |
+| `backup.col.addedBy` | কে যোগ করেছে | Added by |
+| `backup.col.addedOn` | কবে যোগ | Added on |
+| `backup.col.address` | ঠিকানা | Address |
+| `backup.col.after` | পরে | After |
+| `backup.col.amount` | টাকা | Amount |
+| `backup.col.before` | আগে | Before |
+| `backup.col.date` | তারিখ | Date |
+| `backup.col.deleted` | মুছে ফেলা হয়েছে | Deleted |
+| `backup.col.details` | নাম / বিবরণ | Name / details |
+| `backup.col.due` | কবে ফেরত আশা | Due |
+| `backup.col.edited` | এডিট হয়েছে | Edited |
+| `backup.col.entryId` | হিসাব আইডি | Entry ID |
+| `backup.col.entryStatus` | হিসাবের অবস্থা | Entry status |
+| `backup.col.entryType` | হিসাবের ধরন | Entry type |
+| `backup.col.id` | আইডি | ID |
+| `backup.col.left` | বাকি | Left |
+| `backup.col.loanId` | ধার আইডি | Loan ID |
+| `backup.col.name` | নাম | Name |
+| `backup.col.opened` | কবে খোলা | Opened |
+| `backup.col.person` | মানুষ | Person |
+| `backup.col.phone` | ফোন | Phone |
+| `backup.col.photos` | ছবি | Photos |
+| `backup.col.pocket` | পকেট | Pocket |
+| `backup.col.remark` | মন্তব্য | Remark |
+| `backup.col.repaid` | ফেরত হয়েছে | Repaid |
+| `backup.col.repaymentId` | ফেরত আইডি | Repayment ID |
+| `backup.col.role` | ভূমিকা | Role |
+| `backup.col.status` | অবস্থা | Status |
+| `backup.col.time` | সময় | Time |
+| `backup.col.total` | মোট | Total |
+| `backup.col.type` | ধরন | Type |
+| `backup.col.voidReason` | বাতিলের কারণ | Void reason |
+| `backup.col.what` | কী | What |
+| `backup.col.when` | কখন | When |
+| `backup.col.who` | কে | By |
+| `backup.col.writer` | কে লিখেছে | Written by |
+| `backup.edited` | এডিট | Edited |
+| `backup.entity.loan` | ধার | Loan |
+| `backup.entity.loan_event` | ফেরত | Repayment |
+| `backup.entity.opening` | শুরুর হিসাব | Opening balance |
+| `backup.entity.person` | মানুষ | Person |
+| `backup.entity.transaction` | হিসাব | Entry |
+| `backup.entity.txn_info` | তথ্য | Info |
+| `backup.item` | বিষয় | Item |
+| `backup.kind.BORROW` | ধার নিয়েছি | Borrowed |
+| `backup.kind.CASH_IN` | টাকা ঢুকেছে | Cash in |
+| `backup.kind.CASH_OUT` | টাকা বের হয়েছে | Cash out |
+| `backup.kind.FLEXI` | ফ্লেক্সিলোড | Flexiload |
+| `backup.kind.LEND` | ধার দিয়েছি | Lent |
+| `backup.kind.OPENING` | শুরুর হিসাব | Opening balance |
+| `backup.kind.REPAY_IN` | ফেরত পেয়েছি | Repayment received |
+| `backup.kind.REPAY_OUT` | ফেরত দিয়েছি | Repayment paid |
+| `backup.lent` | দিয়েছি | Lent |
+| `backup.loan.closed` | শোধ | Repaid |
+| `backup.loan.open` | চালু | Open |
+| `backup.loan.partial` | আংশিক | Partly repaid |
+| `backup.madeAt` | ফাইল তৈরির সময় | File made at |
+| `backup.no` | না | No |
+| `backup.note` | নোট | Note |
+| `backup.notePhotos` | ছবি এই ফাইলে নেই, সার্ভারের ব্যাকআপে আছে | Photos aren't in this file; they are in the server's backup |
+| `backup.noteSum` | হিসাব শিটে একটি পকেটের চালু সারির টাকা যোগ করলে সেই পকেটের ব্যালেন্স হয় | In the Entries sheet, adding a pocket's active rows gives that pocket's balance |
+| `backup.off` | বন্ধ | Off |
+| `backup.owner` | মালিক | Owner |
+| `backup.period` | সময়কাল | Period |
+| `backup.range` | {from} থেকে {to} | {from} to {to} |
+| `backup.rows` | {sheet}: সারি | {sheet}: rows |
+| `backup.sheet.changes` | বদলের ইতিহাস | Change history |
+| `backup.sheet.entries` | হিসাব | Entries |
+| `backup.sheet.info` | তথ্য | Info |
+| `backup.sheet.loans` | ধার | Loans |
+| `backup.sheet.people` | মানুষ | People |
+| `backup.sheet.repayments` | ফেরত | Repayments |
+| `backup.sheet.staff` | কর্মচারী | Staff |
+| `backup.sheet.summary` | সারাংশ | Summary |
+| `backup.shop` | দোকান | Shop |
+| `backup.staff` | কর্মচারী | Staff |
+| `backup.total` | মোট | Total |
+| `backup.value` | মান | Value |
+| `backup.voided` | বাতিল | Voided |
+| `backup.yes` | হ্যাঁ | Yes |
+
 ## core
 
 | Key | বাংলা | English |

@@ -37,7 +37,7 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `POST /api/login` | public | ✓ | ✓ | Phone + PIN → token; `lang` (ADR-0026) |
 | `POST /api/logout` | public | ✓ | ✓ | Clear cookie (session row stays; SR-03) |
 | `GET /api/me` | any | ✓ | ✓ | Own profile incl. stored PIN; `last_export_at` for the owner (ADR-0020); `reset_allowed` (ADR-0024); `lang` (ADR-0026) |
-| `GET /api/export` | admin | ✓ | ✓ | The backup file, all shop data as .xlsx (ADR-0020); `from`/`to` for a period (ADR-0023) |
+| `GET /api/export` | admin | ✓ | ✓ | The backup file, all shop data as .xlsx (ADR-0020); `from`/`to` for a period (ADR-0023); labels in the downloader's language (ADR-0026) |
 | `POST /api/pin/check` | any | ✓ | ✓ | Verify own PIN (opening wizard) |
 | `POST /api/reset` | owner | ✓ | ✓ | Testing only: erase the shop's data, keep staff and the shop name; needs `HISAB_ALLOW_RESET=1` (ADR-0024) |
 | `POST /api/pin` | any | ✓ | ✓ | Change own PIN |

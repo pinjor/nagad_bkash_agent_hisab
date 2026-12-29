@@ -5,17 +5,34 @@ import { db } from "./db";
 import { admin } from "./edits";
 import { POCKETS } from "./policy";
 import { workbook, type Cell, type Sheet } from "./xlsx";
+import { storedText } from "../i18n/formats";
+import { text, type MessageKey } from "../i18n/text";
 
-const POCKET_NAME: Record<string, string> = { CASH: "হাতে নগদ", BKASH: "বিকাশ", NAGAD: "নগদ", ROCKET: "রকেট", FLEXI: "ফ্লেক্সিলোড", PHARMA: "ফার্মেসি", MOBILE: "মোবাইল" };
-const KIND: Record<string, string> = { CASH_IN: "টাকা ঢুকেছে", CASH_OUT: "টাকা বের হয়েছে", FLEXI: "ফ্লেক্সিলোড", LEND: "ধার দিয়েছি", BORROW: "ধার নিয়েছি", REPAY_IN: "ফেরত পেয়েছি", REPAY_OUT: "ফেরত দিয়েছি", OPENING: "শুরুর হিসাব" };
-const LOAN_STATE: Record<string, string> = { open: "চালু", partial: "আংশিক", closed: "শোধ" };
-const ENTITY: Record<string, string> = { transaction: "হিসাব", loan: "ধার", loan_event: "ফেরত", person: "মানুষ", txn_info: "তথ্য", opening: "শুরুর হিসাব" };
+// Dates stay `YYYY-MM-DD HH:MM` (Dhaka) in every language: a backup is data to sort and filter, not prose.
 const DHAKA = "YYYY-MM-DD HH24:MI";
 
 const taka = (paisa: unknown) => Number(paisa) / 100;
-const pocket = (id: unknown) => POCKET_NAME[String(id ?? "")] ?? String(id ?? "");
-const yes = (value: unknown) => (value ? "হ্যাঁ" : "না");
-const state = (status: unknown) => (status === "active" ? "চালু" : "বাতিল");
+
+/** The file's words in the downloader's language (ADR-0026): English for `en`, else today's Bangla. */
+function labels(english: boolean) {
+  const lang = english ? "en" : "bn";
+  const say = (key: string, params?: Record<string, string>) => text(lang, `backup.${key}` as MessageKey, params);
+  const known = (prefix: string, value: unknown) => {
+    const key = `${prefix}${String(value ?? "")}` as MessageKey;
+    const said = text(lang, key);
+    return said === key ? String(value ?? "") : said;
+  };
+  return {
+    say,
+    stored: (value: unknown) => storedText(lang, String(value ?? "")),
+    pocket: (id: unknown) => known("pocket.", id),
+    kind: (type: unknown) => known("backup.kind.", type),
+    loanState: (status: unknown) => known("backup.loan.", status),
+    entity: (name: unknown) => known("backup.entity.", name),
+    yes: (value: unknown) => say(value ? "yes" : "no"),
+    state: (status: unknown) => say(status === "active" ? "active" : "voided"),
+  };
+}
 
 /** A period of Dhaka days, both ends included (ADR-0023). */
 export type ExportRange = { from: string; to: string };
@@ -37,6 +54,8 @@ export async function exportSheets(actor: SessionUser, range?: ExportRange): Pro
   // A period keeps the rows of its Dhaka days; people and staff are always whole (ADR-0023).
   const onDay = (column: ReturnType<typeof sql>) => (range ? sql`and ${column} between ${range.from} and ${range.to}` : sql``);
   const [meta] = await sql<{ name: string; now: string }[]>`select name, to_char(now() at time zone 'Asia/Dhaka', ${DHAKA}) as now from shops where id = ${shop}`;
+  const [me] = await sql<{ lang: string | null }[]>`select lang from users where id = ${actor.id} and shop_id = ${shop}`;
+  const { say, stored, pocket, kind, loanState, entity, yes, state } = labels(me?.lang === "en");
   const balances = await sql<{ pocket_id: string; amount: string }[]>`
     select l.pocket_id, sum(l.amount_paisa)::text as amount from txn_legs l join transactions t on t.id = l.txn_id
     where l.shop_id = ${shop} and t.status = 'active' group by l.pocket_id`;
@@ -70,34 +89,34 @@ export async function exportSheets(actor: SessionUser, range?: ExportRange): Pro
     from ledger_edits e left join users u on u.id = e.actor_id where e.shop_id = ${shop} ${onDay(sql`(e.at at time zone 'Asia/Dhaka')::date`)} order by e.at, e.id`;
 
   const sheets: Sheet[] = [
-    { name: "হিসাব", rows: [["তারিখ", "সময়", "ধরন", "পকেট", "টাকা", "ফোন", "নাম / বিবরণ", "অবস্থা", "বাতিলের কারণ", "এডিট হয়েছে", "কে লিখেছে", "হিসাব আইডি"],
-      ...legs.map((r): Cell[] => [String(r.date), String(r.time), KIND[String(r.txn_type)] ?? String(r.txn_type), r.pocket_id == null ? null : pocket(r.pocket_id), r.amount_paisa == null ? null : taka(r.amount_paisa), String(r.phone), String(r.party), state(r.status), String(r.void_reason), yes(r.edited), String(r.writer), String(r.id)])] },
-    { name: "মানুষ", rows: [["নাম", "ফোন", "কবে যোগ", "কে যোগ করেছে", "মুছে ফেলা হয়েছে"],
-      ...people.map((r): Cell[] => [String(r.name), String(r.phone), String(r.at), String(r.writer), yes(r.deleted)])] },
-    { name: "ধার", rows: [["মানুষ", "ধরন", "মোট", "ফেরত হয়েছে", "বাকি", "পকেট", "কবে খোলা", "কবে ফেরত আশা", "অবস্থা", "কে লিখেছে", "ধার আইডি"],
-      ...loans.map((r): Cell[] => [String(r.person), r.direction === "lend" ? "দিয়েছি" : "নিয়েছি", taka(r.principal_paisa), taka(r.repaid), taka(Number(r.principal_paisa) - Number(r.repaid)), pocket(r.pocket_id), String(r.opened), r.due == null ? "" : String(r.due), r.voided ? "বাতিল" : LOAN_STATE[String(r.status)] ?? String(r.status), String(r.writer), String(r.id)])] },
-    { name: "ফেরত", rows: [["মানুষ", "ধার আইডি", "টাকা", "কখন", "কে", "অবস্থা", "ফেরত আইডি"],
-      ...repayments.map((r): Cell[] => [String(r.person), String(r.loan_id), taka(r.amount_paisa), String(r.at), String(r.writer), r.voided ? "বাতিল" : "চালু", String(r.id)])] },
-    { name: "তথ্য", rows: [["তারিখ", "ফোন", "নাম", "ঠিকানা", "মন্তব্য", "হিসাবের ধরন", "টাকা", "হিসাবের অবস্থা", "ছবি", "কে লিখেছে"],
-      ...info.map((r): Cell[] => [String(r.date), String(r.phone), String(r.name), String(r.address), String(r.remarks), KIND[String(r.txn_type)] ?? String(r.txn_type), taka(r.amount_paisa), state(r.status), Number(r.photos), String(r.writer)])] },
-    { name: "কর্মচারী", rows: [["নাম", "ফোন", "ভূমিকা", "অবস্থা"],
-      ...users.map((r): Cell[] => [String(r.name), String(r.phone), r.owner ? "মালিক" : r.role === "admin" ? "অ্যাডমিন" : "কর্মচারী", r.active ? "চালু" : "বন্ধ"])] },
-    { name: "বদলের ইতিহাস", rows: [["কখন", "কে", "কী", "কাজ", "আগে", "পরে", "আইডি"],
-      ...changes.map((r): Cell[] => [String(r.at), String(r.actor), ENTITY[String(r.entity)] ?? String(r.entity), r.action === "void" ? "বাতিল" : "এডিট", String(r.before), String(r.after), String(r.entity_id)])] },
+    { name: say("sheet.entries"), rows: [["date", "time", "type", "pocket", "amount", "phone", "details", "status", "voidReason", "edited", "writer", "entryId"].map((k) => say(`col.${k}`)),
+      ...legs.map((r): Cell[] => [String(r.date), String(r.time), kind(r.txn_type), r.pocket_id == null ? null : pocket(r.pocket_id), r.amount_paisa == null ? null : taka(r.amount_paisa), String(r.phone), String(r.party), state(r.status), stored(r.void_reason), yes(r.edited), stored(r.writer), String(r.id)])] },
+    { name: say("sheet.people"), rows: [["name", "phone", "addedOn", "addedBy", "deleted"].map((k) => say(`col.${k}`)),
+      ...people.map((r): Cell[] => [String(r.name), String(r.phone), String(r.at), stored(r.writer), yes(r.deleted)])] },
+    { name: say("sheet.loans"), rows: [["person", "type", "total", "repaid", "left", "pocket", "opened", "due", "status", "writer", "loanId"].map((k) => say(`col.${k}`)),
+      ...loans.map((r): Cell[] => [String(r.person), say(r.direction === "lend" ? "lent" : "borrowed"), taka(r.principal_paisa), taka(r.repaid), taka(Number(r.principal_paisa) - Number(r.repaid)), pocket(r.pocket_id), String(r.opened), r.due == null ? "" : String(r.due), r.voided ? say("voided") : loanState(r.status), stored(r.writer), String(r.id)])] },
+    { name: say("sheet.repayments"), rows: [["person", "loanId", "amount", "when", "who", "status", "repaymentId"].map((k) => say(`col.${k}`)),
+      ...repayments.map((r): Cell[] => [String(r.person), String(r.loan_id), taka(r.amount_paisa), String(r.at), stored(r.writer), say(r.voided ? "voided" : "active"), String(r.id)])] },
+    { name: say("sheet.info"), rows: [["date", "phone", "name", "address", "remark", "entryType", "amount", "entryStatus", "photos", "writer"].map((k) => say(`col.${k}`)),
+      ...info.map((r): Cell[] => [String(r.date), String(r.phone), String(r.name), String(r.address), String(r.remarks), kind(r.txn_type), taka(r.amount_paisa), state(r.status), Number(r.photos), stored(r.writer)])] },
+    { name: say("sheet.staff"), rows: [["name", "phone", "role", "status"].map((k) => say(`col.${k}`)),
+      ...users.map((r): Cell[] => [stored(r.name), String(r.phone), say(r.owner ? "owner" : r.role === "admin" ? "admin" : "staff"), say(r.active ? "active" : "off")])] },
+    { name: say("sheet.changes"), rows: [["when", "who", "what", "action", "before", "after", "id"].map((k) => say(`col.${k}`)),
+      ...changes.map((r): Cell[] => [String(r.at), stored(r.actor), entity(r.entity), say(r.action === "void" ? "voided" : "edited"), String(r.before), String(r.after), String(r.entity_id)])] },
   ];
 
   const byPocket = new Map(balances.map((b) => [b.pocket_id, Number(b.amount)]));
   const total = [...byPocket.values()].reduce((a, b) => a + b, 0);
-  const summary: Sheet = { name: "সারাংশ", rows: [
-    ["বিষয়", "মান"],
-    ["দোকান", meta?.name ?? ""],
-    ["ফাইল তৈরির সময়", meta?.now ?? ""],
-    ["সময়কাল", range ? `${range.from} থেকে ${range.to}` : "সব সময়"],
-    ...POCKETS.map((id): Cell[] => [POCKET_NAME[id] ?? id, taka(byPocket.get(id) ?? 0)]),
-    ["মোট", taka(total)],
-    ...sheets.map((s): Cell[] => [`${s.name}: সারি`, s.rows.length - 1]),
-    ["নোট", "ছবি এই ফাইলে নেই, সার্ভারের ব্যাকআপে আছে"],
-    ["নোট", "হিসাব শিটে একটি পকেটের চালু সারির টাকা যোগ করলে সেই পকেটের ব্যালেন্স হয়"],
+  const summary: Sheet = { name: say("sheet.summary"), rows: [
+    [say("item"), say("value")],
+    [say("shop"), stored(meta?.name)],
+    [say("madeAt"), meta?.now ?? ""],
+    [say("period"), range ? say("range", { from: range.from, to: range.to }) : say("allTime")],
+    ...POCKETS.map((id): Cell[] => [pocket(id), taka(byPocket.get(id) ?? 0)]),
+    [say("total"), taka(total)],
+    ...sheets.map((s): Cell[] => [say("rows", { sheet: s.name }), s.rows.length - 1]),
+    [say("note"), say("notePhotos")],
+    [say("note"), say("noteSum")],
   ] };
   return [summary, ...sheets];
 }

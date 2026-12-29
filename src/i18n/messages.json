@@ -1994,5 +1994,345 @@
   "staff.055": {
     "bn": "কর্মচারীর নতুন পিন",
     "en": "Staff's new PIN"
+  },
+  "backup.sheet.summary": {
+    "bn": "সারাংশ",
+    "en": "Summary"
+  },
+  "backup.sheet.entries": {
+    "bn": "হিসাব",
+    "en": "Entries"
+  },
+  "backup.sheet.people": {
+    "bn": "মানুষ",
+    "en": "People"
+  },
+  "backup.sheet.loans": {
+    "bn": "ধার",
+    "en": "Loans"
+  },
+  "backup.sheet.repayments": {
+    "bn": "ফেরত",
+    "en": "Repayments"
+  },
+  "backup.sheet.info": {
+    "bn": "তথ্য",
+    "en": "Info"
+  },
+  "backup.sheet.staff": {
+    "bn": "কর্মচারী",
+    "en": "Staff"
+  },
+  "backup.sheet.changes": {
+    "bn": "বদলের ইতিহাস",
+    "en": "Change history"
+  },
+  "backup.col.date": {
+    "bn": "তারিখ",
+    "en": "Date"
+  },
+  "backup.col.time": {
+    "bn": "সময়",
+    "en": "Time"
+  },
+  "backup.col.type": {
+    "bn": "ধরন",
+    "en": "Type"
+  },
+  "backup.col.pocket": {
+    "bn": "পকেট",
+    "en": "Pocket"
+  },
+  "backup.col.amount": {
+    "bn": "টাকা",
+    "en": "Amount"
+  },
+  "backup.col.phone": {
+    "bn": "ফোন",
+    "en": "Phone"
+  },
+  "backup.col.details": {
+    "bn": "নাম / বিবরণ",
+    "en": "Name / details"
+  },
+  "backup.col.status": {
+    "bn": "অবস্থা",
+    "en": "Status"
+  },
+  "backup.col.voidReason": {
+    "bn": "বাতিলের কারণ",
+    "en": "Void reason"
+  },
+  "backup.col.edited": {
+    "bn": "এডিট হয়েছে",
+    "en": "Edited"
+  },
+  "backup.col.writer": {
+    "bn": "কে লিখেছে",
+    "en": "Written by"
+  },
+  "backup.col.entryId": {
+    "bn": "হিসাব আইডি",
+    "en": "Entry ID"
+  },
+  "backup.col.name": {
+    "bn": "নাম",
+    "en": "Name"
+  },
+  "backup.col.addedOn": {
+    "bn": "কবে যোগ",
+    "en": "Added on"
+  },
+  "backup.col.addedBy": {
+    "bn": "কে যোগ করেছে",
+    "en": "Added by"
+  },
+  "backup.col.deleted": {
+    "bn": "মুছে ফেলা হয়েছে",
+    "en": "Deleted"
+  },
+  "backup.col.person": {
+    "bn": "মানুষ",
+    "en": "Person"
+  },
+  "backup.col.total": {
+    "bn": "মোট",
+    "en": "Total"
+  },
+  "backup.col.repaid": {
+    "bn": "ফেরত হয়েছে",
+    "en": "Repaid"
+  },
+  "backup.col.left": {
+    "bn": "বাকি",
+    "en": "Left"
+  },
+  "backup.col.opened": {
+    "bn": "কবে খোলা",
+    "en": "Opened"
+  },
+  "backup.col.due": {
+    "bn": "কবে ফেরত আশা",
+    "en": "Due"
+  },
+  "backup.col.loanId": {
+    "bn": "ধার আইডি",
+    "en": "Loan ID"
+  },
+  "backup.col.when": {
+    "bn": "কখন",
+    "en": "When"
+  },
+  "backup.col.who": {
+    "bn": "কে",
+    "en": "By"
+  },
+  "backup.col.repaymentId": {
+    "bn": "ফেরত আইডি",
+    "en": "Repayment ID"
+  },
+  "backup.col.address": {
+    "bn": "ঠিকানা",
+    "en": "Address"
+  },
+  "backup.col.remark": {
+    "bn": "মন্তব্য",
+    "en": "Remark"
+  },
+  "backup.col.entryType": {
+    "bn": "হিসাবের ধরন",
+    "en": "Entry type"
+  },
+  "backup.col.entryStatus": {
+    "bn": "হিসাবের অবস্থা",
+    "en": "Entry status"
+  },
+  "backup.col.photos": {
+    "bn": "ছবি",
+    "en": "Photos"
+  },
+  "backup.col.role": {
+    "bn": "ভূমিকা",
+    "en": "Role"
+  },
+  "backup.col.what": {
+    "bn": "কী",
+    "en": "What"
+  },
+  "backup.col.action": {
+    "bn": "কাজ",
+    "en": "Action"
+  },
+  "backup.col.before": {
+    "bn": "আগে",
+    "en": "Before"
+  },
+  "backup.col.after": {
+    "bn": "পরে",
+    "en": "After"
+  },
+  "backup.col.id": {
+    "bn": "আইডি",
+    "en": "ID"
+  },
+  "backup.kind.CASH_IN": {
+    "bn": "টাকা ঢুকেছে",
+    "en": "Cash in"
+  },
+  "backup.kind.CASH_OUT": {
+    "bn": "টাকা বের হয়েছে",
+    "en": "Cash out"
+  },
+  "backup.kind.FLEXI": {
+    "bn": "ফ্লেক্সিলোড",
+    "en": "Flexiload"
+  },
+  "backup.kind.LEND": {
+    "bn": "ধার দিয়েছি",
+    "en": "Lent"
+  },
+  "backup.kind.BORROW": {
+    "bn": "ধার নিয়েছি",
+    "en": "Borrowed"
+  },
+  "backup.kind.REPAY_IN": {
+    "bn": "ফেরত পেয়েছি",
+    "en": "Repayment received"
+  },
+  "backup.kind.REPAY_OUT": {
+    "bn": "ফেরত দিয়েছি",
+    "en": "Repayment paid"
+  },
+  "backup.kind.OPENING": {
+    "bn": "শুরুর হিসাব",
+    "en": "Opening balance"
+  },
+  "backup.loan.open": {
+    "bn": "চালু",
+    "en": "Open"
+  },
+  "backup.loan.partial": {
+    "bn": "আংশিক",
+    "en": "Partly repaid"
+  },
+  "backup.loan.closed": {
+    "bn": "শোধ",
+    "en": "Repaid"
+  },
+  "backup.entity.transaction": {
+    "bn": "হিসাব",
+    "en": "Entry"
+  },
+  "backup.entity.loan": {
+    "bn": "ধার",
+    "en": "Loan"
+  },
+  "backup.entity.loan_event": {
+    "bn": "ফেরত",
+    "en": "Repayment"
+  },
+  "backup.entity.person": {
+    "bn": "মানুষ",
+    "en": "Person"
+  },
+  "backup.entity.txn_info": {
+    "bn": "তথ্য",
+    "en": "Info"
+  },
+  "backup.entity.opening": {
+    "bn": "শুরুর হিসাব",
+    "en": "Opening balance"
+  },
+  "backup.yes": {
+    "bn": "হ্যাঁ",
+    "en": "Yes"
+  },
+  "backup.no": {
+    "bn": "না",
+    "en": "No"
+  },
+  "backup.active": {
+    "bn": "চালু",
+    "en": "Active"
+  },
+  "backup.voided": {
+    "bn": "বাতিল",
+    "en": "Voided"
+  },
+  "backup.lent": {
+    "bn": "দিয়েছি",
+    "en": "Lent"
+  },
+  "backup.borrowed": {
+    "bn": "নিয়েছি",
+    "en": "Borrowed"
+  },
+  "backup.owner": {
+    "bn": "মালিক",
+    "en": "Owner"
+  },
+  "backup.admin": {
+    "bn": "অ্যাডমিন",
+    "en": "Admin"
+  },
+  "backup.staff": {
+    "bn": "কর্মচারী",
+    "en": "Staff"
+  },
+  "backup.off": {
+    "bn": "বন্ধ",
+    "en": "Off"
+  },
+  "backup.edited": {
+    "bn": "এডিট",
+    "en": "Edited"
+  },
+  "backup.item": {
+    "bn": "বিষয়",
+    "en": "Item"
+  },
+  "backup.value": {
+    "bn": "মান",
+    "en": "Value"
+  },
+  "backup.shop": {
+    "bn": "দোকান",
+    "en": "Shop"
+  },
+  "backup.madeAt": {
+    "bn": "ফাইল তৈরির সময়",
+    "en": "File made at"
+  },
+  "backup.period": {
+    "bn": "সময়কাল",
+    "en": "Period"
+  },
+  "backup.range": {
+    "bn": "{from} থেকে {to}",
+    "en": "{from} to {to}"
+  },
+  "backup.allTime": {
+    "bn": "সব সময়",
+    "en": "All time"
+  },
+  "backup.total": {
+    "bn": "মোট",
+    "en": "Total"
+  },
+  "backup.rows": {
+    "bn": "{sheet}: সারি",
+    "en": "{sheet}: rows"
+  },
+  "backup.note": {
+    "bn": "নোট",
+    "en": "Note"
+  },
+  "backup.notePhotos": {
+    "bn": "ছবি এই ফাইলে নেই, সার্ভারের ব্যাকআপে আছে",
+    "en": "Photos aren't in this file; they are in the server's backup"
+  },
+  "backup.noteSum": {
+    "bn": "হিসাব শিটে একটি পকেটের চালু সারির টাকা যোগ করলে সেই পকেটের ব্যালেন্স হয়",
+    "en": "In the Entries sheet, adding a pocket's active rows gives that pocket's balance"
   }
 }
