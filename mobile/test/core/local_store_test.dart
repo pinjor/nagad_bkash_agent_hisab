@@ -43,6 +43,7 @@ void main() {
     final s = await store.settings();
     expect(s.shopName, 'আমার দোকান');
     expect(s.digits, 'bn');
+    expect(s.theme, 'light', reason: 'লাইট is the default (ADR-0025)');
     expect(s.configured, isFalse);
   });
 
@@ -266,7 +267,7 @@ void main() {
     expect(await store.countPending(), 0, reason: 'photos are counted apart from ফোনে N');
   });
 
-  test('v1 database opens as v3 with empty txn_info and photos tables and settings.info_json', () async {
+  test('v1 database opens as v4 with empty txn_info and photos tables and settings.info_json', () async {
     final dir = Directory.systemTemp.createTempSync('hisab-v1');
     final file = File('${dir.path}/v1.db');
     // Build a v1 file: the current schema minus the new tables, user_version 1.
@@ -276,6 +277,7 @@ void main() {
     await raw.customStatement('alter table settings drop column info_json');
     await raw.customStatement('alter table transactions drop column loan_id');
     await raw.customStatement('alter table transactions drop column loan_event_id');
+    await raw.customStatement('alter table settings drop column theme');
     await raw.customStatement('pragma user_version = 1');
     await raw.close();
     final v2 = AppDatabase(NativeDatabase(file));
@@ -283,17 +285,18 @@ void main() {
     expect(await v2.select(v2.photos).get(), isEmpty);
     expect((await LocalStore(v2).settings()).infoJson, isNull);
     final version = await v2.customSelect('pragma user_version').getSingle();
-    expect(version.data.values.single, 3);
+    expect(version.data.values.single, 4);
     await v2.close();
     dir.deleteSync(recursive: true);
   });
 
-  test('v2 database opens as v3 with loan links on transactions (ADR-0017)', () async {
+  test('v2 database opens as v4 with loan links on transactions (ADR-0017)', () async {
     final dir = Directory.systemTemp.createTempSync('hisab-v2');
     final file = File('${dir.path}/v2.db');
     final raw = AppDatabase(NativeDatabase(file));
     await raw.customStatement('alter table transactions drop column loan_id');
     await raw.customStatement('alter table transactions drop column loan_event_id');
+    await raw.customStatement('alter table settings drop column theme');
     await raw.customStatement('pragma user_version = 2');
     await raw.close();
     final v3 = AppDatabase(NativeDatabase(file));
@@ -304,8 +307,27 @@ void main() {
     expect(money.loanId, loanId);
     expect(money.loanEventId, isNull);
     final version = await v3.customSelect('pragma user_version').getSingle();
-    expect(version.data.values.single, 3);
+    expect(version.data.values.single, 4);
     await v3.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  test('v3 database opens as v4: settings keep their values and theme starts as light (ADR-0025)', () async {
+    final dir = Directory.systemTemp.createTempSync('hisab-v3');
+    final file = File('${dir.path}/v3.db');
+    final raw = AppDatabase(NativeDatabase(file));
+    await raw.customStatement("update settings set digits = 'en', shop_name = 'দোকান'");
+    await raw.customStatement('alter table settings drop column theme');
+    await raw.customStatement('pragma user_version = 3');
+    await raw.close();
+    final v4 = AppDatabase(NativeDatabase(file));
+    final settings = await LocalStore(v4).settings();
+    expect(settings.digits, 'en');
+    expect(settings.shopName, 'দোকান');
+    expect(settings.theme, 'light');
+    final version = await v4.customSelect('pragma user_version').getSingle();
+    expect(version.data.values.single, 4);
+    await v4.close();
     dir.deleteSync(recursive: true);
   });
 }

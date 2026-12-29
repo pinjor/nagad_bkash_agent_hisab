@@ -182,4 +182,17 @@ void main() {
     expect(s.shopName, 'আমার দোকান');
     expect(HisabState.initial.ready, isFalse);
   });
+
+  test('theme starts light; setTheme switches the state at once and saves it on the phone (ADR-0025)', () async {
+    await start(online: false);
+    expect(c.read(hisabControllerProvider).theme, 'light');
+    expect(HisabState.initial.theme, 'light');
+    final saving = c.read(hisabControllerProvider.notifier).setTheme('dark');
+    expect(c.read(hisabControllerProvider).theme, 'dark', reason: 'the screen recolours before the write lands');
+    await saving;
+    expect((await c.read(localStoreProvider).settings()).theme, 'dark');
+    await c.read(hisabControllerProvider.notifier).setTheme('system');
+    expect((await c.read(localStoreProvider).settings()).theme, 'system');
+    expect(c.read(hisabControllerProvider).theme, 'system');
+  });
 }

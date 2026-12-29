@@ -114,6 +114,9 @@ class Settings extends Table {
   TextColumn get shopId => text().nullable()();
   TextColumn get ownerName => text().withDefault(const Constant(''))();
   TextColumn get digits => text().withDefault(const Constant('bn'))();
+
+  /// থিম on this phone: `light` (default), `dark` or `system` (v4, ADR-0025).
+  TextColumn get theme => text().withDefault(const Constant('light'))();
   BoolColumn get configured => boolean().withDefault(const Constant(false))();
 
   /// The server copy (`LedgerCache`) as JSON, like the web's `settings.main.cache`.
@@ -170,7 +173,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.memory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -185,6 +188,10 @@ class AppDatabase extends _$AppDatabase {
             // v3: loan links on outbox money entries (ADR-0017)
             await m.addColumn(transactions, transactions.loanId);
             await m.addColumn(transactions, transactions.loanEventId);
+          }
+          if (from < 4) {
+            // v4: থিম per phone (ADR-0025)
+            await m.addColumn(settings, settings.theme);
           }
         },
         beforeOpen: (details) async {

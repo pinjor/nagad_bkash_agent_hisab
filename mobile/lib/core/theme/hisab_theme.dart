@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'hisab_colors.dart';
+import 'hisab_palette.dart';
 
 /// Pocket colour key (from `Pocket.color`) → colour. `mobile` has no CSS colour
 /// on the web, so it uses the text colour there too.
@@ -14,42 +15,52 @@ Color pocketColor(String key) => switch (key) {
       _ => HisabColors.foreground,
     };
 
+/// থিম choice saved on the phone (`settings.theme`, ADR-0025) → [ThemeMode]. Unknown values are light.
+ThemeMode themeModeOf(String choice) => switch (choice) {
+      'system' => ThemeMode.system,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.light,
+    };
+
 /// HISAB360's look (redesign, ADR-0012): Noto Sans Bengali (Hind Siliguri fallback),
-/// a light canvas with white surfaces, one brand green, and flat filled inputs.
-ThemeData hisabTheme() {
+/// a canvas with card surfaces, one brand green, and flat filled inputs. [brightness] picks
+/// [HisabPalette.light] (exactly the old look) or [HisabPalette.dark] (ADR-0025).
+ThemeData hisabTheme([Brightness brightness = Brightness.light]) {
+  final p = brightness == Brightness.dark ? HisabPalette.dark : HisabPalette.light;
   const radius = BorderRadius.all(Radius.circular(12));
   const font = 'NotoSansBengali';
   const fallback = ['HindSiliguri'];
-  final scheme = ColorScheme.fromSeed(seedColor: HisabColors.primary).copyWith(
-    primary: HisabColors.primary,
-    onPrimary: HisabColors.primaryForeground,
-    secondary: HisabColors.primary,
-    onSecondary: HisabColors.primaryForeground,
-    surface: HisabColors.card,
-    onSurface: HisabColors.foreground,
-    error: HisabColors.destructive,
-    outline: HisabColors.border,
-    outlineVariant: HisabColors.border,
+  final scheme = ColorScheme.fromSeed(seedColor: HisabPalette.light.primary, brightness: brightness).copyWith(
+    primary: p.primary,
+    onPrimary: p.primaryForeground,
+    secondary: p.primary,
+    onSecondary: p.primaryForeground,
+    surface: p.card,
+    onSurface: p.foreground,
+    error: p.destructive,
+    outline: p.border,
+    outlineVariant: p.border,
   );
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: HisabColors.background,
+    scaffoldBackgroundColor: p.background,
+    extensions: [p],
     fontFamily: font,
     fontFamilyFallback: fallback,
     splashFactory: InkSparkle.splashFactory,
   );
   const buttonText = TextStyle(fontFamily: font, fontFamilyFallback: fallback, fontSize: 17, fontWeight: FontWeight.w700);
   return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: HisabColors.foreground, displayColor: HisabColors.foreground).copyWith(
-          bodyLarge: base.textTheme.bodyLarge?.copyWith(fontSize: 17, color: HisabColors.foreground),
-          bodyMedium: base.textTheme.bodyMedium?.copyWith(fontSize: 16, color: HisabColors.foreground),
+    textTheme: base.textTheme.apply(bodyColor: p.foreground, displayColor: p.foreground).copyWith(
+          bodyLarge: base.textTheme.bodyLarge?.copyWith(fontSize: 17, color: p.foreground),
+          bodyMedium: base.textTheme.bodyMedium?.copyWith(fontSize: 16, color: p.foreground),
         ),
-    cardTheme: const CardThemeData(
-      color: HisabColors.card,
+    cardTheme: CardThemeData(
+      color: p.card,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -63,33 +74,33 @@ ThemeData hisabTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(44, 46),
-        foregroundColor: HisabColors.foreground,
-        backgroundColor: HisabColors.card,
-        side: const BorderSide(color: HisabColors.border),
+        foregroundColor: p.foreground,
+        backgroundColor: p.card,
+        side: BorderSide(color: p.border),
         shape: const RoundedRectangleBorder(borderRadius: radius),
         textStyle: buttonText.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: HisabColors.primary,
+        foregroundColor: p.primary,
         textStyle: buttonText.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
-    inputDecorationTheme: const InputDecorationTheme(
+    inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Color(0xFFEDF1EF),
-      contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      hintStyle: TextStyle(color: Color(0xFF8A968F), fontWeight: FontWeight.w400),
-      border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
-      focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: HisabColors.primary, width: 1.5)),
+      fillColor: p.surfaceSunk,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      hintStyle: TextStyle(color: p.inkSubtle, fontWeight: FontWeight.w400),
+      border: const OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
+      enabledBorder: const OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: p.primary, width: 1.5)),
     ),
-    dividerTheme: const DividerThemeData(color: HisabColors.border, space: 1, thickness: 1),
+    dividerTheme: DividerThemeData(color: p.border, space: 1, thickness: 1),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: HisabColors.card, showDragHandle: false),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: p.card, showDragHandle: false),
     popupMenuTheme: PopupMenuThemeData(
-      color: HisabColors.card,
+      color: p.card,
       surfaceTintColor: Colors.transparent,
       elevation: 6,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

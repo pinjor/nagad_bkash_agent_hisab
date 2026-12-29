@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api/models.dart';
@@ -28,6 +29,7 @@ class HisabState {
     required this.configured,
     required this.settings,
     this.pendingPhotos = 0,
+    this.theme = 'light',
   });
 
   static const initial = HisabState(
@@ -57,6 +59,9 @@ class HisabState {
   final String userName, shopName;
   final Digits digits;
 
+  /// থিম on this phone (`settings.theme`): `light`, `dark` or `system` (ADR-0025).
+  final String theme;
+
   /// `view.configured || settings.configured` (as the web).
   final bool configured;
   final SettingsRow? settings;
@@ -75,6 +80,7 @@ class HisabState {
     String? userName,
     String? shopName,
     Digits? digits,
+    String? theme,
     bool? configured,
     Object? settings = _keep,
   }) =>
@@ -90,6 +96,7 @@ class HisabState {
         userName: userName ?? this.userName,
         shopName: shopName ?? this.shopName,
         digits: digits ?? this.digits,
+        theme: theme ?? this.theme,
         configured: configured ?? this.configured,
         settings: identical(settings, _keep) ? this.settings : settings as SettingsRow?,
       );
@@ -167,6 +174,7 @@ class HisabController extends Notifier<HisabState> {
       userName: session?.name ?? '',
       shopName: shop,
       digits: settings.digits == 'en' ? Digits.en : Digits.bn,
+      theme: settings.theme,
       configured: view.configured || settings.configured,
       settings: settings,
       pending: pending,
@@ -184,6 +192,12 @@ class HisabController extends Notifier<HisabState> {
   }
 
   /// Web Provider.tsx `syncNow`.
+  /// থিম: recolours at once, then saves the choice on this phone (ADR-0025).
+  Future<void> setTheme(String choice) async {
+    state = state.copyWith(theme: choice);
+    await ref.read(localStoreProvider).updateSettings(SettingsCompanion(theme: Value(choice)));
+  }
+
   Future<void> syncNow() async {
     if (!state.online) {
       await _recount();

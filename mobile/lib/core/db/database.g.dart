@@ -3291,6 +3291,16 @@ class $SettingsTable extends Settings
     requiredDuringInsert: false,
     defaultValue: const Constant('bn'),
   );
+  static const VerificationMeta _themeMeta = const VerificationMeta('theme');
+  @override
+  late final GeneratedColumn<String> theme = GeneratedColumn<String>(
+    'theme',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('light'),
+  );
   static const VerificationMeta _configuredMeta = const VerificationMeta(
     'configured',
   );
@@ -3346,6 +3356,7 @@ class $SettingsTable extends Settings
     shopId,
     ownerName,
     digits,
+    theme,
     configured,
     cacheJson,
     infoJson,
@@ -3388,6 +3399,12 @@ class $SettingsTable extends Settings
       context.handle(
         _digitsMeta,
         digits.isAcceptableOrUnknown(data['digits']!, _digitsMeta),
+      );
+    }
+    if (data.containsKey('theme')) {
+      context.handle(
+        _themeMeta,
+        theme.isAcceptableOrUnknown(data['theme']!, _themeMeta),
       );
     }
     if (data.containsKey('configured')) {
@@ -3445,6 +3462,10 @@ class $SettingsTable extends Settings
         DriftSqlType.string,
         data['${effectivePrefix}digits'],
       )!,
+      theme: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme'],
+      )!,
       configured: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}configured'],
@@ -3476,6 +3497,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final String? shopId;
   final String ownerName;
   final String digits;
+
+  /// থিম on this phone: `light` (default), `dark` or `system` (v4, ADR-0025).
+  final String theme;
   final bool configured;
 
   /// The server copy (`LedgerCache`) as JSON, like the web's `settings.main.cache`.
@@ -3490,6 +3514,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     this.shopId,
     required this.ownerName,
     required this.digits,
+    required this.theme,
     required this.configured,
     this.cacheJson,
     this.infoJson,
@@ -3505,6 +3530,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     }
     map['owner_name'] = Variable<String>(ownerName);
     map['digits'] = Variable<String>(digits);
+    map['theme'] = Variable<String>(theme);
     map['configured'] = Variable<bool>(configured);
     if (!nullToAbsent || cacheJson != null) {
       map['cache_json'] = Variable<String>(cacheJson);
@@ -3525,6 +3551,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           : Value(shopId),
       ownerName: Value(ownerName),
       digits: Value(digits),
+      theme: Value(theme),
       configured: Value(configured),
       cacheJson: cacheJson == null && nullToAbsent
           ? const Value.absent()
@@ -3547,6 +3574,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       shopId: serializer.fromJson<String?>(json['shopId']),
       ownerName: serializer.fromJson<String>(json['ownerName']),
       digits: serializer.fromJson<String>(json['digits']),
+      theme: serializer.fromJson<String>(json['theme']),
       configured: serializer.fromJson<bool>(json['configured']),
       cacheJson: serializer.fromJson<String?>(json['cacheJson']),
       infoJson: serializer.fromJson<String?>(json['infoJson']),
@@ -3562,6 +3590,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'shopId': serializer.toJson<String?>(shopId),
       'ownerName': serializer.toJson<String>(ownerName),
       'digits': serializer.toJson<String>(digits),
+      'theme': serializer.toJson<String>(theme),
       'configured': serializer.toJson<bool>(configured),
       'cacheJson': serializer.toJson<String?>(cacheJson),
       'infoJson': serializer.toJson<String?>(infoJson),
@@ -3575,6 +3604,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     Value<String?> shopId = const Value.absent(),
     String? ownerName,
     String? digits,
+    String? theme,
     bool? configured,
     Value<String?> cacheJson = const Value.absent(),
     Value<String?> infoJson = const Value.absent(),
@@ -3585,6 +3615,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     shopId: shopId.present ? shopId.value : this.shopId,
     ownerName: ownerName ?? this.ownerName,
     digits: digits ?? this.digits,
+    theme: theme ?? this.theme,
     configured: configured ?? this.configured,
     cacheJson: cacheJson.present ? cacheJson.value : this.cacheJson,
     infoJson: infoJson.present ? infoJson.value : this.infoJson,
@@ -3597,6 +3628,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       shopId: data.shopId.present ? data.shopId.value : this.shopId,
       ownerName: data.ownerName.present ? data.ownerName.value : this.ownerName,
       digits: data.digits.present ? data.digits.value : this.digits,
+      theme: data.theme.present ? data.theme.value : this.theme,
       configured: data.configured.present
           ? data.configured.value
           : this.configured,
@@ -3614,6 +3646,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('shopId: $shopId, ')
           ..write('ownerName: $ownerName, ')
           ..write('digits: $digits, ')
+          ..write('theme: $theme, ')
           ..write('configured: $configured, ')
           ..write('cacheJson: $cacheJson, ')
           ..write('infoJson: $infoJson, ')
@@ -3629,6 +3662,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     shopId,
     ownerName,
     digits,
+    theme,
     configured,
     cacheJson,
     infoJson,
@@ -3643,6 +3677,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.shopId == this.shopId &&
           other.ownerName == this.ownerName &&
           other.digits == this.digits &&
+          other.theme == this.theme &&
           other.configured == this.configured &&
           other.cacheJson == this.cacheJson &&
           other.infoJson == this.infoJson &&
@@ -3655,6 +3690,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<String?> shopId;
   final Value<String> ownerName;
   final Value<String> digits;
+  final Value<String> theme;
   final Value<bool> configured;
   final Value<String?> cacheJson;
   final Value<String?> infoJson;
@@ -3666,6 +3702,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     this.shopId = const Value.absent(),
     this.ownerName = const Value.absent(),
     this.digits = const Value.absent(),
+    this.theme = const Value.absent(),
     this.configured = const Value.absent(),
     this.cacheJson = const Value.absent(),
     this.infoJson = const Value.absent(),
@@ -3678,6 +3715,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     this.shopId = const Value.absent(),
     this.ownerName = const Value.absent(),
     this.digits = const Value.absent(),
+    this.theme = const Value.absent(),
     this.configured = const Value.absent(),
     this.cacheJson = const Value.absent(),
     this.infoJson = const Value.absent(),
@@ -3690,6 +3728,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     Expression<String>? shopId,
     Expression<String>? ownerName,
     Expression<String>? digits,
+    Expression<String>? theme,
     Expression<bool>? configured,
     Expression<String>? cacheJson,
     Expression<String>? infoJson,
@@ -3702,6 +3741,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
       if (shopId != null) 'shop_id': shopId,
       if (ownerName != null) 'owner_name': ownerName,
       if (digits != null) 'digits': digits,
+      if (theme != null) 'theme': theme,
       if (configured != null) 'configured': configured,
       if (cacheJson != null) 'cache_json': cacheJson,
       if (infoJson != null) 'info_json': infoJson,
@@ -3716,6 +3756,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     Value<String?>? shopId,
     Value<String>? ownerName,
     Value<String>? digits,
+    Value<String>? theme,
     Value<bool>? configured,
     Value<String?>? cacheJson,
     Value<String?>? infoJson,
@@ -3728,6 +3769,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
       shopId: shopId ?? this.shopId,
       ownerName: ownerName ?? this.ownerName,
       digits: digits ?? this.digits,
+      theme: theme ?? this.theme,
       configured: configured ?? this.configured,
       cacheJson: cacheJson ?? this.cacheJson,
       infoJson: infoJson ?? this.infoJson,
@@ -3753,6 +3795,9 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
     }
     if (digits.present) {
       map['digits'] = Variable<String>(digits.value);
+    }
+    if (theme.present) {
+      map['theme'] = Variable<String>(theme.value);
     }
     if (configured.present) {
       map['configured'] = Variable<bool>(configured.value);
@@ -3780,6 +3825,7 @@ class SettingsCompanion extends UpdateCompanion<SettingsRow> {
           ..write('shopId: $shopId, ')
           ..write('ownerName: $ownerName, ')
           ..write('digits: $digits, ')
+          ..write('theme: $theme, ')
           ..write('configured: $configured, ')
           ..write('cacheJson: $cacheJson, ')
           ..write('infoJson: $infoJson, ')
@@ -6351,6 +6397,7 @@ typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   Value<String?> shopId,
   Value<String> ownerName,
   Value<String> digits,
+  Value<String> theme,
   Value<bool> configured,
   Value<String?> cacheJson,
   Value<String?> infoJson,
@@ -6363,6 +6410,7 @@ typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
   Value<String?> shopId,
   Value<String> ownerName,
   Value<String> digits,
+  Value<String> theme,
   Value<bool> configured,
   Value<String?> cacheJson,
   Value<String?> infoJson,
@@ -6401,6 +6449,11 @@ class $$SettingsTableFilterComposer
 
   ColumnFilters<String> get digits => $composableBuilder(
     column: $table.digits,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get theme => $composableBuilder(
+    column: $table.theme,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6459,6 +6512,11 @@ class $$SettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get theme => $composableBuilder(
+    column: $table.theme,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get configured => $composableBuilder(
     column: $table.configured,
     builder: (column) => ColumnOrderings(column),
@@ -6503,6 +6561,9 @@ class $$SettingsTableAnnotationComposer
 
   GeneratedColumn<String> get digits =>
       $composableBuilder(column: $table.digits, builder: (column) => column);
+
+  GeneratedColumn<String> get theme =>
+      $composableBuilder(column: $table.theme, builder: (column) => column);
 
   GeneratedColumn<bool> get configured => $composableBuilder(
     column: $table.configured,
@@ -6555,6 +6616,7 @@ class $$SettingsTableTableManager
                 Value<String?> shopId = const Value.absent(),
                 Value<String> ownerName = const Value.absent(),
                 Value<String> digits = const Value.absent(),
+                Value<String> theme = const Value.absent(),
                 Value<bool> configured = const Value.absent(),
                 Value<String?> cacheJson = const Value.absent(),
                 Value<String?> infoJson = const Value.absent(),
@@ -6566,6 +6628,7 @@ class $$SettingsTableTableManager
                 shopId: shopId,
                 ownerName: ownerName,
                 digits: digits,
+                theme: theme,
                 configured: configured,
                 cacheJson: cacheJson,
                 infoJson: infoJson,
@@ -6579,6 +6642,7 @@ class $$SettingsTableTableManager
                 Value<String?> shopId = const Value.absent(),
                 Value<String> ownerName = const Value.absent(),
                 Value<String> digits = const Value.absent(),
+                Value<String> theme = const Value.absent(),
                 Value<bool> configured = const Value.absent(),
                 Value<String?> cacheJson = const Value.absent(),
                 Value<String?> infoJson = const Value.absent(),
@@ -6590,6 +6654,7 @@ class $$SettingsTableTableManager
                 shopId: shopId,
                 ownerName: ownerName,
                 digits: digits,
+                theme: theme,
                 configured: configured,
                 cacheJson: cacheJson,
                 infoJson: infoJson,

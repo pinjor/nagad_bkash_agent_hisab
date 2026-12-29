@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/hisab_controller.dart';
 import 'core/theme/hisab_theme.dart';
 import 'core/update/version_gate.dart';
 import 'features/auth/session_gate.dart';
@@ -51,7 +53,7 @@ GoRouter buildRouter({String initialLocation = '/'}) => GoRouter(
       ],
     );
 
-class HisabApp extends StatefulWidget {
+class HisabApp extends ConsumerStatefulWidget {
   const HisabApp({super.key, this.router, this.gate = true});
 
   /// Injected in tests; built once otherwise.
@@ -61,10 +63,10 @@ class HisabApp extends StatefulWidget {
   final bool gate;
 
   @override
-  State<HisabApp> createState() => _HisabAppState();
+  ConsumerState<HisabApp> createState() => _HisabAppState();
 }
 
-class _HisabAppState extends State<HisabApp> {
+class _HisabAppState extends ConsumerState<HisabApp> {
   late final GoRouter _router = widget.router ?? buildRouter();
 
   @override
@@ -72,6 +74,9 @@ class _HisabAppState extends State<HisabApp> {
         title: 'HISAB360',
         debugShowCheckedModeBanner: false,
         theme: hisabTheme(),
+        darkTheme: hisabTheme(Brightness.dark),
+        // থিম (ADR-0025): only this field rebuilds the app, not every ledger change.
+        themeMode: themeModeOf(ref.watch(hisabControllerProvider.select((s) => s.theme))),
         routerConfig: _router,
         builder: (context, child) {
           final app = SessionGate(onLoggedIn: () => _router.go('/'), child: child!);
