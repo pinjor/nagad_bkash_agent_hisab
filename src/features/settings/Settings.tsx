@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Store, Eye, EyeOff, Check, Pencil, Phone, Languages, X, UserPlus, LogOut, User, Lock, Wallet } from 'lucide-react';
+import { Store, Eye, EyeOff, Check, Pencil, Phone, Languages, X, UserPlus, LogOut, User, Lock, Wallet, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useHisab } from '../foundations/Provider';
 import { db } from '../foundations/db';
@@ -11,6 +11,9 @@ import { ApiError, api } from '../foundations/sync';
 import { OpeningEdit } from './OpeningEdit';
 import { BackupRow } from './BackupRow';
 import { ResetRow } from './ResetRow';
+import { chooseTheme, type ThemeChoice } from '../foundations/theme';
+
+const THEMES: [ThemeChoice, string][] = [['system', 'সিস্টেম'], ['light', 'লাইট'], ['dark', 'ডার্ক']];
 export function SettingsPage() {
   const { settings, role, shopName, userName, online, syncNow } = useHisab(); const [opening, setOpening] = useState(false); const [done, setDone] = useState(''); const [lastBackup, setLastBackup] = useState<string | null>(null); const [shop, setShop] = useState(''); const [editing, setEditing] = useState(false); const [error, setError] = useState('');
   const [ownPhone, setOwnPhone] = useState(''); const [ownPin, setOwnPin] = useState(''); const [showPin, setShowPin] = useState(false);
@@ -66,6 +69,7 @@ export function SettingsPage() {
       {role === 'admin' && <article><Wallet /><div><h3>শুরুর হিসাব</h3><p>প্রতিটি পকেটে শুরুতে কত টাকা ছিল</p></div><Button variant="outline" size="touch" aria-label="শুরুর হিসাব এডিট" onClick={() => { setDone(''); setOpening(true); }}><Pencil />এডিট</Button></article>}
       {role === 'admin' && <BackupRow last={lastBackup} onSaved={setLastBackup} />}
       <article><Languages /><div><h3>ভাষা</h3></div><div className="segmented"><Button variant={settings?.digits === 'bn' ? 'ledger' : 'ghost'} size="touch" onClick={() => update({ digits: 'bn' })}>বাংলা</Button><Button variant={settings?.digits === 'en' ? 'ledger' : 'ghost'} size="touch" onClick={() => update({ digits: 'en' })}>English</Button></div></article>
+      <article><Moon /><div><h3>থিম</h3></div><div className="segmented">{THEMES.map(([value, label]) => { const on = (settings?.theme ?? 'light') === value; return <Button key={value} variant={on ? 'ledger' : 'ghost'} size="touch" aria-pressed={on} onClick={() => { chooseTheme(value); void update({ theme: value }); }}>{label}</Button>; })}</div></article>
     </div></section>
     {role === 'admin' && <section className="settings-group"><h2>কর্মচারী</h2><div className="settings-list"><article><UserPlus /><div><h3>সব কর্মচারী</h3>{staffCount != null && <p>{number(staffCount, settings?.digits)} জন</p>}</div><Button className="staff-see" variant="outline" size="touch" asChild><Link to="/employees">দেখুন</Link></Button></article></div></section>}
     {role === 'admin' && resetAllowed && <ResetRow onBackup={setLastBackup} />}

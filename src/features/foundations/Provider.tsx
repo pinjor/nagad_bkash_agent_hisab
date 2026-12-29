@@ -5,6 +5,7 @@ import { Login } from './Login';
 import { registerOffline } from './pwa';
 import { countPending, syncPending, api, refreshRole, epochChanged, wipeLocal, type HomeBalances, type Today } from './sync';
 import { mergeLedger } from './ledger-view';
+import { applyTheme, prefersDark, resolveTheme, watchSystemTheme } from './theme';
 
 interface AppState { settings?: Settings; ready: boolean; totals: Record<string, number>; hidden: boolean; setHidden: (value: boolean) => void; lock: () => void; storage: string; online: boolean; error: string; serverOk: boolean; speak: (text: string) => void; role: 'admin' | 'employee' | null; userName: string; pending: number; configured: boolean; today: Today; lendOpen: number; borrowOpen: number; lendCount: number; borrowCount: number; syncNow: () => Promise<void>; authed: boolean; shopName: string }
 const AppContext = createContext<AppState | null>(null);
@@ -55,6 +56,14 @@ export function HisabProvider({ children }: { children: ReactNode }) {
     void registerOffline();
     return () => { window.removeEventListener('online', connected); window.removeEventListener('offline', connected); };
   }, []);
+  // থিম (ADR-0025): follow the saved choice, and the phone itself while সিস্টেম is chosen.
+  const themeChoice = data?.settings?.theme;
+  useEffect(() => {
+    if (!ready) return;
+    applyTheme(resolveTheme(themeChoice, prefersDark()));
+    if (themeChoice !== 'system') return;
+    return watchSystemTheme((dark) => applyTheme(dark ? 'dark' : 'light'));
+  }, [ready, themeChoice]);
   useEffect(() => {
     const session = data?.session;
     if (!ready || !session?.name) return;

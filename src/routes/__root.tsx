@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { BOOT_SCRIPT } from "@/features/foundations/theme";
 
 import { HisabProvider } from "@/features/foundations/Provider";
 import { Shell } from "@/features/foundations/Shell";
@@ -116,6 +117,8 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="bn">
       <head>
+        {/* থিম before the first paint (ADR-0025) */}
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
