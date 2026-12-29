@@ -8,7 +8,7 @@ description: Use when publishing a HISAB360 Android build to Google Play (intern
 Package `com.apptriangle.hisab360` (permanent), published through the company Play developer account.
 
 ## Checklist
-0. **First Play release only:** the testing-only reset (ADR-0024) must be gone. Remove `HISAB_ALLOW_RESET` from the VM `.env` and recreate `web`. Then remove `POST /api/reset`, `src/server/reset.ts`, the web `ResetRow` and the app's `reset_tile.dart`, with an ADR that supersedes ADR-0024. The `data_epoch` sync can stay.
+0. **First Play release only:** the testing-only reset (ADR-0024) must be gone. Remove `HISAB_ALLOW_RESET` from `docker-compose.yml` (`web.environment`; and from the VM `.env` if set there) and deploy. Then remove `POST /api/reset`, `src/server/reset.ts`, the web `ResetRow` and the app's `reset_tile.dart`, with an ADR that supersedes ADR-0024. The `data_epoch` sync can stay.
 1. Everything is green: `cd mobile && flutter analyze && flutter test`, plus `npm test` at the repo root.
 2. Bump `version:` in `mobile/pubspec.yaml` as `X.Y.Z+BUILD`. BUILD is an integer and must be higher than any build ever uploaded.
 3. Add a `CHANGELOG.md` section `[mobile-vX.Y.Z+BUILD] - YYYY-MM-DD`.

@@ -90,6 +90,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Loan money is matched to its loan by an exact link instead of a guess (KI-07). Older rows were linked where the match was exact and one to one.
 
 ### Changed
+- The testing-only reset's switch (`HISAB_ALLOW_RESET=1`, ADR-0024) is now set in `docker-compose.yml`, so a deploy no longer turns it off. সব ডাটা মুছুন shows for the owner again. Remove it before the Play Store release.
 - HISAB360 is version **0.1.5+6** (team APK build 6): the lighter শুরুর হিসাব, amount box and কর্মচারী list.
 - HISAB360 is version **0.1.4+5** (team APK build 5): English.
 - HISAB360 is version **0.1.3+4** (team APK build 4): থিম.

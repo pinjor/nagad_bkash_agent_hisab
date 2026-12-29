@@ -73,6 +73,9 @@ services:
       NODE_ENV: production
       TZ: ${TZ:-Asia/Dhaka}
 
+      # The owner's testing-only সব ডাটা মুছুন (ADR-0024). Remove before the Play Store release.
+      HISAB_ALLOW_RESET: "1"
+
       HOST: 0.0.0.0
       PORT: ${APP_INTERNAL_PORT:-3000}
       NITRO_HOST: 0.0.0.0
