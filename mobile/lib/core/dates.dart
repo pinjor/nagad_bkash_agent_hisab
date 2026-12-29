@@ -50,6 +50,14 @@ String bnStamp(String iso) {
   return '${_bn(d.day)} ${_short[d.month - 1]}, ${_clock(d)}';
 }
 
+/// Day, long month and time: `২৪ ডিসেম্বর এ ১০:৩০ AM` (LineDetail.tsx `when`, the change history).
+String bnLongStamp(String iso) {
+  final at = DateTime.tryParse(iso);
+  if (at == null) return '';
+  final d = _dhaka(at);
+  return '${_bn(d.day)} ${_long[d.month - 1]} এ ${_clock(d)}';
+}
+
 /// Time only: `১০:৩০ AM` (Reports.tsx `stamp`).
 String bnTime(String iso) {
   final at = DateTime.tryParse(iso);

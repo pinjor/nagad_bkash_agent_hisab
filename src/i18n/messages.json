@@ -1,5 +1,62 @@
 {
   "_about": "Every text a person reads, in Bangla (bn) and English (en), for the web and HISAB360 (ADR-0026). Placeholders look like {name}; an English text that depends on {count} has one/other forms. After editing, run `npm run messages`; `npm run docs:check` fails if the app's copy is out of date.",
-  "nav.home": { "bn": "হোম", "en": "Home" },
-  "people.entries": { "bn": "{count}টি এন্ট্রি", "en": { "one": "{count} entry", "other": "{count} entries" } }
+  "nav.home": {
+    "bn": "হোম",
+    "en": "Home"
+  },
+  "people.entries": {
+    "bn": "{count}টি এন্ট্রি",
+    "en": {
+      "one": "{count} entry",
+      "other": "{count} entries"
+    }
+  },
+  "pocket.CASH": {
+    "bn": "হাতে নগদ",
+    "en": "Cash"
+  },
+  "pocket.BKASH": {
+    "bn": "বিকাশ",
+    "en": "bKash"
+  },
+  "pocket.NAGAD": {
+    "bn": "নগদ",
+    "en": "Nagad"
+  },
+  "pocket.ROCKET": {
+    "bn": "রকেট",
+    "en": "Rocket"
+  },
+  "pocket.FLEXI": {
+    "bn": "ফ্লেক্সিলোড",
+    "en": "Flexiload"
+  },
+  "pocket.PHARMA": {
+    "bn": "ফার্মেসি",
+    "en": "Pharmacy"
+  },
+  "pocket.MOBILE": {
+    "bn": "মোবাইল",
+    "en": "Mobile"
+  },
+  "stored.personGone": {
+    "bn": "মানুষ মুছে ফেলা হয়েছে",
+    "en": "Person deleted"
+  },
+  "stored.loanGone": {
+    "bn": "ধার বাতিল হয়েছে",
+    "en": "Loan voided"
+  },
+  "stored.undone": {
+    "bn": "ফিরিয়ে নিন",
+    "en": "Undone"
+  },
+  "stored.shopDefault": {
+    "bn": "আমার দোকান",
+    "en": "My shop"
+  },
+  "stored.ownerDefault": {
+    "bn": "মালিক",
+    "en": "Owner"
+  }
 }

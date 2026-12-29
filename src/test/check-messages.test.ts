@@ -30,3 +30,15 @@ describe("generated copies", () => {
     expect(sameText("a\nb\n", "a\nc\n")).toBe(false);
   });
 });
+
+describe("old Bangla-only formats (ADR-0026)", () => {
+  it("are found once a file leaves the allow-list", async () => {
+    // @ts-expect-error plain ESM script without types
+    const { oldFormatsIn } = await import("../../scripts/check-messages.mjs");
+    expect(oldFormatsIn("x = new Date(a).toLocaleString('bn-BD', o);")).toEqual([1]);
+    expect(oldFormatsIn("a\ny = pocket.name_bn;")).toEqual([2]);
+    expect(oldFormatsIn("Text(bnStamp(at))\nbnDayTitle(d)\np.nameBn")).toEqual([1, 2, 3]);
+    expect(oldFormatsIn("formatDate(lang, at, 'stamp'); pocketName(lang, p.id, p.nameBnx)")).toEqual([]);
+    expect(oldFormatsIn("// bnStamp( in a comment")).toEqual([]);
+  });
+});

@@ -49,6 +49,15 @@ export function banglaIn(source) {
   return source.split(/\r?\n/).flatMap((line, index) => (BANGLA.test(code(line)) ? [index + 1] : []));
 }
 
+const OLD_FORMATS = /toLocale(?:String|DateString|TimeString)\(\s*['"]bn-BD['"]|\.name_bn\b|\bbn(?:Stamp|LongStamp|Time|DayTitle)\(|\.nameBn\b/;
+// Where the old Bangla-only helpers are defined (they stay for Bangla inside src/i18n/formats.ts and core/l10n).
+const OLD_FORMAT_HOMES = ["src/features/foundations/db.ts", "mobile/lib/core/dates.dart", "mobile/lib/core/pockets.dart"];
+
+/** 1-based lines that show a date or a pocket name the Bangla-only way, instead of formatDate / pocketName. */
+export function oldFormatsIn(source) {
+  return source.split(/\r?\n/).flatMap((line, index) => (OLD_FORMATS.test(code(line)) ? [index + 1] : []));
+}
+
 /** Keys that code asks for: t('a.b'), context.t('a.b'), text(lang, 'a.b'). */
 export function keysIn(source) {
   const keys = new Set();
@@ -81,7 +90,10 @@ export function run() {
     if (rel.startsWith("src/server/") || rel.startsWith("src/i18n/") || EXEMPT.some((re) => re.test(rel))) continue;
     const lines = banglaIn(source);
     if (lines.length && !(rel in allow)) problems.push(`${rel}: Bangla text outside src/i18n/messages.json (lines ${lines.slice(0, 8).join(", ")}${lines.length > 8 ? ", …" : ""})`);
-    if (!lines.length && rel in allow) problems.push(`${rel}: no Bangla left; remove it from scripts/bangla-allow.json`);
+    const old = OLD_FORMAT_HOMES.includes(rel) ? [] : oldFormatsIn(source);
+    if (!lines.length && !old.length && rel in allow) problems.push(`${rel}: nothing left to move; remove it from scripts/bangla-allow.json`);
+    if (rel in allow) continue;
+    if (old.length) problems.push(`${rel}: dates or pocket names shown the Bangla-only way; use formatDate / dayTitle / pocketName (lines ${old.slice(0, 8).join(", ")})`);
   }
   for (const rel of Object.keys(allow)) if (!existsSync(resolve(root, rel))) problems.push(`scripts/bangla-allow.json: ${rel} does not exist`);
   return problems;
