@@ -6,6 +6,7 @@ import 'api/hisab_api.dart';
 import 'auth/token_store.dart';
 import 'db/database.dart';
 import 'db/local_store.dart';
+import 'l10n/text.dart';
 import 'sync/sync_engine.dart';
 
 export 'hisab_controller.dart' show hisabControllerProvider;
@@ -19,6 +20,9 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 
 /// থিম read from the phone before the first frame (`main.dart`), so ডার্ক never starts light (ADR-0025).
 final bootThemeProvider = Provider<String>((ref) => 'light');
+
+/// ভাষা read before the first frame (main.dart), so an English account never shows a Bangla screen first (ADR-0026).
+final bootLangProvider = Provider<Lang>((ref) => Lang.bn);
 
 final localStoreProvider = Provider<LocalStore>((ref) => LocalStore(ref.watch(databaseProvider)));
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/hisab_controller.dart';
+import 'core/l10n/text.dart';
 import 'core/theme/hisab_theme.dart';
 import 'core/update/version_gate.dart';
 import 'features/auth/session_gate.dart';
@@ -84,9 +85,13 @@ class _HisabAppState extends ConsumerState<HisabApp> {
           final app = SessionGate(onLoggedIn: () => _router.go('/'), child: child!);
           // Status-bar icons stay readable on either canvas (ADR-0025).
           final dark = Theme.of(context).brightness == Brightness.dark;
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-            child: widget.gate ? VersionGate(child: app) : app,
+          return HisabText(
+            // ভাষা (ADR-0026): only this field rebuilds the texts, not every ledger change.
+            lang: ref.watch(hisabControllerProvider.select((s) => s.lang)),
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+              child: widget.gate ? VersionGate(child: app) : app,
+            ),
           );
         },
       );

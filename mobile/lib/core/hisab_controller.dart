@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'api/models.dart';
 import 'db/database.dart';
 import 'db/local_store.dart';
+import 'l10n/text.dart';
 import 'ledger/ledger_view.dart';
 import 'money.dart';
 import 'providers.dart';
@@ -30,6 +31,7 @@ class HisabState {
     required this.settings,
     this.pendingPhotos = 0,
     this.theme = 'light',
+    this.lang = Lang.bn,
   });
 
   static const initial = HisabState(
@@ -62,6 +64,9 @@ class HisabState {
   /// থিম on this phone (`settings.theme`): `light`, `dark` or `system` (ADR-0025).
   final String theme;
 
+  /// ভাষা of the logged-in account, or the phone's digits when it never chose (ADR-0026).
+  final Lang lang;
+
   /// `view.configured || settings.configured` (as the web).
   final bool configured;
   final SettingsRow? settings;
@@ -81,6 +86,7 @@ class HisabState {
     String? shopName,
     Digits? digits,
     String? theme,
+    Lang? lang,
     bool? configured,
     Object? settings = _keep,
   }) =>
@@ -97,6 +103,7 @@ class HisabState {
         shopName: shopName ?? this.shopName,
         digits: digits ?? this.digits,
         theme: theme ?? this.theme,
+        lang: lang ?? this.lang,
         configured: configured ?? this.configured,
         settings: identical(settings, _keep) ? this.settings : settings as SettingsRow?,
       );
@@ -127,7 +134,7 @@ class HisabController extends Notifier<HisabState> {
       _ticks?.cancel();
     });
     Future.microtask(_start);
-    return HisabState.initial.copyWith(theme: ref.read(bootThemeProvider));
+    return HisabState.initial.copyWith(theme: ref.read(bootThemeProvider), lang: ref.read(bootLangProvider));
   }
 
   Future<void> _start() async {
@@ -175,6 +182,7 @@ class HisabController extends Notifier<HisabState> {
       shopName: shop,
       digits: settings.digits == 'en' ? Digits.en : Digits.bn,
       theme: settings.theme,
+      lang: langOf(settings.lang, settings.digits == 'en' ? Digits.en : Digits.bn),
       configured: view.configured || settings.configured,
       settings: settings,
       pending: pending,
@@ -192,6 +200,13 @@ class HisabController extends Notifier<HisabState> {
   }
 
   /// Web Provider.tsx `syncNow`.
+  /// ভাষা: switches the texts and digits at once, saves the choice and sends it to the account (ADR-0026).
+  Future<void> setLang(Lang lang) async {
+    state = state.copyWith(lang: lang, digits: digitsOf(lang));
+    await ref.read(localStoreProvider).chooseLang(lang);
+    unawaited(ref.read(syncEngineProvider).pushLang());
+  }
+
   /// থিম: recolours at once, then saves the choice on this phone (ADR-0025).
   Future<void> setTheme(String choice) async {
     state = state.copyWith(theme: choice);

@@ -278,6 +278,8 @@ void main() {
     await raw.customStatement('alter table transactions drop column loan_id');
     await raw.customStatement('alter table transactions drop column loan_event_id');
     await raw.customStatement('alter table settings drop column theme');
+    await raw.customStatement('alter table settings drop column lang');
+    await raw.customStatement('alter table settings drop column lang_pending');
     await raw.customStatement('pragma user_version = 1');
     await raw.close();
     final v2 = AppDatabase(NativeDatabase(file));
@@ -285,7 +287,7 @@ void main() {
     expect(await v2.select(v2.photos).get(), isEmpty);
     expect((await LocalStore(v2).settings()).infoJson, isNull);
     final version = await v2.customSelect('pragma user_version').getSingle();
-    expect(version.data.values.single, 4);
+    expect(version.data.values.single, 5);
     await v2.close();
     dir.deleteSync(recursive: true);
   });
@@ -297,6 +299,8 @@ void main() {
     await raw.customStatement('alter table transactions drop column loan_id');
     await raw.customStatement('alter table transactions drop column loan_event_id');
     await raw.customStatement('alter table settings drop column theme');
+    await raw.customStatement('alter table settings drop column lang');
+    await raw.customStatement('alter table settings drop column lang_pending');
     await raw.customStatement('pragma user_version = 2');
     await raw.close();
     final v3 = AppDatabase(NativeDatabase(file));
@@ -307,7 +311,7 @@ void main() {
     expect(money.loanId, loanId);
     expect(money.loanEventId, isNull);
     final version = await v3.customSelect('pragma user_version').getSingle();
-    expect(version.data.values.single, 4);
+    expect(version.data.values.single, 5);
     await v3.close();
     dir.deleteSync(recursive: true);
   });
@@ -318,6 +322,8 @@ void main() {
     final raw = AppDatabase(NativeDatabase(file));
     await raw.customStatement("update settings set digits = 'en', shop_name = 'দোকান'");
     await raw.customStatement('alter table settings drop column theme');
+    await raw.customStatement('alter table settings drop column lang');
+    await raw.customStatement('alter table settings drop column lang_pending');
     await raw.customStatement('pragma user_version = 3');
     await raw.close();
     final v4 = AppDatabase(NativeDatabase(file));
@@ -326,8 +332,28 @@ void main() {
     expect(settings.shopName, 'দোকান');
     expect(settings.theme, 'light');
     final version = await v4.customSelect('pragma user_version').getSingle();
-    expect(version.data.values.single, 4);
+    expect(version.data.values.single, 5);
     await v4.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  test('v4 database opens as v5: settings keep their values, lang is unset and nothing is pending (ADR-0026)', () async {
+    final dir = Directory.systemTemp.createTempSync('hisab-v4');
+    final file = File('${dir.path}/v4.db');
+    final raw = AppDatabase(NativeDatabase(file));
+    await raw.customStatement("update settings set digits = 'en', theme = 'dark'");
+    await raw.customStatement('alter table settings drop column lang');
+    await raw.customStatement('alter table settings drop column lang_pending');
+    await raw.customStatement('pragma user_version = 4');
+    await raw.close();
+    final v5 = AppDatabase(NativeDatabase(file));
+    final settings = await LocalStore(v5).settings();
+    expect([settings.digits, settings.theme], ['en', 'dark']);
+    expect(settings.lang, isNull);
+    expect(settings.langPending, isFalse);
+    final version = await v5.customSelect('pragma user_version').getSingle();
+    expect(version.data.values.single, 5);
+    await v5.close();
     dir.deleteSync(recursive: true);
   });
 }

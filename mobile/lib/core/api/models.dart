@@ -24,6 +24,8 @@ class LoginResult {
     required this.shopId,
     required this.name,
     required this.shopName,
+    this.lang,
+    this.hasLang = false,
   });
   factory LoginResult.fromJson(Json j) => LoginResult(
         token: asStr(j['token']),
@@ -32,8 +34,14 @@ class LoginResult {
         shopId: asStr(j['shop_id']),
         name: asStr(j['name']),
         shopName: asStr(j['shop_name']),
+        lang: j['lang'] is String ? j['lang'] as String : null,
+        hasLang: j.containsKey('lang'),
       );
   final String token, role, userId, shopId, name, shopName;
+
+  /// The account's ভাষা (ADR-0026), null when never chosen. [hasLang] is false for older servers.
+  final String? lang;
+  final bool hasLang;
 }
 
 class Balances {
@@ -317,6 +325,8 @@ class Me {
     this.lastExportAt,
     this.owner = false,
     this.resetAllowed = false,
+    this.lang,
+    this.hasLang = false,
   });
   factory Me.fromJson(Json j) => Me(
         id: asStr(j['id']),
@@ -329,8 +339,14 @@ class Me {
         lastExportAt: j['last_export_at'] == null ? null : asStr(j['last_export_at']),
         owner: j['owner'] == true,
         resetAllowed: j['reset_allowed'] == true,
+        lang: j['lang'] is String ? j['lang'] as String : null,
+        hasLang: j.containsKey('lang'),
       );
   final String id, shopId, name, phone, role, shopName, pin;
+
+  /// The account's ভাষা (ADR-0026), null when never chosen. [hasLang] is false for older servers.
+  final String? lang;
+  final bool hasLang;
 
   /// The owner, while the server allows the testing-only reset (ADR-0024).
   final bool resetAllowed;

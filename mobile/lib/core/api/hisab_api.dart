@@ -103,6 +103,9 @@ class HisabApi {
   Future<String> setOwnName(String name) async =>
       asStr((await _json('POST', '/api/me/name', body: {'name': name}))['name']);
 
+  /// ভাষা on the caller's own account (ADR-0026).
+  Future<void> setLang(String code) => _call('POST', '/api/me/lang', body: {'lang': code});
+
   Future<String> renameShop(String name) async =>
       asStr((await _json('PATCH', '/api/shop', body: {'name': name}))['shop_name']);
 

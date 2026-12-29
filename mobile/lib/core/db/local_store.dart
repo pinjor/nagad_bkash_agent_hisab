@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 
 import '../ids.dart' as ids;
 import '../money.dart';
+import '../l10n/text.dart';
 import '../pockets.dart';
 import 'database.dart';
 
@@ -63,6 +64,26 @@ class LocalStore {
 
   Future<void> updateSettings(SettingsCompanion c) =>
       (db.update(db.settings)..where((s) => s.id.equals('main'))).write(c.copyWith(updatedAt: Value(_now)));
+
+  /// ভাষা (ADR-0026): applies [lang] (words and digits) now; it stays pending until sent.
+  Future<void> chooseLang(Lang lang) => updateSettings(SettingsCompanion(
+        lang: Value(lang.code),
+        digits: Value(digitsOf(lang) == Digits.en ? 'en' : 'bn'),
+        langPending: const Value(true),
+      ));
+
+  /// The account's language from login or `/api/me`. Null (never chosen) falls back to the phone's digits.
+  /// A choice still waiting to be sent wins.
+  Future<void> adoptLang(String? server) => db.transaction(() async {
+        if ((await settings()).langPending) return;
+        final lang = langFromCode(server);
+        await updateSettings(lang == null
+            ? const SettingsCompanion(lang: Value(null))
+            : SettingsCompanion(lang: Value(lang.code), digits: Value(digitsOf(lang) == Digits.en ? 'en' : 'bn')));
+      });
+
+  /// A pending choice belongs to the account that made it: dropped at logout and before a new login.
+  Future<void> dropPendingLang() => updateSettings(const SettingsCompanion(langPending: Value(false)));
 
   /// The session's device id, or a fresh id when logged out (as the web's `deviceId()`).
   Future<String> _deviceId() async => (await session())?.deviceId ?? _newId();

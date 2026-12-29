@@ -8,6 +8,7 @@ import '../api/hisab_api.dart';
 import '../api/models.dart';
 import '../db/database.dart';
 import '../db/local_store.dart';
+import 'lang_sync.dart' as lang_sync;
 
 /// Result of one sync: rows still on the phone, and the server's refusals.
 class SyncOutcome {
@@ -111,6 +112,7 @@ class SyncEngine {
 
   Future<SyncOutcome> _sync() async {
     if (await store.session() == null) return SyncOutcome(pending: await store.countPending());
+    await pushLang();
     final payload = await buildOutbox();
     // With only photos waiting, an empty sync still runs when the epoch is known, so photos from before
     // a test reset never upload (ADR-0024, web sync.ts).
@@ -226,11 +228,15 @@ class SyncEngine {
     return cache;
   }
 
+  /// Sends a pending ভাষা choice (ADR-0026); see lang_sync.dart.
+  Future<void> pushLang() => lang_sync.pushLang(api, store);
+
   /// Saves the role `/api/me` returns when it changed (ADR-0022), so menus follow a new role
   /// without logging out. Errors change nothing (web sync.ts `refreshRole`).
   Future<void> refreshRole() async {
     try {
       final me = await api.me();
+      if (me.hasLang) await store.adoptLang(me.lang);
       final session = await store.session();
       if (session != null && (me.role == 'admin' || me.role == 'employee') && me.role != session.role) {
         await store.saveSession(session.copyWith(role: me.role));

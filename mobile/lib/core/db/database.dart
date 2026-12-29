@@ -117,6 +117,12 @@ class Settings extends Table {
 
   /// থিম on this phone: `light` (default), `dark` or `system` (v4, ADR-0025).
   TextColumn get theme => text().withDefault(const Constant('light'))();
+
+  /// ভাষা of the logged-in account: `bn`, `bn-en` or `en`; null follows [digits] (v5, ADR-0026).
+  TextColumn get lang => text().nullable()();
+
+  /// A ভাষা choice not yet sent to the account (v5).
+  BoolColumn get langPending => boolean().withDefault(const Constant(false))();
   BoolColumn get configured => boolean().withDefault(const Constant(false))();
 
   /// The server copy (`LedgerCache`) as JSON, like the web's `settings.main.cache`.
@@ -173,7 +179,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.memory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -192,6 +198,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 4) {
             // v4: থিম per phone (ADR-0025)
             await m.addColumn(settings, settings.theme);
+          }
+          if (from < 5) {
+            // v5: ভাষা per person (ADR-0026)
+            await m.addColumn(settings, settings.lang);
+            await m.addColumn(settings, settings.langPending);
           }
         },
         beforeOpen: (details) async {

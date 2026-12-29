@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/db/database.dart';
 import '../../core/money.dart';
+import '../../core/l10n/text.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/saved_popup.dart';
@@ -121,9 +122,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Future<void> _digits(String value) async {
+  /// ভাষা (ADR-0026): switches at once and is sent to the account (kept pending while offline).
+  Future<void> _lang(Lang value) async {
     try {
-      await ref.read(localStoreProvider).updateSettings(SettingsCompanion(digits: Value(value)));
+      await ref.read(hisabControllerProvider.notifier).setLang(value);
     } catch (_) {
       _setError('সেভ হয়নি। আবার চেষ্টা করুন।');
     }
@@ -238,7 +240,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               SettingTile(
                 icon: Icons.translate_rounded,
                 title: 'ভাষা',
-                below: DigitsSwitch(value: s.digits, onChanged: _digits),
+                below: LangSwitch(value: s.lang, onChanged: _lang),
               ),
               SettingTile(
                 icon: Icons.dark_mode_outlined,

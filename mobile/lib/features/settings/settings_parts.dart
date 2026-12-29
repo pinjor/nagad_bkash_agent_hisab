@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/money.dart';
 import '../../core/ui/tokens.dart';
 import '../../core/widgets/hisab_icon.dart';
+import '../../core/l10n/text.dart';
 import '../../core/widgets/kind_toggle.dart';
 import '../../core/theme/hisab_palette.dart';
 
@@ -140,6 +140,21 @@ class EditButton extends StatelessWidget {
 }
 
 /// বাংলা / English, as a segmented control.
+/// ভাষা (ADR-0026): each choice in its own language, so anyone can find the way back.
+class LangSwitch extends StatelessWidget {
+  const LangSwitch({super.key, required this.value, required this.onChanged});
+  final Lang value;
+  final ValueChanged<Lang> onChanged;
+
+  @override
+  Widget build(BuildContext context) => KindToggle(
+    items: const [('bn', 'বাংলা', true), ('bn-en', 'বাংলা (ইংরেজি সংখ্যা)', true), ('en', 'English', true)],
+    value: value.code,
+    onChanged: (code) => onChanged(langFromCode(code) ?? Lang.bn),
+    neutral: true,
+  );
+}
+
 /// থিম (ADR-0025): সিস্টেম follows the phone; লাইট is the default. Saved on this phone only.
 class ThemeSwitch extends StatelessWidget {
   const ThemeSwitch({super.key, required this.value, required this.onChanged});
@@ -150,20 +165,6 @@ class ThemeSwitch extends StatelessWidget {
   Widget build(BuildContext context) => KindToggle(
     items: const [('system', 'সিস্টেম', true), ('light', 'লাইট', true), ('dark', 'ডার্ক', true)],
     value: value,
-    onChanged: onChanged,
-    neutral: true,
-  );
-}
-
-class DigitsSwitch extends StatelessWidget {
-  const DigitsSwitch({super.key, required this.value, required this.onChanged});
-  final Digits value;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) => KindToggle(
-    items: const [('bn', 'বাংলা', true), ('en', 'English', true)],
-    value: value == Digits.en ? 'en' : 'bn',
     onChanged: onChanged,
     neutral: true,
   );

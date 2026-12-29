@@ -11,7 +11,8 @@ import 'package:hisab360/core/api/models.dart';
 import 'package:hisab360/core/db/database.dart';
 import 'package:hisab360/core/db/local_store.dart';
 import 'package:hisab360/core/money.dart';
-import 'package:hisab360/core/providers.dart' show bootThemeProvider;
+import 'package:hisab360/core/l10n/text.dart' show langOf;
+import 'package:hisab360/core/providers.dart' show bootLangProvider, bootThemeProvider;
 import 'package:hisab360/features/shell/app_shell.dart';
 
 import 'app_harness.dart';
@@ -77,6 +78,7 @@ Future<Harness> pumpApp(
   bool configured = true,
   Digits digits = Digits.bn,
   String theme = 'light',
+  String? lang,
   Size size = const Size(390, 844),
   List<Override> overrides = const [],
 }) async {
@@ -101,8 +103,9 @@ Future<Harness> pumpApp(
     await LocalStore(h.db).updateSettings(SettingsCompanion(
           cacheJson: Value(jsonEncode(c.toJson())),
           configured: Value(configured),
-          digits: Value(digits == Digits.en ? 'en' : 'bn'),
+          digits: Value(lang != null ? (lang == 'bn' ? 'bn' : 'en') : digits == Digits.en ? 'en' : 'bn'),
           theme: Value(theme),
+          lang: Value(lang),
           shopName: const Value('রহিম স্টোর'),
         ));
   });
@@ -126,7 +129,7 @@ Future<Harness> pumpApp(
   h.http.routes['GET /api/employees'] = const FakeReply(200, []);
 
   await t.pumpWidget(ProviderScope(
-    overrides: [...h.overrides, bootThemeProvider.overrideWithValue(theme), ...overrides],
+    overrides: [...h.overrides, bootThemeProvider.overrideWithValue(theme), bootLangProvider.overrideWithValue(langOf(lang, lang != null && lang != 'bn' ? Digits.en : digits)), ...overrides],
     child: HisabApp(router: buildRouter(initialLocation: location), gate: false),
   ));
   await settle(t);
