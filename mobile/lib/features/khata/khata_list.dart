@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/money.dart';
-import '../../core/ui/components.dart';
-import '../../core/ui/tokens.dart';
+import '../../core/ui/components.dart';
 import '../../core/widgets/finder.dart';
 import '../../core/widgets/hisab_icon.dart';
 import 'khata_logic.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// খাতা দেখি: the finder, then one card per person (People.tsx `loan-list`).
 class KhataList extends StatelessWidget {
@@ -62,7 +62,7 @@ class KhataList extends StatelessWidget {
             message: 'এখনো কেউ নেই। নতুন লিখি খুলে নতুন নাম যোগ করুন।',
             action: FilledButton.icon(
               onPressed: onWrite,
-              icon: const HisabIcon('plus', size: 18, color: Colors.white),
+              icon: HisabIcon('plus', size: 18, color: context.hx.onBrand),
               label: const Text('নতুন লিখি'),
             ),
           ),
@@ -90,8 +90,8 @@ class _PersonRow extends StatelessWidget {
     return HxRow(
       leading: CircleAvatar(
         radius: 20,
-        backgroundColor: Hx.brandSoft,
-        child: Text(initial, style: const TextStyle(color: Hx.brand, fontWeight: FontWeight.w700, fontSize: 16)),
+        backgroundColor: context.hx.brandSoft,
+        child: Text(initial, style: TextStyle(color: context.hx.brand, fontWeight: FontWeight.w700, fontSize: 16)),
       ),
       title: group.name,
       subtitle: '$phone · ${khataBrief(group, digits)}',

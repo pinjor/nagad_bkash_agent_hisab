@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/backup.dart';
 import '../../core/providers.dart';
 import '../../core/ui/tokens.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// Home, owner only (ADR-0020), as the web's BackupReminder: a nudge when the backup file
 /// was never taken or is over 7 days old.
@@ -41,14 +42,14 @@ class _BackupReminderState extends ConsumerState<BackupReminder> {
     return Padding(
       padding: const EdgeInsets.only(bottom: Hx.s3),
       child: Material(
-        color: const Color(0xFFFFF4DB),
+        color: context.hx.reminder,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
           child: Row(children: [
             const Icon(Icons.backup_outlined, size: 22),
             const SizedBox(width: 10),
-            Expanded(child: Text(_due == 'never' ? 'এখনো ডাটা ব্যাকআপ নেওয়া হয়নি' : '৭ দিনের বেশি ডাটা ব্যাকআপ নেওয়া হয়নি', style: Hx.bodyStrong)),
+            Expanded(child: Text(_due == 'never' ? 'এখনো ডাটা ব্যাকআপ নেওয়া হয়নি' : '৭ দিনের বেশি ডাটা ব্যাকআপ নেওয়া হয়নি', style: context.hx.bodyStrong)),
             TextButton(onPressed: () => context.go('/settings'), child: const Text('ব্যাকআপ নিন')),
           ]),
         ),

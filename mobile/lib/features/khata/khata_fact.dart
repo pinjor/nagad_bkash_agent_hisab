@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/hisab_colors.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// `.khata-fact` / `.khata-story li`: label (with an optional [note] under it) and value,
 /// then an optional [trailing] (the owner's ফেরত মুছুন).
@@ -16,8 +16,8 @@ class KhataFact extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(minHeight: story ? 52 : 44),
       padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: HisabColors.border)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.hx.border)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -31,15 +31,15 @@ class KhataFact extends StatelessWidget {
                   label,
                   style: story
                       ? const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)
-                      : const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: HisabColors.mutedForeground),
+                      : TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.hx.mutedForeground),
                 ),
                 if (story)
                   Text(
                     note!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: HisabColors.mutedForeground,
+                      color: context.hx.mutedForeground,
                     ),
                   ),
               ],

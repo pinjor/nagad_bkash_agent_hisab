@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-
-import '../../core/theme/hisab_colors.dart';
+
 import '../../core/widgets/hisab_icon.dart';
 import 'khata_data.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// `.khata-name-row`: the person dropdown (`নাম বেছে নিন`) and the নতুন নাম button.
 class PersonPicker extends StatelessWidget {
@@ -29,7 +29,7 @@ class PersonPicker extends StatelessWidget {
             height: 48,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFEDF1EF), // filled, like every input (ADR-0012)
+              color: context.hx.surfaceSunk, // filled, like every input (ADR-0012)
               borderRadius: BorderRadius.circular(12),
             ),
             child: DropdownButtonHideUnderline(
@@ -37,9 +37,9 @@ class PersonPicker extends StatelessWidget {
                 key: const Key('khata-person'),
                 isExpanded: true,
                 value: known ? value : null,
-                hint: const Text('নাম বেছে নিন', style: _picked),
-                icon: const HisabIcon('chevron-down', size: 18, color: HisabColors.mutedForeground),
-                style: _picked,
+                hint: Text('নাম বেছে নিন', style: _picked(context)),
+                icon: HisabIcon('chevron-down', size: 18, color: context.hx.mutedForeground),
+                style: _picked(context),
                 items: [
                   for (final p in people)
                     DropdownMenuItem(
@@ -67,12 +67,12 @@ class PersonPicker extends StatelessWidget {
   }
 }
 
-const _picked = TextStyle(
+TextStyle _picked(BuildContext context) => TextStyle(
   fontFamily: 'NotoSansBengali',
   fontFamilyFallback: ['HindSiliguri'],
   fontSize: 18,
   fontWeight: FontWeight.w700,
-  color: HisabColors.foreground,
+  color: context.hx.foreground,
 );
 
 /// `.khata-due`: কবে ফেরত আশা করেন, the date (tap to pick) and ✕ to clear it.
@@ -95,8 +95,8 @@ class DueDateRow extends StatelessWidget {
     const bold = TextStyle(fontSize: 15, fontWeight: FontWeight.w700);
     return Container(
       constraints: const BoxConstraints(minHeight: 48),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: HisabColors.border)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.hx.border)),
       ),
       child: Row(
         children: [
@@ -111,7 +111,7 @@ class DueDateRow extends StatelessWidget {
                 children: [
                   Text(
                     text,
-                    style: bold.copyWith(color: hasValue ? HisabColors.foreground : HisabColors.mutedForeground),
+                    style: bold.copyWith(color: hasValue ? context.hx.foreground : context.hx.mutedForeground),
                   ),
                   const SizedBox(width: 8),
                   const Icon(Icons.calendar_today_outlined, size: 20),
@@ -123,7 +123,7 @@ class DueDateRow extends StatelessWidget {
             IconButton(
               tooltip: 'তারিখ মুছুন',
               onPressed: onClear,
-              icon: const HisabIcon('x', size: 18, color: HisabColors.mutedForeground),
+              icon: HisabIcon('x', size: 18, color: context.hx.mutedForeground),
             ),
         ],
       ),

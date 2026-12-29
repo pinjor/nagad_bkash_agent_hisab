@@ -19,6 +19,7 @@ import '../../core/widgets/taka_field.dart';
 import 'entry_logic.dart';
 import 'tothy_logic.dart';
 import 'tothy_section.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// নতুন হিসাব (web Entry.tsx): write the entry, confirm it in a sheet, save.
 /// [info] opens it with the তথ্য section expanded (`/entry?info=1`).
@@ -170,7 +171,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
             ),
             // পকেট, then টাকার পরিমাণ, then ফোন (ADR-0016).
             const SizedBox(height: Hx.s5),
-            const Text('পকেট', style: Hx.heading),
+            Text('পকেট', style: context.hx.heading),
             const SizedBox(height: Hx.s2),
             PocketPicker(value: _pocket, onChanged: (id) => setState(() => _pocket = id)),
             SendCard(
@@ -179,7 +180,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                 Text(
                   'ব্যবহারযোগ্য ব্যালেন্স: ${taka(balance, digits)}',
                   textAlign: TextAlign.center,
-                  style: Hx.label,
+                  style: context.hx.label,
                 ),
               ],
             ),

@@ -6,7 +6,6 @@ import '../../core/ledger/ledger_view.dart';
 import '../../core/money.dart';
 import '../../core/owner_run.dart';
 import '../../core/providers.dart';
-import '../../core/theme/hisab_colors.dart';
 import '../../core/ui/pocket_picker.dart';
 import '../../core/widgets/finder.dart' show pickYmd;
 import '../../core/widgets/hisab_sheet.dart';
@@ -15,6 +14,7 @@ import '../../core/widgets/taka_field.dart';
 import '../employees/add_staff_sheet.dart' show StaffField;
 import 'khata_fields.dart';
 import 'khata_logic.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// খাতা owner edit and বাতিল (ADR-0018), as the web's KhataEdit.tsx / PersonDetail.tsx.
 
@@ -29,7 +29,7 @@ Future<bool> confirmOwner(BuildContext context, {required String title, required
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('থাক')),
           TextButton(
             key: const Key('owner-confirm'),
-            style: TextButton.styleFrom(foregroundColor: HisabColors.destructive),
+            style: TextButton.styleFrom(foregroundColor: context.hx.destructive),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('মুছুন'),
           ),
@@ -74,7 +74,7 @@ class OwnerTools extends StatelessWidget {
           label: voidLabel,
           child: OutlinedButton.icon(
             key: Key('$prefix-void$_tail'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: HisabColors.destructive),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: context.hx.destructive),
             onPressed: onVoid,
             icon: const Icon(Icons.delete_outline, size: 18),
             label: const Text('মুছুন'),
@@ -213,7 +213,7 @@ class _LoanEditSheetState extends ConsumerState<LoanEditSheet> with _OwnerSheet 
       Text(widget.loan.direction == 'lend' ? 'ধার দিয়েছি' : 'ধার নিয়েছি', style: const TextStyle(fontWeight: FontWeight.w600)),
       PocketPicker(value: _pocket, pockets: loanPockets(widget.loan.direction), onChanged: (id) => setState(() => _pocket = id)),
       TakaField(controller: _amount, fieldKey: const Key('loan-edit-amount')),
-      if (_paid > 0) Text('ফেরত হয়েছে $_repaid', style: const TextStyle(color: HisabColors.mutedForeground)),
+      if (_paid > 0) Text('ফেরত হয়েছে $_repaid', style: TextStyle(color: context.hx.mutedForeground)),
       DueDateRow(text: dateInputText(_due), hasValue: _due.isNotEmpty, onPick: _pickDue, onClear: () => setState(() => _due = '')),
       saveButton('loan-edit-save'),
       FormError(error),

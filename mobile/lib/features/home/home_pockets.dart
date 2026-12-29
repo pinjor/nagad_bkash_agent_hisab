@@ -9,6 +9,7 @@ import '../../core/pockets.dart';
 import '../../core/ui/components.dart';
 import '../../core/ui/tokens.dart';
 import '../../core/widgets/hisab_icon.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// Whether the owner chose to show money on হোম. Lasts until the app closes.
 final balanceShownProvider = StateProvider<bool>((ref) => false);
@@ -21,7 +22,7 @@ class HeroAdd extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton.icon(
         key: const Key('hero-add'),
         onPressed: () => context.go('/entry'),
-        icon: const HisabIcon('plus', color: Colors.white),
+        icon: HisabIcon('plus', color: context.hx.onBrand),
         label: const Text('নতুন হিসাব'),
         style: FilledButton.styleFrom(minimumSize: const Size(double.infinity, 56)),
       );
@@ -42,7 +43,7 @@ class BalanceCard extends ConsumerWidget {
     final total = state.view.totals.values.fold(0, (a, b) => a + b);
     return Material(
       key: const Key('balance-peek'),
-      color: Hx.brand,
+      color: context.hx.bannerFill,
       borderRadius: Hx.surfaceRadius,
       child: InkWell(
         borderRadius: Hx.surfaceRadius,
@@ -51,10 +52,10 @@ class BalanceCard extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(Hx.s5, Hx.s4, Hx.s4, Hx.s5),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const Text('আমার পকেট',
-                  style: TextStyle(color: Color(0xFFCFE3D8), fontSize: 14, fontWeight: FontWeight.w500)),
+              Text('আমার পকেট',
+                  style: TextStyle(color: context.hx.bannerMuted, fontSize: 14, fontWeight: FontWeight.w500)),
               const Spacer(),
-              Icon(shown ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Colors.white, size: 22),
+              Icon(shown ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: context.hx.onInk, size: 22),
             ]),
             const SizedBox(height: Hx.s2),
             AnimatedSwitcher(
@@ -65,19 +66,19 @@ class BalanceCard extends ConsumerWidget {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(taka(total, state.digits),
-                          style: Hx.display.copyWith(color: Colors.white, fontSize: 36)),
+                          style: context.hx.display.copyWith(color: context.hx.onInk, fontSize: 36)),
                     )
                   : Container(
                       key: const Key('balance-hidden'),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(color: const Color(0x26FFFFFF), borderRadius: BorderRadius.circular(40)),
-                      child: const FittedBox(
+                      decoration: BoxDecoration(color: context.hx.bannerVeil, borderRadius: BorderRadius.circular(40)),
+                      child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('৳', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
-                        SizedBox(width: Hx.s2),
+                        Text('৳', style: TextStyle(color: context.hx.onInk, fontSize: 18, fontWeight: FontWeight.w700)),
+                        const SizedBox(width: Hx.s2),
                         Text('ব্যালেন্স দেখুন',
-                            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+                            style: TextStyle(color: context.hx.onInk, fontSize: 16, fontWeight: FontWeight.w700)),
                         ]),
                       ),
                     ),
@@ -103,7 +104,7 @@ class PocketList extends ConsumerWidget {
           key: Key('home-pocket-${p.id}'),
           leading: PocketAvatar(pocketId: p.id),
           title: p.nameBn,
-          trailing: Text(shownMoney(shown, state.view.totals[p.id] ?? 0, state.digits), style: Hx.bodyStrong),
+          trailing: Text(shownMoney(shown, state.view.totals[p.id] ?? 0, state.digits), style: context.hx.bodyStrong),
           chevron: true,
           onTap: () => context.go('/reports?pocket=${p.id}&kind=&range=all'),
         ),
@@ -121,7 +122,7 @@ class DharPair extends ConsumerWidget {
     final shown = ref.watch(balanceShownProvider);
     Widget tile(String icon, String label, int paisa, MoneyKind tone, String kind) => Expanded(
           child: Material(
-            color: Hx.surface,
+            color: context.hx.surface,
             borderRadius: Hx.surfaceRadius,
             child: InkWell(
               key: Key('home-dhar-$kind'),
@@ -132,12 +133,12 @@ class DharPair extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   HxBadge(icon: icon, tone: tone, size: 36),
                   const SizedBox(height: Hx.s3),
-                  Text(label, style: Hx.label),
+                  Text(label, style: context.hx.label),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(shownMoney(shown, paisa, state.digits),
-                        style: Hx.heading.copyWith(color: moneyColor(tone), fontWeight: FontWeight.w700)),
+                        style: context.hx.heading.copyWith(color: context.hx.money(tone), fontWeight: FontWeight.w700)),
                   ),
                 ]),
               ),

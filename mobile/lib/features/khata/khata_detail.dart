@@ -6,14 +6,13 @@ import '../../core/ledger/ledger_view.dart';
 import '../../core/money.dart';
 import '../../core/pockets.dart';
 import '../../core/providers.dart';
-import '../../core/theme/hisab_colors.dart';
-import '../../core/theme/hisab_theme.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/pocket_mark.dart';
 import '../../core/widgets/taka_field.dart';
 import 'khata_fact.dart';
 import 'khata_logic.dart';
 import 'khata_owner_actions.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// One person's page (People.tsx `khata-detail`): who, then each loan with its facts,
 /// its history, and — for the owner — a repayment row.
@@ -89,7 +88,7 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
   @override
   Widget build(BuildContext context) {
     final g = widget.group;
-    const muted = TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: HisabColors.mutedForeground);
+    final muted = TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.hx.mutedForeground);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
@@ -103,15 +102,15 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
           ],
         ),
         personTools(),
-        if (_note.isNotEmpty) Text(_note, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: HisabColors.mutedForeground)),
+        if (_note.isNotEmpty) Text(_note, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.hx.mutedForeground)),
         if (_error.isNotEmpty) FormError(_error),
         if (g.loans.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
               'এই নামে এখনো ধার নেই।',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: HisabColors.mutedForeground),
+              style: TextStyle(fontSize: 16, color: context.hx.mutedForeground),
             ),
           ),
         for (final loan in g.loans) _loanCard(loan),
@@ -121,12 +120,12 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
 
   Widget _loanCard(LoanView loan) {
     final lend = loan.direction == 'lend';
-    final tone = lend ? HisabColors.owed : HisabColors.held;
+    final tone = lend ? context.hx.owed : context.hx.held;
     final d = widget.digits;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: HisabColors.card,
+        color: context.hx.card,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -136,7 +135,7 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Color.lerp(HisabColors.card, tone, .14),
+              color: Color.lerp(context.hx.card, tone, .14),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
@@ -146,15 +145,15 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
           ),
           Text(
             loanStatusText(loan),
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: HisabColors.mutedForeground),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.hx.mutedForeground),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 2,
             children: [
-              const Text(
+              Text(
                 'এখন বাকি',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: HisabColors.mutedForeground),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.hx.mutedForeground),
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -164,7 +163,7 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
                     height: 1.15,
-                    color: lend ? moneyGave : moneyTook,
+                    color: lend ? context.hx.moneyGave : context.hx.moneyTook,
                   ),
                 ),
               ),

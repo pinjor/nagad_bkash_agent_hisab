@@ -12,6 +12,7 @@ import '../../core/widgets/taka_field.dart';
 import '../reports/tothy_cache.dart';
 import 'photo_source.dart';
 import 'tothy_logic.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// The তথ্য section's state: its text fields, open flag and photos. The entry
 /// screen owns it, reads [value] to check and save, and calls [reset] after a save.
@@ -194,13 +195,13 @@ class _TothySectionState extends ConsumerState<TothySection> {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: Hx.s1),
             child: Row(children: [
-              const Icon(Icons.badge_outlined, color: Hx.brand),
+              Icon(Icons.badge_outlined, color: context.hx.brand),
               const SizedBox(width: Hx.s3),
-              const Expanded(child: Text('তথ্য যোগ করুন', style: Hx.bodyStrong)),
+              Expanded(child: Text('তথ্য যোগ করুন', style: context.hx.bodyStrong)),
               AnimatedRotation(
                 turns: open ? 0.5 : 0,
                 duration: const Duration(milliseconds: 150),
-                child: const Icon(Icons.expand_more, color: Hx.inkMuted),
+                child: Icon(Icons.expand_more, color: context.hx.inkMuted),
               ),
             ]),
           ),
@@ -272,7 +273,7 @@ class _Photos extends StatelessWidget {
         spacing: Hx.s2,
         children: [
           const FieldLabel('ছবি', need: false),
-          if (known > 0) Text('আগের ছবি আছে: ${formatNumber(known, digits)} টি', style: Hx.caption),
+          if (known > 0) Text('আগের ছবি আছে: ${formatNumber(known, digits)} টি', style: context.hx.caption),
           if (photos.isNotEmpty)
             Wrap(spacing: Hx.s2, runSpacing: Hx.s2, children: [
               for (var i = 0; i < photos.length; i++) _Thumb(index: i, photo: photos[i], onCycle: onCycle, onRemove: onRemove),
@@ -281,7 +282,7 @@ class _Photos extends StatelessWidget {
             OutlinedButton.icon(onPressed: onCamera, icon: const Icon(Icons.photo_camera_outlined), label: const Text('ছবি তুলুন')),
             OutlinedButton.icon(onPressed: onGallery, icon: const Icon(Icons.photo_library_outlined), label: const Text('গ্যালারি')),
           ]),
-          if (problem.isNotEmpty) Text(problem, style: Hx.label.copyWith(color: Hx.danger)),
+          if (problem.isNotEmpty) Text(problem, style: context.hx.label.copyWith(color: context.hx.danger)),
         ],
       );
 }
@@ -311,8 +312,8 @@ class _Thumb extends StatelessWidget {
                 errorBuilder: (_, _, _) => Container(
                   width: _size,
                   height: _size,
-                  color: Hx.surfaceSunk,
-                  child: const Icon(Icons.broken_image_outlined, color: Hx.inkSubtle),
+                  color: context.hx.surfaceSunk,
+                  child: Icon(Icons.broken_image_outlined, color: context.hx.inkSubtle),
                 ),
               ),
             ),
@@ -323,7 +324,7 @@ class _Thumb extends StatelessWidget {
                 key: ValueKey('tothy-remove-$index'),
                 tooltip: 'ছবি বাদ দিন',
                 visualDensity: VisualDensity.compact,
-                style: IconButton.styleFrom(backgroundColor: Hx.scrim, foregroundColor: Hx.onBrand),
+                style: IconButton.styleFrom(backgroundColor: context.hx.scrim, foregroundColor: context.hx.onBrand),
                 iconSize: 16,
                 onPressed: () => onRemove(index),
                 icon: const Icon(Icons.close),
@@ -337,13 +338,13 @@ class _Thumb extends StatelessWidget {
             child: Container(
               width: _size,
               padding: const EdgeInsets.symmetric(vertical: 2),
-              decoration: const BoxDecoration(color: Hx.brandSoft, borderRadius: Hx.controlRadius),
+              decoration: BoxDecoration(color: context.hx.brandSoft, borderRadius: Hx.controlRadius),
               child: Text(
                 photoKindLabel(photo.kind),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Hx.caption.copyWith(color: Hx.brand, fontWeight: FontWeight.w600),
+                style: context.hx.caption.copyWith(color: context.hx.brand, fontWeight: FontWeight.w600),
               ),
             ),
           ),

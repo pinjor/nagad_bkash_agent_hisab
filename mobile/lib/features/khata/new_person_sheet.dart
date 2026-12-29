@@ -3,11 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/money.dart';
-import '../../core/providers.dart';
-import '../../core/theme/hisab_colors.dart';
+import '../../core/providers.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/send_card.dart';
 import '../../core/widgets/taka_field.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// The person a [NewPersonSheet] queued.
 typedef NewPerson = ({String id, String name});
@@ -58,9 +58,9 @@ class _NewPersonSheetState extends ConsumerState<NewPersonSheet> {
       spacing: 12,
       children: [
         const SheetHeader(title: 'নতুন মানুষ'),
-        const Text(
+        Text(
           'যার সঙ্গে ধার রাখবেন, তার নাম দিন। ফোন না থাকলে খালি রাখুন।',
-          style: TextStyle(fontSize: 15, color: HisabColors.mutedForeground),
+          style: TextStyle(fontSize: 15, color: context.hx.mutedForeground),
         ),
         const FieldLabel('নাম'),
         TextField(
@@ -69,9 +69,9 @@ class _NewPersonSheetState extends ConsumerState<NewPersonSheet> {
           inputFormatters: [LengthLimitingTextInputFormatter(60)],
           decoration: const InputDecoration(hintText: 'যেমন করিম'),
         ),
-        const Text(
+        Text(
           'ফোন, না থাকলে খালি রাখুন',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: HisabColors.mutedForeground),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.hx.mutedForeground),
         ),
         TextField(
           key: const Key('person-phone'),

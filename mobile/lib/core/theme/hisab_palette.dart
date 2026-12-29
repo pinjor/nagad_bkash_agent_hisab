@@ -62,6 +62,10 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     required this.figureEmpty,
     required this.toast,
     required this.toastMuted,
+    required this.bannerFill,
+    required this.bannerMuted,
+    required this.bannerVeil,
+    required this.reminder,
   });
 
   // The web's tokens (were HisabColors).
@@ -178,6 +182,14 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
   final Color toast;
   /// Second line of the saved popup.
   final Color toastMuted;
+  /// The হোম balance card: brand green, a deep green in dark (the web's --banner-ink).
+  final Color bannerFill;
+  /// The label on the balance card.
+  final Color bannerMuted;
+  /// The ব্যালেন্স দেখুন pill on the balance card.
+  final Color bannerVeil;
+  /// The backup reminder card on হোম.
+  final Color reminder;
 
   static const light = HisabPalette(
     background: Color(0xFFF4F6F5),
@@ -235,6 +247,10 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     figureEmpty: Color(0xFFC3CCC7),
     toast: Color(0xFF13201A),
     toastMuted: Color(0xFFC9D4CE),
+    bannerFill: Color(0xFF005638),
+    bannerMuted: Color(0xFFCFE3D8),
+    bannerVeil: Color(0x26FFFFFF),
+    reminder: Color(0xFFFFF4DB),
   );
 
   static const dark = HisabPalette(
@@ -293,6 +309,10 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     figureEmpty: Color(0xFF4F5754),
     toast: Color(0xFF27302C),
     toastMuted: Color(0xFFB6C1BA),
+    bannerFill: Color(0xFF053D2A),
+    bannerMuted: Color(0xFFB9D6C4),
+    bannerVeil: Color(0x26FFFFFF),
+    reminder: Color(0xFF3E2D10),
   );
 
   // The type scale (were Hx's text styles), in this palette's inks.
@@ -390,6 +410,10 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     Color? figureEmpty,
     Color? toast,
     Color? toastMuted,
+    Color? bannerFill,
+    Color? bannerMuted,
+    Color? bannerVeil,
+    Color? reminder,
   }) =>
       HisabPalette(
         background: background ?? this.background,
@@ -447,6 +471,10 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
         figureEmpty: figureEmpty ?? this.figureEmpty,
         toast: toast ?? this.toast,
         toastMuted: toastMuted ?? this.toastMuted,
+        bannerFill: bannerFill ?? this.bannerFill,
+        bannerMuted: bannerMuted ?? this.bannerMuted,
+        bannerVeil: bannerVeil ?? this.bannerVeil,
+        reminder: reminder ?? this.reminder,
       );
 
   @override
@@ -509,6 +537,10 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
       figureEmpty: mix(figureEmpty, other.figureEmpty),
       toast: mix(toast, other.toast),
       toastMuted: mix(toastMuted, other.toastMuted),
+      bannerFill: mix(bannerFill, other.bannerFill),
+      bannerMuted: mix(bannerMuted, other.bannerMuted),
+      bannerVeil: mix(bannerVeil, other.bannerVeil),
+      reminder: mix(reminder, other.reminder),
     );
   }
 
@@ -569,10 +601,14 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
       other.mobileInk == mobileInk &&
       other.figureEmpty == figureEmpty &&
       other.toast == toast &&
-      other.toastMuted == toastMuted;
+      other.toastMuted == toastMuted &&
+      other.bannerFill == bannerFill &&
+      other.bannerMuted == bannerMuted &&
+      other.bannerVeil == bannerVeil &&
+      other.reminder == reminder;
 
   @override
-  int get hashCode => Object.hashAll([background, foreground, card, primary, primaryForeground, secondary, mutedForeground, accent, destructive, destructiveForeground, border, cash, bkash, nagad, rocket, flexi, pharma, phone, owed, held, moneyGave, moneyTook, brand, brandStrong, brandSoft, onBrand, ink, inkMuted, inkSubtle, line, canvas, surface, surfaceSunk, moneyIn, moneyInSoft, moneyOut, moneyOutSoft, lent, lentSoft, borrowed, borrowedSoft, warn, warnSoft, danger, scrim, onStrong, onInk, logoChip, shadowSoft, shadowFaint, shadowBrand, mobileInk, figureEmpty, toast, toastMuted]);
+  int get hashCode => Object.hashAll([background, foreground, card, primary, primaryForeground, secondary, mutedForeground, accent, destructive, destructiveForeground, border, cash, bkash, nagad, rocket, flexi, pharma, phone, owed, held, moneyGave, moneyTook, brand, brandStrong, brandSoft, onBrand, ink, inkMuted, inkSubtle, line, canvas, surface, surfaceSunk, moneyIn, moneyInSoft, moneyOut, moneyOutSoft, lent, lentSoft, borrowed, borrowedSoft, warn, warnSoft, danger, scrim, onStrong, onInk, logoChip, shadowSoft, shadowFaint, shadowBrand, mobileInk, figureEmpty, toast, toastMuted, bannerFill, bannerMuted, bannerVeil, reminder]);
 }
 
 /// `context.hx`: the palette of the theme around [this] (light when none is set, as in bare widget tests).

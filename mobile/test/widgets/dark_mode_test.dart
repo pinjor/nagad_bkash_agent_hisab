@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisab360/app.dart';
+import 'package:hisab360/core/api/models.dart';
 import 'package:hisab360/core/providers.dart';
 import 'package:hisab360/core/theme/hisab_palette.dart';
 import 'package:hisab360/core/theme/hisab_theme.dart';
@@ -12,6 +13,21 @@ import '../support/screen_harness.dart';
 import 'login_screen_test.dart' show OnlineOnly;
 
 const dark = HisabPalette.dark;
+
+const _karim = CachedPerson(id: 'p1', name: 'করিম', phone: '01711111111', writer: 'লিটন');
+const _loan = CachedLoan(
+  id: 'L1',
+  personId: 'p1',
+  personName: 'করিম',
+  direction: 'lend',
+  principalPaisa: 1000000,
+  remainingPaisa: 500000,
+  pocketId: 'BKASH',
+  openedAt: '2026-12-24T10:27:00.000Z',
+  status: 'partial',
+  writer: 'লিটন',
+  events: [CachedLoanEvent(id: 'e1', type: 'open', amountPaisa: 1000000, at: '2026-12-24T10:27:00.000Z', writer: 'লিটন')],
+);
 
 Color? textColour(WidgetTester t, Finder f) => t.widget<Text>(f).style?.color;
 
@@ -41,6 +57,32 @@ void main() {
     expect(app.themeAnimationDuration, Duration.zero, reason: 'a switch recolours at once');
     await t.pumpWidget(const SizedBox());
     await t.runAsync(h.close);
+  });
+
+  testWidgets('ডার্ক: হোম balance card stays a deep green with light text', (t) async {
+    await pumpApp(t, theme: 'dark');
+    final card = t.widget<Material>(find.byKey(const Key('balance-peek')));
+    expect(card.color, dark.bannerFill);
+    expect(textColour(t, find.text('আমার পকেট')), dark.bannerMuted);
+  });
+
+  testWidgets('ডার্ক: নতুন হিসাব headings use the dark ink', (t) async {
+    await pumpApp(t, location: '/entry', theme: 'dark');
+    expect(textColour(t, find.text('পকেট').first), dark.ink);
+  });
+
+  testWidgets('ডার্ক: খাতা list and a person page use the dark palette', (t) async {
+    await pumpApp(t,
+        location: '/people',
+        theme: 'dark',
+        cache: sampleCache(pockets: {'CASH': 100000}, people: const [_karim], loans: const [_loan]));
+    await settle(t);
+    await tapOn(t, find.text('খাতা দেখি'));
+    final avatar = t.widget<CircleAvatar>(find.byType(CircleAvatar).first);
+    expect(avatar.backgroundColor, dark.brandSoft);
+    await tapOn(t, find.text('করিম'));
+    await t.pumpAndSettle();
+    expect(textColour(t, find.text('আমি দিয়েছি').first), dark.owed);
   });
 
   testWidgets('লাইট stays the light palette', (t) async {

@@ -71,6 +71,10 @@ void main() {
       'figureEmpty': (p.figureEmpty, 0xFFC3CCC7),
       'toast': (p.toast, 0xFF13201A),
       'toastMuted': (p.toastMuted, 0xFFC9D4CE),
+      'bannerFill': (p.bannerFill, 0xFF005638),
+      'bannerMuted': (p.bannerMuted, 0xFFCFE3D8),
+      'bannerVeil': (p.bannerVeil, 0x26FFFFFF),
+      'reminder': (p.reminder, 0xFFFFF4DB),
     };
     for (final MapEntry(key: name, value: (got, hex)) in want.entries) {
       expect(got.toARGB32(), hex, reason: name);
@@ -101,6 +105,9 @@ void main() {
     'danger on surface': ((p) => p.danger, (p) => p.surface),
     'onInk on toast': ((p) => p.onInk, (p) => p.toast),
     'toastMuted on toast': ((p) => p.toastMuted, (p) => p.toast),
+    'onInk on bannerFill': ((p) => p.onInk, (p) => p.bannerFill),
+    'bannerMuted on bannerFill': ((p) => p.bannerMuted, (p) => p.bannerFill),
+    'foreground on reminder': ((p) => p.foreground, (p) => p.reminder),
   };
   final large = <String, (Pick, Pick)>{
     for (final MapEntry(key: name, value: wallet) in <String, Pick>{

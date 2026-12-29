@@ -16,6 +16,7 @@ import 'home_actions.dart';
 import 'home_pockets.dart';
 import 'opening_wizard.dart';
 import '../../core/ui/pull_refresh.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// হোম (web Home.tsx).
 class HomeScreen extends ConsumerStatefulWidget {
@@ -108,7 +109,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           bottom: _undo != null ? 76 : 12,
           child: Material(
             key: const Key('home-error'),
-            color: Hx.moneyOutSoft,
+            color: context.hx.moneyOutSoft,
             borderRadius: BorderRadius.circular(14),
             child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), child: FormError(_error)),
           ),
@@ -127,14 +128,14 @@ class _StaffWelcome extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: Hx.s4),
         child: Material(
-          color: Hx.surface,
+          color: context.hx.surface,
           borderRadius: Hx.surfaceRadius,
           child: Padding(
             padding: const EdgeInsets.all(Hx.s5),
             child: Column(children: [
               const HxBadge(icon: 'plus', size: 64),
               const SizedBox(height: Hx.s3),
-              const Text('টাকা ঢোকান বা বের করুন', style: Hx.heading, textAlign: TextAlign.center),
+              Text('টাকা ঢোকান বা বের করুন', style: context.hx.heading, textAlign: TextAlign.center),
               const SizedBox(height: Hx.s5),
               const HeroAdd(),
               const SizedBox(height: Hx.s2),
@@ -162,11 +163,11 @@ class _TodayGroup extends ConsumerWidget {
           const SizedBox(width: Hx.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: Hx.caption),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.hx.caption),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(shownMoney(shown, paisa, state.digits), style: Hx.bodyStrong.copyWith(fontSize: 17)),
+                child: Text(shownMoney(shown, paisa, state.digits), style: context.hx.bodyStrong.copyWith(fontSize: 17)),
               ),
             ]),
           ),
@@ -180,7 +181,7 @@ class _TodayGroup extends ConsumerWidget {
     }
 
     return Material(
-      color: Hx.surface,
+      color: context.hx.surface,
       borderRadius: Hx.surfaceRadius,
       clipBehavior: Clip.antiAlias,
       child: Column(children: [
@@ -215,15 +216,15 @@ class _StartCard extends StatelessWidget {
         child: Container(
           key: const Key('start-card'),
           padding: const EdgeInsets.all(Hx.s4),
-          decoration: const BoxDecoration(color: Hx.brandSoft, borderRadius: Hx.surfaceRadius),
+          decoration: BoxDecoration(color: context.hx.brandSoft, borderRadius: Hx.surfaceRadius),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('নতুন খাতা, নতুন শুরু', style: Hx.heading),
+            Text('নতুন খাতা, নতুন শুরু', style: context.hx.heading),
             const SizedBox(height: 2),
-            const Text('আপনার পকেটে এখন কত টাকা আছে?', style: Hx.label),
+            Text('আপনার পকেটে এখন কত টাকা আছে?', style: context.hx.label),
             const SizedBox(height: Hx.s3),
             FilledButton.icon(
               onPressed: onOpen,
-              icon: const HisabIcon('pencil', size: 18, color: Colors.white),
+              icon: HisabIcon('pencil', size: 18, color: context.hx.onBrand),
               label: const Text('শুরুর হিসাব'),
             ),
           ]),
@@ -243,15 +244,15 @@ class _PendingNote extends StatelessWidget {
         child: Container(
           key: const Key('pending-note'),
           padding: const EdgeInsets.symmetric(horizontal: Hx.s4, vertical: Hx.s3),
-          decoration: const BoxDecoration(color: Hx.warnSoft, borderRadius: Hx.surfaceRadius),
+          decoration: BoxDecoration(color: context.hx.warnSoft, borderRadius: Hx.surfaceRadius),
           child: Row(children: [
-            const Icon(Icons.cloud_upload_outlined, color: Hx.warn, size: 22),
+            Icon(Icons.cloud_upload_outlined, color: context.hx.warn, size: 22),
             const SizedBox(width: Hx.s3),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${formatNumber(pending, digits)}টি সার্ভারে যায়নি',
-                    style: Hx.bodyStrong.copyWith(color: Hx.warn)),
-                const Text('অনলাইনে এলে ফোনের কপি মুছে যাবে', style: Hx.caption),
+                    style: context.hx.bodyStrong.copyWith(color: context.hx.warn)),
+                Text('অনলাইনে এলে ফোনের কপি মুছে যাবে', style: context.hx.caption),
               ]),
             ),
           ]),
@@ -265,19 +266,19 @@ class _UndoToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Hx.ink,
+        color: context.hx.toast,
         borderRadius: BorderRadius.circular(14),
         elevation: 6,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
           child: Row(children: [
-            const HisabIcon('check', color: Colors.white),
+            HisabIcon('check', color: context.hx.onInk),
             const SizedBox(width: 8),
-            const Expanded(child: Text('সেভ হয়েছে', style: TextStyle(color: Colors.white, fontSize: 15))),
+            Expanded(child: Text('সেভ হয়েছে', style: TextStyle(color: context.hx.onInk, fontSize: 15))),
             TextButton.icon(
               onPressed: onUndo,
-              icon: const HisabIcon('undo-2', size: 18, color: Colors.white),
-              label: const Text('ফিরিয়ে নিন', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              icon: HisabIcon('undo-2', size: 18, color: context.hx.onInk),
+              label: Text('ফিরিয়ে নিন', style: TextStyle(color: context.hx.onInk, fontWeight: FontWeight.w700)),
             ),
           ]),
         ),

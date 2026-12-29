@@ -4,14 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_error.dart';
 import '../../core/money.dart';
 import '../../core/pockets.dart';
-import '../../core/providers.dart';
-import '../../core/theme/hisab_colors.dart';
+import '../../core/providers.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/keypad.dart';
 import '../../core/widgets/pin_dots.dart';
 import '../../core/ui/components.dart';
 import '../../core/ui/tokens.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// শুরুর হিসাব (web OpeningWizard.tsx): an amount per pocket, then the owner's PIN,
 /// checked online. Pops with the new opening's id when saved.
@@ -101,14 +101,14 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
         if (!_pinStep) ...[
           // One row per pocket with its amount; the chosen one is the keypad's target.
           Material(
-            color: Hx.canvas,
+            color: context.hx.canvas,
             borderRadius: Hx.surfaceRadius,
             clipBehavior: Clip.antiAlias,
             child: Column(children: [
               for (final p in seedPockets)
                 Material(
                   key: Key('opening-${p.id}'),
-                  color: _pick == p.id ? Hx.brandSoft : Colors.transparent,
+                  color: _pick == p.id ? context.hx.brandSoft : Colors.transparent,
                   child: InkWell(
                     onTap: () => _choose(p.id),
                     child: Padding(
@@ -118,18 +118,18 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(p.nameBn,
-                              style: Hx.bodyStrong.copyWith(color: _pick == p.id ? Hx.brand : Hx.ink)),
+                              style: context.hx.bodyStrong.copyWith(color: _pick == p.id ? context.hx.brand : context.hx.ink)),
                         ),
                         Flexible(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerRight,
-                            child: Text(taka(_amounts[p.id] ?? 0, digits), style: Hx.bodyStrong),
+                            child: Text(taka(_amounts[p.id] ?? 0, digits), style: context.hx.bodyStrong),
                           ),
                         ),
                         if (_pick == p.id) ...[
                           const SizedBox(width: 8),
-                          const Icon(Icons.edit_rounded, size: 18, color: Hx.brand),
+                          Icon(Icons.edit_rounded, size: 18, color: context.hx.brand),
                         ],
                       ]),
                     ),
@@ -140,7 +140,7 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Row(children: [
-              const Text('মোট', style: TextStyle(fontSize: 16, color: HisabColors.mutedForeground)),
+              Text('মোট', style: TextStyle(fontSize: 16, color: context.hx.mutedForeground)),
               const Spacer(),
               Text(taka(_total, digits), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             ]),
@@ -154,7 +154,7 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
         const SizedBox(height: 8),
         FilledButton.icon(
           onPressed: _pinStep ? (_busy ? null : _save) : _askPin,
-          icon: const HisabIcon('check', color: Colors.white),
+          icon: HisabIcon('check', color: context.hx.onBrand),
           label: const Text('সেভ করুন'),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         ),

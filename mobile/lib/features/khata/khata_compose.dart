@@ -17,6 +17,7 @@ import '../../core/widgets/taka_field.dart';
 import 'khata_data.dart';
 import 'khata_fields.dart';
 import 'khata_logic.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// নতুন লিখি: the loan form, confirmed in a sheet (People.tsx `khata-loan`).
 class KhataCompose extends ConsumerStatefulWidget {
@@ -179,7 +180,7 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
             Text(
               'ব্যবহারযোগ্য ব্যালেন্স: ${taka(balance, digits)}',
               textAlign: TextAlign.center,
-              style: Hx.label,
+              style: context.hx.label,
             ),
           ],
         ),
