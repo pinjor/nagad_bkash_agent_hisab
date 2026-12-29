@@ -21,3 +21,12 @@ describe("the message-list check (ADR-0026)", () => {
     expect(banglaIn("const a = 'home';")).toEqual([]);
   });
 });
+
+describe("generated copies", () => {
+  it("count as current whatever the line endings (git autocrlf on Windows)", async () => {
+    // @ts-expect-error plain ESM script without types
+    const { sameText } = await import("../../scripts/check-messages.mjs");
+    expect(sameText("a\r\nb\r\n", "a\nb\n")).toBe(true);
+    expect(sameText("a\nb\n", "a\nc\n")).toBe(false);
+  });
+});

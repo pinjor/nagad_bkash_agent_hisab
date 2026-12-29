@@ -7,6 +7,9 @@ import { pathToFileURL } from "node:url";
 import { dartSource, paths, readMessages, reviewSource, root } from "./gen-messages.mjs";
 
 const BANGLA = /[\u0980-\u09FF]/;
+
+/** Same text, ignoring CRLF vs LF (git autocrlf rewrites the generated files on Windows checkouts). */
+export const sameText = (a, b) => a.replace(/\r\n/g, "\n") === b.replace(/\r\n/g, "\n");
 const placeholders = (value) => [...value.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
 
 /** Problems with the list itself: missing languages, mismatched placeholders, incomplete plurals. */
@@ -68,8 +71,8 @@ export function run() {
   const messages = readMessages();
   const problems = checkList(messages);
   const allow = JSON.parse(readFileSync(resolve(root, "scripts/bangla-allow.json"), "utf8"));
-  if (!existsSync(paths.dart) || readFileSync(paths.dart, "utf8") !== dartSource(messages)) problems.push("mobile/lib/core/l10n/messages.g.dart is out of date: run npm run messages");
-  if (!existsSync(paths.review) || readFileSync(paths.review, "utf8") !== reviewSource(messages)) problems.push("docs/reference/copy/english-review.md is out of date: run npm run messages");
+  if (!existsSync(paths.dart) || !sameText(readFileSync(paths.dart, "utf8"), dartSource(messages))) problems.push("mobile/lib/core/l10n/messages.g.dart is out of date: run npm run messages");
+  if (!existsSync(paths.review) || !sameText(readFileSync(paths.review, "utf8"), reviewSource(messages))) problems.push("docs/reference/copy/english-review.md is out of date: run npm run messages");
   const files = [...SCAN.flatMap((dir) => walk(resolve(root, dir))), ...walk(resolve(root, "src/i18n")), ...walk(resolve(root, "src/server"))];
   for (const path of files) {
     const rel = relative(root, path).replace(/\\/g, "/");
