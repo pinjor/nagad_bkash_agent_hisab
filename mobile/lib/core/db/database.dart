@@ -1,3 +1,4 @@
+import '../l10n/stored.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -110,7 +111,7 @@ class Session extends Table {
 @DataClassName('SettingsRow')
 class Settings extends Table {
   TextColumn get id => text().withDefault(const Constant('main'))();
-  TextColumn get shopName => text().withDefault(const Constant('আমার দোকান'))();
+  TextColumn get shopName => text().withDefault(const Constant(storedShopDefault))();
   TextColumn get shopId => text().nullable()();
   TextColumn get ownerName => text().withDefault(const Constant(''))();
   TextColumn get digits => text().withDefault(const Constant('bn'))();

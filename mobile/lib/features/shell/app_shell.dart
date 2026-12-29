@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,12 +14,12 @@ typedef _NavItem = ({String to, String label, String icon});
 
 // Same five places as the web's Shell.tsx `items`; the redesign (ADR-0012) puts the
 // most used one, নতুন হিসাব, in the middle as a raised button.
-const List<_NavItem> _items = [
-  (to: '/', label: 'হোম', icon: 'house'),
-  (to: '/people', label: 'খাতা', icon: 'users'),
-  (to: '/entry', label: 'নতুন হিসাব', icon: 'plus'),
-  (to: '/reports', label: 'রিপোর্ট', icon: 'chart-no-axes-combined'),
-  (to: '/settings', label: 'সেটিংস', icon: 'settings'),
+List<_NavItem> get _items => [
+  (to: '/', label: tr('nav.home'), icon: 'house'),
+  (to: '/people', label: tr('shell.012'), icon: 'users'),
+  (to: '/entry', label: tr('shell.013'), icon: 'plus'),
+  (to: '/reports', label: tr('shell.014'), icon: 'chart-no-axes-combined'),
+  (to: '/settings', label: tr('shell.015'), icon: 'settings'),
 ];
 
 /// Slim top bar (back or title, page note, sync chip, notification bell) and the bottom bar.
@@ -51,7 +52,7 @@ class AppShell extends ConsumerWidget {
                 child: Row(
                   children: [
                     if (back != null)
-                      IconButton(tooltip: 'পেছনে', icon: const Icon(Icons.arrow_back_rounded, size: 26), onPressed: back),
+                      IconButton(tooltip: tr('core.022'), icon: const Icon(Icons.arrow_back_rounded, size: 26), onPressed: back),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

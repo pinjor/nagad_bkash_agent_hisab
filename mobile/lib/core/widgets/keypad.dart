@@ -1,3 +1,4 @@
+import '../l10n/text.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -98,12 +99,12 @@ class Keypad extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         row([
-          key(const Text('C'), () => onChanged(''), label: 'সব মুছুন'),
+          key(const Text('C'), () => onChanged(''), label: tr('core.029')),
           key(Text(formatNumber(0, digits)), () => _append('0')),
           key(
             Icon(Icons.backspace_outlined, color: context.hx.foreground),
             () => onChanged(value.isEmpty ? '' : value.substring(0, value.length - 1)),
-            label: 'একটি মুছুন',
+            label: tr('core.030'),
           ),
         ]),
       ],

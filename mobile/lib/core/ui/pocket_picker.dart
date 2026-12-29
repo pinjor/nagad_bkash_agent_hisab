@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/formats.dart';
+import '../l10n/text.dart';
 import '../pockets.dart';
 import 'components.dart';
 import 'tokens.dart';
@@ -58,7 +60,7 @@ class _Tile extends StatelessWidget {
                 const SizedBox(height: 6),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(pocket.nameBn,
+                  child: Text(pocketName(currentLang, pocket.id, pocket.nameBn),
                       maxLines: 1,
                       style: TextStyle(
                         fontSize: 13,

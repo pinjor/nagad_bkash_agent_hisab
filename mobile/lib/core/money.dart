@@ -1,3 +1,4 @@
+import 'l10n/text.dart';
 // Money, digits and Dhaka-date helpers, ported from the web's
 // src/features/foundations/money.ts. Outputs must match the web byte for byte;
 // test/core/money_test.dart checks them against docs/reference/fixtures/parity-cases.json.
@@ -31,7 +32,7 @@ bool phoneOk(String value) => RegExp(r'^01\d{9}$').hasMatch(phoneDigits(value));
 int toPaisa(String value) {
   final normalized = normalizeDigits(value);
   if (!RegExp(r'^\d{1,10}(\.\d{0,2})?$').hasMatch(normalized)) {
-    throw const FormatException('সঠিক টাকা লিখুন');
+    throw FormatException(tr('core.008'));
   }
   final parts = normalized.split('.');
   final fraction = parts.length > 1 ? parts[1] : '';

@@ -1,3 +1,4 @@
+import 'l10n/text.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -7,13 +8,14 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'dates.dart';
+import 'l10n/formats.dart';
 
 // The owner's backup file (ADR-0020, BR-41), as the web's foundations/backup.ts.
-const backupOffline = 'ব্যাকআপ নিতে ইন্টারনেট লাগবে';
-const backupFailed = 'ব্যাকআপ নেওয়া যায়নি';
-const backupDone = 'ব্যাকআপ ফাইল তৈরি হয়েছে';
-const backupPending = 'এই ফোনের কিছু হিসাব এখনো পাঠানো হয়নি, সেগুলো এই ফাইলে নেই';
-const backupBadRange = 'শুরুর তারিখ শেষের তারিখের পরে হতে পারে না';
+String get backupOffline => tr('core.001');
+String get backupFailed => tr('core.002');
+String get backupDone => tr('core.003');
+String get backupPending => tr('core.004');
+String get backupBadRange => tr('core.005');
 
 /// A period of Dhaka days, both ends included (ADR-0023).
 typedef BackupRange = ({String from, String to});
@@ -33,7 +35,7 @@ String backupFileName(BackupRange? range, String today) =>
     range == null ? 'hisab-backup-$today.xlsx' : 'hisab-backup-${range.from}-to-${range.to}.xlsx';
 
 /// The সেটিংস subtitle.
-String backupNote(String? last) => last == null || last.isEmpty ? 'এখনো ব্যাকআপ নেওয়া হয়নি' : 'শেষ ব্যাকআপ: ${bnStamp(last)}';
+String backupNote(String? last) => last == null || last.isEmpty ? tr('core.006') : tr('core.007', {'p': formatDate(currentLang, last, DateStyle.stamp)});
 
 /// The home reminder: `never`, `old` (more than 7 days), or null.
 String? backupDue(String? last, {DateTime? now}) {

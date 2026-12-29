@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/current';
 export type Digits = 'bn' | 'en';
 export const normalizeDigits = (value: string) => value.replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
 export const phoneDigits = (value: string) => normalizeDigits(value).replace(/\D/g, '').slice(0, 11);
@@ -30,7 +31,7 @@ export function number(value: number, digits: Digits = 'bn') {
 export const taka = (paisa: number, digits: Digits = 'bn') => `৳ ${number(paisa / 100, digits)}`;
 export function toPaisa(value: string) {
   const normalized = normalizeDigits(value);
-  if (!/^\d{1,10}(\.\d{0,2})?$/.test(normalized)) throw new Error('সঠিক টাকা লিখুন');
+  if (!/^\d{1,10}(\.\d{0,2})?$/.test(normalized)) throw new Error(tx('core.008'));
   const [whole, fraction = ''] = normalized.split('.');
   return Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
 }

@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -13,10 +14,10 @@ import 'session_actions.dart';
 import '../../core/theme/hisab_palette.dart';
 
 String _authError(Object cause) {
-  if (cause is! ApiError) return 'সেভ হয়নি। আবার চেষ্টা করুন।';
-  if (cause.status == 401 || cause.code == 'bad_login') return 'পিন মিলেনি';
-  if (cause.code == 'bad_phone') return 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে';
-  return 'সেভ হয়নি। আবার চেষ্টা করুন।';
+  if (cause is! ApiError) return tr('shell.001');
+  if (cause.status == 401 || cause.code == 'bad_login') return tr('shell.002');
+  if (cause.code == 'bad_phone') return tr('core.015');
+  return tr('shell.001');
 }
 
 /// Phone + PIN login, ported from the web's Login.tsx (needs internet).
@@ -78,9 +79,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
     }
     if (_wrong || _busy) return;
     final need = _phone.trim().isEmpty
-        ? 'আগে ফোন নম্বর লিখুন'
+        ? tr('shell.003')
         : !phoneOk(_phone)
-            ? 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে'
+            ? tr('core.015')
             : '';
     if (need.isNotEmpty) {
       _fail(need);
@@ -101,7 +102,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
     });
     try {
       if (!ref.read(hisabControllerProvider).online) {
-        setState(() => _error = 'ঢুকতে ইন্টারনেট লাগবে');
+        setState(() => _error = tr('shell.004'));
         return;
       }
       final result = await ref.read(hisabApiProvider).login(phoneDigits(_phone), _pin);
@@ -180,13 +181,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text('আমার হিসাব',
-                      textAlign: TextAlign.center, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+                  Text(tr('shell.005'),
+                      textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
-                  Text('ফোন নম্বর লিখুন, তারপর পিন',
+                  Text(tr('shell.006'),
                       textAlign: TextAlign.center, style: TextStyle(color: context.hx.mutedForeground)),
                   const SizedBox(height: 18),
-                  need('ফোন'),
+                  need(tr('shell.007')),
                   InkWell(
                     key: const Key('phone-box'),
                     onTap: () => setState(() => _pad = _Pad.phone),
@@ -201,7 +202,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              _phone.isEmpty ? 'যেমন ০১৭১১০০০০০০' : _phone,
+                              _phone.isEmpty ? tr('shell.008') : _phone,
                               style: TextStyle(
                                 fontSize: 20,
                                 color: _phone.isEmpty ? context.hx.mutedForeground : context.hx.foreground,
@@ -213,7 +214,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                     ),
                   ),
                   const SizedBox(height: 14),
-                  need('পিন'),
+                  need(tr('core.032')),
                   AnimatedBuilder(
                     animation: _shake,
                     builder: (context, child) => Transform.translate(
@@ -231,10 +232,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                           Icon(Icons.lock_outline, color: context.hx.mutedForeground),
                           const SizedBox(width: 10),
                           if (_pin.isEmpty)
-                            Text('৪ সংখ্যার পিন', style: TextStyle(fontSize: 18, color: context.hx.mutedForeground))
+                            Text(tr('shell.009'), style: TextStyle(fontSize: 18, color: context.hx.mutedForeground))
                           else
                             Semantics(
-                              label: _wrong ? 'পিন মিলেনি' : '${formatNumber(_pin.length, Digits.bn)}টি সংখ্যা',
+                              label: _wrong ? tr('shell.002') : tr('shell.010', {'p': _pin.length}),
                               child: Row(children: [
                                 for (var i = 0; i < 4; i++)
                                   Container(
@@ -276,7 +277,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                     ),
                   ],
                   const SizedBox(height: 14),
-                  FilledButton(onPressed: ready ? _submit : null, child: const Text('ঢুকুন')),
+                  FilledButton(onPressed: ready ? _submit : null, child: Text(tr('shell.011'))),
                 ],
               ),
             ),

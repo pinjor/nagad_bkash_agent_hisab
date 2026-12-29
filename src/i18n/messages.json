@@ -58,5 +58,553 @@
   "stored.ownerDefault": {
     "bn": "মালিক",
     "en": "Owner"
+  },
+  "core.001": {
+    "bn": "ব্যাকআপ নিতে ইন্টারনেট লাগবে",
+    "en": "Backup needs the internet"
+  },
+  "core.002": {
+    "bn": "ব্যাকআপ নেওয়া যায়নি",
+    "en": "Backup failed"
+  },
+  "core.003": {
+    "bn": "ব্যাকআপ ফাইল তৈরি হয়েছে",
+    "en": "Backup file is ready"
+  },
+  "core.004": {
+    "bn": "এই ফোনের কিছু হিসাব এখনো পাঠানো হয়নি, সেগুলো এই ফাইলে নেই",
+    "en": "Some entries on this phone are not sent yet, so they are not in this file"
+  },
+  "core.005": {
+    "bn": "শুরুর তারিখ শেষের তারিখের পরে হতে পারে না",
+    "en": "The start date can't be after the end date"
+  },
+  "core.006": {
+    "bn": "এখনো ব্যাকআপ নেওয়া হয়নি",
+    "en": "No backup taken yet"
+  },
+  "core.007": {
+    "bn": "শেষ ব্যাকআপ: {p}",
+    "en": "Last backup: {p}"
+  },
+  "core.008": {
+    "bn": "সঠিক টাকা লিখুন",
+    "en": "Enter a valid amount"
+  },
+  "core.009": {
+    "bn": "বদলাতে ইন্টারনেট লাগবে",
+    "en": "Changes need the internet"
+  },
+  "core.010": {
+    "bn": "আগে এই ফোনের হিসাব পাঠানো হোক, তারপর আবার চেষ্টা করুন",
+    "en": "Let this phone send its entries first, then try again"
+  },
+  "core.011": {
+    "bn": "বদলানো যায়নি",
+    "en": "Couldn't change it"
+  },
+  "core.012": {
+    "bn": "মোট ব্যালেন্স শূন্যের নিচে যাবে",
+    "en": "Total balance would go below zero"
+  },
+  "core.013": {
+    "bn": "আগেই বাতিল হয়েছে",
+    "en": "Already voided"
+  },
+  "core.014": {
+    "bn": "এই ধারের টাকার হিসাব মেলেনি, বদলানো যাবে না",
+    "en": "This loan's money doesn't add up, so it can't be changed"
+  },
+  "core.015": {
+    "bn": "ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে",
+    "en": "Phone number is 11 digits, starting with 01"
+  },
+  "core.016": {
+    "bn": "নাম দিন",
+    "en": "Enter a name"
+  },
+  "core.017": {
+    "bn": "ঠিকানা ২০০ অক্ষরের মধ্যে লিখুন",
+    "en": "Keep the address within 200 characters"
+  },
+  "core.018": {
+    "bn": "মন্তব্য ৩০০ অক্ষরের মধ্যে লিখুন",
+    "en": "Keep the remarks within 300 characters"
+  },
+  "core.019": {
+    "bn": "শুরুর হিসাব এখনো দেওয়া হয়নি",
+    "en": "The opening balance isn't set yet"
+  },
+  "core.020": {
+    "bn": "ফেরত হয়েছে {repaid}, এর কম করা যাবে না",
+    "en": "{repaid} has been repaid, so it can't be less than that"
+  },
+  "core.021": {
+    "bn": "সেভ করুন",
+    "en": "Save"
+  },
+  "core.022": {
+    "bn": "পেছনে",
+    "en": "Back"
+  },
+  "core.023": {
+    "bn": "আপডেট করুন",
+    "en": "Update"
+  },
+  "core.024": {
+    "bn": "নতুন আপডেট আছে",
+    "en": "A new update is available"
+  },
+  "core.025": {
+    "bn": "খুঁজুন",
+    "en": "Search"
+  },
+  "core.026": {
+    "bn": "ফিল্টার",
+    "en": "Filter"
+  },
+  "core.027": {
+    "bn": "তারিখ মুছুন",
+    "en": "Clear date"
+  },
+  "core.028": {
+    "bn": "বন্ধ করুন",
+    "en": "Close"
+  },
+  "core.029": {
+    "bn": "সব মুছুন",
+    "en": "Clear all"
+  },
+  "core.030": {
+    "bn": "একটি মুছুন",
+    "en": "Delete one"
+  },
+  "core.031": {
+    "bn": "ধরন",
+    "en": "Type"
+  },
+  "core.032": {
+    "bn": "পিন",
+    "en": "PIN"
+  },
+  "core.033": {
+    "bn": "পরবর্তী",
+    "en": "Next"
+  },
+  "core.034": {
+    "bn": "টাকার পরিমাণ",
+    "en": "Amount"
+  },
+  "shell.001": {
+    "bn": "সেভ হয়নি। আবার চেষ্টা করুন।",
+    "en": "Not saved. Please try again."
+  },
+  "shell.002": {
+    "bn": "পিন মিলেনি",
+    "en": "Wrong PIN"
+  },
+  "shell.003": {
+    "bn": "আগে ফোন নম্বর লিখুন",
+    "en": "Enter the phone number first"
+  },
+  "shell.004": {
+    "bn": "ঢুকতে ইন্টারনেট লাগবে",
+    "en": "Signing in needs the internet"
+  },
+  "shell.005": {
+    "bn": "আমার হিসাব",
+    "en": "Amar Hisab"
+  },
+  "shell.006": {
+    "bn": "ফোন নম্বর লিখুন, তারপর পিন",
+    "en": "Enter your phone number, then your PIN"
+  },
+  "shell.007": {
+    "bn": "ফোন",
+    "en": "Phone"
+  },
+  "shell.008": {
+    "bn": "যেমন ০১৭১১০০০০০০",
+    "en": "e.g. 01711000000"
+  },
+  "shell.009": {
+    "bn": "৪ সংখ্যার পিন",
+    "en": "4-digit PIN"
+  },
+  "shell.010": {
+    "bn": "{p}টি সংখ্যা",
+    "en": "Digits: {p}"
+  },
+  "shell.011": {
+    "bn": "ঢুকুন",
+    "en": "Sign in"
+  },
+  "shell.012": {
+    "bn": "খাতা",
+    "en": "Ledger"
+  },
+  "shell.013": {
+    "bn": "নতুন হিসাব",
+    "en": "New entry"
+  },
+  "shell.014": {
+    "bn": "রিপোর্ট",
+    "en": "Reports"
+  },
+  "shell.015": {
+    "bn": "সেটিংস",
+    "en": "Settings"
+  },
+  "shell.016": {
+    "bn": "আপনি অফলাইনে আছেন",
+    "en": "You are offline"
+  },
+  "shell.017": {
+    "bn": "নেট এলে হিসাব নিজেই সার্ভারে যাবে।",
+    "en": "Entries go to the server on their own when the internet is back."
+  },
+  "shell.018": {
+    "bn": "সার্ভার ধীর",
+    "en": "Server is slow"
+  },
+  "shell.019": {
+    "bn": "একটু পরে আবার চেষ্টা হবে।",
+    "en": "It will try again in a moment."
+  },
+  "shell.020": {
+    "bn": "{p}টি হিসাব এখনো ফোনে",
+    "en": "Still on this phone: {p}"
+  },
+  "shell.021": {
+    "bn": "সার্ভারে যায়নি। ফোনে ঠিকঠাক রাখা আছে।",
+    "en": "Not on the server yet. Kept safe on this phone."
+  },
+  "shell.022": {
+    "bn": "নোটিফিকেশন",
+    "en": "Notifications"
+  },
+  "shell.023": {
+    "bn": "সব হিসাব সার্ভারে আছে",
+    "en": "All entries are on the server"
+  },
+  "shell.024": {
+    "bn": "নতুন কিছু নেই।",
+    "en": "Nothing new."
+  },
+  "shell.025": {
+    "bn": "এখনই পাঠান",
+    "en": "Send now"
+  },
+  "shell.026": {
+    "bn": "আজকের হিসাব",
+    "en": "Today"
+  },
+  "shell.027": {
+    "bn": "কর্মচারী",
+    "en": "Staff"
+  },
+  "shell.028": {
+    "bn": "আজ কত টাকা আছে",
+    "en": "How much money is here today"
+  },
+  "shell.029": {
+    "bn": "টাকা ঢোকান বা বের করুন",
+    "en": "Cash in or cash out"
+  },
+  "shell.030": {
+    "bn": "কার কাছে কত ধার",
+    "en": "Who owes how much"
+  },
+  "shell.031": {
+    "bn": "দিনের হিসাব দেখুন",
+    "en": "See the day's numbers"
+  },
+  "shell.032": {
+    "bn": "দোকান ও পিন",
+    "en": "Shop and PIN"
+  },
+  "shell.033": {
+    "bn": "যাঁরা হিসাব লেখেন",
+    "en": "The people who write entries"
+  },
+  "shell.034": {
+    "bn": "আগের হিসাব",
+    "en": "Past entries"
+  },
+  "shell.035": {
+    "bn": "এই কর্মচারীর কাজ",
+    "en": "This staff member's work"
+  },
+  "shell.036": {
+    "bn": "আপনার প্রতিদিনের খাতা",
+    "en": "Your daily ledger"
+  },
+  "shell.037": {
+    "bn": "নতুন হিসাব লিখুন",
+    "en": "Write a new entry"
+  },
+  "shell.038": {
+    "bn": "প্রতিটি হিসাব",
+    "en": "Every entry"
+  },
+  "shell.039": {
+    "bn": "ফোনে {p}",
+    "en": "On phone: {p}"
+  },
+  "shell.040": {
+    "bn": "অফলাইন · {phone}",
+    "en": "Offline · {phone}"
+  },
+  "shell.041": {
+    "bn": "অফলাইন",
+    "en": "Offline"
+  },
+  "shell.042": {
+    "bn": "মুছুন",
+    "en": "Delete"
+  },
+  "shell.043": {
+    "bn": "থাক",
+    "en": "Keep"
+  },
+  "shell.044": {
+    "bn": "খালি হিসাবের খাতা",
+    "en": "An empty ledger"
+  },
+  "shell.045": {
+    "bn": "আসবে",
+    "en": "Coming soon"
+  },
+  "shell.046": {
+    "bn": "এখন শুরুর টাকা ও পিন সেট করতে পারবেন।",
+    "en": "You can set the opening money and PIN now."
+  },
+  "shell.047": {
+    "bn": "হোমে ফিরুন",
+    "en": "Back to Home"
+  },
+  "shell.048": {
+    "bn": "দোকানের হিসাব",
+    "en": "Shop accounts"
+  },
+  "shell.049": {
+    "bn": "{length}টি সংখ্যা",
+    "en": "Digits: {length}"
+  },
+  "shell.050": {
+    "bn": "৪ সংখ্যার পিন দিন।",
+    "en": "Enter a 4-digit PIN."
+  },
+  "shell.051": {
+    "bn": "পিন মিলেনি। আগের পিন দিন।",
+    "en": "Wrong PIN. Enter your current PIN."
+  },
+  "shell.052": {
+    "bn": "পিছনে",
+    "en": "Back"
+  },
+  "shell.053": {
+    "bn": "শুরুর হিসাব",
+    "en": "Opening balance"
+  },
+  "shell.054": {
+    "bn": "পিন দিন",
+    "en": "Enter PIN"
+  },
+  "shell.055": {
+    "bn": "মোট",
+    "en": "Total"
+  },
+  "shell.056": {
+    "bn": "ভুল পিন — আবার দিন",
+    "en": "Wrong PIN — try again"
+  },
+  "shell.057": {
+    "bn": "পিন যাচাই করা যায়নি। আবার চেষ্টা করুন।",
+    "en": "Couldn't check the PIN. Please try again."
+  },
+  "shell.058": {
+    "bn": "{p} সেকেন্ড অপেক্ষা করুন",
+    "en": "Wait {p} seconds"
+  },
+  "shell.059": {
+    "bn": "খুলছে…",
+    "en": "Opening…"
+  },
+  "shell.060": {
+    "bn": "৪ সংখ্যা দিলেই খুলবে",
+    "en": "Opens as soon as you enter 4 digits"
+  },
+  "shell.061": {
+    "bn": "পিন পড়ুন",
+    "en": "Enter PIN"
+  },
+  "shell.062": {
+    "bn": "চার সংখ্যার পিন দিন",
+    "en": "Enter your 4-digit PIN"
+  },
+  "shell.063": {
+    "bn": "পিন ভুলে গেলে এই ফোনের ডেটা মুছবেন না।",
+    "en": "If you forget the PIN, don't delete this phone's data."
+  },
+  "shell.064": {
+    "bn": "যাচাই হচ্ছে",
+    "en": "Checking"
+  },
+  "shell.065": {
+    "bn": "হিসাব খুলতে সমস্যা হয়েছে। ব্রাউজারের স্টোরেজ দেখুন।",
+    "en": "Couldn't open the accounts. Check the browser's storage."
+  },
+  "shell.066": {
+    "bn": "স্থায়ী স্টোরেজ চালু",
+    "en": "Persistent storage is on"
+  },
+  "shell.067": {
+    "bn": "স্থায়ী স্টোরেজ মেলেনি — ব্রাউজারের ডেটা মুছবেন না",
+    "en": "No persistent storage — don't clear the browser's data"
+  },
+  "shell.068": {
+    "bn": "স্টোরেজ যাচাই করা যায়নি",
+    "en": "Couldn't check storage"
+  },
+  "shell.069": {
+    "bn": "স্থায়ী স্টোরেজ সমর্থিত নয়",
+    "en": "Persistent storage isn't supported"
+  },
+  "shell.070": {
+    "bn": "এই ফোনে বাংলা কণ্ঠ নেই।",
+    "en": "This phone has no Bangla voice."
+  },
+  "shell.071": {
+    "bn": "ঠিক আছে",
+    "en": "OK"
+  },
+  "shell.072": {
+    "bn": "তথ্য +",
+    "en": "Info +"
+  },
+  "shell.073": {
+    "bn": "গ্রাহকের তথ্যসহ হিসাব",
+    "en": "Entries with customer details"
+  },
+  "shell.074": {
+    "bn": "অফলাইন · ফোনে {p}",
+    "en": "Offline · on phone: {p}"
+  },
+  "shell.075": {
+    "bn": "প্রধান মেনু",
+    "en": "Main menu"
+  },
+  "shell.076": {
+    "bn": "হিসাব এই ফোনে থাকে",
+    "en": "Entries stay on this phone"
+  },
+  "shell.077": {
+    "bn": "আপনার টাকা, আপনার কাছে",
+    "en": "Your money, in your hands"
+  },
+  "shell.078": {
+    "bn": "নাম",
+    "en": "Name"
+  },
+  "shell.079": {
+    "bn": "লগ আউট",
+    "en": "Log out"
+  },
+  "shell.080": {
+    "bn": "ফোনে আমার হিসাব",
+    "en": "Amar Hisab on your phone"
+  },
+  "shell.081": {
+    "bn": "ইনস্টল করুন",
+    "en": "Install"
+  },
+  "shell.082": {
+    "bn": "হিসাব সেভ হয় এই ফোনে",
+    "en": "Entries are saved on this phone"
+  },
+  "shell.083": {
+    "bn": "আপনার দোকানের বাংলা হিসাব, আপনার ফোনে।",
+    "en": "Your shop's accounts, on your phone."
+  },
+  "shell.084": {
+    "bn": "কর্মচারী — আমার হিসাব",
+    "en": "Staff — Amar Hisab"
+  },
+  "shell.085": {
+    "bn": "কর্মচারী যোগ, পিন, আর তাদের কাজের হিসাব। মালিক দেখেন।",
+    "en": "Add staff, set PINs, and see their work. For the owner."
+  },
+  "shell.086": {
+    "bn": "দোকানের কর্মচারী আর তাদের হিসাব।",
+    "en": "The shop's staff and their entries."
+  },
+  "shell.087": {
+    "bn": "নতুন হিসাব — আমার হিসাব",
+    "en": "New entry — Amar Hisab"
+  },
+  "shell.088": {
+    "bn": "ক্যাশ ইন, ক্যাশ আউট ও ফ্লেক্সিলোড। অফলাইনে ফোনে থাকে, অনলাইনে সার্ভারে যায়।",
+    "en": "Cash in, cash out and Flexiload. Kept on the phone offline, sent to the server online."
+  },
+  "shell.089": {
+    "bn": "দোকানের নতুন লেনদেনের খাতা।",
+    "en": "The shop's new-transaction ledger."
+  },
+  "shell.090": {
+    "bn": "আজকের হিসাব — আমার হিসাব",
+    "en": "Today — Amar Hisab"
+  },
+  "shell.091": {
+    "bn": "হাতে নগদ ও সব পকেটের টাকা এক নজরে। আপনার বাংলা দোকানের হিসাব, আপনার ফোনে।",
+    "en": "Cash in hand and every pocket at a glance. Your shop's accounts, on your phone."
+  },
+  "shell.092": {
+    "bn": "সব পকেটের টাকা ও শুরুর হিসাব এক নজরে।",
+    "en": "Every pocket and the opening balance at a glance."
+  },
+  "shell.093": {
+    "bn": "তথ্য + — আমার হিসাব",
+    "en": "Info + — Amar Hisab"
+  },
+  "shell.094": {
+    "bn": "গ্রাহকের নাম, ঠিকানা ও ছবিসহ নতুন হিসাব।",
+    "en": "A new entry with the customer's name, address and photo."
+  },
+  "shell.095": {
+    "bn": "খাতা — আমার হিসাব",
+    "en": "Ledger — Amar Hisab"
+  },
+  "shell.096": {
+    "bn": "ধার দেওয়া ও নেওয়া, ফেরতের সময়সহ।",
+    "en": "Lent and borrowed, with due dates."
+  },
+  "shell.097": {
+    "bn": "মানুষের ধারের হিসাব।",
+    "en": "People's loan accounts."
+  },
+  "shell.098": {
+    "bn": "রিপোর্ট — আমার হিসাব",
+    "en": "Reports — Amar Hisab"
+  },
+  "shell.099": {
+    "bn": "মালিক পুরো রিপোর্ট দেখেন। কর্মচারী আগের হিসাব দেখেন।",
+    "en": "The owner sees full reports. Staff see past entries."
+  },
+  "shell.100": {
+    "bn": "আপনার দোকানের প্রতিদিনের টাকার রিপোর্ট।",
+    "en": "Your shop's daily money report."
+  },
+  "shell.101": {
+    "bn": "সেটিংস — আমার হিসাব",
+    "en": "Settings — Amar Hisab"
+  },
+  "shell.102": {
+    "bn": "দোকানের নাম, পিন, বাংলা সংখ্যা, গোপনীয়তা ও ফোনের স্টোরেজ।",
+    "en": "Shop name, PIN, language, privacy and phone storage."
+  },
+  "shell.103": {
+    "bn": "আপনার হিসাব আপনার মতো সাজান।",
+    "en": "Set up your accounts your way."
   }
 }

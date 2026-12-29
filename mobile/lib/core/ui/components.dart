@@ -1,3 +1,4 @@
+import '../l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../pockets.dart';
@@ -269,7 +270,7 @@ Future<bool> showConfirmSheet(
   required String amount,
   MoneyKind tone = MoneyKind.neutral,
   required List<ConfirmLine> lines,
-  String confirm = 'সেভ করুন',
+  String? confirm,
   Key? confirmKey,
 }) async {
   // Drop the keyboard first: otherwise closing the sheet hands focus back to the
@@ -346,7 +347,7 @@ Future<bool> showConfirmSheet(
             if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.of(context).pop(true);
           },
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-          child: Text(confirm),
+          child: Text(confirm ?? tr('core.021')),
         ),
         const SizedBox(height: Hx.s2),
         TextButton(
@@ -354,7 +355,7 @@ Future<bool> showConfirmSheet(
             if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.of(context).pop(false);
           },
           style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44), foregroundColor: context.hx.inkMuted),
-          child: const Text('পেছনে'),
+          child: Text(tr('core.022')),
         ),
       ]),
     ),

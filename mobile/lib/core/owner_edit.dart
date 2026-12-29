@@ -1,10 +1,11 @@
+import 'l10n/text.dart';
 import 'api/api_error.dart';
 
 /// Owner edit and বাতিল (ADR-0017), as the web's `owner-edit.ts`: online only, and never
 /// while this phone still has rows waiting to sync.
-const ownerOffline = 'বদলাতে ইন্টারনেট লাগবে';
-const ownerWaiting = 'আগে এই ফোনের হিসাব পাঠানো হোক, তারপর আবার চেষ্টা করুন';
-const ownerFailed = 'বদলানো যায়নি';
+String get ownerOffline => tr('core.009');
+String get ownerWaiting => tr('core.010');
+String get ownerFailed => tr('core.011');
 
 /// '' when the owner may change things now; otherwise the reason to show.
 Future<String> ownerReady({
@@ -17,23 +18,23 @@ Future<String> ownerReady({
   return await countPending() > 0 ? ownerWaiting : '';
 }
 
-const _copy = {
-  'over_balance': 'মোট ব্যালেন্স শূন্যের নিচে যাবে',
-  'already_void': 'আগেই বাতিল হয়েছে',
-  'unlinked': 'এই ধারের টাকার হিসাব মেলেনি, বদলানো যাবে না',
-  'bad_amount': 'সঠিক টাকা লিখুন',
-  'bad_phone': 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে',
-  'bad_party': 'নাম দিন',
-  'bad_name': 'নাম দিন',
-  'bad_address': 'ঠিকানা ২০০ অক্ষরের মধ্যে লিখুন',
-  'bad_remarks': 'মন্তব্য ৩০০ অক্ষরের মধ্যে লিখুন',
-  'bad_opening': 'শুরুর হিসাব এখনো দেওয়া হয়নি',
+Map<String, String> get _copy => {
+  'over_balance': tr('core.012'),
+  'already_void': tr('core.013'),
+  'unlinked': tr('core.014'),
+  'bad_amount': tr('core.008'),
+  'bad_phone': tr('core.015'),
+  'bad_party': tr('core.016'),
+  'bad_name': tr('core.016'),
+  'bad_address': tr('core.017'),
+  'bad_remarks': tr('core.018'),
+  'bad_opening': tr('core.019'),
 };
 
 /// The Bangla line for a failed owner change; [repaid] fills the below_repaid message.
 String ownerError(Object error, {String repaid = ''}) {
   if (error is! ApiError) return ownerFailed;
   if (error.isNetwork) return ownerOffline;
-  if (error.code == 'below_repaid') return 'ফেরত হয়েছে $repaid, এর কম করা যাবে না';
+  if (error.code == 'below_repaid') return tr('core.020', {'repaid': repaid});
   return _copy[error.code] ?? ownerFailed;
 }

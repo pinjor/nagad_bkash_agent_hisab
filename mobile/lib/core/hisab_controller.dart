@@ -1,3 +1,4 @@
+import 'l10n/stored.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -43,7 +44,7 @@ class HisabState {
     view: LedgerView.empty,
     role: null,
     userName: '',
-    shopName: 'আমার দোকান',
+    shopName: storedShopDefault,
     digits: Digits.bn,
     configured: false,
     settings: null,
@@ -173,7 +174,7 @@ class HisabController extends Notifier<HisabState> {
         ? session!.shopName
         : settings.shopName.isNotEmpty
             ? settings.shopName
-            : 'আমার দোকান';
+            : storedShopDefault;
     state = state.copyWith(
       ready: true,
       authed: session != null,

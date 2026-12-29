@@ -1,3 +1,4 @@
+import '../l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -67,7 +68,7 @@ class _VersionGateState extends ConsumerState<VersionGate> {
     final button = FilledButton.icon(
       onPressed: _open,
       icon: const Icon(Icons.check),
-      label: const Text('আপডেট করুন'),
+      label: Text(tr('core.023')),
     );
     switch (_gate) {
       case _Gate.block:
@@ -80,7 +81,7 @@ class _VersionGateState extends ConsumerState<VersionGate> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.system_update, size: 64, color: context.hx.primary),
                   const SizedBox(height: 16),
-                  const Text('নতুন আপডেট আছে', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                  Text(tr('core.024'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 20),
                   button,
                 ]),
@@ -99,7 +100,7 @@ class _VersionGateState extends ConsumerState<VersionGate> {
                 child: Row(children: [
                   Icon(Icons.refresh, color: context.hx.primary),
                   const SizedBox(width: 8),
-                  const Expanded(child: Text('নতুন আপডেট আছে', style: TextStyle(fontWeight: FontWeight.w600))),
+                  Expanded(child: Text(tr('core.024'), style: const TextStyle(fontWeight: FontWeight.w600))),
                   button,
                 ]),
               ),

@@ -1,8 +1,8 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/hisab_controller.dart';
-import '../../core/money.dart';
 import '../../core/ui/tokens.dart';
 import '../../core/theme/hisab_palette.dart';
 
@@ -14,24 +14,24 @@ List<_Alert> _alerts(HisabState s, HisabPalette p) => [
       if (!s.online)
         (
           icon: Icons.cloud_off_rounded,
-          title: 'আপনি অফলাইনে আছেন',
-          body: 'নেট এলে হিসাব নিজেই সার্ভারে যাবে।',
+          title: tr('shell.016'),
+          body: tr('shell.017'),
           fg: p.danger,
           bg: p.moneyOutSoft,
         )
       else if (!s.serverOk)
         (
           icon: Icons.hourglass_bottom_rounded,
-          title: 'সার্ভার ধীর',
-          body: 'একটু পরে আবার চেষ্টা হবে।',
+          title: tr('shell.018'),
+          body: tr('shell.019'),
           fg: p.warn,
           bg: p.warnSoft,
         ),
       if (s.pending > 0)
         (
           icon: Icons.sync_rounded,
-          title: '${formatNumber(s.pending, s.digits)}টি হিসাব এখনো ফোনে',
-          body: 'সার্ভারে যায়নি। ফোনে ঠিকঠাক রাখা আছে।',
+          title: tr('shell.020', {'p': s.pending}),
+          body: tr('shell.021'),
           fg: p.warn,
           bg: p.warnSoft,
         ),
@@ -47,7 +47,7 @@ class NotificationBell extends ConsumerWidget {
     final alert = _alerts(s, context.hx).isNotEmpty;
     return IconButton(
       key: const Key('bell'),
-      tooltip: 'নোটিফিকেশন',
+      tooltip: tr('shell.022'),
       style: IconButton.styleFrom(backgroundColor: context.hx.surface, fixedSize: const Size(42, 42)),
       onPressed: () => _open(context, ref),
       icon: Stack(clipBehavior: Clip.none, children: [
@@ -101,13 +101,13 @@ class _BellSheet extends ConsumerWidget {
             decoration: BoxDecoration(color: context.hx.line, borderRadius: BorderRadius.circular(2)),
           ),
         ),
-        Text('নোটিফিকেশন', style: context.hx.heading),
+        Text(tr('shell.022'), style: context.hx.heading),
         const SizedBox(height: Hx.s4),
         if (alerts.isEmpty)
           _AlertRow((
             icon: Icons.cloud_done_rounded,
-            title: 'সব হিসাব সার্ভারে আছে',
-            body: 'নতুন কিছু নেই।',
+            title: tr('shell.023'),
+            body: tr('shell.024'),
             fg: context.hx.moneyIn,
             bg: context.hx.moneyInSoft,
           ))
@@ -122,7 +122,7 @@ class _BellSheet extends ConsumerWidget {
               ref.read(hisabControllerProvider.notifier).syncNow();
             },
             icon: const Icon(Icons.cloud_upload_rounded, size: 20),
-            label: const Text('এখনই পাঠান'),
+            label: Text(tr('shell.025')),
           ),
         ],
       ]),

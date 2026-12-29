@@ -1,3 +1,4 @@
+import '../l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../dates.dart';
@@ -26,8 +27,8 @@ class FinderBar extends StatelessWidget {
     spacing: 8,
     runSpacing: 8,
     children: [
-      _FinderButton(icon: 'search', label: 'খুঁজুন', on: finding, onTap: onSearch),
-      _FinderButton(key: filterKey, icon: 'sliders-horizontal', label: 'ফিল্টার', on: filterOn, onTap: onFilter),
+      _FinderButton(icon: 'search', label: tr('core.025'), on: finding, onTap: onSearch),
+      _FinderButton(key: filterKey, icon: 'sliders-horizontal', label: tr('core.026'), on: filterOn, onTap: onFilter),
     ],
   );
 }
@@ -198,7 +199,7 @@ class DateBox extends StatelessWidget {
                 ),
                 if (ymd.isNotEmpty)
                   IconButton(
-                    tooltip: 'তারিখ মুছুন',
+                    tooltip: tr('core.027'),
                     onPressed: () => onChanged(''),
                     icon: HisabIcon('x', size: 16, color: context.hx.mutedForeground),
                   )

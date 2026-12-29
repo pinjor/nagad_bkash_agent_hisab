@@ -3,6 +3,45 @@
 Generated from `src/i18n/messages.json` by `npm run messages` (ADR-0026). Each row is one text: its key, today's Bangla, and the English.
 English goes live only after the owner and the CEO approve this sheet. To change a text, edit `messages.json` (not this file) and run `npm run messages`.
 
+## core
+
+| Key | বাংলা | English |
+|---|---|---|
+| `core.001` | ব্যাকআপ নিতে ইন্টারনেট লাগবে | Backup needs the internet |
+| `core.002` | ব্যাকআপ নেওয়া যায়নি | Backup failed |
+| `core.003` | ব্যাকআপ ফাইল তৈরি হয়েছে | Backup file is ready |
+| `core.004` | এই ফোনের কিছু হিসাব এখনো পাঠানো হয়নি, সেগুলো এই ফাইলে নেই | Some entries on this phone are not sent yet, so they are not in this file |
+| `core.005` | শুরুর তারিখ শেষের তারিখের পরে হতে পারে না | The start date can't be after the end date |
+| `core.006` | এখনো ব্যাকআপ নেওয়া হয়নি | No backup taken yet |
+| `core.007` | শেষ ব্যাকআপ: {p} | Last backup: {p} |
+| `core.008` | সঠিক টাকা লিখুন | Enter a valid amount |
+| `core.009` | বদলাতে ইন্টারনেট লাগবে | Changes need the internet |
+| `core.010` | আগে এই ফোনের হিসাব পাঠানো হোক, তারপর আবার চেষ্টা করুন | Let this phone send its entries first, then try again |
+| `core.011` | বদলানো যায়নি | Couldn't change it |
+| `core.012` | মোট ব্যালেন্স শূন্যের নিচে যাবে | Total balance would go below zero |
+| `core.013` | আগেই বাতিল হয়েছে | Already voided |
+| `core.014` | এই ধারের টাকার হিসাব মেলেনি, বদলানো যাবে না | This loan's money doesn't add up, so it can't be changed |
+| `core.015` | ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে | Phone number is 11 digits, starting with 01 |
+| `core.016` | নাম দিন | Enter a name |
+| `core.017` | ঠিকানা ২০০ অক্ষরের মধ্যে লিখুন | Keep the address within 200 characters |
+| `core.018` | মন্তব্য ৩০০ অক্ষরের মধ্যে লিখুন | Keep the remarks within 300 characters |
+| `core.019` | শুরুর হিসাব এখনো দেওয়া হয়নি | The opening balance isn't set yet |
+| `core.020` | ফেরত হয়েছে {repaid}, এর কম করা যাবে না | {repaid} has been repaid, so it can't be less than that |
+| `core.021` | সেভ করুন | Save |
+| `core.022` | পেছনে | Back |
+| `core.023` | আপডেট করুন | Update |
+| `core.024` | নতুন আপডেট আছে | A new update is available |
+| `core.025` | খুঁজুন | Search |
+| `core.026` | ফিল্টার | Filter |
+| `core.027` | তারিখ মুছুন | Clear date |
+| `core.028` | বন্ধ করুন | Close |
+| `core.029` | সব মুছুন | Clear all |
+| `core.030` | একটি মুছুন | Delete one |
+| `core.031` | ধরন | Type |
+| `core.032` | পিন | PIN |
+| `core.033` | পরবর্তী | Next |
+| `core.034` | টাকার পরিমাণ | Amount |
+
 ## nav
 
 | Key | বাংলা | English |
@@ -26,6 +65,114 @@ English goes live only after the owner and the CEO approve this sheet. To change
 | `pocket.NAGAD` | নগদ | Nagad |
 | `pocket.PHARMA` | ফার্মেসি | Pharmacy |
 | `pocket.ROCKET` | রকেট | Rocket |
+
+## shell
+
+| Key | বাংলা | English |
+|---|---|---|
+| `shell.001` | সেভ হয়নি। আবার চেষ্টা করুন। | Not saved. Please try again. |
+| `shell.002` | পিন মিলেনি | Wrong PIN |
+| `shell.003` | আগে ফোন নম্বর লিখুন | Enter the phone number first |
+| `shell.004` | ঢুকতে ইন্টারনেট লাগবে | Signing in needs the internet |
+| `shell.005` | আমার হিসাব | Amar Hisab |
+| `shell.006` | ফোন নম্বর লিখুন, তারপর পিন | Enter your phone number, then your PIN |
+| `shell.007` | ফোন | Phone |
+| `shell.008` | যেমন ০১৭১১০০০০০০ | e.g. 01711000000 |
+| `shell.009` | ৪ সংখ্যার পিন | 4-digit PIN |
+| `shell.010` | {p}টি সংখ্যা | Digits: {p} |
+| `shell.011` | ঢুকুন | Sign in |
+| `shell.012` | খাতা | Ledger |
+| `shell.013` | নতুন হিসাব | New entry |
+| `shell.014` | রিপোর্ট | Reports |
+| `shell.015` | সেটিংস | Settings |
+| `shell.016` | আপনি অফলাইনে আছেন | You are offline |
+| `shell.017` | নেট এলে হিসাব নিজেই সার্ভারে যাবে। | Entries go to the server on their own when the internet is back. |
+| `shell.018` | সার্ভার ধীর | Server is slow |
+| `shell.019` | একটু পরে আবার চেষ্টা হবে। | It will try again in a moment. |
+| `shell.020` | {p}টি হিসাব এখনো ফোনে | Still on this phone: {p} |
+| `shell.021` | সার্ভারে যায়নি। ফোনে ঠিকঠাক রাখা আছে। | Not on the server yet. Kept safe on this phone. |
+| `shell.022` | নোটিফিকেশন | Notifications |
+| `shell.023` | সব হিসাব সার্ভারে আছে | All entries are on the server |
+| `shell.024` | নতুন কিছু নেই। | Nothing new. |
+| `shell.025` | এখনই পাঠান | Send now |
+| `shell.026` | আজকের হিসাব | Today |
+| `shell.027` | কর্মচারী | Staff |
+| `shell.028` | আজ কত টাকা আছে | How much money is here today |
+| `shell.029` | টাকা ঢোকান বা বের করুন | Cash in or cash out |
+| `shell.030` | কার কাছে কত ধার | Who owes how much |
+| `shell.031` | দিনের হিসাব দেখুন | See the day's numbers |
+| `shell.032` | দোকান ও পিন | Shop and PIN |
+| `shell.033` | যাঁরা হিসাব লেখেন | The people who write entries |
+| `shell.034` | আগের হিসাব | Past entries |
+| `shell.035` | এই কর্মচারীর কাজ | This staff member's work |
+| `shell.036` | আপনার প্রতিদিনের খাতা | Your daily ledger |
+| `shell.037` | নতুন হিসাব লিখুন | Write a new entry |
+| `shell.038` | প্রতিটি হিসাব | Every entry |
+| `shell.039` | ফোনে {p} | On phone: {p} |
+| `shell.040` | অফলাইন · {phone} | Offline · {phone} |
+| `shell.041` | অফলাইন | Offline |
+| `shell.042` | মুছুন | Delete |
+| `shell.043` | থাক | Keep |
+| `shell.044` | খালি হিসাবের খাতা | An empty ledger |
+| `shell.045` | আসবে | Coming soon |
+| `shell.046` | এখন শুরুর টাকা ও পিন সেট করতে পারবেন। | You can set the opening money and PIN now. |
+| `shell.047` | হোমে ফিরুন | Back to Home |
+| `shell.048` | দোকানের হিসাব | Shop accounts |
+| `shell.049` | {length}টি সংখ্যা | Digits: {length} |
+| `shell.050` | ৪ সংখ্যার পিন দিন। | Enter a 4-digit PIN. |
+| `shell.051` | পিন মিলেনি। আগের পিন দিন। | Wrong PIN. Enter your current PIN. |
+| `shell.052` | পিছনে | Back |
+| `shell.053` | শুরুর হিসাব | Opening balance |
+| `shell.054` | পিন দিন | Enter PIN |
+| `shell.055` | মোট | Total |
+| `shell.056` | ভুল পিন — আবার দিন | Wrong PIN — try again |
+| `shell.057` | পিন যাচাই করা যায়নি। আবার চেষ্টা করুন। | Couldn't check the PIN. Please try again. |
+| `shell.058` | {p} সেকেন্ড অপেক্ষা করুন | Wait {p} seconds |
+| `shell.059` | খুলছে… | Opening… |
+| `shell.060` | ৪ সংখ্যা দিলেই খুলবে | Opens as soon as you enter 4 digits |
+| `shell.061` | পিন পড়ুন | Enter PIN |
+| `shell.062` | চার সংখ্যার পিন দিন | Enter your 4-digit PIN |
+| `shell.063` | পিন ভুলে গেলে এই ফোনের ডেটা মুছবেন না। | If you forget the PIN, don't delete this phone's data. |
+| `shell.064` | যাচাই হচ্ছে | Checking |
+| `shell.065` | হিসাব খুলতে সমস্যা হয়েছে। ব্রাউজারের স্টোরেজ দেখুন। | Couldn't open the accounts. Check the browser's storage. |
+| `shell.066` | স্থায়ী স্টোরেজ চালু | Persistent storage is on |
+| `shell.067` | স্থায়ী স্টোরেজ মেলেনি — ব্রাউজারের ডেটা মুছবেন না | No persistent storage — don't clear the browser's data |
+| `shell.068` | স্টোরেজ যাচাই করা যায়নি | Couldn't check storage |
+| `shell.069` | স্থায়ী স্টোরেজ সমর্থিত নয় | Persistent storage isn't supported |
+| `shell.070` | এই ফোনে বাংলা কণ্ঠ নেই। | This phone has no Bangla voice. |
+| `shell.071` | ঠিক আছে | OK |
+| `shell.072` | তথ্য + | Info + |
+| `shell.073` | গ্রাহকের তথ্যসহ হিসাব | Entries with customer details |
+| `shell.074` | অফলাইন · ফোনে {p} | Offline · on phone: {p} |
+| `shell.075` | প্রধান মেনু | Main menu |
+| `shell.076` | হিসাব এই ফোনে থাকে | Entries stay on this phone |
+| `shell.077` | আপনার টাকা, আপনার কাছে | Your money, in your hands |
+| `shell.078` | নাম | Name |
+| `shell.079` | লগ আউট | Log out |
+| `shell.080` | ফোনে আমার হিসাব | Amar Hisab on your phone |
+| `shell.081` | ইনস্টল করুন | Install |
+| `shell.082` | হিসাব সেভ হয় এই ফোনে | Entries are saved on this phone |
+| `shell.083` | আপনার দোকানের বাংলা হিসাব, আপনার ফোনে। | Your shop's accounts, on your phone. |
+| `shell.084` | কর্মচারী — আমার হিসাব | Staff — Amar Hisab |
+| `shell.085` | কর্মচারী যোগ, পিন, আর তাদের কাজের হিসাব। মালিক দেখেন। | Add staff, set PINs, and see their work. For the owner. |
+| `shell.086` | দোকানের কর্মচারী আর তাদের হিসাব। | The shop's staff and their entries. |
+| `shell.087` | নতুন হিসাব — আমার হিসাব | New entry — Amar Hisab |
+| `shell.088` | ক্যাশ ইন, ক্যাশ আউট ও ফ্লেক্সিলোড। অফলাইনে ফোনে থাকে, অনলাইনে সার্ভারে যায়। | Cash in, cash out and Flexiload. Kept on the phone offline, sent to the server online. |
+| `shell.089` | দোকানের নতুন লেনদেনের খাতা। | The shop's new-transaction ledger. |
+| `shell.090` | আজকের হিসাব — আমার হিসাব | Today — Amar Hisab |
+| `shell.091` | হাতে নগদ ও সব পকেটের টাকা এক নজরে। আপনার বাংলা দোকানের হিসাব, আপনার ফোনে। | Cash in hand and every pocket at a glance. Your shop's accounts, on your phone. |
+| `shell.092` | সব পকেটের টাকা ও শুরুর হিসাব এক নজরে। | Every pocket and the opening balance at a glance. |
+| `shell.093` | তথ্য + — আমার হিসাব | Info + — Amar Hisab |
+| `shell.094` | গ্রাহকের নাম, ঠিকানা ও ছবিসহ নতুন হিসাব। | A new entry with the customer's name, address and photo. |
+| `shell.095` | খাতা — আমার হিসাব | Ledger — Amar Hisab |
+| `shell.096` | ধার দেওয়া ও নেওয়া, ফেরতের সময়সহ। | Lent and borrowed, with due dates. |
+| `shell.097` | মানুষের ধারের হিসাব। | People's loan accounts. |
+| `shell.098` | রিপোর্ট — আমার হিসাব | Reports — Amar Hisab |
+| `shell.099` | মালিক পুরো রিপোর্ট দেখেন। কর্মচারী আগের হিসাব দেখেন। | The owner sees full reports. Staff see past entries. |
+| `shell.100` | আপনার দোকানের প্রতিদিনের টাকার রিপোর্ট। | Your shop's daily money report. |
+| `shell.101` | সেটিংস — আমার হিসাব | Settings — Amar Hisab |
+| `shell.102` | দোকানের নাম, পিন, বাংলা সংখ্যা, গোপনীয়তা ও ফোনের স্টোরেজ। | Shop name, PIN, language, privacy and phone storage. |
+| `shell.103` | আপনার হিসাব আপনার মতো সাজান। | Set up your accounts your way. |
 
 ## stored
 

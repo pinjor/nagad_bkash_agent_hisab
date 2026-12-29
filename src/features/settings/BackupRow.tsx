@@ -18,7 +18,7 @@ export function BackupRow({ last, onSaved }: { last: string | null; onSaved: (at
   async function download() {
     if (busy) return;
     const range = backupWindow(choice, dhakaToday(), { from, to });
-    if (range === 'bad') { setNote(''); setError(BACKUP_BAD_RANGE); return; }
+    if (range === 'bad') { setNote(''); setError(BACKUP_BAD_RANGE()); return; }
     setBusy(true); setNote(''); setError('');
     const result = await downloadBackup({ online, syncNow }, range);
     setBusy(false); setNote(result.note); setError(result.error);

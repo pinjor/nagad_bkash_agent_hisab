@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -86,44 +87,44 @@ class _PageChromeState extends ConsumerState<PageChrome> {
 }
 
 // Copy from src/features/foundations/Shell.tsx.
-const _pageTitle = {
-  '/': 'আজকের হিসাব',
-  '/entry': 'নতুন হিসাব',
-  '/people': 'খাতা',
-  '/reports': 'রিপোর্ট',
-  '/settings': 'সেটিংস',
-  '/employees': 'কর্মচারী',
+Map<String, String> get _pageTitle => {
+  '/': tr('shell.026'),
+  '/entry': tr('shell.013'),
+  '/people': tr('shell.012'),
+  '/reports': tr('shell.014'),
+  '/settings': tr('shell.015'),
+  '/employees': tr('shell.027'),
 };
-const _pageNote = {
-  '/': 'আজ কত টাকা আছে',
-  '/entry': 'টাকা ঢোকান বা বের করুন',
-  '/people': 'কার কাছে কত ধার',
-  '/reports': 'দিনের হিসাব দেখুন',
-  '/settings': 'দোকান ও পিন',
-  '/employees': 'যাঁরা হিসাব লেখেন',
+Map<String, String> get _pageNote => {
+  '/': tr('shell.028'),
+  '/entry': tr('shell.029'),
+  '/people': tr('shell.030'),
+  '/reports': tr('shell.031'),
+  '/settings': tr('shell.032'),
+  '/employees': tr('shell.033'),
 };
 
 String shellTitle(String path, String? role, String detail) {
   if (detail.isNotEmpty) return detail;
-  if (role == 'employee' && path == '/reports') return 'আগের হিসাব';
-  return _pageTitle[path] ?? 'আমার হিসাব';
+  if (role == 'employee' && path == '/reports') return tr('shell.034');
+  return _pageTitle[path] ?? tr('shell.005');
 }
 
 String shellNote(String path, String? role, String detail, {String note = ''}) {
   if (detail.isNotEmpty) {
     if (note.isNotEmpty) return note;
     // KI-10 fix: only staff detail is "this employee's work"; a khata person keeps the khata note.
-    return path == '/employees' ? 'এই কর্মচারীর কাজ' : (_pageNote[path] ?? 'আপনার প্রতিদিনের খাতা');
+    return path == '/employees' ? tr('shell.035') : (_pageNote[path] ?? tr('shell.036'));
   }
-  if (role == 'employee' && path == '/') return 'নতুন হিসাব লিখুন';
-  if (role == 'employee' && path == '/reports') return 'প্রতিটি হিসাব';
-  return _pageNote[path] ?? 'আপনার প্রতিদিনের খাতা';
+  if (role == 'employee' && path == '/') return tr('shell.037');
+  if (role == 'employee' && path == '/reports') return tr('shell.038');
+  return _pageNote[path] ?? tr('shell.036');
 }
 
 /// The header status suffix (Shell.tsx `link`).
 String shellLink({required bool online, required bool serverOk, required int pending, required Digits digits}) {
-  final phone = 'ফোনে ${formatNumber(pending, digits)}';
-  if (!online) return pending > 0 ? 'অফলাইন · $phone' : 'অফলাইন';
-  if (!serverOk) return pending > 0 ? phone : 'সার্ভার ধীর';
+  final phone = tr('shell.039', {'p': formatNumber(pending, digits)});
+  if (!online) return pending > 0 ? tr('shell.040', {'phone': phone}) : tr('shell.041');
+  if (!serverOk) return pending > 0 ? phone : tr('shell.018');
   return pending > 0 ? phone : '';
 }

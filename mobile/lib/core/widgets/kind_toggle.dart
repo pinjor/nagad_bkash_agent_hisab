@@ -1,3 +1,4 @@
+import '../l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/hisab_palette.dart';
@@ -18,7 +19,7 @@ class KindToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'ধরন',
+      label: tr('core.031'),
       container: true,
       child: Container(
         padding: const EdgeInsets.all(4),

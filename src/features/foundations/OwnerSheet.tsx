@@ -4,11 +4,12 @@ import { Button } from '@/components/ui/button';
 import { useHisab } from './Provider';
 import { ownerError, ownerReady } from './owner-edit';
 
+import { tx } from '@/i18n/current';
 /** The owner's edit sheets (ADR-0017–0019): a `.wizard` dialog, and one save that checks online, sync and outbox first. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return <div className="modal-shade" onClick={(event) => { event.stopPropagation(); onClose(); }}>
     <section className="wizard" role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}>
-      <div className="wizard-header"><h2>{title}</h2><Button variant="ghost" size="touch" aria-label="বন্ধ করুন" onClick={onClose}><X /></Button></div>
+      <div className="wizard-header"><h2>{title}</h2><Button variant="ghost" size="touch" aria-label={tx('core.028')} onClick={onClose}><X /></Button></div>
       <div className="wizard-content staff-fields">{children}</div>
     </section>
   </div>;

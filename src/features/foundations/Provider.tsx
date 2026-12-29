@@ -8,6 +8,8 @@ import { mergeLedger } from './ledger-view';
 import { applyTheme, prefersDark, resolveTheme, watchSystemTheme } from './theme';
 import { htmlLang } from './lang';
 import { langOf } from '@/i18n/text';
+import { LangRoot, tx } from '@/i18n/current';
+import { STORED } from '@/i18n/stored';
 
 interface AppState { settings?: Settings; ready: boolean; totals: Record<string, number>; hidden: boolean; setHidden: (value: boolean) => void; lock: () => void; storage: string; online: boolean; error: string; serverOk: boolean; speak: (text: string) => void; role: 'admin' | 'employee' | null; userName: string; pending: number; configured: boolean; today: Today; lendOpen: number; borrowOpen: number; lendCount: number; borrowCount: number; syncNow: () => Promise<void>; authed: boolean; shopName: string }
 const AppContext = createContext<AppState | null>(null);
@@ -15,7 +17,7 @@ export function useHisab() { const state = useContext(AppContext); if (!state) t
 export function HisabProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false); const [error, setError] = useState('');
   const [hidden, setHidden] = useState(false);
-  const [storage, setStorage] = useState('যাচাই হচ্ছে'); const [online, setOnline] = useState(true); const [serverOk, setServerOk] = useState(true);
+  const [storage, setStorage] = useState(tx('shell.064')); const [online, setOnline] = useState(true); const [serverOk, setServerOk] = useState(true);
   const [server, setServer] = useState<{ balances: HomeBalances; today: Today } | null>(null);
   const [pending, setPending] = useState(0);
   const data = useLiveQuery(async () => ready ? { settings: await db.settings.get('main'), pockets: await db.pockets.toArray(), txns: await db.transactions.toArray(), legs: await db.txn_legs.toArray(), loans: await db.loans.toArray(), events: await db.loan_events.toArray(), session: await db.session.get('main') } : undefined, [ready]);
@@ -50,11 +52,11 @@ export function HisabProvider({ children }: { children: ReactNode }) {
     }
   };
   useEffect(() => {
-    initialize().then(async () => { const s = await db.settings.get('main'); setHidden(s?.privacy_default ?? false); setPending(await countPending()); setReady(true); }).catch(() => setError('হিসাব খুলতে সমস্যা হয়েছে। ব্রাউজারের স্টোরেজ দেখুন।'));
+    initialize().then(async () => { const s = await db.settings.get('main'); setHidden(s?.privacy_default ?? false); setPending(await countPending()); setReady(true); }).catch(() => setError(tx('shell.065')));
     const connected = () => setOnline(navigator.onLine); connected();
     window.addEventListener('online', connected); window.addEventListener('offline', connected);
-    if (navigator.storage?.persist) navigator.storage.persist().then(ok => setStorage(ok ? 'স্থায়ী স্টোরেজ চালু' : 'স্থায়ী স্টোরেজ মেলেনি — ব্রাউজারের ডেটা মুছবেন না')).catch(() => setStorage('স্টোরেজ যাচাই করা যায়নি'));
-    else setStorage('স্থায়ী স্টোরেজ সমর্থিত নয়');
+    if (navigator.storage?.persist) navigator.storage.persist().then(ok => setStorage(ok ? tx('shell.066') : tx('shell.067'))).catch(() => setStorage(tx('shell.068')));
+    else setStorage(tx('shell.069'));
     void registerOffline();
     return () => { window.removeEventListener('online', connected); window.removeEventListener('offline', connected); };
   }, []);
@@ -83,14 +85,14 @@ export function HisabProvider({ children }: { children: ReactNode }) {
   const speak = (text: string) => {
     if (!data?.settings?.voice_on || !('speechSynthesis' in window)) return;
     const voice = window.speechSynthesis.getVoices().find(v => v.lang.startsWith('bn'));
-    if (!voice) { setError('এই ফোনে বাংলা কণ্ঠ নেই।'); setTimeout(() => setError(''), 4000); return; }
+    if (!voice) { setError(tx('shell.070')); setTimeout(() => setError(''), 4000); return; }
     window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); utterance.voice = voice; utterance.lang = 'bn-BD'; utterance.rate = .9; window.speechSynthesis.speak(utterance);
   };
   const baseline = online && server ? { pockets: server.balances.pockets, today: server.today, lend_open: server.balances.lend_open, borrow_open: server.balances.borrow_open, lend_count: server.balances.lend_count, borrow_count: server.balances.borrow_count, configured: server.balances.configured, people: gate?.settings?.cache?.people ?? [], loans: gate?.settings?.cache?.loans ?? [] } : gate?.settings?.cache;
   const view = mergeLedger(baseline, { pockets: gate?.pockets ?? [], transactions: gate?.txns ?? [], legs: gate?.legs ?? [], loans: gate?.loans ?? [], events: gate?.events ?? [] });
-  const value: AppState = { settings: gate?.settings, ready, totals: view.totals, hidden, setHidden, lock: () => undefined, storage, online, error, serverOk, speak, role: gate?.session?.role ?? null, userName: gate?.session?.name ?? '', pending, configured: view.configured || Boolean(gate?.settings?.configured), today: view.today, lendOpen: view.lendOpen, borrowOpen: view.borrowOpen, lendCount: view.lendCount, borrowCount: view.borrowCount, syncNow, authed: Boolean(gate?.session), shopName: gate?.session?.shop_name || gate?.settings?.shop_name || 'আমার দোকান' };
+  const value: AppState = { settings: gate?.settings, ready, totals: view.totals, hidden, setHidden, lock: () => undefined, storage, online, error, serverOk, speak, role: gate?.session?.role ?? null, userName: gate?.session?.name ?? '', pending, configured: view.configured || Boolean(gate?.settings?.configured), today: view.today, lendOpen: view.lendOpen, borrowOpen: view.borrowOpen, lendCount: view.lendCount, borrowCount: view.borrowCount, syncNow, authed: Boolean(gate?.session), shopName: gate?.session?.shop_name || gate?.settings?.shop_name || STORED.shopDefault };
   return <AppContext.Provider value={value}>
-    {!ready || !gate ? null : !gate.session ? <Login online={online} /> : children}
+    <LangRoot lang={langOf(data?.settings ?? {})}>{!ready || !gate ? null : !gate.session ? <Login online={online} /> : children}</LangRoot>
     {error && <div className="status-toast" role="status">{error}</div>}
   </AppContext.Provider>;
 }

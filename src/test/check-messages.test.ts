@@ -41,4 +41,28 @@ describe("old Bangla-only formats (ADR-0026)", () => {
     expect(oldFormatsIn("formatDate(lang, at, 'stamp'); pocketName(lang, p.id, p.nameBnx)")).toEqual([]);
     expect(oldFormatsIn("// bnStamp( in a comment")).toEqual([]);
   });
+
+  it("allow the stored pocket name when it is handed to pocketName()", async () => {
+    // @ts-expect-error plain ESM script without types
+    const { oldFormatsIn } = await import("../../scripts/check-messages.mjs");
+    expect(oldFormatsIn("Text(pocketName(currentLang, p.id, p.nameBn))\n{pocketName(currentLang(), item.id, item.name_bn)}")).toEqual([]);
+    expect(oldFormatsIn("a = p.name_bn + pocketName(lang, p.id, p.name_bn)")).toEqual([1]);
+  });
+});
+
+describe("English still to write", () => {
+  it("is reported", async () => {
+    // @ts-expect-error plain ESM script without types
+    const { checkList: check } = await import("../../scripts/check-messages.mjs");
+    expect(check({ "a.b": { bn: "হোম", en: "⟦TODO⟧" } }).join()).toContain("a.b");
+  });
+});
+
+describe("what counts as Bangla text", () => {
+  it("letters, not the taka sign or a digit table", async () => {
+    // @ts-expect-error plain ESM script without types
+    const { banglaIn: find } = await import("../../scripts/check-messages.mjs");
+    expect(find("const a = `৳ ${n}`;\nconst d = '০১২৩৪৫৬৭৮৯';")).toEqual([]);
+    expect(find("const e = 'ফোন নম্বর ১১ সংখ্যা';")).toEqual([1]);
+  });
 });

@@ -1,3 +1,4 @@
+import '../l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import 'hisab_icon.dart';
@@ -34,7 +35,7 @@ class SheetHeader extends StatelessWidget {
           if (leading != null) const SizedBox(width: 8),
           Expanded(child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
           IconButton(
-            tooltip: 'বন্ধ করুন',
+            tooltip: tr('core.028'),
             onPressed: onClose ?? () => Navigator.of(context).maybePop(),
             icon: const HisabIcon('x', size: 22),
           ),

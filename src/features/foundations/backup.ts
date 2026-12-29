@@ -1,12 +1,14 @@
 import { db } from './db';
 import { countPending } from './sync';
 
+import { currentLang, tx } from '@/i18n/current';
+import { formatDate } from '@/i18n/formats';
 // The owner's backup file (ADR-0020, BR-41).
-export const BACKUP_OFFLINE = 'ব্যাকআপ নিতে ইন্টারনেট লাগবে';
-export const BACKUP_FAILED = 'ব্যাকআপ নেওয়া যায়নি';
-export const BACKUP_DONE = 'ব্যাকআপ ফাইল তৈরি হয়েছে';
-export const BACKUP_PENDING = 'এই ফোনের কিছু হিসাব এখনো পাঠানো হয়নি, সেগুলো এই ফাইলে নেই';
-export const BACKUP_BAD_RANGE = 'শুরুর তারিখ শেষের তারিখের পরে হতে পারে না';
+export const BACKUP_OFFLINE = () => tx('core.001');
+export const BACKUP_FAILED = () => tx('core.002');
+export const BACKUP_DONE = () => tx('core.003');
+export const BACKUP_PENDING = () => tx('core.004');
+export const BACKUP_BAD_RANGE = () => tx('core.005');
 
 /** সব সময়, ৭ দিন, ১ মাস or তারিখ বাছুন (ADR-0023). */
 export type BackupChoice = 'all' | '7' | '30' | 'pick';
@@ -31,10 +33,10 @@ export function backupWindow(choice: BackupChoice, today: string, pick?: BackupR
 }
 const WEEK = 7 * 86_400_000;
 
-const stamp = (iso: string) => new Date(iso).toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const stamp = (iso: string) => formatDate(currentLang(), iso, 'stamp');
 
 /** The সেটিংস subtitle. */
-export const backupNote = (last: string | null) => (last ? `শেষ ব্যাকআপ: ${stamp(last)}` : 'এখনো ব্যাকআপ নেওয়া হয়নি');
+export const backupNote = (last: string | null) => (last ? tx('core.007', { p: stamp(last) }) : tx('core.006'));
 
 /** The home reminder: never taken, or more than 7 days ago. */
 export function backupDue(last: string | null, now = new Date()): 'never' | 'old' | null {
@@ -44,14 +46,14 @@ export function backupDue(last: string | null, now = new Date()): 'never' | 'old
 
 /** Syncs, then saves GET /api/export through the browser. `at` is set when an all-time file was saved (ADR-0023). */
 export async function downloadBackup(state: { online: boolean; syncNow: () => Promise<void> }, range?: BackupRange | null): Promise<{ note: string; error: string; at?: string }> {
-  if (!state.online) return { note: '', error: BACKUP_OFFLINE };
+  if (!state.online) return { note: '', error: BACKUP_OFFLINE() };
   try {
     await state.syncNow();
     const waiting = (await countPending()) > 0;
     const token = (await db.session.get('main'))?.token ?? '';
     const path = range ? `/api/export?from=${range.from}&to=${range.to}` : '/api/export';
     const response = await fetch(path, { headers: token ? { authorization: `Bearer ${token}` } : {}, credentials: 'include' });
-    if (!response.ok) return { note: '', error: BACKUP_FAILED };
+    if (!response.ok) return { note: '', error: BACKUP_FAILED() };
     const name = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1] ?? 'hisab-backup.xlsx';
     const url = URL.createObjectURL(await response.blob());
     const link = document.createElement('a');
@@ -61,8 +63,8 @@ export async function downloadBackup(state: { online: boolean; syncNow: () => Pr
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    return { note: waiting ? BACKUP_PENDING : BACKUP_DONE, error: '', ...(range ? {} : { at: new Date().toISOString() }) };
+    return { note: waiting ? BACKUP_PENDING() : BACKUP_DONE(), error: '', ...(range ? {} : { at: new Date().toISOString() }) };
   } catch {
-    return { note: '', error: BACKUP_FAILED };
+    return { note: '', error: BACKUP_FAILED() };
   }
 }

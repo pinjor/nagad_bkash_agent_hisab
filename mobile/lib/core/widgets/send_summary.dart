@@ -1,3 +1,4 @@
+import '../l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import 'hisab_icon.dart';
@@ -21,9 +22,9 @@ class SendNextButton extends StatelessWidget {
       textStyle: _buttonText.copyWith(fontSize: 17),
     ),
     onPressed: onPressed,
-    child: const Row(
+    child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: [Text('পরবর্তী'), SizedBox(width: 8), HisabIcon('arrow-right', size: 22)],
+      children: [Text(tr('core.033')), const SizedBox(width: 8), const HisabIcon('arrow-right', size: 22)],
     ),
   );
 }

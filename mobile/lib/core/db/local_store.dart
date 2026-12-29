@@ -1,3 +1,4 @@
+import '../l10n/stored.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -341,7 +342,7 @@ class LocalStore {
       }
       await updateSettings(SettingsCompanion(
         configured: const Value(true),
-        shopName: Value(shopName.trim().isEmpty ? 'আমার দোকান' : shopName.trim()),
+        shopName: Value(shopName.trim().isEmpty ? storedShopDefault : shopName.trim()),
       ));
     });
     return id;

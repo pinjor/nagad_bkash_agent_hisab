@@ -17,6 +17,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { appOrigin } from "../app-origin";
 
+import { tx } from '@/i18n/current';
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -86,11 +87,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#14532d" },
-      { title: "আমার হিসাব" },
-      { name: "description", content: "আপনার দোকানের বাংলা হিসাব, আপনার ফোনে।" },
+      { title: tx('shell.005') },
+      { name: "description", content: tx('shell.083') },
       
-      { property: "og:title", content: "আমার হিসাব" },
-      { property: "og:description", content: "আপনার দোকানের বাংলা হিসাব, আপনার ফোনে।" },
+      { property: "og:title", content: tx('shell.005') },
+      { property: "og:description", content: tx('shell.083') },
       { property: "og:type", content: "website" },
       { property: "og:url", content: appOrigin },
       { name: "twitter:card", content: "summary_large_image" },

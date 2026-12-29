@@ -1,3 +1,4 @@
+import '../l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/hisab_palette.dart';
@@ -9,7 +10,7 @@ class PinDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'পিন',
+    label: tr('core.032'),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

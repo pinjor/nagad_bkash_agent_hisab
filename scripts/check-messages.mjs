@@ -6,7 +6,8 @@ import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { dartSource, paths, readMessages, reviewSource, root } from "./gen-messages.mjs";
 
-const BANGLA = /[\u0980-\u09FF]/;
+// Bangla letters; the taka sign ৳ and the digits ০-৯ are formatting, kept in every language.
+const BANGLA = /[\u0980-\u09E5\u09F0-\u09F2\u09F4-\u09FF]/;
 
 /** Same text, ignoring CRLF vs LF (git autocrlf rewrites the generated files on Windows checkouts). */
 export const sameText = (a, b) => a.replace(/\r\n/g, "\n") === b.replace(/\r\n/g, "\n");
@@ -22,6 +23,7 @@ export function checkList(messages) {
     const en = entry.en;
     const forms = typeof en === "string" ? [en] : en && typeof en === "object" ? [en.one, en.other] : [];
     if (!forms.length || forms.some((form) => typeof form !== "string" || !form)) { problems.push(`${key}: no en${typeof en === "object" ? " (a plural needs one and other)" : ""}`); continue; }
+    if (forms.some((form) => form.includes("⟦TODO⟧"))) problems.push(`${key}: English not written yet`);
     const want = placeholders(entry.bn);
     for (const form of forms) if (placeholders(form) !== want) problems.push(`${key}: placeholders differ (bn {${want}}, en {${placeholders(form)}})`);
   }
@@ -55,7 +57,9 @@ const OLD_FORMAT_HOMES = ["src/features/foundations/db.ts", "mobile/lib/core/dat
 
 /** 1-based lines that show a date or a pocket name the Bangla-only way, instead of formatDate / pocketName. */
 export function oldFormatsIn(source) {
-  return source.split(/\r?\n/).flatMap((line, index) => (OLD_FORMATS.test(code(line)) ? [index + 1] : []));
+  // pocketName(lang, id, stored) takes the stored Bangla name as its fallback, so its arguments don't count.
+  const outside = (line) => code(line).replace(/\bpocketName\((?:[^()]|\([^()]*\))*\)/g, '');
+  return source.split(/\r?\n/).flatMap((line, index) => (OLD_FORMATS.test(outside(line)) ? [index + 1] : []));
 }
 
 /** Keys that code asks for: t('a.b'), context.t('a.b'), text(lang, 'a.b'). */

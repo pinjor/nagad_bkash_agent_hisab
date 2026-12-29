@@ -18,7 +18,7 @@ export function OpeningEdit({ onSaved, onClose }: { onSaved: () => void; onClose
   const [error, setError] = useState('');
   const { busy, save } = useOwnerSave();
   useEffect(() => {
-    if (!online) { setError(OFFLINE); return; }
+    if (!online) { setError(OFFLINE()); return; }
     openingOf().then((opening) => {
       if (!opening.id) { setMissing(true); return; }
       setWas(opening.pockets);
