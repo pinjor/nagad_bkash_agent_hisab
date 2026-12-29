@@ -230,6 +230,66 @@ English goes live only after the owner and the CEO approve this sheet. To change
 | `pocket.PHARMA` | ফার্মেসি | Pharmacy |
 | `pocket.ROCKET` | রকেট | Rocket |
 
+## reports
+
+| Key | বাংলা | English |
+|---|---|---|
+| `reports.001` | হিসাব এডিট | Edit entry |
+| `reports.002` | ওষুধের নাম ও পরিমাণ | Medicine name and quantity |
+| `reports.003` | যেমন নাপা × ২ | e.g. Napa × 2 |
+| `reports.004` | তথ্য এডিট | Edit info |
+| `reports.005` | ফোন {phone} | Phone {phone} |
+| `reports.006` | বাতিল · {who} | Voided · {who} |
+| `reports.007` | টাকা {p} → {p2} | amount {p} → {p2} |
+| `reports.008` | পকেট {p} → {p2} | pocket {p} → {p2} |
+| `reports.009` | ফোন {p} → {p2} | phone {p} → {p2} |
+| `reports.010` | নাম {p} → {p2} | name {p} → {p2} |
+| `reports.011` | এডিট: {p} · {who} | Edited: {p} · {who} |
+| `reports.012` | এই হিসাব বাতিল করবেন? | Void this entry? |
+| `reports.013` | টাকা পকেটে ফিরে যাবে। রিপোর্টে বাতিল লেখা থাকবে। | The money goes back to the pocket. The report will show it as voided. |
+| `reports.014` | হিসাবের বিস্তারিত | Entry details |
+| `reports.015` | খাতা থেকে বদলান | Change it from the ledger |
+| `reports.016` | বদলের ইতিহাস | Change history |
+| `reports.018` | লিখেছে {p} | Written by {p} |
+| `reports.019` | বাতিল | Voided |
+| `reports.020` | এডিট হয়েছে | Edited |
+| `reports.021` | সময়, ধরন, আর পকেট বেছে নিন। তারপর দেখুন চাপুন। | Choose the time, type and pocket. Then press Show. |
+| `reports.022` | সব পকেট | All pockets |
+| `reports.023` | সব ধরন | All types |
+| `reports.024` | ফোনে আছে | On this phone |
+| `reports.025` | ঢুকেছে | In |
+| `reports.026` | বের হয়েছে | Out |
+| `reports.027` | {p}টি হিসাব | Entries: {p} |
+| `reports.028` | রিপোর্ট আসেনি | The report didn't load |
+| `reports.029` | হিসাব | Entries |
+| `reports.030` | এই ফিল্টারে কোনো হিসাব নেই। | No entries for this filter. |
+| `reports.031` | তথ্য | Info |
+| `reports.032` | দিন, নাম, পকেট, টাকা | Day, name, pocket, amount |
+| `reports.033` | অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে। | Offline. Showing what's on this phone. |
+| `reports.034` | এই সময়ে | In this period |
+| `reports.035` | দিন ধরে | By day |
+| `reports.036` | ছবিটি মুছবেন? | Delete this photo? |
+| `reports.037` | মোছা যায়নি | Couldn't delete |
+| `reports.038` | {p}টি ছবি যোগ হয়েছে | Photos added: {p} |
+| `reports.039` | টাকা | Amount |
+| `reports.040` | লিখেছেন | Written by |
+| `reports.041` | ছবি {p} টি · শুধু মালিক দেখতে পারেন | Photos: {p} · only the owner can see them |
+| `reports.042` | সার্ভারে গেলে ছবি দেখা যাবে | Photos show once they reach the server |
+| `reports.043` | কোনো ছবি নেই | No photos |
+| `reports.044` | ছবি যোগ করুন | Add photos |
+| `reports.045` | ছবি পাঠানো বাকি | Photos not sent yet |
+| `reports.046` | তথ্য আসেনি | Info didn't load |
+| `reports.047` | নাম বা ফোন | Name or phone |
+| `reports.048` | এখনো কোনো তথ্য নেই | No info yet |
+| `reports.049` | {p}টি তথ্য | Records: {p} |
+| `reports.050` | ছবি {p} টি | Photos: {p} |
+| `reports.051` | হিসাব বা তথ্য | Entries or info |
+| `reports.053` | রিপোর্ট খুঁজুন | Search reports |
+| `reports.055` | তথ্য খুঁজুন | Search info |
+| `reports.061` | {p} বিস্তারিত | {p} details |
+| `reports.062` | কে বদলেছে জানা নেই | Changed by unknown |
+| `reports.063` | কিছু বদলায়নি | nothing changed |
+
 ## shell
 
 | Key | বাংলা | English |

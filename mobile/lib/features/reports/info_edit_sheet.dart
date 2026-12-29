@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,7 +37,7 @@ class _InfoEditSheetState extends ConsumerState<InfoEditSheet> {
   Future<void> _save() async {
     if (_busy) return;
     final name = _name.text.trim(), address = _address.text.trim(), remarks = _remarks.text.trim();
-    if (name.isEmpty) return setState(() => _error = 'নাম দিন');
+    if (name.isEmpty) return setState(() => _error = tr('core.016'));
     setState(() { _busy = true; _error = ''; });
     final why = await ownerRun(
       ref,
@@ -53,16 +54,16 @@ class _InfoEditSheetState extends ConsumerState<InfoEditSheet> {
     mainAxisSize: MainAxisSize.min,
     spacing: 12,
     children: [
-      const SheetHeader(title: 'তথ্য এডিট'),
-      Text('ফোন ${widget.record.phone}', style: context.hx.label),
-      StaffField(label: 'নাম', child: TextField(key: const Key('info-edit-name'), controller: _name, maxLength: 80, decoration: const InputDecoration(counterText: ''))),
-      StaffField(label: 'ঠিকানা', child: TextField(key: const Key('info-edit-address'), controller: _address, maxLength: 200, decoration: const InputDecoration(counterText: ''))),
-      StaffField(label: 'মন্তব্য', child: TextField(key: const Key('info-edit-remarks'), controller: _remarks, maxLength: 300, minLines: 2, maxLines: 4, decoration: const InputDecoration(counterText: ''))),
+      SheetHeader(title: tr('reports.004')),
+      Text(tr('reports.005', {'phone': widget.record.phone}), style: context.hx.label),
+      StaffField(label: tr('shell.078'), child: TextField(key: const Key('info-edit-name'), controller: _name, maxLength: 80, decoration: const InputDecoration(counterText: ''))),
+      StaffField(label: tr('entry.029'), child: TextField(key: const Key('info-edit-address'), controller: _address, maxLength: 200, decoration: const InputDecoration(counterText: ''))),
+      StaffField(label: tr('entry.031'), child: TextField(key: const Key('info-edit-remarks'), controller: _remarks, maxLength: 300, minLines: 2, maxLines: 4, decoration: const InputDecoration(counterText: ''))),
       FilledButton(
         key: const Key('info-edit-save'),
         onPressed: _busy ? null : _save,
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        child: const Text('সেভ করুন'),
+        child: Text(tr('core.021')),
       ),
       FormError(_error),
     ],

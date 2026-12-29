@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -84,7 +85,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       }
     } catch (_) {
       if (mounted && ticket == _fetches) {
-        setState(() => error = 'রিপোর্ট আসেনি');
+        setState(() => error = tr('reports.028'));
       }
     }
   }
@@ -132,19 +133,19 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final listed = searchDays(days, filter.query, digits);
     final lines = [for (final d in listed) ...d.lines];
     final chosen = days.where((d) => d.date == openDate).firstOrNull;
-    String count(int n) => '${formatNumber(n, digits)}টি হিসাব';
+    String count(int n) => tr('reports.027', {'p': formatNumber(n, digits)});
     final onOpen = s.role == 'admin' ? _openLine : null;
 
     if (focused) {
       final title = filter.pocket.isNotEmpty
           ? pocketText(filter.pocket)
-          : (reportKinds.where((k) => k.$1 == filter.kind).firstOrNull?.$2 ?? 'হিসাব');
+          : (reportKinds.where((k) => k.$1 == filter.kind).firstOrNull?.$2 ?? tr('reports.029'));
       return ReportPage(onRefresh: _fetch, children: [
         PageChrome(
           onBack: () => context.go('/'),
           child: ReportSection(title: title, children: [
             ReportHint(count(countedLines(lines))),
-            if (lines.isEmpty) const ReportEmpty('এই ফিল্টারে কোনো হিসাব নেই।'),
+            if (lines.isEmpty) ReportEmpty(tr('reports.030')),
             HisabCards(items: lines, digits: digits, onOpen: onOpen),
           ]),
         ),
@@ -153,7 +154,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
     final tabs = HxSegmented<String>(
       key: const Key('report-tabs'),
-      options: const [('hisab', 'হিসাব', MoneyKind.neutral), ('info', 'তথ্য', MoneyKind.neutral)],
+      options: [('hisab', tr('reports.029'), MoneyKind.neutral), ('info', tr('reports.031'), MoneyKind.neutral)],
       value: tab,
       onChanged: (id) => setState(() => tab = id),
     );
@@ -178,10 +179,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           key: const Key('report-search'),
           controller: _query,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'দিন, নাম, পকেট, টাকা'),
+          decoration: InputDecoration(hintText: tr('reports.032')),
         ),
       if (error.isNotEmpty) Text(error, style: TextStyle(color: context.hx.danger, fontWeight: FontWeight.w600)),
-      if (!s.online) const ReportHint('অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।'),
+      if (!s.online) ReportHint(tr('reports.033')),
       if (chosen != null)
         PageChrome(
           onBack: () => _openDay('', ''),
@@ -197,16 +198,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         )
       else ...[
         if (!historyOnly)
-          ReportSection(title: 'এই সময়ে', children: [
+          ReportSection(title: tr('reports.034'), children: [
             ReportSummary(
               items: lines,
               digits: digits,
               hint: '${rangeLabel(filter)} · ${kindText(filter.kind)} · ${pocketText(filter.pocket)} · ${count(countedLines(lines))}',
             ),
           ]),
-        ReportSection(title: 'দিন ধরে', children: [
-          if (days.isEmpty) const ReportEmpty('এই ফিল্টারে কোনো হিসাব নেই।'),
-          if (days.isNotEmpty && listed.isEmpty) const ReportEmpty('কিছু মেলেনি।'),
+        ReportSection(title: tr('reports.035'), children: [
+          if (days.isEmpty) ReportEmpty(tr('reports.030')),
+          if (days.isNotEmpty && listed.isEmpty) ReportEmpty(tr('khata.042')),
           if (listed.isNotEmpty)
             HxGroup(children: [
               for (final day in listed) DayRow(day: day, digits: digits, onOpen: () => _openDay(day.date, '')),

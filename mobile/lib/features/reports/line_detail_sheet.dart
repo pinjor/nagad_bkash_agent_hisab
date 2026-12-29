@@ -1,13 +1,14 @@
+import '../../core/l10n/formats.dart';
+import '../../core/l10n/pocket_label.dart';
+import '../../core/l10n/text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/models.dart';
-import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/owner_edit.dart';
-import '../../core/pockets.dart';
 import '../../core/providers.dart';
 import '../../core/ui/components.dart';
 import '../../core/widgets/hisab_sheet.dart';
@@ -19,23 +20,23 @@ import '../../core/theme/hisab_palette.dart';
 const editableTypes = {'CASH_IN', 'CASH_OUT', 'FLEXI'};
 const loanTypes = {'LEND', 'BORROW', 'REPAY_IN', 'REPAY_OUT'};
 
-String _pocket(Object? id) => seedPockets.where((p) => p.id == id).firstOrNull?.nameBn ?? '—';
+String _pocket(Object? id) => pocketLabel(id) ?? '—';
 
 /// One history row, as the web's `historyText`:
-/// `এডিট: টাকা ৳ ৪০০ → ৳ ৫০০, পকেট হাতে নগদ → বিকাশ · মালিক · ২৭ ডিসে, ১০:৩০ AM`.
+/// `এডিট: টাকা ৳ ৪০০ → ৳ ৫০০, পকেট হাতে নগদ → বিকাশ · মালিক · ২৭ ডিসেম্বর এ ১০:৩০ AM`.
 String historyText(EditRecord r, Digits digits) {
-  final who = '${r.actor.isEmpty ? 'কে বদলেছে জানা নেই' : r.actor} · ${bnStamp(r.at)}';
-  if (r.action == 'void') return 'বাতিল · $who';
+  final who = tr('khata.080', {'p': r.actor.isEmpty ? tr('reports.062') : r.actor, 'p2': formatDate(currentLang, r.at, DateStyle.longStamp)});
+  if (r.action == 'void') return tr('reports.006', {'who': who});
   final was = r.before, now = r.after;
   String text(Object? v) => '${v ?? ''}'.isEmpty ? '—' : '$v';
   final parts = [
     if (was['amount_paisa'] != now['amount_paisa'])
-      'টাকা ${taka(asInt(was['amount_paisa']), digits)} → ${taka(asInt(now['amount_paisa']), digits)}',
-    if (was['pocket_id'] != now['pocket_id']) 'পকেট ${_pocket(was['pocket_id'])} → ${_pocket(now['pocket_id'])}',
-    if ('${was['phone'] ?? ''}' != '${now['phone'] ?? ''}') 'ফোন ${text(was['phone'])} → ${text(now['phone'])}',
-    if ('${was['party'] ?? ''}' != '${now['party'] ?? ''}') 'নাম ${text(was['party'])} → ${text(now['party'])}',
+      tr('reports.007', {'p': taka(asInt(was['amount_paisa']), digits), 'p2': taka(asInt(now['amount_paisa']), digits)}),
+    if (was['pocket_id'] != now['pocket_id']) tr('reports.008', {'p': _pocket(was['pocket_id']), 'p2': _pocket(now['pocket_id'])}),
+    if ('${was['phone'] ?? ''}' != '${now['phone'] ?? ''}') tr('reports.009', {'p': text(was['phone']), 'p2': text(now['phone'])}),
+    if ('${was['party'] ?? ''}' != '${now['party'] ?? ''}') tr('reports.010', {'p': text(was['party']), 'p2': text(now['party'])}),
   ];
-  return 'এডিট: ${parts.isEmpty ? 'কিছু বদলায়নি' : parts.join(', ')} · $who';
+  return tr('reports.011', {'p': parts.isEmpty ? tr('reports.063') : parts.join(', '), 'who': who});
 }
 
 /// A রিপোর্ট line opened by the owner (ADR-0017): এডিট and মুছুন (বাতিল) for entries,
@@ -80,7 +81,7 @@ class _LineDetailSheetState extends ConsumerState<LineDetailSheet> {
     if (done == null || !mounted) return;
     setState(() {
       _line = _line.copyWith(amountPaisa: done.amountPaisa, pocketId: done.pocketId, phone: done.phone, party: done.party, edited: true);
-      _note = 'বদলানো হয়েছে';
+      _note = tr('khata.057');
     });
     _changed();
   }
@@ -90,15 +91,15 @@ class _LineDetailSheetState extends ConsumerState<LineDetailSheet> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('এই হিসাব বাতিল করবেন?'),
-        content: const Text('টাকা পকেটে ফিরে যাবে। রিপোর্টে বাতিল লেখা থাকবে।'),
+        title: Text(tr('reports.012')),
+        content: Text(tr('reports.013')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('থাক')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(tr('shell.043'))),
           TextButton(
             key: const Key('line-void-confirm'),
             style: TextButton.styleFrom(foregroundColor: context.hx.destructive),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('মুছুন'),
+            child: Text(tr('shell.042')),
           ),
         ],
       ),
@@ -136,31 +137,31 @@ class _LineDetailSheetState extends ConsumerState<LineDetailSheet> {
       mainAxisSize: MainAxisSize.min,
       spacing: 12,
       children: [
-        const SheetHeader(title: 'হিসাবের বিস্তারিত'),
+        SheetHeader(title: tr('reports.014')),
         HxGroup(children: [HisabRow(line: _line, digits: digits)]),
-        if (!active) Text('বাতিল হয়েছে', textAlign: TextAlign.center, style: done),
+        if (!active) Text(tr('khata.058'), textAlign: TextAlign.center, style: done),
         if (active && _note.isNotEmpty) Text(_note, textAlign: TextAlign.center, style: done),
-        if (active && loanTypes.contains(_line.txnType)) const Text('খাতা থেকে বদলান', textAlign: TextAlign.center),
+        if (active && loanTypes.contains(_line.txnType)) Text(tr('reports.015'), textAlign: TextAlign.center),
         if (active && editableTypes.contains(_line.txnType))
           Row(spacing: 10, children: [
             Expanded(child: OutlinedButton.icon(
               key: const Key('line-edit'),
               onPressed: _busy ? null : _edit,
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('এডিট'),
+              label: Text(tr('khata.052')),
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
             )),
             Expanded(child: OutlinedButton.icon(
               key: const Key('line-void'),
               onPressed: _busy ? null : _void,
               icon: const Icon(Icons.delete_outline),
-              label: const Text('মুছুন'),
+              label: Text(tr('shell.042')),
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52), foregroundColor: context.hx.destructive),
             )),
           ]),
         FormError(_error),
         if (_history.isNotEmpty) ...[
-          const Text('বদলের ইতিহাস', style: TextStyle(fontWeight: FontWeight.w700)),
+          Text(tr('reports.016'), style: const TextStyle(fontWeight: FontWeight.w700)),
           for (final r in _history) Text(historyText(r, digits), style: const TextStyle(fontSize: 14)),
         ],
       ],

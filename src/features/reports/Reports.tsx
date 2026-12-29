@@ -12,10 +12,13 @@ import { usePageBack } from '../foundations/Shell';
 import { counted, HisabCards, kindLabel, pocketName, stamp, wrote, type Line } from './report-lines';
 import { LineDetail } from './LineDetail';
 
+import { currentLang, tx } from '@/i18n/current';
+import { formatDate } from '@/i18n/formats';
+import { pocketLabel } from '../foundations/pocket-label';
 /** রিপোর্ট opens on আজ (ADR-0015); সব মুছুন goes back to it. */
 const defaultRange = 'today';
-const ranges = [{ id: 'today', label: 'আজ' }, { id: '7', label: '৭ দিন' }, { id: '30', label: '৩০ দিন' }, { id: 'all', label: 'সব' }] as const;
-const kinds = [{ id: '', label: 'সব ধরন' }, { id: 'CASH_IN', label: 'টাকা ঢুকেছে' }, { id: 'CASH_OUT', label: 'টাকা বের হয়েছে' }, { id: 'FLEXI', label: 'ফ্লেক্সিলোড' }, { id: 'LEND', label: 'ধার দিয়েছি' }, { id: 'BORROW', label: 'ধার নিয়েছি' }, { id: 'REPAY', label: 'ফেরত' }] as const;
+const ranges = [{ id: 'today', get label() { return tx('khata.027'); } }, { id: '7', get label() { return tx('khata.028'); } }, { id: '30', get label() { return tx('khata.029'); } }, { id: 'all', get label() { return tx('khata.026'); } }] as const;
+const kinds = [{ id: '', get label() { return tx('reports.023'); } }, { id: 'CASH_IN', get label() { return tx('entry.001'); } }, { id: 'CASH_OUT', get label() { return tx('entry.002'); } }, { id: 'FLEXI', get label() { return tx('pocket.FLEXI'); } }, { id: 'LEND', get label() { return tx('home.006'); } }, { id: 'BORROW', get label() { return tx('home.007'); } }, { id: 'REPAY', get label() { return tx('khata.003'); } }] as const;
 
 interface Day { date: string; lines: Line[] }
 
@@ -40,7 +43,7 @@ function matchesKind(type: string, kind: string) {
   return type === kind;
 }
 function dayTitle(date: string) {
-  return new Date(`${date}T12:00:00+06:00`).toLocaleDateString('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', year: 'numeric' });
+  return formatDate(currentLang(), date, 'longDate');
 }
 function sum(lines: Line[], type: string) {
   return lines.filter((line) => line.txn_type === type).reduce((total, line) => total + line.amount_paisa, 0);
@@ -89,7 +92,7 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
     const query = new URLSearchParams({ range, kind, pocket, voided: '1' });
     if (fromDay) query.set('from', fromDay);
     if (toDay) query.set('to', toDay);
-    api<{ days: Day[] }>(`/api/reports/days?${query}`).then((body) => { setServer(body.days); setError(''); }).catch(() => setError('রিপোর্ট আসেনি'));
+    api<{ days: Day[] }>(`/api/reports/days?${query}`).then((body) => { setServer(body.days); setError(''); }).catch(() => setError(tx('reports.028')));
   }, [online, range, kind, pocket, fromDay, toDay, version]);
   const pending = (local ?? []).filter((row) => inRange(row.date, range, fromDay, toDay) && matchesKind(row.txn_type, kind) && (!pocket || row.pocket_id === pocket));
   const seen = new Set(pending.map((row) => row.id));
@@ -99,7 +102,7 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
     days.push({ date: row.date, lines: pending.filter((item) => item.date === row.date) });
   }
   days.sort((a, b) => b.date.localeCompare(a.date));
-  const lineBits = (line: Line) => [kindLabel[line.txn_type], pocketName[line.pocket_id], line.phone, line.party, wrote(line.actor), line.pending ? 'ফোনে আছে' : '', stamp(line.created_at), taka(line.amount_paisa, settings?.digits)];
+  const lineBits = (line: Line) => [kindLabel[line.txn_type], pocketName[line.pocket_id], line.phone, line.party, wrote(line.actor), line.pending ? tx('reports.024') : '', stamp(line.created_at), taka(line.amount_paisa, settings?.digits)];
   const listed = days.map((day) => matchesQuery(find, [dayTitle(day.date)]) ? day : { ...day, lines: day.lines.filter((line) => matchesQuery(find, [dayTitle(day.date), ...lineBits(line)])) }).filter((day) => !find.trim() || day.lines.length);
   const lines = listed.flatMap((day) => day.lines);
   const digits = settings?.digits;
@@ -112,26 +115,26 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
   };
   const chosenLines = chosen ? chosen.lines.filter((line) => statHit(line, dayStat) && matchesQuery(find, [dayTitle(chosen.date), ...lineBits(line)])) : [];
   const rangeLabel = fromDay || toDay ? `${fromDay || '…'} – ${toDay || '…'}` : (ranges.find((item) => item.id === range)?.label ?? '');
-  const kindText = kinds.find((item) => item.id === kind)?.label ?? 'সব ধরন';
-  const pocketText = pocket ? (pocketName[pocket] ?? 'পকেট') : 'সব পকেট';
+  const kindText = kinds.find((item) => item.id === kind)?.label ?? tx('reports.023');
+  const pocketText = pocket ? (pocketName[pocket] ?? tx('home.011')) : tx('reports.022');
   const stats = (all: Line[]) => {
     const items = all.filter(counted);
     const dhar = dharPaisa(items);
     const pocket = (id: string) => items.filter((line) => line.pocket_id === id).reduce((total, line) => total + line.amount_paisa, 0);
     return [
-      { key: 'CASH_IN', tone: 'in', label: 'ঢুকেছে', amount: taka(sum(items, 'CASH_IN'), digits), money: 'money-gave' },
-      { key: 'CASH_OUT', tone: 'out', label: 'বের হয়েছে', amount: taka(sum(items, 'CASH_OUT'), digits), money: 'money-took' },
-      { key: 'pocket:CASH', tone: 'cash', label: 'হাতে নগদ', amount: taka(pocket('CASH'), digits), money: '' },
-      { key: 'pocket:BKASH', tone: 'bkash', label: 'বিকাশ', amount: taka(pocket('BKASH'), digits), money: '' },
-      { key: 'pocket:NAGAD', tone: 'nagad', label: 'নগদ', amount: taka(pocket('NAGAD'), digits), money: '' },
-      { key: 'pocket:ROCKET', tone: 'rocket', label: 'রকেট', amount: taka(pocket('ROCKET'), digits), money: '' },
-      { key: 'FLEXI', tone: 'flexi', label: 'ফ্লেক্সিলোড', amount: taka(sum(items, 'FLEXI'), digits), money: '' },
-      { key: 'pocket:PHARMA', tone: 'pharma', label: 'ফার্মেসি', amount: taka(pocket('PHARMA'), digits), money: '' },
-      { key: 'LEND', tone: 'lend', label: 'ধার দিয়েছি', amount: taka(dhar.given, digits), money: 'money-gave' },
-      { key: 'BORROW', tone: 'borrow', label: 'ধার নিয়েছি', amount: taka(dhar.taken, digits), money: 'money-took' },
-      { key: 'REPAY_IN', tone: 'repay-in', label: 'ফেরত পেয়েছি', amount: taka(dhar.backIn, digits), money: 'money-gave' },
-      { key: 'REPAY_OUT', tone: 'repay-out', label: 'ফেরত দিয়েছি', amount: taka(dhar.backOut, digits), money: 'money-took' },
-      { key: 'pocket:MOBILE', tone: 'mobile', label: 'মোবাইল', amount: taka(pocket('MOBILE'), digits), money: '' },
+      { key: 'CASH_IN', tone: 'in', label: tx('reports.025'), amount: taka(sum(items, 'CASH_IN'), digits), money: 'money-gave' },
+      { key: 'CASH_OUT', tone: 'out', label: tx('reports.026'), amount: taka(sum(items, 'CASH_OUT'), digits), money: 'money-took' },
+      { key: 'pocket:CASH', tone: 'cash', label: tx('pocket.CASH'), amount: taka(pocket('CASH'), digits), money: '' },
+      { key: 'pocket:BKASH', tone: 'bkash', label: tx('pocket.BKASH'), amount: taka(pocket('BKASH'), digits), money: '' },
+      { key: 'pocket:NAGAD', tone: 'nagad', label: tx('pocket.NAGAD'), amount: taka(pocket('NAGAD'), digits), money: '' },
+      { key: 'pocket:ROCKET', tone: 'rocket', label: tx('pocket.ROCKET'), amount: taka(pocket('ROCKET'), digits), money: '' },
+      { key: 'FLEXI', tone: 'flexi', label: tx('pocket.FLEXI'), amount: taka(sum(items, 'FLEXI'), digits), money: '' },
+      { key: 'pocket:PHARMA', tone: 'pharma', label: tx('pocket.PHARMA'), amount: taka(pocket('PHARMA'), digits), money: '' },
+      { key: 'LEND', tone: 'lend', label: tx('home.006'), amount: taka(dhar.given, digits), money: 'money-gave' },
+      { key: 'BORROW', tone: 'borrow', label: tx('home.007'), amount: taka(dhar.taken, digits), money: 'money-took' },
+      { key: 'REPAY_IN', tone: 'repay-in', label: tx('khata.020'), amount: taka(dhar.backIn, digits), money: 'money-gave' },
+      { key: 'REPAY_OUT', tone: 'repay-out', label: tx('khata.021'), amount: taka(dhar.backOut, digits), money: 'money-took' },
+      { key: 'pocket:MOBILE', tone: 'mobile', label: tx('pocket.MOBILE'), amount: taka(pocket('MOBILE'), digits), money: '' },
     ];
   };
   const loanKeys = ['LEND', 'BORROW', 'REPAY_IN', 'REPAY_OUT'];
@@ -146,12 +149,12 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
   const opener = role === 'admin' ? setDetail : undefined;
   const lineDetail = detail && <LineDetail line={detail} digits={digits} onChanged={() => setVersion((n) => n + 1)} onClose={() => setDetail(null)} />;
   usePageBack(focused || Boolean(chosen), () => { if (focused) void goHome({ to: '/' }); else openDay('', ''); });
-  const focusTitle = pocket ? (pocketName[pocket] ?? 'পকেট') : (kinds.find((item) => item.id === kind)?.label ?? 'হিসাব');
+  const focusTitle = pocket ? (pocketName[pocket] ?? tx('home.011')) : (kinds.find((item) => item.id === kind)?.label ?? tx('reports.029'));
   if (focused) return <div className="report-page">
     <section className="settings-group">
       <h2>{focusTitle}</h2>
-      <p className="field-hint">{number(lines.filter(counted).length, digits)}টি হিসাব</p>
-      {lines.length === 0 && <p className="khata-empty">এই ফিল্টারে কোনো হিসাব নেই।</p>}
+      <p className="field-hint">{tx('reports.027', { p: lines.filter(counted).length })}</p>
+      {lines.length === 0 && <p className="khata-empty">{tx('reports.030')}</p>}
       <HisabCards items={lines} digits={digits} onOpen={opener} />
     </section>
     {lineDetail}
@@ -159,23 +162,23 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
   return <div className="report-page">
     <div className="report-top">
       <div className="report-actions">
-        <button type="button" className={`search-open${finding ? ' on' : ''}`} aria-expanded={finding} onClick={() => { setFinding((shown) => !shown); setFind(''); }}><Search />খুঁজুন</button>
-        <button type="button" className={`filter-open${filtersOn ? ' on' : ''}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}><SlidersHorizontal />ফিল্টার</button>
+        <button type="button" className={`search-open${finding ? ' on' : ''}`} aria-expanded={finding} onClick={() => { setFinding((shown) => !shown); setFind(''); }}><Search />{tx('core.025')}</button>
+        <button type="button" className={`filter-open${filtersOn ? ' on' : ''}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}><SlidersHorizontal />{tx('core.026')}</button>
       </div>
     </div>
-    {finding && <input className="text-input" aria-label="রিপোর্ট খুঁজুন" placeholder="দিন, নাম, পকেট, টাকা" value={find} autoFocus onChange={(event) => setFind(event.target.value)} />}
-    {open && <div className="modal-shade" onClick={() => setOpen(false)}><section className="wizard" role="dialog" aria-modal="true" aria-label="ফিল্টার" onClick={(event) => event.stopPropagation()}><div className="wizard-header"><h2>ফিল্টার</h2><Button variant="ghost" size="touch" aria-label="বন্ধ করুন" onClick={() => setOpen(false)}><X /></Button></div><div className="wizard-content report-filters"><p className="field-hint">সময়, ধরন, আর পকেট বেছে নিন। তারপর দেখুন চাপুন।</p><div><span>সময়</span><div className="filter-row filter-range">{ranges.map((item) => <button type="button" key={item.id} className={!fromDay && !toDay && range === item.id ? 'on' : ''} aria-pressed={!fromDay && !toDay && range === item.id} onClick={() => { setFromDay(''); setToDay(''); setRange(item.id); }}>{item.label}</button>)}</div><div className="filter-dates"><label>শুরু<input type="date" aria-label="শুরুর দিন" value={fromDay} onChange={(event) => { setFromDay(event.target.value); setRange('custom'); }} /></label><label>শেষ<input type="date" aria-label="শেষ দিন" value={toDay} onChange={(event) => { setToDay(event.target.value); setRange('custom'); }} /></label></div></div><div><span>ধরন</span><div className="filter-row filter-picks">{kinds.map((item) => <button type="button" key={item.id || 'all'} className={kind === item.id ? 'on' : ''} aria-pressed={kind === item.id} onClick={() => setKind(item.id)}>{item.label}</button>)}</div></div><div><span>পকেট</span><div className="filter-row filter-picks"><button type="button" className={pocket === '' ? 'on' : ''} aria-pressed={pocket === ''} onClick={() => setPocket('')}>সব পকেট</button>{seedPockets.map((item) => <button type="button" key={item.id} className={pocket === item.id ? 'on' : ''} aria-pressed={pocket === item.id} onClick={() => setPocket(item.id)}><PocketMark id={item.id} />{item.name_bn}</button>)}</div></div><Button variant="ledger" size="touch" onClick={() => setOpen(false)}>দেখুন</Button>{filtersOn && <Button variant="outline" size="touch" onClick={() => { setRange(defaultRange); setKind(''); setPocket(''); setFromDay(''); setToDay(''); }}>সব মুছুন</Button>}</div></section></div>}
+    {finding && <input className="text-input" aria-label={tx('reports.053')} placeholder={tx('reports.032')} value={find} autoFocus onChange={(event) => setFind(event.target.value)} />}
+    {open && <div className="modal-shade" onClick={() => setOpen(false)}><section className="wizard" role="dialog" aria-modal="true" aria-label={tx('core.026')} onClick={(event) => event.stopPropagation()}><div className="wizard-header"><h2>{tx('core.026')}</h2><Button variant="ghost" size="touch" aria-label={tx('core.028')} onClick={() => setOpen(false)}><X /></Button></div><div className="wizard-content report-filters"><p className="field-hint">{tx('reports.021')}</p><div><span>{tx('khata.025')}</span><div className="filter-row filter-range">{ranges.map((item) => <button type="button" key={item.id} className={!fromDay && !toDay && range === item.id ? 'on' : ''} aria-pressed={!fromDay && !toDay && range === item.id} onClick={() => { setFromDay(''); setToDay(''); setRange(item.id); }}>{item.label}</button>)}</div><div className="filter-dates"><label>{tx('khata.030')}<input type="date" aria-label={tx('khata.087')} value={fromDay} onChange={(event) => { setFromDay(event.target.value); setRange('custom'); }} /></label><label>{tx('khata.031')}<input type="date" aria-label={tx('khata.088')} value={toDay} onChange={(event) => { setToDay(event.target.value); setRange('custom'); }} /></label></div></div><div><span>{tx('core.031')}</span><div className="filter-row filter-picks">{kinds.map((item) => <button type="button" key={item.id || 'all'} className={kind === item.id ? 'on' : ''} aria-pressed={kind === item.id} onClick={() => setKind(item.id)}>{item.label}</button>)}</div></div><div><span>{tx('home.011')}</span><div className="filter-row filter-picks"><button type="button" className={pocket === '' ? 'on' : ''} aria-pressed={pocket === ''} onClick={() => setPocket('')}>{tx('reports.022')}</button>{seedPockets.map((item) => <button type="button" key={item.id} className={pocket === item.id ? 'on' : ''} aria-pressed={pocket === item.id} onClick={() => setPocket(item.id)}><PocketMark id={item.id} />{pocketLabel(item.id)}</button>)}</div></div><Button variant="ledger" size="touch" onClick={() => setOpen(false)}>{tx('khata.038')}</Button>{filtersOn && <Button variant="outline" size="touch" onClick={() => { setRange(defaultRange); setKind(''); setPocket(''); setFromDay(''); setToDay(''); }}>{tx('core.029')}</Button>}</div></section></div>}
     {error && <p className="form-error">{error}</p>}
-    {!online && <p className="field-hint">অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।</p>}
+    {!online && <p className="field-hint">{tx('reports.033')}</p>}
     {chosen ? <section className="day-card day-detail">
-      <header><h2>{dayTitle(chosen.date)}</h2><span>{number(chosenLines.filter(counted).length, digits)}টি হিসাব</span></header>
+      <header><h2>{dayTitle(chosen.date)}</h2><span>{tx('reports.027', { p: chosenLines.filter(counted).length })}</span></header>
       <p className="field-hint">{rangeLabel} · {dayStat ? (stats([]).find((row) => row.key === dayStat)?.label ?? kindText) : kindText} · {pocketText}</p>
       {!historyOnly && <div className="day-rows">{stats(chosenLines).map((row) => <div key={row.key}><span><i className={`tone ${row.tone}`} />{row.label}</span><b className={row.money}>{row.amount}</b></div>)}</div>}
       <HisabCards items={chosenLines} digits={digits} onOpen={opener} />
     </section> : <>
     {!historyOnly && <section className="settings-group">
-      <h2>এই সময়ে</h2>
-      <p className="field-hint">{rangeLabel} · {kindText} · {pocketText} · {number(lines.filter(counted).length, digits)}টি হিসাব</p>
+      <h2>{tx('reports.034')}</h2>
+      <p className="field-hint">{rangeLabel} · {kindText} · {pocketText} · {tx('reports.027', { p: lines.filter(counted).length })}</p>
       <table className="report-table">
         <tbody>
           {(() => { const { rest, loans, mobile } = splitStats(lines); return [...pairRows(rest), [loans[0], loans[1]], [loans[2], loans[3]], [mobile]]; })().map((pair) => <tr key={pair[0].key}>{pair.map((row) => <td key={row.key}><span className="report-cell"><span><i className={`tone ${row.tone}`} />{row.label}</span><b className={row.money}>{row.amount}</b></span></td>)}</tr>)}
@@ -183,11 +186,11 @@ export function Reports({ initial }: { initial?: { pocket?: string; kind?: strin
       </table>
     </section>}
     <section className="settings-group">
-      <h2>দিন ধরে</h2>
-      {days.length === 0 && <p className="khata-empty">এই ফিল্টারে কোনো হিসাব নেই।</p>}
-      {days.length > 0 && listed.length === 0 && <p className="khata-empty">কিছু মেলেনি।</p>}
+      <h2>{tx('reports.035')}</h2>
+      {days.length === 0 && <p className="khata-empty">{tx('reports.030')}</p>}
+      {days.length > 0 && listed.length === 0 && <p className="khata-empty">{tx('khata.042')}</p>}
       <div className="day-list">{listed.map((day) => <article className="day-card day-summary" key={day.date}>
-        <button type="button" className="day-open" onClick={() => openDay(day.date, '')}><span>{dayTitle(day.date)}</span><b>{number(day.lines.filter(counted).length, digits)}টি হিসাব<ChevronRight /></b></button>
+        <button type="button" className="day-open" onClick={() => openDay(day.date, '')}><span>{dayTitle(day.date)}</span><b>{tx('reports.027', { p: day.lines.filter(counted).length })}<ChevronRight /></b></button>
         {!historyOnly && <div className="stat-grid">{(() => { const { rest, loans, mobile } = splitStats(day.lines); const button = (row: ReturnType<typeof stats>[number]) => <button type="button" key={row.key} onClick={() => openDay(day.date, row.key)}><span><i className={`tone ${row.tone}`} />{row.label}</span><b className={row.money}>{row.amount}<ChevronRight /></b></button>; return <>{rest.map(button)}<div className="stat-pair">{loans.slice(0, 2).map(button)}</div><div className="stat-pair">{loans.slice(2).map(button)}</div>{button(mobile)}</>; })()}</div>}
       </article>)}</div>
     </section></>}

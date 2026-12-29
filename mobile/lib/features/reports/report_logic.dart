@@ -1,41 +1,42 @@
 // রিপোর্ট rules, ported from src/features/reports/Reports.tsx.
+import '../../core/l10n/formats.dart';
+import '../../core/l10n/pocket_label.dart';
+import '../../core/l10n/text.dart';
 import '../../core/api/models.dart';
 import '../../core/dates.dart';
 import '../../core/db/local_store.dart';
 import '../../core/ledger/ledger_view.dart';
 import '../../core/money.dart';
-import '../../core/pockets.dart';
 import '../khata/khata_logic.dart' show wrote;
 
 /// The time chips (web `ranges`).
 /// রিপোর্ট opens on আজ (ADR-0015); সব মুছুন goes back to it.
 const reportDefaultRange = 'today';
 
-const reportRanges = [('today', 'আজ'), ('7', '৭ দিন'), ('30', '৩০ দিন'), ('all', 'সব')];
+List<(String, String)> get reportRanges => [('today', tr('khata.027')), ('7', tr('khata.028')), ('30', tr('khata.029')), ('all', tr('khata.026'))];
 
 /// The kind chips (web `kinds`).
-const reportKinds = [
-  ('', 'সব ধরন'),
-  ('CASH_IN', 'টাকা ঢুকেছে'),
-  ('CASH_OUT', 'টাকা বের হয়েছে'),
-  ('FLEXI', 'ফ্লেক্সিলোড'),
-  ('LEND', 'ধার দিয়েছি'),
-  ('BORROW', 'ধার নিয়েছি'),
-  ('REPAY', 'ফেরত'),
+List<(String, String)> get reportKinds => [
+  ('', tr('reports.023')),
+  ('CASH_IN', tr('entry.001')),
+  ('CASH_OUT', tr('entry.002')),
+  ('FLEXI', tr('pocket.FLEXI')),
+  ('LEND', tr('home.006')),
+  ('BORROW', tr('home.007')),
+  ('REPAY', tr('khata.003')),
 ];
 
 /// A line's kind chip text (web `kindLabel`).
-const kindLabel = {
-  'CASH_IN': 'টাকা ঢুকেছে',
-  'CASH_OUT': 'টাকা বের হয়েছে',
-  'FLEXI': 'ফ্লেক্সিলোড',
-  'LEND': 'ধার দিয়েছি',
-  'BORROW': 'ধার নিয়েছি',
-  'REPAY_IN': 'ফেরত পেয়েছি',
-  'REPAY_OUT': 'ফেরত দিয়েছি',
+Map<String, String> get kindLabel => {
+  'CASH_IN': tr('entry.001'),
+  'CASH_OUT': tr('entry.002'),
+  'FLEXI': tr('pocket.FLEXI'),
+  'LEND': tr('home.006'),
+  'BORROW': tr('home.007'),
+  'REPAY_IN': tr('khata.020'),
+  'REPAY_OUT': tr('khata.021'),
 };
 
-final _pocketName = {for (final p in seedPockets) p.id: p.nameBn};
 
 /// A local row and its day (web `local` rows carry `date`).
 class PendingLine {
@@ -129,24 +130,24 @@ List<ReportDay> mergeReportDays(List<ReportDay> server, List<PendingLine> pendin
 // Web `lineBits`: what a line's search looks at.
 List<Object?> _lineBits(ReportLine l, Digits digits) => [
       kindLabel[l.txnType],
-      _pocketName[l.pocketId],
+      pocketLabel(l.pocketId),
       l.phone,
       l.party,
       wrote(l.actor),
-      l.pending ? 'ফোনে আছে' : '',
-      bnTime(l.createdAt),
+      l.pending ? tr('reports.024') : '',
+      formatDate(currentLang, l.createdAt, DateStyle.time),
       taka(l.amountPaisa, digits),
     ];
 
 /// Web `listed`: a day-title match keeps the day whole; otherwise only matching lines.
 List<ReportDay> searchDays(List<ReportDay> days, String query, Digits digits) => [
       for (final day in days)
-        if (matchesQuery(query, [bnDayTitle(day.date)]))
+        if (matchesQuery(query, [formatDate(currentLang, day.date, DateStyle.longDate)]))
           day
         else
           ReportDay(
             date: day.date,
-            lines: day.lines.where((l) => matchesQuery(query, [bnDayTitle(day.date), ..._lineBits(l, digits)])).toList(),
+            lines: day.lines.where((l) => matchesQuery(query, [formatDate(currentLang, day.date, DateStyle.longDate), ..._lineBits(l, digits)])).toList(),
           ),
     ].where((d) => query.trim().isEmpty || d.lines.isNotEmpty).toList();
 
@@ -154,7 +155,7 @@ List<ReportDay> searchDays(List<ReportDay> days, String query, Digits digits) =>
 List<ReportLine> dayLines(ReportDay day, String stat, String query, Digits digits) => day.lines
     .where((l) =>
         (stat.isEmpty || (stat.startsWith('pocket:') ? l.pocketId == stat.substring(7) : l.txnType == stat)) &&
-        matchesQuery(query, [bnDayTitle(day.date), ..._lineBits(l, digits)]))
+        matchesQuery(query, [formatDate(currentLang, day.date, DateStyle.longDate), ..._lineBits(l, digits)]))
     .toList();
 
 /// The amount colour of a stat (web `money-gave` / `money-took` / none).
@@ -180,19 +181,19 @@ List<StatRow> reportStats(List<ReportLine> all, Digits digits) {
   String t(int paisa) => taka(paisa, digits);
   const n = MoneyTone.none;
   return [
-    StatRow('CASH_IN', 'in', 'ঢুকেছে', t(sum('CASH_IN')), MoneyTone.gave),
-    StatRow('CASH_OUT', 'out', 'বের হয়েছে', t(sum('CASH_OUT')), MoneyTone.took),
-    StatRow('pocket:CASH', 'cash', 'হাতে নগদ', t(pocket('CASH')), n),
-    StatRow('pocket:BKASH', 'bkash', 'বিকাশ', t(pocket('BKASH')), n),
-    StatRow('pocket:NAGAD', 'nagad', 'নগদ', t(pocket('NAGAD')), n),
-    StatRow('pocket:ROCKET', 'rocket', 'রকেট', t(pocket('ROCKET')), n),
-    StatRow('FLEXI', 'flexi', 'ফ্লেক্সিলোড', t(sum('FLEXI')), n),
-    StatRow('pocket:PHARMA', 'pharma', 'ফার্মেসি', t(pocket('PHARMA')), n),
-    StatRow('LEND', 'lend', 'ধার দিয়েছি', t(dhar.given), MoneyTone.gave),
-    StatRow('BORROW', 'borrow', 'ধার নিয়েছি', t(dhar.taken), MoneyTone.took),
-    StatRow('REPAY_IN', 'repay-in', 'ফেরত পেয়েছি', t(dhar.backIn), MoneyTone.gave),
-    StatRow('REPAY_OUT', 'repay-out', 'ফেরত দিয়েছি', t(dhar.backOut), MoneyTone.took),
-    StatRow('pocket:MOBILE', 'mobile', 'মোবাইল', t(pocket('MOBILE')), n),
+    StatRow('CASH_IN', 'in', tr('reports.025'), t(sum('CASH_IN')), MoneyTone.gave),
+    StatRow('CASH_OUT', 'out', tr('reports.026'), t(sum('CASH_OUT')), MoneyTone.took),
+    StatRow('pocket:CASH', 'cash', tr('pocket.CASH'), t(pocket('CASH')), n),
+    StatRow('pocket:BKASH', 'bkash', tr('pocket.BKASH'), t(pocket('BKASH')), n),
+    StatRow('pocket:NAGAD', 'nagad', tr('pocket.NAGAD'), t(pocket('NAGAD')), n),
+    StatRow('pocket:ROCKET', 'rocket', tr('pocket.ROCKET'), t(pocket('ROCKET')), n),
+    StatRow('FLEXI', 'flexi', tr('pocket.FLEXI'), t(sum('FLEXI')), n),
+    StatRow('pocket:PHARMA', 'pharma', tr('pocket.PHARMA'), t(pocket('PHARMA')), n),
+    StatRow('LEND', 'lend', tr('home.006'), t(dhar.given), MoneyTone.gave),
+    StatRow('BORROW', 'borrow', tr('home.007'), t(dhar.taken), MoneyTone.took),
+    StatRow('REPAY_IN', 'repay-in', tr('khata.020'), t(dhar.backIn), MoneyTone.gave),
+    StatRow('REPAY_OUT', 'repay-out', tr('khata.021'), t(dhar.backOut), MoneyTone.took),
+    StatRow('pocket:MOBILE', 'mobile', tr('pocket.MOBILE'), t(pocket('MOBILE')), n),
   ];
 }
 
@@ -214,10 +215,10 @@ const _dharTypes = {'LEND', 'BORROW', 'REPAY_IN', 'REPAY_OUT'};
 String lineTitle(ReportLine l) {
   if (_dharTypes.contains(l.txnType) || l.pocketId == 'PHARMA' || l.pocketId == 'MOBILE') {
     final party = l.party.trim();
-    return party.isEmpty ? 'নাম নেই' : party;
+    return party.isEmpty ? tr('khata.002') : party;
   }
   final phone = l.phone.trim();
-  return phone.isEmpty ? 'ফোন নেই' : phone;
+  return phone.isEmpty ? tr('khata.007') : phone;
 }
 
 /// A line's kind chip colour (web `chipClass`).
@@ -245,8 +246,8 @@ String kindText(String kind) {
   for (final (id, label) in reportKinds) {
     if (id == kind) return label;
   }
-  return 'সব ধরন';
+  return tr('reports.023');
 }
 
 /// Web `pocketText`.
-String pocketText(String pocket) => pocket.isEmpty ? 'সব পকেট' : (_pocketName[pocket] ?? 'পকেট');
+String pocketText(String pocket) => pocket.isEmpty ? tr('reports.022') : (pocketLabel(pocket) ?? tr('home.011'));

@@ -8,6 +8,8 @@ import { PocketMark } from '../foundations/PocketMark';
 import { editEntry, ownerError, ownerReady, type EntryChange } from '../foundations/owner-edit';
 import { kindLabel, type Digits, type Line } from './report-lines';
 
+import { tx } from '@/i18n/current';
+import { pocketLabel } from '../foundations/pocket-label';
 const ownPhone = (pocket: string) => pocket === 'PHARMA' || pocket === 'MOBILE';
 
 /** হিসাব এডিট (ADR-0017): amount, pocket, and ফোন — or the ওষুধ / মোবাইল text. The kind stays. */
@@ -20,11 +22,11 @@ export function EntryEdit({ line, onSaved, onClose }: { line: Line; digits: Digi
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   function problem(amount: number | null) {
-    if (amount == null) return 'সঠিক টাকা লিখুন';
-    if (!amount) return 'টাকার পরিমাণ দিন';
-    if (pocket === 'PHARMA' && !item.trim()) return 'ওষুধের নাম দিন';
-    if (pocket === 'MOBILE' && !item.trim()) return 'মোবাইলের নাম দিন';
-    if (!ownPhone(pocket) && !phoneOk(phone)) return 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে';
+    if (amount == null) return tx('core.008');
+    if (!amount) return tx('entry.003');
+    if (pocket === 'PHARMA' && !item.trim()) return tx('entry.005');
+    if (pocket === 'MOBILE' && !item.trim()) return tx('entry.007');
+    if (!ownPhone(pocket) && !phoneOk(phone)) return tx('core.015');
     return '';
   }
   async function save() {
@@ -42,18 +44,18 @@ export function EntryEdit({ line, onSaved, onClose }: { line: Line; digits: Digi
     } catch (cause) { setError(ownerError(cause)); } finally { setBusy(false); }
   }
   return <div className="modal-shade" onClick={(event) => { event.stopPropagation(); onClose(); }}>
-    <section className="wizard" role="dialog" aria-modal="true" aria-label="হিসাব এডিট" onClick={(event) => event.stopPropagation()}>
-      <div className="wizard-header"><h2>হিসাব এডিট</h2><Button variant="ghost" size="touch" aria-label="বন্ধ করুন" onClick={onClose}><X /></Button></div>
+    <section className="wizard" role="dialog" aria-modal="true" aria-label={tx('reports.001')} onClick={(event) => event.stopPropagation()}>
+      <div className="wizard-header"><h2>{tx('reports.001')}</h2><Button variant="ghost" size="touch" aria-label={tx('core.028')} onClick={onClose}><X /></Button></div>
       <div className="wizard-content staff-fields">
         <p className="field-hint">{kindLabel[line.txn_type] ?? line.txn_type}</p>
-        <div className="pocket-circles entry-pockets" role="group" aria-label="পকেট">
-          {seedPockets.map((one) => <button type="button" key={one.id} className={`pocket-circle ${one.color}${pocket === one.id ? ' on' : ''}`} aria-pressed={pocket === one.id} onClick={() => setPocket(one.id)}><span className="pocket-bubble"><PocketMark id={one.id} /></span><span className="pocket-name">{one.name_bn}</span></button>)}
+        <div className="pocket-circles entry-pockets" role="group" aria-label={tx('home.011')}>
+          {seedPockets.map((one) => <button type="button" key={one.id} className={`pocket-circle ${one.color}${pocket === one.id ? ' on' : ''}`} aria-pressed={pocket === one.id} onClick={() => setPocket(one.id)}><span className="pocket-bubble"><PocketMark id={one.id} /></span><span className="pocket-name">{pocketLabel(one.id)}</span></button>)}
         </div>
-        <label><span>টাকার পরিমাণ</span><input className="text-input" aria-label="টাকার পরিমাণ" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} /></label>
-        {!ownPhone(pocket) && <label><span>ফোন</span><input className="text-input" aria-label="ফোন" placeholder="ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা" inputMode="tel" maxLength={11} value={phone} onChange={(event) => setPhone(phoneDigits(event.target.value))} /></label>}
-        {pocket === 'PHARMA' && <label><span>ওষুধের নাম ও পরিমাণ</span><input className="text-input" aria-label="ওষুধের নাম ও পরিমাণ" placeholder="যেমন নাপা × ২" maxLength={80} value={item} onChange={(event) => setItem(event.target.value)} /></label>}
-        {pocket === 'MOBILE' && <label><span>মোবাইলের নাম</span><input className="text-input" aria-label="মোবাইলের নাম" placeholder="যেমন Symphony Z60" maxLength={80} value={item} onChange={(event) => setItem(event.target.value)} /></label>}
-        <Button variant="ledger" size="touch" disabled={busy} onClick={save}>সেভ করুন</Button>
+        <label><span>{tx('core.034')}</span><input className="text-input" aria-label={tx('core.034')} inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} /></label>
+        {!ownPhone(pocket) && <label><span>{tx('shell.007')}</span><input className="text-input" aria-label={tx('shell.007')} placeholder={tx('entry.017')} inputMode="tel" maxLength={11} value={phone} onChange={(event) => setPhone(phoneDigits(event.target.value))} /></label>}
+        {pocket === 'PHARMA' && <label><span>{tx('reports.002')}</span><input className="text-input" aria-label={tx('reports.002')} placeholder={tx('reports.003')} maxLength={80} value={item} onChange={(event) => setItem(event.target.value)} /></label>}
+        {pocket === 'MOBILE' && <label><span>{tx('entry.010')}</span><input className="text-input" aria-label={tx('entry.010')} placeholder={tx('entry.020')} maxLength={80} value={item} onChange={(event) => setItem(event.target.value)} /></label>}
+        <Button variant="ledger" size="touch" disabled={busy} onClick={save}>{tx('core.021')}</Button>
         {error && <p className="form-error" role="alert">{error}</p>}
       </div>
     </section>

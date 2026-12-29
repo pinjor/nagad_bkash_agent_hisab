@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,11 +45,11 @@ class _EntryEditSheetState extends ConsumerState<EntryEditSheet> {
   }
 
   String _problem(int? paisa) {
-    if (paisa == null) return 'সঠিক টাকা লিখুন';
-    if (paisa == 0) return 'টাকার পরিমাণ দিন';
-    if (_pocket == 'PHARMA' && _item.text.trim().isEmpty) return 'ওষুধের নাম দিন';
-    if (_pocket == 'MOBILE' && _item.text.trim().isEmpty) return 'মোবাইলের নাম দিন';
-    if (!_ownPhone(_pocket) && !phoneOk(_phone.text)) return 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে';
+    if (paisa == null) return tr('core.008');
+    if (paisa == 0) return tr('entry.003');
+    if (_pocket == 'PHARMA' && _item.text.trim().isEmpty) return tr('entry.005');
+    if (_pocket == 'MOBILE' && _item.text.trim().isEmpty) return tr('entry.007');
+    if (!_ownPhone(_pocket) && !phoneOk(_phone.text)) return tr('core.015');
     return '';
   }
 
@@ -90,31 +91,31 @@ class _EntryEditSheetState extends ConsumerState<EntryEditSheet> {
     mainAxisSize: MainAxisSize.min,
     spacing: 12,
     children: [
-      const SheetHeader(title: 'হিসাব এডিট'),
+      SheetHeader(title: tr('reports.001')),
       Text(kindLabel[widget.line.txnType] ?? widget.line.txnType, style: const TextStyle(fontWeight: FontWeight.w600)),
       PocketPicker(value: _pocket, onChanged: (id) => setState(() => _pocket = id)),
       TakaField(controller: _amount, fieldKey: const Key('entry-edit-amount')),
       if (!_ownPhone(_pocket))
-        StaffField(label: 'ফোন', child: TextField(
+        StaffField(label: tr('shell.007'), child: TextField(
           key: const Key('entry-edit-phone'),
           controller: _phone,
           keyboardType: TextInputType.phone,
           maxLength: 11,
           inputFormatters: const [phoneDigitsFormatter],
-          decoration: const InputDecoration(hintText: 'ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা', counterText: ''),
+          decoration: InputDecoration(hintText: tr('entry.017'), counterText: ''),
         )),
       if (_ownPhone(_pocket))
-        StaffField(label: _pocket == 'PHARMA' ? 'ওষুধের নাম ও পরিমাণ' : 'মোবাইলের নাম', child: TextField(
+        StaffField(label: _pocket == 'PHARMA' ? tr('reports.002') : tr('entry.010'), child: TextField(
           key: const Key('entry-edit-item'),
           controller: _item,
           maxLength: 80,
-          decoration: InputDecoration(hintText: _pocket == 'PHARMA' ? 'যেমন নাপা × ২' : 'যেমন Symphony Z60', counterText: ''),
+          decoration: InputDecoration(hintText: _pocket == 'PHARMA' ? tr('reports.003') : tr('entry.020'), counterText: ''),
         )),
       FilledButton(
         key: const Key('entry-edit-save'),
         onPressed: _save,
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        child: const Text('সেভ করুন'),
+        child: Text(tr('core.021')),
       ),
       FormError(_error),
     ],

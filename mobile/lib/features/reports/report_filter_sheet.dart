@@ -1,3 +1,5 @@
+import '../../core/l10n/formats.dart';
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/pockets.dart';
@@ -33,13 +35,13 @@ class _ReportFilterSheetState extends State<ReportFilterSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        const SheetHeader(title: 'ফিল্টার'),
+        SheetHeader(title: tr('core.026')),
         Text(
-          'সময়, ধরন, আর পকেট বেছে নিন। তারপর দেখুন চাপুন।',
+          tr('reports.021'),
           style: TextStyle(fontSize: 15, color: context.hx.mutedForeground),
         ),
         FilterSection(
-          'সময়',
+          tr('khata.025'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
@@ -54,7 +56,7 @@ class _ReportFilterSheetState extends State<ReportFilterSheet> {
                   Expanded(
                     child: DateBox(
                       key: const Key('report-from'),
-                      label: 'শুরু',
+                      label: tr('khata.030'),
                       ymd: _f.from,
                       onChanged: (v) => _set(_f.copyWith(from: v, range: 'custom')),
                     ),
@@ -63,7 +65,7 @@ class _ReportFilterSheetState extends State<ReportFilterSheet> {
                   Expanded(
                     child: DateBox(
                       key: const Key('report-to'),
-                      label: 'শেষ',
+                      label: tr('khata.031'),
                       ymd: _f.to,
                       onChanged: (v) => _set(_f.copyWith(to: v, range: 'custom')),
                     ),
@@ -74,23 +76,23 @@ class _ReportFilterSheetState extends State<ReportFilterSheet> {
           ),
         ),
         FilterSection(
-          'ধরন',
+          tr('core.031'),
           child: ChoiceRow(items: reportKinds, value: _f.kind, onChanged: (id) => _set(_f.copyWith(kind: id))),
         ),
         FilterSection(
-          'পকেট',
+          tr('home.011'),
           child: ChoiceRow(
-            items: [('', 'সব পকেট'), for (final p in seedPockets) (p.id, p.nameBn)],
+            items: [('', tr('reports.022')), for (final p in seedPockets) (p.id, pocketName(currentLang, p.id, p.nameBn))],
             value: _f.pocket,
             leading: (id) => id.isEmpty ? null : PocketMark(pocketId: id, size: 20),
             onChanged: (id) => _set(_f.copyWith(pocket: id)),
           ),
         ),
-        FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('দেখুন')),
+        FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(tr('khata.038'))),
         if (_f.on)
           OutlinedButton(
             onPressed: () => _set(_f.copyWith(range: reportDefaultRange, kind: '', pocket: '', from: '', to: '')),
-            child: const Text('সব মুছুন'),
+            child: Text(tr('core.029')),
           ),
       ],
     );

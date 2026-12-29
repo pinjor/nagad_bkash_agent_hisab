@@ -1,7 +1,8 @@
+import '../../core/l10n/formats.dart';
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/models.dart';
-import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/ui/components.dart';
 import '../../core/ui/pull_refresh.dart';
@@ -48,9 +49,9 @@ class DayDetail extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(bnDayTitle(day.date), style: context.hx.heading)),
+            Expanded(child: Text(formatDate(currentLang, day.date, DateStyle.longDate), style: context.hx.heading)),
             const SizedBox(width: 8),
-            Text('${formatNumber(countedLines(lines), digits)}টি হিসাব', style: context.hx.label),
+            Text(tr('reports.027', {'p': formatNumber(countedLines(lines), digits)}), style: context.hx.label),
           ],
         ),
         ReportHint('${rangeLabel(filter)} · $statLabel · ${pocketText(filter.pocket)}'),
@@ -141,8 +142,8 @@ class DayRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => HxRow(
     leading: const HxBadge(icon: 'chart-no-axes-combined', size: 36),
-    title: bnDayTitle(day.date),
-    trailing: Text('${formatNumber(countedLines(day.lines), digits)}টি হিসাব', style: context.hx.label),
+    title: formatDate(currentLang, day.date, DateStyle.longDate),
+    trailing: Text(tr('reports.027', {'p': formatNumber(countedLines(day.lines), digits)}), style: context.hx.label),
     chevron: true,
     onTap: onOpen,
   );

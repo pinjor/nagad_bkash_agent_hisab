@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -79,7 +80,7 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
     if (saved == null || !mounted) return;
     setState(() {
       _record = saved;
-      _note = 'বদলানো হয়েছে';
+      _note = tr('khata.057');
     });
     widget.onChanged?.call(saved);
     unawaited(ref.read(hisabControllerProvider.notifier).syncNow());
@@ -101,7 +102,7 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
               OutlinedButton.icon(
                 onPressed: () => _delete(dialog, p),
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('মুছুন'),
+                label: Text(tr('shell.042')),
               ),
             ]),
           ),
@@ -114,14 +115,14 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
     final ok = await showDialog<bool>(
       context: viewer,
       builder: (context) => AlertDialog(
-        title: const Text('ছবিটি মুছবেন?'),
+        title: Text(tr('reports.036')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('থাক')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('shell.043'))),
           FilledButton(
             key: const Key('photo-delete-confirm'),
             style: FilledButton.styleFrom(backgroundColor: context.hx.danger, minimumSize: const Size(0, 44)),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('মুছুন'),
+            child: Text(tr('shell.042')),
           ),
         ],
       ),
@@ -134,7 +135,7 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
       if (mounted) setState(() => _bytes.remove(p.id));
       await _load();
     } catch (_) {
-      if (mounted) setState(() => _note = 'মোছা যায়নি');
+      if (mounted) setState(() => _note = tr('reports.037'));
     }
   }
 
@@ -144,19 +145,19 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
     try {
       picked = await ref.read(photoSourceProvider).gallery();
     } catch (_) {
-      if (mounted) setState(() => _note = 'ছবি অনেক বড়');
+      if (mounted) setState(() => _note = tr('entry.026'));
       return;
     }
     final fine = [for (final p in picked) if (p.bytes.length <= photoMaxBytes) p];
     if (!mounted) return;
-    if (fine.length < picked.length) setState(() => _note = 'ছবি অনেক বড়');
+    if (fine.length < picked.length) setState(() => _note = tr('entry.026'));
     if (fine.isEmpty) return;
     await ref.read(localStoreProvider).queuePhotos(widget.record.phone, [
       for (var i = 0; i < fine.length; i++)
         (kind: _count + i == 0 ? 'nid' : 'photo', bytes: fine[i].bytes, contentType: fine[i].contentType),
     ]);
     if (!mounted) return;
-    setState(() => _note = '${formatNumber(fine.length, digits)}টি ছবি যোগ হয়েছে');
+    setState(() => _note = tr('reports.038', {'p': formatNumber(fine.length, digits)}));
     await ref.read(hisabControllerProvider.notifier).syncNow();
     await _load();
   }
@@ -168,7 +169,7 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
     final owner = s.role == 'admin';
     final r = _record;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Hx.s3, children: [
-      if (r.status == 'void') const Align(alignment: Alignment.centerLeft, child: InfoBadge('বাতিল')),
+      if (r.status == 'void') Align(alignment: Alignment.centerLeft, child: InfoBadge(tr('reports.019'))),
       if (owner && r.status == 'active' && !r.pending)
         Align(
           alignment: Alignment.centerLeft,
@@ -176,7 +177,7 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
             key: const Key('info-edit'),
             onPressed: _edit,
             icon: const Icon(Icons.edit_outlined, size: 18),
-            label: const Text('এডিট'),
+            label: Text(tr('khata.052')),
           ),
         ),
       Material(
@@ -185,20 +186,20 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Hx.s4, vertical: Hx.s2),
           child: Column(children: [
-            _Line('ফোন', r.phone),
-            _Line('টাকা', '${taka(r.amountPaisa, digits)} · ${infoKindLabel[r.txnType] ?? r.txnType}'),
-            if (r.address.isNotEmpty) _Line('ঠিকানা', r.address),
-            if (r.remarks.isNotEmpty) _Line('মন্তব্য', r.remarks),
-            if (r.writer.isNotEmpty) _Line('লিখেছেন', r.writer),
-            _Line('সময়', infoStamp(r.createdAt)),
+            _Line(tr('shell.007'), r.phone),
+            _Line(tr('reports.039'), '${taka(r.amountPaisa, digits)} · ${infoKindLabel[r.txnType] ?? r.txnType}'),
+            if (r.address.isNotEmpty) _Line(tr('entry.029'), r.address),
+            if (r.remarks.isNotEmpty) _Line(tr('entry.031'), r.remarks),
+            if (r.writer.isNotEmpty) _Line(tr('reports.040'), r.writer),
+            _Line(tr('khata.025'), infoStamp(r.createdAt)),
           ]),
         ),
       ),
-      Text('ছবি', style: context.hx.heading),
+      Text(tr('entry.012'), style: context.hx.heading),
       if (!owner)
-        Text('ছবি ${formatNumber(_count, digits)} টি · শুধু মালিক দেখতে পারেন', style: context.hx.label)
+        Text(tr('reports.041', {'p': formatNumber(_count, digits)}), style: context.hx.label)
       else if (_photos.isEmpty)
-        Text(r.pending ? 'সার্ভারে গেলে ছবি দেখা যাবে' : 'কোনো ছবি নেই', style: context.hx.label)
+        Text(r.pending ? tr('reports.042') : tr('reports.043'), style: context.hx.label)
       else
         Wrap(spacing: Hx.s2, runSpacing: Hx.s2, children: [
           for (final p in _photos) _Tile(photo: p, bytes: _bytes[p.id], onTap: () => _view(p)),
@@ -208,7 +209,7 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
         child: OutlinedButton.icon(
           onPressed: () => _add(digits),
           icon: const Icon(Icons.add_photo_alternate_outlined),
-          label: const Text('ছবি যোগ করুন'),
+          label: Text(tr('reports.044')),
         ),
       ),
       if (_note.isNotEmpty) Text(_note, style: context.hx.label),

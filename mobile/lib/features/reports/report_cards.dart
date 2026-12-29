@@ -1,9 +1,10 @@
+import '../../core/l10n/formats.dart';
+import '../../core/l10n/pocket_label.dart';
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/models.dart';
-import '../../core/dates.dart';
 import '../../core/money.dart';
-import '../../core/pockets.dart';
 import '../../core/ui/components.dart';
 import '../../core/ui/tokens.dart';
 import '../khata/khata_logic.dart' show wrote;
@@ -38,7 +39,7 @@ class HisabRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pocket = seedPockets.where((p) => p.id == line.pocketId).firstOrNull?.nameBn ?? 'পকেট';
+    final pocket = pocketLabel(line.pocketId) ?? tr('home.011');
     final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: Hx.s4, vertical: Hx.s3),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -47,10 +48,10 @@ class HisabRow extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
             Text(lineTitle(line), style: context.hx.bodyStrong),
-            Text('$pocket · ${bnTime(line.createdAt)}${line.pending ? ' · ফোনে আছে' : ''}', style: context.hx.caption),
-            Text('লিখেছে ${wrote(line.actor)}', style: context.hx.caption),
-            if (line.isVoid) LineMark('বাতিল', colour: context.hx.destructive),
-            if (!line.isVoid && line.edited) const LineMark('এডিট হয়েছে'),
+            Text('$pocket · ${formatDate(currentLang, line.createdAt, DateStyle.time)}${line.pending ? ' · ${tr('reports.024')}' : ''}', style: context.hx.caption),
+            Text(tr('reports.018', {'p': wrote(line.actor)}), style: context.hx.caption),
+            if (line.isVoid) LineMark(tr('reports.019'), colour: context.hx.destructive),
+            if (!line.isVoid && line.edited) LineMark(tr('reports.020')),
           ]),
         ),
         const SizedBox(width: Hx.s2),
