@@ -5,6 +5,12 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- **English** (ADR-0026, BR-43), on the web and in HISAB360. সেটিংস → **ভাষা** now has three choices, each written in its own language: **বাংলা** (default), **বাংলা (ইংরেজি সংখ্যা)** and **English**.
+  - English changes every screen, button, message, error, popup, pocket name, date and the help and legal pages; the web's privacy page links to its Bangla summary from the top. Bangla is unchanged.
+  - The choice is saved on the person's account, so it follows them to any phone and to the web; it works offline and is sent when the phone is back online. An account that never chose keeps what the phone showed before (Bangla, or Bangla with English digits).
+  - The backup file comes in the downloader's language. Dates and the file name are the same in every language.
+  - Every text now lives in one list (`src/i18n/messages.json`); `npm run docs:check` keeps both clients on it. English goes live only after the owner and CEO approve `docs/reference/copy/english-review.md`.
+  - API (additive): `POST /api/me/lang`, and `lang` on `POST /api/login` and `GET /api/me`. Schema: `users.lang`. HISAB360's local database goes to v5 (`settings.lang`, `settings.lang_pending`).
 - সেটিংস → **থিম** (ADR-0025), on the web and in HISAB360: **সিস্টেম**, **লাইট** (default) or **ডার্ক**. Every screen, sheet, dialog and date picker has a dark look; সিস্টেম follows the phone. The choice is kept on this phone only. লাইট looks exactly as before. HISAB360's local database goes to v4 (`settings.theme`).
 - **Testing only:** সেটিংস → **রিসেট (শুধু পরীক্ষার জন্য)** → **সব ডাটা মুছুন** (ADR-0024, BR-42). The owner types রিসেট and their PIN; every entry, person, loan, repayment, তথ্য record, photo, change-history row and the শুরুর হিসাব are erased. Staff accounts, PINs and the shop name stay, and nobody is logged out. Off unless the server sets `HISAB_ALLOW_RESET=1`; it will be removed before the Play Store release. API (additive): `POST /api/reset`, `reset_allowed` on `GET /api/me`, `data_epoch` on `GET /api/balances` and `POST /api/sync` (409 `data_reset`). Schema: `shops.data_epoch`, `shops.data_reset_at`.
 - ডাটা ব্যাকআপ for a chosen period (ADR-0023), on the web and in HISAB360. Under ডাউনলোড করুন: **সব সময়** (default), **৭ দিন**, **১ মাস** or **তারিখ বাছুন**. A period file holds that period's entries, loans, repayments, তথ্য and changes, plus every person and staff member, and names the period on সারাংশ and in the file name. Only a সব সময় download updates শেষ ব্যাকআপ and the Home reminder. API (additive): `from` / `to` on `GET /api/export`.
@@ -80,6 +86,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Loan money is matched to its loan by an exact link instead of a guess (KI-07). Older rows were linked where the match was exact and one to one.
 
 ### Changed
+- HISAB360 is version **0.1.4+5** (team APK build 5): English.
 - HISAB360 is version **0.1.3+4** (team APK build 4): থিম.
 - HISAB360 is version **0.1.2+3** (team APK build 3): অ্যাডমিন, ভাষা, the backup period and the testing-only reset.
 - সেটিংস: the বাংলা / English switch is now titled **ভাষা** instead of সংখ্যা, on the web and in HISAB360. It still changes the digits only.

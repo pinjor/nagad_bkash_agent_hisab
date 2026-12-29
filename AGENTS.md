@@ -13,7 +13,7 @@ This repo holds the আমার হিসাব web app, its API, and the HISAB
 ## Money, dates, text
 - Money is **integer paisa** everywhere. New fields that hold money are named `*_paisa` (ADR-0001).
 - "Today" and report ranges are **Asia/Dhaka**.
-- UI copy is Bangla, copied from the web exactly. Digits follow the user's setting (Bangla by default).
+- UI copy lives in `src/i18n/messages.json`: Bangla and English, identical on both clients (ADR-0026). After editing it, run `npm run messages`; `npm run docs:check` fails when the app's copy is stale, an English text is missing, or Bangla is left in screen code. Digits follow the person's ভাষা (Bangla by default).
 
 ## Backend (`src/server/`)
 - Routes live in `src/server/api.ts`. Every route change updates `docs/api/openapi.yaml` and `docs/api/reference.md`; `npm run docs:check` must pass. Use the `hisab-api-change` skill.

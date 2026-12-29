@@ -80,6 +80,15 @@ function walk(dir) {
   });
 }
 
+/** Every allow-list entry is permanent: it gives a reason, and the reason isn't that the move is still to come. */
+export function allowProblems(allow) {
+  return Object.entries(allow).flatMap(([rel, why]) => {
+    if (typeof why !== "string" || !why.trim()) return [`scripts/bangla-allow.json: ${rel} has no reason`];
+    if (/not moved yet/i.test(why)) return [`scripts/bangla-allow.json: ${rel} is not a permanent entry (its reason says not moved yet)`];
+    return [];
+  });
+}
+
 export function run() {
   const messages = readMessages();
   const problems = checkList(messages);
@@ -99,6 +108,7 @@ export function run() {
     if (rel in allow) continue;
     if (old.length) problems.push(`${rel}: dates or pocket names shown the Bangla-only way; use formatDate / dayTitle / pocketName (lines ${old.slice(0, 8).join(", ")})`);
   }
+  problems.push(...allowProblems(allow));
   for (const rel of Object.keys(allow)) if (!existsSync(resolve(root, rel))) problems.push(`scripts/bangla-allow.json: ${rel} does not exist`);
   return problems;
 }

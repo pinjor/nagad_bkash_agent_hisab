@@ -1,5 +1,5 @@
 {
-  "mobile/lib/core/dates.dart": "old Bangla date formats kept for files not moved yet; new code uses core/l10n/formats.dart",
+  "mobile/lib/core/dates.dart": "the Bangla date engine (bn-BD month names and digits) that formatDate uses for bn and bn-en",
   "mobile/lib/core/pockets.dart": "pocket names as stored in the database; shown through pocketName()",
   "src/features/foundations/db.ts": "seed rows and stored system text written into the local database in Bangla (ADR-0026)"
 }

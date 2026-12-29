@@ -107,12 +107,13 @@ How to read it:
 | [x] | SET-01b | Owner edits the name (`এই নাম আছে`, `নাম সেভ হয়নি`) and the phone (`ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে`, `এই ফোন আছে`, `ফোন সেভ হয়নি`) | settings/Settings.tsx:43, :47 | settings_screen_test › owner edits name; name_taken message; session and settings updated; › owner phone validation and phone_taken; › staff sees no edit buttons but can reset PIN |
 | [x] | SET-02 | PIN reset: `আগের পিন দিন` → `নতুন পিন দিন` → `আবার পিন দিন`; `পিন মেলেনি`; `আগের পিন মিলেনি`; `পিন সেভ হয়নি। আবার চেষ্টা করুন।` | settings/Settings.tsx:22, :68 | settings_screen_test › PIN reset three steps, mismatch, bad_pin restarts, success |
 | [x] | SET-03 | Owner edits the shop name (`নাম সেভ হয়নি`) | settings/Settings.tsx:61 | settings_screen_test › shop rename updates header |
-| [x] | SET-04 | `ভাষা`: `বাংলা` / `English`, saved locally and applied everywhere (dates stay Bangla) | settings/Settings.tsx:62 | settings_screen_test › English digits switch home amounts and stay after restart; reports_screen_test › English digits: amounts and counts switch, day titles stay Bangla |
+| [x] | SET-04 | `ভাষা`: `বাংলা` / `English` digits, saved locally and applied everywhere (dates stay Bangla). **Superseded by SET-11 (ADR-0026):** English digits are now the `বাংলা (ইংরেজি সংখ্যা)` choice | settings/Settings.tsx | settings_screen_test › English digits switch home amounts and stay after restart (taps `বাংলা (ইংরেজি সংখ্যা)`); reports_screen_test › English digits: amounts and counts switch, day titles stay Bangla |
 | [x] | SET-05 | Owner: `সব কর্মচারী` `N জন` → কর্মচারী. `লগ আউট` for everyone | settings/Settings.tsx:18, :64, :65 | settings_screen_test › staff count and link for owner only; › logout asks first; থাক keeps you in; লগ আউট returns to login |
 | [x] | SET-08 | ডাটা ব্যাকআপ: subtitle, ডাউনলোড করুন syncs then saves (web) / shares (HISAB360) `hisab-backup-YYYY-MM-DD.xlsx`; pending, offline and failure copy; none for staff (BR-41) | settings/BackupRow.tsx, foundations/backup.ts | backup_test › backupDue and backupNote match the web; › ডাউনলোড করুন syncs…; › rows still on this phone…; › offline asks for internet…; › a server error says it failed; › staff see no backup row |
 | [x] | SET-07 | Owner শুরুর হিসাব এডিট: each pocket prefilled, only changed pockets sent, refusals in Bangla, `শুরুর হিসাব এখনো দেওয়া হয়নি`; none for staff (BR-40) | settings/OpeningEdit.tsx, Settings.tsx | info_opening_edit_test › শুরুর হিসাব এডিট loads…; › a refused opening edit…; › with no opening yet…; › staff see no শুরুর হিসাব |
 | [x] | SET-09 | Testing only (ADR-0024, BR-42): `রিসেট (শুধু পরীক্ষার জন্য)` → `সব ডাটা মুছুন` for the owner while `reset_allowed`; warning, `আগে ব্যাকআপ নিন`, `নিশ্চিত করতে লিখুন: রিসেট`, PIN, `সব মুছে ফেলুন`; `রিসেট লিখুন`, `পিন মিলেনি`, `রিসেট করতে ইন্টারনেট লাগবে`, `রিসেট হয়নি`; done `সব ডাটা মুছে ফেলা হয়েছে` | settings/ResetRow.tsx | reset_tile_test (all 8) |
 | [x] | SET-10 | থিম (ADR-0025): `সিস্টেম`, `লাইট` (default), `ডার্ক` after ভাষা; recolours at once, open sheets and dialogs included; সিস্টেম follows the phone live; kept on this phone (Dexie / drift `settings.theme`) | settings/Settings.tsx, foundations/theme.ts, styles.css | dark_mode_test › থিম setting (all 6), and one dark check per screen; palette_test › contrast pairs in both palettes |
+| [x] | SET-11 | ভাষা (ADR-0026, BR-43): `বাংলা` (default), `বাংলা (ইংরেজি সংখ্যা)`, `English`, each in its own language; switches every text at once, open sheets included; saved on the account (`POST /api/me/lang`), pending offline, latest wins, dropped at logout; an account that never chose follows the phone's digits | settings/Settings.tsx, foundations/lang.ts, i18n/current.tsx | lang_setting_test (all 5); lang_test (all 9); current_lang_test (both) |
 | [x] | SET-06 | The local PIN hash after a PIN change | settings/Settings.tsx:22 | N/A (KI-14: only the unused PinLock reads it) |
 
 ## FR-STAFF — কর্মচারী (Plan 3 Task 10)
@@ -154,6 +155,19 @@ How to read it:
 | [x] | TOTHY-06 | রিপোর্ট → তথ্য: mergeInfo, badges, search, owner photos with a delete confirm, staff count and no photo request | reports/tothy-list.ts, TothyList.tsx, TothyDetail.tsx | tothy_list_test › mergeInfo…; › the তথ্য pane lists records…; › owner detail…; › staff detail… makes no photo request; › search narrows… |
 | [x] | TOTHY-07 | Owner তথ্য এডিট (নাম, ঠিকানা, মন্তব্য; `নাম দিন`); none for staff, বাতিল or pending records (BR-40) | reports/TothyDetail.tsx, InfoEdit.tsx | info_opening_edit_test › তথ্য এডিট saves…; › needs a name; › no তথ্য এডিট for staff…; › …for a বাতিল record; hisab_api_test › তথ্য and শুরুর হিসাব owner edit |
 | [x] | TOTHY-LIVE | Entry with তথ্য and a photo round trip; staff get 403 on photo bytes and delete | — | backend_live_test › তথ্য: entry with info and a photo round trip; staff gets 403 |
+
+## FR-LANG — English, screen by screen (ADR-0026)
+
+| | ID | Behaviour | Web source | Mobile proof |
+|---|---|---|---|---|
+| [x] | LANG-01 | One message list: the app's `messages.g.dart` is generated from `src/i18n/messages.json`; both clients show the same Bangla and English for every key | i18n/messages.json, scripts/gen-messages.mjs | `npm run docs:check` (messages:check); current_lang_test › tr follows the current language, numbers included |
+| [x] | LANG-02 | Dates, day titles, pocket names and stored system texts in the reader's language | i18n/formats.ts | formats_test › formatDate, dayTitle, pocketName, storedText (fixture, shared with the web) |
+| [x] | LANG-03 | Shell, login, bell, confirm sheets and shared errors in English | foundations/Shell.tsx, Login | shell_en_test (all 5) |
+| [x] | LANG-04 | হোম and নতুন হিসাব in English | home/*, entry/* | home_entry_en_test (all 6) |
+| [x] | LANG-05 | খাতা in English | people/* | khata_en_test (all 5) |
+| [x] | LANG-06 | রিপোর্ট and তথ্য in English, change history with the long stamp | reports/* | reports_en_test (all 4) |
+| [x] | LANG-07 | সেটিংস, কর্মচারী, help centre and legal pages in English | settings/*, employees/* | settings_en_test (all 5) |
+| [x] | LANG-08 | The backup file in the downloader's language | server/export.ts | N/A (server-built; export-en.it.test) |
 
 ## FR-SHELL — Shell and updates
 

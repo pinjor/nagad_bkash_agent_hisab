@@ -30,6 +30,7 @@ The schema is applied in full at every process start (KI-09). Every table carrie
 | active | boolean | no, default true | Only active users can log in. Nothing sets it to false (KI-11) |
 | created_at | timestamptz | no, default now() | |
 | pin_note | text | no, default '' | **Plaintext PIN** written at login, PIN change and staff creation (SR-01) |
+| lang | text | yes, check `bn`/`bn-en`/`en` | The person's ভাষা (ADR-0026, BR-43), set by `POST /api/me/lang`. Null = never chose: each phone follows its digits |
 
 Constraints: `unique (shop_id, name)`; `users_shop_phone` unique `(shop_id, phone) where phone <> ''`.
 
@@ -191,6 +192,7 @@ Index: `(shop_id, phone)`.
 - `shop_name`, `shop_id`, `owner_name`
 - `digits` (`bn`\|`en`), `configured`
 - `theme` (`system`\|`light`\|`dark`; absent = `light`): this phone's থিম (ADR-0025), also mirrored to `localStorage['hisab-theme']` for the first paint
+- `lang` (`bn`\|`bn-en`\|`en`; absent = follow `digits`) and `lang_pending` (a choice not yet sent): the logged-in account's ভাষা (ADR-0026). Not indexed, so the Dexie version stays 3
 - `cache` (LedgerCache)
 - `updated_at`
 - unused fields: `door_people`, `pin_hash`, `pin_salt`, `privacy_default`, `voice_on`, `failed_attempts`, `blocked_until`
@@ -227,3 +229,4 @@ HISAB360 table and column names equal the Dexie field names (snake_case). Timest
 | users.id, role, name, phone; shops.id, name | session.user_id, role, name, phone, shop_id, shop_name, device_id | session (single row `main`, same fields) |
 | — | settings.shop_name, shop_id, owner_name, digits, configured, cache, updated_at | settings (single row `main`; `cache` stored as `cache_json` text) |
 | — (never sent) | settings.theme | settings.theme (text, default `light`; drift schema v4, ADR-0025) |
+| users.lang | settings.lang, lang_pending | settings.lang (text, null), lang_pending (bool, default false); drift schema v5, ADR-0026 |

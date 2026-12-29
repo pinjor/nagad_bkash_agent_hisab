@@ -66,3 +66,13 @@ describe("what counts as Bangla text", () => {
     expect(find("const e = 'ফোন নম্বর ১১ সংখ্যা';")).toEqual([1]);
   });
 });
+
+describe("the Bangla allow-list (ADR-0026)", () => {
+  it("keeps only permanent entries, each with its reason", async () => {
+    // @ts-expect-error plain ESM script without types
+    const { allowProblems } = await import("../../scripts/check-messages.mjs");
+    expect(allowProblems({ "a.dart": "pocket names as stored in the database" })).toEqual([]);
+    expect(allowProblems({ "a.dart": "kept for files not moved yet" })).toEqual(["scripts/bangla-allow.json: a.dart is not a permanent entry (its reason says not moved yet)"]);
+    expect(allowProblems({ "b.ts": "  " })).toEqual(["scripts/bangla-allow.json: b.ts has no reason"]);
+  });
+});

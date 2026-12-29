@@ -10,7 +10,7 @@ Paths are relative to `nagad_bkash_agent_hisab/`.
 
 - **BR-01 Integer paisa.** All amounts are stored and sent as integer paisa (৳1 = 100 paisa). There are no floats in storage or on the wire. *(server)* `validPaisa` rejects non-integers and anything above 100,000,000,000 paisa (src/server/policy.ts:46). *Fixture: reviewSync "fractional paisa…".*
 - **BR-02 Typed amounts.** A typed amount accepts Western or Bangla digits, at most 10 whole digits, and at most 2 decimals: `^\d{1,10}(\.\d{0,2})?$` after Bangla digits are converted (src/features/foundations/money.ts:31). Anything else shows `সঠিক টাকা লিখুন`. No commas, no minus sign, and empty is invalid. *Fixture: toPaisa.*
-- **BR-03 Display.** Money is shown as `৳ ` followed by the number, with Indian grouping (`৮,৬৭,৯৫৮`), up to 2 decimals with trailing zeros dropped, and Bangla or Western digits according to the সংখ্যা setting (src/features/foundations/money.ts:30). A negative amount shows as `৳ -৫,০০০`. *Fixture: taka.*
+- **BR-03 Display.** Money is shown as `৳ ` followed by the number, with Indian grouping (`৮,৬৭,৯৫৮`), up to 2 decimals with trailing zeros dropped, and Bangla or Western digits according to the language's digits (BR-43: `bn` Bangla, `bn-en` and `en` Western; src/features/foundations/money.ts:30). A negative amount shows as `৳ -৫,০০০`. *Fixture: taka.*
 - **BR-04 Hidden amounts.** When amounts are hidden, they show as `৳ ••••` (src/features/home/Home.tsx:16). The hide setting exists but no screen turns it on (KI-14).
 
 ## 2. Pockets
@@ -176,3 +176,9 @@ Sources: src/server/policy.ts:44, :64, :68; src/server/ledger.ts (`actor.role !=
   - Erased, for this shop only: every entry (the শুরুর হিসাব too), person, loan, repayment, তথ্য record, customer photo and change-history row. `last_export_at` is cleared.
   - Kept: the shop and its name, the pockets, every user with their PIN, phone, role and on/off state, and every session (nobody is logged out).
   - The shop's `data_epoch` goes up by one. A phone that sends an older epoch with `/api/sync` is refused whole (`data_reset`, 409). From a build that sends none, rows written before the reset are rejected `data_reset` (sync-protocol §5 Step 0).
+- **BR-43 Language: ভাষা** (ADR-0026). Each person picks `বাংলা`, `বাংলা (ইংরেজি সংখ্যা)` or `English` in সেটিংস → ভাষা; the choices are shown in their own language on both clients.
+  - Codes: `bn` (Bangla words and digits), `bn-en` (Bangla words, English digits), `en` (English words and digits). Saved on the account (`users.lang`, `POST /api/me/lang`, *server* `bad_lang`), so it follows the person to any phone; the phone's `digits` is written alongside (src/i18n/text.ts `digitsOf`).
+  - An account that never chose (`lang` null) follows the phone's `digits`: `bn` → `bn`, `en` → `bn-en` (src/i18n/text.ts `langOf`). Nothing changes at upgrade.
+  - Offline, a choice applies at once and is kept with a pending flag; it is sent when online, and the latest of several offline choices wins. A refresh while it is pending keeps it; logging out drops it, so the next person on the phone never inherits it.
+  - Stored data is never rewritten: pocket names show from the list by id, and known system texts (default shop and owner names, system reasons) show in the reader's language; anything typed shows as typed (src/i18n/formats.ts `pocketName`, `storedText`).
+  - The backup file is built in the downloader's language: English for `en`, else Bangla; dates, numbers and the file name are the same in every language (src/server/export.ts).

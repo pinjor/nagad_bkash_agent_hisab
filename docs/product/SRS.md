@@ -90,7 +90,7 @@ Each requirement traces to a business rule (BR-NN in [business-rules.md](busines
 | FR-SET-01 | The profile shows name, phone and PIN (masked, with a reveal). The owner can edit name and phone online. | BR-26, BR-33 · `/api/me`, `/api/me/name`, `/api/me/phone` |
 | FR-SET-02 | PIN reset in three steps: old PIN, new PIN, repeat it (`পিন মেলেনি` on a mismatch). | BR-31 · `POST /api/pin` |
 | FR-SET-03 | Owner: edit the shop name online. | `PATCH /api/shop` |
-| FR-SET-04 | Choose Bangla or English digits; stored locally and applied everywhere. | BR-03 |
+| FR-SET-04 | Choose the ভাষা: বাংলা, বাংলা (ইংরেজি সংখ্যা) or English; saved on the account and applied everywhere at once, offline too (ADR-0026). | BR-03, BR-43 · `POST /api/me/lang` |
 | FR-SET-05 | Owner: a staff count and a link to কর্মচারী. Logout for everyone. | `GET /api/employees` |
 | FR-SET-07 | Owner: ডাটা ব্যাকআপ — when it was last taken, and ডাউনলোড করুন (syncs first, then the .xlsx; web saves it, HISAB360 opens the share sheet). | BR-41 · ADR-0020 |
 | FR-SET-06 | Owner: শুরুর হিসাব এডিট — each pocket's opening amount, prefilled from the server; only changed pockets are sent. Online only, after this device has synced. | BR-40 · ADR-0019 |

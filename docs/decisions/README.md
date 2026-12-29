@@ -29,3 +29,4 @@ Each decision lives in its own file: context, decision, consequences. Add a new 
 | [0023](0023-backup-for-a-period.md) | The backup file can cover a chosen period | Accepted |
 | [0024](0024-test-reset.md) | A testing-only reset erases a shop's data, behind a server switch | Accepted |
 | [0025](0025-dark-mode.md) | A থিম setting per phone, with a full dark palette | Accepted |
+| [0026](0026-english-language-per-person.md) | English for everybody; the ভাষা is saved on each person's account | Accepted |

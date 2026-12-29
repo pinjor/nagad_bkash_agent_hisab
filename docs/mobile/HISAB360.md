@@ -54,6 +54,18 @@ Not ported, because they are dead on the web (KI-14): hide-balance, voice, PinLo
 - To add a colour: add a field to `HisabPalette` with a value in both `light` and `dark` (and in `copyWith`, `lerp` and `==`). Use the matching web token's light value, and add a pair to `test/core/palette_test.dart` if it carries text or meaning (4.5:1 body, 3:1 large text and icons).
 - `main.dart` reads `settings.theme` before the first frame (`bootThemeProvider`), so a dark phone never flashes light.
 
+### Texts and the ভাষা (ADR-0026)
+
+Every text a person reads comes from `src/i18n/messages.json` (Bangla and English), never from a literal in a screen. To add or change one:
+
+1. Add the key to `src/i18n/messages.json` with `bn` and `en` (same `{placeholders}`; an English text that depends on `{count}` can have `one` / `other` forms).
+2. From the repo root run `npm run messages`. It writes `lib/core/l10n/messages.g.dart` and the review sheet `docs/reference/copy/english-review.md`.
+3. In the screen, `tr('area.key', {'p': value})` (`lib/core/l10n/text.dart`). Pass numbers raw so they follow the language's digits. A list or map of texts kept at file level must be a getter (`List<…> get x => [...]`), not a `const`, so it follows a switch.
+4. Dates go through `formatDate(currentLang, iso, DateStyle.stamp)`, pocket names through `pocketName` / `pocketLabel`, and system text read from the database through `storedText` (`lib/core/l10n/formats.dart`).
+5. `npm run docs:check` fails when the generated file is stale, an English text is missing, or Bangla is left in screen code. `scripts/bangla-allow.json` lists the few permanent exceptions, each with its reason.
+
+The web does the same with `tx('area.key')` from `src/i18n/current.tsx`.
+
 ## Running the app
 
 Run every command from `mobile/`. First time, and after changing the database tables:
@@ -92,6 +104,7 @@ flutter test -t live --run-skipped test/live   # needs the local Docker backend
 | `assets/pockets/*.svg` (the pocket marks) | `node scripts/export-pocket-svgs.mjs` |
 | `assets/icons/*.svg` (the lucide icons) | `node scripts/export-ui-icons.mjs` |
 | `lib/core/db/database.g.dart` | `cd mobile && dart run build_runner build -d` |
+| `lib/core/l10n/messages.g.dart` and `docs/reference/copy/english-review.md` (the texts) | `npm run messages` |
 | Android launcher icons (from `assets/icon/icon-512.png`) | `cd mobile && powershell -File tool/make_launcher_icons.ps1` |
 
 ## Building a release
