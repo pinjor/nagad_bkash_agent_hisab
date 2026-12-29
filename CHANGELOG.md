@@ -5,6 +5,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- HISAB360: a lighter **শুরুর হিসাব**, **নতুন হিসাব** and **কর্মচারী** (the web is unchanged).
+  - শুরুর হিসাব fits on one screen: the chosen pocket is shown big, all seven pockets sit in a grid with their amounts, quick amounts are one row (+৫০০, +১,০০০, +৫,০০০), and **পরবর্তী পকেট** moves to the next pocket.
+  - The amount box in নতুন হিসাব is about a quarter shorter.
+  - কর্মচারী: the count sits beside সবাই; each card shows its numbers in one compact block (or এখনো কোনো কাজ নেই); বন্ধ আছে is folded until tapped; the নতুন কর্মচারী button no longer covers the last card.
 - **English** (ADR-0026, BR-43), on the web and in HISAB360. সেটিংস → **ভাষা** now has three choices, each written in its own language: **বাংলা** (default), **বাংলা (ইংরেজি সংখ্যা)** and **English**.
   - English changes every screen, button, message, error, popup, pocket name, date and the help and legal pages; the web's privacy page links to its Bangla summary from the top. Bangla is unchanged.
   - The choice is saved on the person's account, so it follows them to any phone and to the web; it works offline and is sent when the phone is back online. An account that never chose keeps what the phone showed before (Bangla, or Bangla with English digits).
@@ -86,6 +90,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Loan money is matched to its loan by an exact link instead of a guess (KI-07). Older rows were linked where the match was exact and one to one.
 
 ### Changed
+- HISAB360 is version **0.1.5+6** (team APK build 6): the lighter শুরুর হিসাব, amount box and কর্মচারী list.
 - HISAB360 is version **0.1.4+5** (team APK build 5): English.
 - HISAB360 is version **0.1.3+4** (team APK build 4): থিম.
 - HISAB360 is version **0.1.2+3** (team APK build 3): অ্যাডমিন, ভাষা, the backup period and the testing-only reset.

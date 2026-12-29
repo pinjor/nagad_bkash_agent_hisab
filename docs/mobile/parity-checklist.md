@@ -46,7 +46,8 @@ How to read it:
 
 | | ID | Behaviour | Web source | Mobile proof |
 |---|---|---|---|---|
-| [x] | OPEN-01a | Choosing a pocket shows its saved draft. The keypad quick-adds 500, 1000, 2000, 5000, 10000, 20000. `মোট` is shown | foundations/OpeningWizard.tsx:21, :51 | opening_wizard_test › amounts per pocket and মোট; › choosing a pocket restores its draft |
+| [x] | OPEN-01a | Choosing a pocket shows its saved draft. `মোট` is shown. The web's keypad quick-adds 500, 1000, 2000, 5000, 10000, 20000; HISAB360 keeps 500, 1000, 5000 in one row (2026-12-29, so the sheet fits one screen) | foundations/OpeningWizard.tsx:21, :51 | opening_wizard_test › amounts per pocket and মোট; › choosing a pocket restores its draft |
+| [x] | OPEN-04 | [mobile] One screen: the chosen pocket big, all seven in a grid with their amounts, `পরবর্তী পকেট` walks to the next pocket (2026-12-29) | — | opening_layout_test (all 5) |
 | [x] | OPEN-01b | `সেভ করুন` → PIN step (`পিন দিন`, `পিছনে`) | foundations/OpeningWizard.tsx:30 | opening_wizard_test › PIN step and পিছনে |
 | [x] | OPEN-01c | Errors: `৪ সংখ্যার পিন দিন।`; `bad_pin` → `পিন মিলেনি। আগের পিন দিন।` and the PIN is cleared; anything else → `সেভ হয়নি। আবার চেষ্টা করুন।` | foundations/OpeningWizard.tsx:31 | opening_wizard_test › short PIN message; › bad_pin clears PIN with its message; › offline shows সেভ হয়নি… |
 | [x] | OPEN-02 | Writes one OPENING with a leg per pocket and marks the shop configured, then syncs | foundations/OpeningWizard.tsx:31; db.ts saveOpening | opening_wizard_test › success writes one OPENING with a leg per pocket, closes, shows undo for 10s |
@@ -121,6 +122,7 @@ How to read it:
 | | ID | Behaviour | Web source | Mobile proof |
 |---|---|---|---|---|
 | [x] | STAFF-01 | Owner only (`শুধু মালিক দেখতে পারেন।`). The list `সবাই`, `N জন`, cards with stats. `তালিকা আসেনি`. `এখনো কোনো কর্মচারী নেই।` | employees/Employees.tsx:52, :92, :119 | employees_screen_test › non-owner text; › list with stats and count; › empty list text; › list error |
+| [x] | STAFF-06 | [mobile] Compact list (2026-12-29): `N জন` beside `সবাই`; each card's four numbers in one block, value before label, or `এখনো কোনো কাজ নেই`; `বন্ধ আছে` folded until tapped; the list ends clear of নতুন কর্মচারী | — | staff_list_layout_test (all 5) |
 | [x] | STAFF-02 | Add: `নাম দিন`, phone, `৪ সংখ্যার পিন দিন`, offline `কর্মচারী যোগ করতে ইন্টারনেট লাগবে`, `এই নাম আছে`, `এই ফোন আছে`, `যোগ হয়নি` | employees/Employees.tsx:54 | employees_screen_test › add validations in order, offline sends nothing, conflicts, success reloads; › double tap adds once |
 | [x] | STAFF-03a | Detail: the title is the name, the subtitle `এই কর্মচারীর কাজ`; hint; 7 stats | employees/Employees.tsx:93, :95 | employees_screen_test › detail title, subtitle and hint; › see PIN |
 | [x] | STAFF-03b | এডিট form (`কর্মচারী এডিট`): নাম, ফোন, নতুন পিন (`পিন খালি রাখলে আগের পিনই থাকবে`); `নাম দিন`, phone, `৪ সংখ্যার পিন দিন`, offline `বদলাতে ইন্টারনেট লাগবে`, `এই নাম আছে`, `এই ফোন আছে`, `সেভ হয়নি`, `সেভ হয়েছে`. See PIN (`এখনো সেভ নেই`) | employees/StaffEdit.tsx, StaffDetail.tsx | employees_screen_test › edit sheet; › edit with only a PIN; employees-view.test › এডিট sends only what changed; › name_taken and a bad PIN |
