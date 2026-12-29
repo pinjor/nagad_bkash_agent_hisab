@@ -28,3 +28,4 @@ Each decision lives in its own file: context, decision, consequences. Add a new 
 | [0022](0022-owner-chooses-admins.md) | The owner makes staff admins; only the owner manages admins | Accepted |
 | [0023](0023-backup-for-a-period.md) | The backup file can cover a chosen period | Accepted |
 | [0024](0024-test-reset.md) | A testing-only reset erases a shop's data, behind a server switch | Accepted |
+| [0025](0025-dark-mode.md) | A থিম setting per phone, with a full dark palette | Accepted |

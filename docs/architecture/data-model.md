@@ -190,6 +190,7 @@ Index: `(shop_id, phone)`.
 `settings.main` holds:
 - `shop_name`, `shop_id`, `owner_name`
 - `digits` (`bn`\|`en`), `configured`
+- `theme` (`system`\|`light`\|`dark`; absent = `light`): this phone's থিম (ADR-0025), also mirrored to `localStorage['hisab-theme']` for the first paint
 - `cache` (LedgerCache)
 - `updated_at`
 - unused fields: `door_people`, `pin_hash`, `pin_salt`, `privacy_default`, `voice_on`, `failed_attempts`, `blocked_until`
@@ -225,3 +226,4 @@ HISAB360 table and column names equal the Dexie field names (snake_case). Timest
 | sessions.token | session.token | **not stored in SQLite**; flutter_secure_storage key `hisab_token` |
 | users.id, role, name, phone; shops.id, name | session.user_id, role, name, phone, shop_id, shop_name, device_id | session (single row `main`, same fields) |
 | — | settings.shop_name, shop_id, owner_name, digits, configured, cache, updated_at | settings (single row `main`; `cache` stored as `cache_json` text) |
+| — (never sent) | settings.theme | settings.theme (text, default `light`; drift schema v4, ADR-0025) |

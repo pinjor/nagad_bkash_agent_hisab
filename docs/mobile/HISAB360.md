@@ -15,7 +15,7 @@ HISAB360 is the Android app for আমার হিসাব. It talks to the sa
 | `mobile/lib/core/db` | the drift database, `LocalStore` (outbox writers, snapshot) |
 | `mobile/lib/core/sync` | `SyncEngine`: upload the outbox, review, purge, refresh |
 | `mobile/lib/core/ledger` | the merge of the server copy with pending rows (`mergeLedger`, `loansWithPending`, `dharPaisa`) |
-| `mobile/lib/core/theme` | colours (generated from the web's CSS) and the theme |
+| `mobile/lib/core/theme` | `HisabPalette` (the light and dark colours, read as `context.hx`) and the theme |
 | `mobile/lib/core/update` | the update banner and forced update (`/api/app/version`) |
 | `mobile/lib/core/widgets` | shared widgets: keypad, sheets, pocket marks, finder bar, PIN dots |
 | `mobile/lib/core/*.dart` | money, dates, pockets, providers, `HisabController` |
@@ -47,7 +47,12 @@ Not ported, because they are dead on the web (KI-14): hide-balance, voice, PinLo
 - On Android the camera opens through the system camera app, so the app declares no camera permission. A camera-less device still has the gallery.
 - Photos wait in the local `photos` table and upload after each sync (sync-protocol §6a). They are counted apart from `ফোনে N` (`HisabState.pendingPhotos`).
 - The owner's photo bytes are kept in memory only for the session (`photoBytesCacheProvider`); nothing is written to the phone's gallery or files.
-- The local database is at schema version 3. v2 added `txn_info`, `photos` and `settings.info_json` (the last fetched তথ্য list, for offline); v3 added `transactions.loan_id` and `loan_event_id` (ADR-0017). Older databases upgrade in place (`onUpgrade`).
+- The local database is at schema version 4. v2 added `txn_info`, `photos` and `settings.info_json` (the last fetched তথ্য list, for offline); v3 added `transactions.loan_id` and `loan_event_id` (ADR-0017); v4 added `settings.theme` (ADR-0025). Older databases upgrade in place (`onUpgrade`).
+
+### Colours and the থিম (ADR-0025)
+- Screens never name a fixed colour: they read `context.hx` (`lib/core/theme/hisab_palette.dart`). A test fails if any file in `lib/` outside `core/theme/` does.
+- To add a colour: add a field to `HisabPalette` with a value in both `light` and `dark` (and in `copyWith`, `lerp` and `==`). Use the matching web token's light value, and add a pair to `test/core/palette_test.dart` if it carries text or meaning (4.5:1 body, 3:1 large text and icons).
+- `main.dart` reads `settings.theme` before the first frame (`bootThemeProvider`), so a dark phone never flashes light.
 
 ## Running the app
 
