@@ -46,4 +46,12 @@ void main() {
     await t.enterText(find.byKey(const Key('amount')), '123');
     expect(controller.text, '123');
   });
+
+  group('a shorter figure (2026-12-29)', () {
+    testWidgets('the figure block is under 80 tall', (t) async {
+      await pumpField(t);
+      final figure = find.ancestor(of: find.text('৳'), matching: find.byType(GestureDetector)).first;
+      expect(t.getSize(figure).height, lessThan(80));
+    });
+  });
 }

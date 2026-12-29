@@ -39,12 +39,12 @@ class _TakaFieldState extends State<TakaField> {
           valueListenable: widget.controller,
           builder: (context, value, _) {
             final colour = value.text.isEmpty ? context.hx.figureEmpty : context.hx.ink;
-            final style = TextStyle(fontSize: 56, fontWeight: FontWeight.w700, height: 1, color: colour);
+            final style = TextStyle(fontSize: 44, fontWeight: FontWeight.w700, height: 1, color: colour);
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _focus.requestFocus,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 96),
+                constraints: const BoxConstraints(minHeight: 72),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
