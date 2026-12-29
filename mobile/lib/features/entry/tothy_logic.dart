@@ -1,4 +1,5 @@
 // তথ্য (BR-36) rules, ported from the web's src/features/entry/tothy.ts.
+import '../../core/l10n/text.dart';
 import 'dart:typed_data';
 
 import '../../core/money.dart';
@@ -13,10 +14,10 @@ const photoMaxBytes = 2000000;
 const photoKinds = ['nid', 'photo', 'birth', 'other'];
 
 String photoKindLabel(String kind) => switch (kind) {
-      'nid' => 'এনআইডি',
-      'photo' => 'ছবি',
-      'birth' => 'জন্ম সনদ',
-      _ => 'অন্যান্য',
+      'nid' => tr('entry.021'),
+      'photo' => tr('entry.012'),
+      'birth' => tr('entry.022'),
+      _ => tr('entry.023'),
     };
 
 /// The kind chip cycles nid → photo → birth → other → nid.
@@ -61,8 +62,8 @@ String tothyPhone(TothyValue v, String pocket, String entryPhone) => phoneDigits
 /// The first problem with the section; null when closed or fine (web `tothyError`).
 String? tothyError(TothyValue v, String pocket) {
   if (!v.open) return null;
-  if (ownPhone(pocket) && !phoneOk(phoneDigits(v.phone))) return 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে';
-  if (v.name.trim().isEmpty) return 'নাম লিখুন';
-  if (v.photos.length > maxPhotos) return 'ছবি ৬টির বেশি না';
+  if (ownPhone(pocket) && !phoneOk(phoneDigits(v.phone))) return tr('core.015');
+  if (v.name.trim().isEmpty) return tr('entry.024');
+  if (v.photos.length > maxPhotos) return tr('entry.025');
   return null;
 }

@@ -9,9 +9,11 @@ import { usePageBack } from '../foundations/Shell';
 import { TothySection } from './TothySection';
 import { emptyTothy, kindLabel as photoKind, ownPhone, tothyError, tothyPhone } from './tothy';
 
-const kinds = [{ id: 'CASH_IN', label: 'টাকা ঢুকেছে' }, { id: 'CASH_OUT', label: 'টাকা বের হয়েছে' }] as const;
-const kindLabel: Record<string, string> = { CASH_IN: 'টাকা ঢুকেছে', CASH_OUT: 'টাকা বের হয়েছে' };
-const pocketName = Object.fromEntries(seedPockets.map((pocket) => [pocket.id, pocket.name_bn]));
+import { currentLang, tx } from '@/i18n/current';
+import { pocketName } from '@/i18n/formats';
+const kinds = [{ id: 'CASH_IN', get label() { return tx('entry.001'); } }, { id: 'CASH_OUT', get label() { return tx('entry.002'); } }] as const;
+const kindLabel: Record<'CASH_IN' | 'CASH_OUT', string> = { get CASH_IN() { return tx('entry.001'); }, get CASH_OUT() { return tx('entry.002'); } };
+const pocketLabel = (id: string) => { const pocket = seedPockets.find((p) => p.id === id); return pocket ? pocketName(currentLang(), pocket.id, pocket.name_bn) : tx('home.011'); };
 
 export function Entry({ infoOpen = false }: { infoOpen?: boolean }) {
   const { settings, syncNow, totals, hidden, online } = useHisab();
@@ -36,13 +38,13 @@ export function Entry({ infoOpen = false }: { infoOpen?: boolean }) {
   usePageBack(step === 'summary', () => { setError(''); setStep('write'); });
 
   function ready() {
-    if (parsed == null) return 'সঠিক টাকা লিখুন';
-    if (!parsed) return 'টাকার পরিমাণ দিন';
-    if (kind === 'CASH_OUT' && parsed > balance) return 'ব্যবহারযোগ্য ব্যালেন্সের বেশি যাবে না';
-    if (pocket === 'PHARMA' && !item.trim()) return 'ওষুধের নাম দিন';
-    if (pocket === 'PHARMA' && !qty.trim()) return 'পরিমাণ দিন';
-    if (pocket === 'MOBILE' && !item.trim()) return 'মোবাইলের নাম দিন';
-    if (!skipPhone && !phoneOk(dial)) return 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে';
+    if (parsed == null) return tx('core.008');
+    if (!parsed) return tx('entry.003');
+    if (kind === 'CASH_OUT' && parsed > balance) return tx('entry.004');
+    if (pocket === 'PHARMA' && !item.trim()) return tx('entry.005');
+    if (pocket === 'PHARMA' && !qty.trim()) return tx('entry.006');
+    if (pocket === 'MOBILE' && !item.trim()) return tx('entry.007');
+    if (!skipPhone && !phoneOk(dial)) return tx('core.015');
     return tothyError(tothy, pocket) ?? '';
   }
 
@@ -69,65 +71,65 @@ export function Entry({ infoOpen = false }: { infoOpen?: boolean }) {
       setItem('');
       setQty('');
       setStep('write');
-      setSaved({ title: 'হিসাব সেভ হয়েছে', detail: `${kindLabel[kind]} · ${pocketName[pocket] ?? 'পকেট'} · ${taka(amount, digits)}` });
+      setSaved({ title: tx('entry.015'), detail: tx('entry.037', { p: kindLabel[kind], p2: pocketLabel(pocket), p3: taka(amount, digits) }) });
       await syncNow();
-    } catch { setError('সেভ হয়নি। আবার চেষ্টা করুন।'); }
+    } catch { setError(tx('shell.001')); }
   }
 
   return <div className="send-sheet">
     {step === 'write' ? <>
-      <div className="send-kinds" role="group" aria-label="ধরন">
+      <div className="send-kinds" role="group" aria-label={tx('core.031')}>
         {kinds.map((item) => <button type="button" key={item.id} className={`${item.id === 'CASH_IN' ? 'kind-in' : 'kind-out'}${kind === item.id ? ' on' : ''}`} aria-pressed={kind === item.id} onClick={() => setKind(item.id)}>{item.label}</button>)}
       </div>
       {/* পকেট, then টাকার পরিমাণ, then ফোন (ADR-0016). */}
       <section className="send-card">
-      <div className="pocket-circles entry-pockets" role="group" aria-label="পকেট">
-        {seedPockets.map((item) => <button type="button" key={item.id} className={`pocket-circle ${item.color}${pocket === item.id ? ' on' : ''}`} aria-pressed={pocket === item.id} onClick={() => setPocket(item.id)}><span className="pocket-bubble"><PocketMark id={item.id} /></span><span className="pocket-name">{item.name_bn}</span></button>)}
+      <div className="pocket-circles entry-pockets" role="group" aria-label={tx('home.011')}>
+        {seedPockets.map((item) => <button type="button" key={item.id} className={`pocket-circle ${item.color}${pocket === item.id ? ' on' : ''}`} aria-pressed={pocket === item.id} onClick={() => setPocket(item.id)}><span className="pocket-bubble"><PocketMark id={item.id} /></span><span className="pocket-name">{pocketLabel(item.id)}</span></button>)}
       </div>
       </section>
       <section className="send-card">
       <section className="send-amount">
-        <p>টাকার পরিমাণ<i className="need" aria-hidden>*</i></p>
+        <p>{tx('core.034')}<i className="need" aria-hidden>*</i></p>
         <label className={`send-figure${value ? ' has-value' : ''}`}>
           <span aria-hidden>৳</span>
-          <input aria-label="টাকার পরিমাণ" inputMode="decimal" placeholder="0" value={value} onChange={(event) => setValue(event.target.value)} />
+          <input aria-label={tx('core.034')} inputMode="decimal" placeholder="0" value={value} onChange={(event) => setValue(event.target.value)} />
         </label>
       </section>
-      <p className="send-balance">ব্যবহারযোগ্য ব্যালেন্স: {money(balance)}</p>
+      <p className="send-balance">{tx('entry.016', { p: money(balance) })}</p>
       </section>
       <section className="send-card">
       {!skipPhone && <section className="send-block">
-        <p>ফোন<i className="need" aria-hidden>*</i></p>
-        <input className="send-phone" aria-label="ফোন" placeholder="ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা" inputMode="tel" maxLength={11} value={phone} onChange={(event) => setPhone(phoneDigits(event.target.value))} />
+        <p>{tx('shell.007')}<i className="need" aria-hidden>*</i></p>
+        <input className="send-phone" aria-label={tx('shell.007')} placeholder={tx('entry.017')} inputMode="tel" maxLength={11} value={phone} onChange={(event) => setPhone(phoneDigits(event.target.value))} />
       </section>}
       {pocket === 'PHARMA' && <section className="send-block">
-        <p>ওষুধের নাম<i className="need" aria-hidden>*</i></p>
-        <input className="send-phone" aria-label="ওষুধের নাম" placeholder="যেমন নাপা" maxLength={80} value={item} onChange={(event) => setItem(event.target.value)} />
-        <p>পরিমাণ<i className="need" aria-hidden>*</i></p>
-        <input className="send-phone" aria-label="পরিমাণ" placeholder="কতটা" inputMode="numeric" maxLength={8} value={qty} onChange={(event) => setQty(event.target.value)} />
+        <p>{tx('entry.008')}<i className="need" aria-hidden>*</i></p>
+        <input className="send-phone" aria-label={tx('entry.008')} placeholder={tx('entry.018')} maxLength={80} value={item} onChange={(event) => setItem(event.target.value)} />
+        <p>{tx('entry.009')}<i className="need" aria-hidden>*</i></p>
+        <input className="send-phone" aria-label={tx('entry.009')} placeholder={tx('entry.019')} inputMode="numeric" maxLength={8} value={qty} onChange={(event) => setQty(event.target.value)} />
       </section>}
       {pocket === 'MOBILE' && <section className="send-block">
-        <p>মোবাইলের নাম<i className="need" aria-hidden>*</i></p>
-        <input className="send-phone" aria-label="মোবাইলের নাম" placeholder="যেমন Symphony Z60" maxLength={80} value={item} onChange={(event) => setItem(event.target.value)} />
+        <p>{tx('entry.010')}<i className="need" aria-hidden>*</i></p>
+        <input className="send-phone" aria-label={tx('entry.010')} placeholder={tx('entry.020')} maxLength={80} value={item} onChange={(event) => setItem(event.target.value)} />
       </section>}
       </section>
       <TothySection pocket={pocket} entryPhone={dial} value={tothy} onChange={setTothy} online={online} digits={digits} />
       {error && <p className="form-error send-error" role="alert">{error}</p>}
-      <button type="button" className="send-next" onClick={review}>পরবর্তী<ArrowRight /></button>
-    </> : <section className="send-summary" aria-label="হিসাবের সারাংশ">
+      <button type="button" className="send-next" onClick={review}>{tx('core.033')}<ArrowRight /></button>
+    </> : <section className="send-summary" aria-label={tx('entry.039')}>
       <p className="send-total">{hidden ? '৳ ••••' : `৳${shown}`}</p>
-      <div className="send-row"><span>ধরন</span><b>{kindLabel[kind]}</b></div>
-      <div className="send-row"><span>পকেট</span><b><PocketMark id={pocket} />{pocketName[pocket]}</b></div>
-      {pocket === 'PHARMA' && <div className="send-row"><span>ওষুধের নাম</span><b>{item.trim()}</b></div>}
-      {pocket === 'PHARMA' && <div className="send-row"><span>পরিমাণ</span><b>{qty.trim()}</b></div>}
-      {pocket === 'MOBILE' && <div className="send-row"><span>মোবাইলের নাম</span><b>{item.trim()}</b></div>}
-      {!skipPhone && <div className="send-row"><span>ফোন</span><b>{dial}</b></div>}
-      {tothy.open && ownPhone(pocket) && <div className="send-row"><span>গ্রাহকের ফোন</span><b>{tothyPhone(tothy, pocket, dial)}</b></div>}
-      {tothy.open && <div className="send-row"><span>নাম</span><b>{tothy.name.trim()}</b></div>}
-      {tothy.open && tothy.photos.length > 0 && <div className="send-row"><span>ছবি</span><b>{number(tothy.photos.length, digits)} টি · {tothy.photos.map((p) => photoKind[p.kind]).join(', ')}</b></div>}
-      <div className="send-row"><span>ব্যবহারযোগ্য ব্যালেন্স</span><b>{money(balance)}</b></div>
+      <div className="send-row"><span>{tx('core.031')}</span><b>{kindLabel[kind]}</b></div>
+      <div className="send-row"><span>{tx('home.011')}</span><b><PocketMark id={pocket} />{pocketLabel(pocket)}</b></div>
+      {pocket === 'PHARMA' && <div className="send-row"><span>{tx('entry.008')}</span><b>{item.trim()}</b></div>}
+      {pocket === 'PHARMA' && <div className="send-row"><span>{tx('entry.009')}</span><b>{qty.trim()}</b></div>}
+      {pocket === 'MOBILE' && <div className="send-row"><span>{tx('entry.010')}</span><b>{item.trim()}</b></div>}
+      {!skipPhone && <div className="send-row"><span>{tx('shell.007')}</span><b>{dial}</b></div>}
+      {tothy.open && ownPhone(pocket) && <div className="send-row"><span>{tx('entry.011')}</span><b>{tothyPhone(tothy, pocket, dial)}</b></div>}
+      {tothy.open && <div className="send-row"><span>{tx('shell.078')}</span><b>{tothy.name.trim()}</b></div>}
+      {tothy.open && tothy.photos.length > 0 && <div className="send-row"><span>{tx('entry.012')}</span><b>{tx('entry.013', { p: tothy.photos.length, p2: tothy.photos.map((p) => photoKind[p.kind]).join(', ') })}</b></div>}
+      <div className="send-row"><span>{tx('entry.014')}</span><b>{money(balance)}</b></div>
       {error && <p className="form-error send-error" role="alert">{error}</p>}
-      <button type="button" className="send-save" onClick={save}>সেভ করুন</button>
+      <button type="button" className="send-save" onClick={save}>{tx('core.021')}</button>
     </section>}
     {saved && <SavedPopup title={saved.title} detail={saved.detail} onClose={() => setSaved(null)} />}
   </div>;

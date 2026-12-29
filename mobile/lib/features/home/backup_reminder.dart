@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -49,8 +50,8 @@ class _BackupReminderState extends ConsumerState<BackupReminder> {
           child: Row(children: [
             const Icon(Icons.backup_outlined, size: 22),
             const SizedBox(width: 10),
-            Expanded(child: Text(_due == 'never' ? 'এখনো ডাটা ব্যাকআপ নেওয়া হয়নি' : '৭ দিনের বেশি ডাটা ব্যাকআপ নেওয়া হয়নি', style: context.hx.bodyStrong)),
-            TextButton(onPressed: () => context.go('/settings'), child: const Text('ব্যাকআপ নিন')),
+            Expanded(child: Text(_due == 'never' ? tr('home.001') : tr('home.002'), style: context.hx.bodyStrong)),
+            TextButton(onPressed: () => context.go('/settings'), child: Text(tr('home.003'))),
           ]),
         ),
       ),

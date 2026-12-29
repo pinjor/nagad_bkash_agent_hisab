@@ -1,3 +1,5 @@
+import '../../core/l10n/text.dart';
+import '../../core/l10n/formats.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,7 +59,7 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
     if (_busy) return;
     setState(() => _error = '');
     if (_pin.length != 4) {
-      setState(() => _error = '৪ সংখ্যার পিন দিন।');
+      setState(() => _error = tr('shell.050'));
       return;
     }
     setState(() => _busy = true);
@@ -70,7 +72,7 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
       if (!mounted) return;
       final badPin = cause is ApiError && cause.code == 'bad_pin';
       setState(() {
-        _error = badPin ? 'পিন মিলেনি। আগের পিন দিন।' : 'সেভ হয়নি। আবার চেষ্টা করুন।';
+        _error = badPin ? tr('shell.051') : tr('shell.001');
         if (badPin) _pin = '';
       });
     } finally {
@@ -87,17 +89,17 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
       children: [
         if (_pinStep)
           SheetHeader(
-            title: 'পিন দিন',
+            title: tr('shell.054'),
             leading: TextButton(
               onPressed: () => setState(() {
                 _pinStep = false;
                 _error = '';
               }),
-              child: const Text('পিছনে'),
+              child: Text(tr('shell.052')),
             ),
           )
         else
-          const SheetHeader(title: 'শুরুর হিসাব'),
+          SheetHeader(title: tr('shell.053')),
         if (!_pinStep) ...[
           // One row per pocket with its amount; the chosen one is the keypad's target.
           Material(
@@ -117,7 +119,7 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
                         PocketAvatar(pocketId: p.id, size: 34),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(p.nameBn,
+                          child: Text(pocketName(currentLang, p.id, p.nameBn),
                               style: context.hx.bodyStrong.copyWith(color: _pick == p.id ? context.hx.brand : context.hx.ink)),
                         ),
                         Flexible(
@@ -140,7 +142,7 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Row(children: [
-              Text('মোট', style: TextStyle(fontSize: 16, color: context.hx.mutedForeground)),
+              Text(tr('shell.055'), style: TextStyle(fontSize: 16, color: context.hx.mutedForeground)),
               const Spacer(),
               Text(taka(_total, digits), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             ]),
@@ -155,7 +157,7 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
         FilledButton.icon(
           onPressed: _pinStep ? (_busy ? null : _save) : _askPin,
           icon: HisabIcon('check', color: context.hx.onBrand),
-          label: const Text('সেভ করুন'),
+          label: Text(tr('core.021')),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         ),
       ],

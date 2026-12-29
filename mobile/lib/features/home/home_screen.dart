@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'backup_reminder.dart';
 import 'dart:async';
 
@@ -69,7 +70,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       });
       await _controller.syncNow();
     } catch (_) {
-      if (mounted) setState(() => _error = 'ফিরিয়ে নেওয়া যায়নি। আবার চেষ্টা করুন।');
+      if (mounted) setState(() => _error = tr('home.008'));
     }
   }
 
@@ -95,9 +96,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const BackupReminder(),
             if (s.pending > 0) _PendingNote(pending: s.pending, digits: s.digits),
             BalanceCard(state: s),
-            HxSection(title: 'আজকের', child: _TodayGroup(state: s)),
-            HxSection(title: 'ধার', child: DharPair(state: s)),
-            HxSection(title: 'পকেট', child: PocketList(state: s)),
+            HxSection(title: tr('home.009'), child: _TodayGroup(state: s)),
+            HxSection(title: tr('home.010'), child: DharPair(state: s)),
+            HxSection(title: tr('home.011'), child: PocketList(state: s)),
           ],
         ],
       )),
@@ -135,11 +136,11 @@ class _StaffWelcome extends StatelessWidget {
             child: Column(children: [
               const HxBadge(icon: 'plus', size: 64),
               const SizedBox(height: Hx.s3),
-              Text('টাকা ঢোকান বা বের করুন', style: context.hx.heading, textAlign: TextAlign.center),
+              Text(tr('shell.029'), style: context.hx.heading, textAlign: TextAlign.center),
               const SizedBox(height: Hx.s5),
               const HeroAdd(),
               const SizedBox(height: Hx.s2),
-              TextButton(onPressed: () => context.go('/reports'), child: const Text('আগের হিসাব')),
+              TextButton(onPressed: () => context.go('/reports'), child: Text(tr('shell.034'))),
             ]),
           ),
         ),
@@ -187,17 +188,17 @@ class _TodayGroup extends ConsumerWidget {
       child: Column(children: [
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            cell(t.salePaisa, 'arrow-down-left', 'আজ ঢুকেছে', MoneyKind.moneyIn),
+            cell(t.salePaisa, 'arrow-down-left', tr('home.012'), MoneyKind.moneyIn),
             const VerticalDivider(width: 1),
-            cell(t.cashOutPaisa, 'arrow-up-right', 'আজ বের হয়েছে', MoneyKind.moneyOut),
+            cell(t.cashOutPaisa, 'arrow-up-right', tr('home.013'), MoneyKind.moneyOut),
           ]),
         ),
         const Divider(height: 1),
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            cell(t.lendPaisa, 'hand-coins', 'আজ ধার দিয়েছি', MoneyKind.lent, kind: 'LEND'),
+            cell(t.lendPaisa, 'hand-coins', tr('home.014'), MoneyKind.lent, kind: 'LEND'),
             const VerticalDivider(width: 1),
-            cell(t.borrowPaisa, 'lock-keyhole', 'আজ ধার নিয়েছি', MoneyKind.borrowed, kind: 'BORROW'),
+            cell(t.borrowPaisa, 'lock-keyhole', tr('home.015'), MoneyKind.borrowed, kind: 'BORROW'),
           ]),
         ),
       ]),
@@ -218,14 +219,14 @@ class _StartCard extends StatelessWidget {
           padding: const EdgeInsets.all(Hx.s4),
           decoration: BoxDecoration(color: context.hx.brandSoft, borderRadius: Hx.surfaceRadius),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('নতুন খাতা, নতুন শুরু', style: context.hx.heading),
+            Text(tr('home.016'), style: context.hx.heading),
             const SizedBox(height: 2),
-            Text('আপনার পকেটে এখন কত টাকা আছে?', style: context.hx.label),
+            Text(tr('home.017'), style: context.hx.label),
             const SizedBox(height: Hx.s3),
             FilledButton.icon(
               onPressed: onOpen,
               icon: HisabIcon('pencil', size: 18, color: context.hx.onBrand),
-              label: const Text('শুরুর হিসাব'),
+              label: Text(tr('shell.053')),
             ),
           ]),
         ),
@@ -250,9 +251,9 @@ class _PendingNote extends StatelessWidget {
             const SizedBox(width: Hx.s3),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${formatNumber(pending, digits)}টি সার্ভারে যায়নি',
+                Text(tr('home.018', {'p': formatNumber(pending, digits)}),
                     style: context.hx.bodyStrong.copyWith(color: context.hx.warn)),
-                Text('অনলাইনে এলে ফোনের কপি মুছে যাবে', style: context.hx.caption),
+                Text(tr('home.019'), style: context.hx.caption),
               ]),
             ),
           ]),
@@ -274,11 +275,11 @@ class _UndoToast extends StatelessWidget {
           child: Row(children: [
             HisabIcon('check', color: context.hx.onInk),
             const SizedBox(width: 8),
-            Expanded(child: Text('সেভ হয়েছে', style: TextStyle(color: context.hx.onInk, fontSize: 15))),
+            Expanded(child: Text(tr('home.020'), style: TextStyle(color: context.hx.onInk, fontSize: 15))),
             TextButton.icon(
               onPressed: onUndo,
               icon: HisabIcon('undo-2', size: 18, color: context.hx.onInk),
-              label: Text('ফিরিয়ে নিন', style: TextStyle(color: context.hx.onInk, fontWeight: FontWeight.w700)),
+              label: Text(tr('home.027'), style: TextStyle(color: context.hx.onInk, fontWeight: FontWeight.w700)),
             ),
           ]),
         ),

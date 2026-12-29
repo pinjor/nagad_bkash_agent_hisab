@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, ChevronDown, IdCard, Images, X } from 'lucide-react';
 import type { PhotoKind } from '../foundations/db';
-import { number, phoneDigits, phoneOk, type Digits } from '../foundations/money';
+import { phoneDigits, phoneOk, type Digits } from '../foundations/money';
 import { PHOTO_MAX_BYTES, shrinkImage } from '../foundations/photo-resize';
 import { api } from '../foundations/sync';
 import { kindLabel, ownPhone, tothyPhone, type TothyPhoto, type TothyValue } from './tothy';
 
+import { tx } from '@/i18n/current';
 // তথ্য (BR-36): optional customer details saved with the entry. Saving the entry saves them.
 
 interface Props { pocket: string; entryPhone: string; value: TothyValue; onChange: (v: TothyValue) => void; online: boolean; digits: Digits | undefined }
@@ -39,10 +40,10 @@ export function TothySection({ pocket, entryPhone, value, onChange, online, digi
     for (const file of Array.from(files ?? [])) {
       try {
         const blob = await shrinkImage(file);
-        if (blob.size > PHOTO_MAX_BYTES) { setProblem('ছবি অনেক বড়'); continue; }
+        if (blob.size > PHOTO_MAX_BYTES) { setProblem(tx('entry.026')); continue; }
         const kind: PhotoKind = latest.current.photos.length + picked.length === 0 ? 'nid' : 'photo';
         picked.push({ kind, blob, url: URL.createObjectURL(blob) });
-      } catch { setProblem('ছবি অনেক বড়'); }
+      } catch { setProblem(tx('entry.026')); }
     }
     if (picked.length) set({ photos: [...latest.current.photos, ...picked] });
   }
@@ -51,38 +52,38 @@ export function TothySection({ pocket, entryPhone, value, onChange, online, digi
 
   return <section className="send-card tothy">
     <button type="button" className="tothy-toggle" aria-expanded={value.open} onClick={() => set({ open: !value.open })}>
-      <IdCard /><span>তথ্য যোগ করুন</span><ChevronDown className={value.open ? 'up' : ''} />
+      <IdCard /><span>{tx('entry.027')}</span><ChevronDown className={value.open ? 'up' : ''} />
     </button>
     {value.open && <>
       {ownPhone(pocket) && <section className="send-block">
-        <p>ফোন<i className="need" aria-hidden>*</i></p>
-        <input className="send-phone" aria-label="গ্রাহকের ফোন" placeholder="ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা" inputMode="tel" maxLength={11} value={value.phone} onChange={(e) => set({ phone: phoneDigits(e.target.value) })} />
+        <p>{tx('shell.007')}<i className="need" aria-hidden>*</i></p>
+        <input className="send-phone" aria-label={tx('entry.011')} placeholder={tx('entry.017')} inputMode="tel" maxLength={11} value={value.phone} onChange={(e) => set({ phone: phoneDigits(e.target.value) })} />
       </section>}
       <section className="send-block">
-        <p>নাম<i className="need" aria-hidden>*</i></p>
-        <input className="send-phone" aria-label="নাম" maxLength={80} value={value.name} onChange={(e) => set({ name: e.target.value })} />
+        <p>{tx('shell.078')}<i className="need" aria-hidden>*</i></p>
+        <input className="send-phone" aria-label={tx('shell.078')} maxLength={80} value={value.name} onChange={(e) => set({ name: e.target.value })} />
       </section>
       <section className="send-block">
-        <p>ঠিকানা</p>
-        <input className="send-phone" aria-label="ঠিকানা" maxLength={200} value={value.address} onChange={(e) => set({ address: e.target.value })} />
+        <p>{tx('entry.029')}</p>
+        <input className="send-phone" aria-label={tx('entry.029')} maxLength={200} value={value.address} onChange={(e) => set({ address: e.target.value })} />
       </section>
       <section className="send-block">
-        <p>মন্তব্য</p>
-        <input className="send-phone" aria-label="মন্তব্য" maxLength={300} value={value.remarks} onChange={(e) => set({ remarks: e.target.value })} />
+        <p>{tx('entry.031')}</p>
+        <input className="send-phone" aria-label={tx('entry.031')} maxLength={300} value={value.remarks} onChange={(e) => set({ remarks: e.target.value })} />
       </section>
       <section className="send-block">
-        <p>ছবি</p>
-        {known > 0 && <small className="tothy-note">আগের ছবি আছে: {number(known, digits)} টি</small>}
+        <p>{tx('entry.012')}</p>
+        {known > 0 && <small className="tothy-note">{tx('entry.033', { p: known })}</small>}
         {value.photos.length > 0 && <div className="tothy-photos">
           {value.photos.map((p, i) => <figure key={p.url} className="tothy-thumb">
             <img src={p.url} alt={kindLabel[p.kind]} />
             <button type="button" className="tothy-kind" onClick={() => cycle(i)}>{kindLabel[p.kind]}</button>
-            <button type="button" className="tothy-remove" aria-label="ছবি বাদ দিন" onClick={() => remove(i)}><X /></button>
+            <button type="button" className="tothy-remove" aria-label={tx('entry.036')} onClick={() => remove(i)}><X /></button>
           </figure>)}
         </div>}
         <div className="tothy-pick">
-          <label className="tothy-btn"><Camera /><span>ছবি তুলুন</span><input type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { void add(e.target.files); e.target.value = ''; }} /></label>
-          <label className="tothy-btn"><Images /><span>গ্যালারি</span><input type="file" accept="image/*" multiple hidden onChange={(e) => { void add(e.target.files); e.target.value = ''; }} /></label>
+          <label className="tothy-btn"><Camera /><span>{tx('entry.034')}</span><input type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { void add(e.target.files); e.target.value = ''; }} /></label>
+          <label className="tothy-btn"><Images /><span>{tx('entry.035')}</span><input type="file" accept="image/*" multiple hidden onChange={(e) => { void add(e.target.files); e.target.value = ''; }} /></label>
         </div>
         {problem && <p className="form-error" role="alert">{problem}</p>}
       </section>

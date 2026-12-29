@@ -5,6 +5,7 @@ import { backupDue } from '../foundations/backup';
 import { useHisab } from '../foundations/Provider';
 import { api } from '../foundations/sync';
 
+import { tx } from '@/i18n/current';
 /** Home, owner only (ADR-0020): a nudge when the backup file was never taken or is over 7 days old. */
 export function BackupReminder() {
   const { role, online } = useHisab();
@@ -18,7 +19,7 @@ export function BackupReminder() {
   if (role !== 'admin' || !due) return null;
   return <section className="backup-reminder" role="status">
     <DatabaseBackup />
-    <p>{due === 'never' ? 'এখনো ডাটা ব্যাকআপ নেওয়া হয়নি' : '৭ দিনের বেশি ডাটা ব্যাকআপ নেওয়া হয়নি'}</p>
-    <Link to="/settings">ব্যাকআপ নিন</Link>
+    <p>{due === 'never' ? tx('home.001') : tx('home.002')}</p>
+    <Link to="/settings">{tx('home.003')}</Link>
   </section>;
 }

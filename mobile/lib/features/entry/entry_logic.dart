@@ -1,9 +1,10 @@
 // Entry rules, ported from the web's src/features/entry/Entry.tsx (`ready`, `party`).
+import '../../core/l10n/text.dart';
 import '../../core/money.dart';
 
-const entryKinds = [('CASH_IN', 'টাকা ঢুকেছে'), ('CASH_OUT', 'টাকা বের হয়েছে')];
+List<(String, String)> get entryKinds => [('CASH_IN', tr('entry.001')), ('CASH_OUT', tr('entry.002'))];
 
-String kindLabel(String kind) => kind == 'CASH_OUT' ? 'টাকা বের হয়েছে' : 'টাকা ঢুকেছে';
+String kindLabel(String kind) => kind == 'CASH_OUT' ? tr('entry.002') : tr('entry.001');
 
 /// PHARMA and MOBILE entries carry no phone.
 bool skipsPhone(String pocket) => pocket == 'PHARMA' || pocket == 'MOBILE';
@@ -20,13 +21,13 @@ String entryProblem({
   required int balance,
 }) {
   final parsed = tryPaisa(amount);
-  if (parsed == null) return 'সঠিক টাকা লিখুন';
-  if (parsed == 0) return 'টাকার পরিমাণ দিন';
-  if (kind == 'CASH_OUT' && parsed > balance) return 'ব্যবহারযোগ্য ব্যালেন্সের বেশি যাবে না';
-  if (pocket == 'PHARMA' && item.trim().isEmpty) return 'ওষুধের নাম দিন';
-  if (pocket == 'PHARMA' && qty.trim().isEmpty) return 'পরিমাণ দিন';
-  if (pocket == 'MOBILE' && item.trim().isEmpty) return 'মোবাইলের নাম দিন';
-  if (!skipsPhone(pocket) && !phoneOk(phoneDigits(phone))) return 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে';
+  if (parsed == null) return tr('core.008');
+  if (parsed == 0) return tr('entry.003');
+  if (kind == 'CASH_OUT' && parsed > balance) return tr('entry.004');
+  if (pocket == 'PHARMA' && item.trim().isEmpty) return tr('entry.005');
+  if (pocket == 'PHARMA' && qty.trim().isEmpty) return tr('entry.006');
+  if (pocket == 'MOBILE' && item.trim().isEmpty) return tr('entry.007');
+  if (!skipsPhone(pocket) && !phoneOk(phoneDigits(phone))) return tr('core.015');
   return '';
 }
 

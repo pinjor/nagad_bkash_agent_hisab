@@ -1,3 +1,5 @@
+import '../../core/l10n/text.dart';
+import '../../core/l10n/formats.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -23,7 +25,7 @@ class HeroAdd extends StatelessWidget {
         key: const Key('hero-add'),
         onPressed: () => context.go('/entry'),
         icon: HisabIcon('plus', color: context.hx.onBrand),
-        label: const Text('নতুন হিসাব'),
+        label: Text(tr('shell.013')),
         style: FilledButton.styleFrom(minimumSize: const Size(double.infinity, 56)),
       );
 }
@@ -52,7 +54,7 @@ class BalanceCard extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(Hx.s5, Hx.s4, Hx.s4, Hx.s5),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Text('আমার পকেট',
+              Text(tr('home.004'),
                   style: TextStyle(color: context.hx.bannerMuted, fontSize: 14, fontWeight: FontWeight.w500)),
               const Spacer(),
               Icon(shown ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: context.hx.onInk, size: 22),
@@ -77,7 +79,7 @@ class BalanceCard extends ConsumerWidget {
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Text('৳', style: TextStyle(color: context.hx.onInk, fontSize: 18, fontWeight: FontWeight.w700)),
                         const SizedBox(width: Hx.s2),
-                        Text('ব্যালেন্স দেখুন',
+                        Text(tr('home.005'),
                             style: TextStyle(color: context.hx.onInk, fontSize: 16, fontWeight: FontWeight.w700)),
                         ]),
                       ),
@@ -103,7 +105,7 @@ class PocketList extends ConsumerWidget {
         HxRow(
           key: Key('home-pocket-${p.id}'),
           leading: PocketAvatar(pocketId: p.id),
-          title: p.nameBn,
+          title: pocketName(currentLang, p.id, p.nameBn),
           trailing: Text(shownMoney(shown, state.view.totals[p.id] ?? 0, state.digits), style: context.hx.bodyStrong),
           chevron: true,
           onTap: () => context.go('/reports?pocket=${p.id}&kind=&range=all'),
@@ -146,9 +148,9 @@ class DharPair extends ConsumerWidget {
           ),
         );
     return Row(children: [
-      tile('hand-coins', 'ধার দিয়েছি', state.view.lendOpen, MoneyKind.lent, 'LEND'),
+      tile('hand-coins', tr('home.006'), state.view.lendOpen, MoneyKind.lent, 'LEND'),
       const SizedBox(width: Hx.s3),
-      tile('lock-keyhole', 'ধার নিয়েছি', state.view.borrowOpen, MoneyKind.borrowed, 'BORROW'),
+      tile('lock-keyhole', tr('home.007'), state.view.borrowOpen, MoneyKind.borrowed, 'BORROW'),
     ]);
   }
 }

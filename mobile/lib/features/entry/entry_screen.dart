@@ -1,3 +1,5 @@
+import '../../core/l10n/text.dart';
+import '../../core/l10n/formats.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -81,19 +83,19 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       amount: '৳${formatNumber(paisa / 100, digits)}',
       tone: _kind == 'CASH_IN' ? MoneyKind.moneyIn : MoneyKind.moneyOut,
       lines: [
-        ConfirmLine('ধরন', kindLabel(_kind)),
-        ConfirmLine('পকেট', pocketById(_pocket).nameBn, pocketId: _pocket),
-        if (_pocket == 'PHARMA') ...[ConfirmLine('ওষুধের নাম', item), ConfirmLine('পরিমাণ', qty)],
-        if (_pocket == 'MOBILE') ConfirmLine('মোবাইলের নাম', item),
-        if (!skipsPhone(_pocket)) ConfirmLine('ফোন', phoneDigits(_phone.text)),
-        if (info.open && ownPhone(_pocket)) ConfirmLine('গ্রাহকের ফোন', tothyPhone(info, _pocket, _phone.text)),
-        if (info.open) ConfirmLine('নাম', info.name.trim()),
+        ConfirmLine(tr('core.031'), kindLabel(_kind)),
+        ConfirmLine(tr('home.011'), pocketName(currentLang, _pocket, pocketById(_pocket).nameBn), pocketId: _pocket),
+        if (_pocket == 'PHARMA') ...[ConfirmLine(tr('entry.008'), item), ConfirmLine(tr('entry.009'), qty)],
+        if (_pocket == 'MOBILE') ConfirmLine(tr('entry.010'), item),
+        if (!skipsPhone(_pocket)) ConfirmLine(tr('shell.007'), phoneDigits(_phone.text)),
+        if (info.open && ownPhone(_pocket)) ConfirmLine(tr('entry.011'), tothyPhone(info, _pocket, _phone.text)),
+        if (info.open) ConfirmLine(tr('shell.078'), info.name.trim()),
         if (info.open && info.photos.isNotEmpty)
           ConfirmLine(
-            'ছবি',
-            '${formatNumber(info.photos.length, digits)} টি · ${info.photos.map((p) => photoKindLabel(p.kind)).join(', ')}',
+            tr('entry.012'),
+            tr('entry.013', {'p': formatNumber(info.photos.length, digits), 'p2': info.photos.map((p) => photoKindLabel(p.kind)).join(', ')}),
           ),
-        ConfirmLine('ব্যবহারযোগ্য ব্যালেন্স', taka(balance, digits)),
+        ConfirmLine(tr('entry.014'), taka(balance, digits)),
       ],
       confirmKey: const Key('entry-save'),
     );
@@ -141,13 +143,13 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       unawaited(
         showSavedPopup(
           context,
-          title: 'হিসাব সেভ হয়েছে',
-          detail: '${kindLabel(kind)} · ${pocketById(pocket).nameBn} · ${taka(amount, digits)}',
+          title: tr('entry.015'),
+          detail: '${kindLabel(kind)} · ${pocketName(currentLang, pocket, pocketById(pocket).nameBn)} · ${taka(amount, digits)}',
         ),
       );
       await ref.read(hisabControllerProvider.notifier).syncNow();
     } catch (_) {
-      if (mounted) setState(() => _error = 'সেভ হয়নি। আবার চেষ্টা করুন।');
+      if (mounted) setState(() => _error = tr('shell.001'));
     } finally {
       _busy = false;
     }
@@ -171,14 +173,14 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
             ),
             // পকেট, then টাকার পরিমাণ, then ফোন (ADR-0016).
             const SizedBox(height: Hx.s5),
-            Text('পকেট', style: context.hx.heading),
+            Text(tr('home.011'), style: context.hx.heading),
             const SizedBox(height: Hx.s2),
             PocketPicker(value: _pocket, onChanged: (id) => setState(() => _pocket = id)),
             SendCard(
               children: [
                 TakaField(controller: _amount, fieldKey: const Key('entry-amount')),
                 Text(
-                  'ব্যবহারযোগ্য ব্যালেন্স: ${taka(balance, digits)}',
+                  tr('entry.016', {'p': taka(balance, digits)}),
                   textAlign: TextAlign.center,
                   style: context.hx.label,
                 ),
@@ -190,8 +192,8 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                   if (!skipsPhone(_pocket))
                     SendInput(
                       fieldKey: const Key('entry-phone'),
-                      label: 'ফোন',
-                      hint: 'ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা',
+                      label: tr('shell.007'),
+                      hint: tr('entry.017'),
                       controller: _phone,
                       keyboard: TextInputType.phone,
                       formatters: const [phoneDigitsFormatter],
@@ -199,15 +201,15 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                   if (_pocket == 'PHARMA') ...[
                     SendInput(
                       fieldKey: const Key('entry-item'),
-                      label: 'ওষুধের নাম',
-                      hint: 'যেমন নাপা',
+                      label: tr('entry.008'),
+                      hint: tr('entry.018'),
                       controller: _item,
                       max: 80,
                     ),
                     SendInput(
                       fieldKey: const Key('entry-qty'),
-                      label: 'পরিমাণ',
-                      hint: 'কতটা',
+                      label: tr('entry.009'),
+                      hint: tr('entry.019'),
                       controller: _qty,
                       max: 8,
                       keyboard: TextInputType.number,
@@ -216,8 +218,8 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                   if (_pocket == 'MOBILE')
                     SendInput(
                       fieldKey: const Key('entry-item'),
-                      label: 'মোবাইলের নাম',
-                      hint: 'যেমন Symphony Z60',
+                      label: tr('entry.010'),
+                      hint: tr('entry.020'),
                       controller: _item,
                       max: 80,
                     ),

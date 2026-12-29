@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -158,14 +159,14 @@ class _TothySectionState extends ConsumerState<TothySection> {
     try {
       picked = await pick();
     } catch (_) {
-      if (mounted) setState(() => _problem = 'ছবি অনেক বড়');
+      if (mounted) setState(() => _problem = tr('entry.026'));
       return;
     }
     if (!mounted) return;
     final next = [..._form.photos];
     for (final p in picked) {
       if (p.bytes.length > photoMaxBytes) {
-        setState(() => _problem = 'ছবি অনেক বড়');
+        setState(() => _problem = tr('entry.026'));
         continue;
       }
       next.add(TothyPhoto(kind: next.isEmpty ? 'nid' : 'photo', bytes: p.bytes, contentType: p.contentType));
@@ -197,7 +198,7 @@ class _TothySectionState extends ConsumerState<TothySection> {
             child: Row(children: [
               Icon(Icons.badge_outlined, color: context.hx.brand),
               const SizedBox(width: Hx.s3),
-              Expanded(child: Text('তথ্য যোগ করুন', style: context.hx.bodyStrong)),
+              Expanded(child: Text(tr('entry.027'), style: context.hx.bodyStrong)),
               AnimatedRotation(
                 turns: open ? 0.5 : 0,
                 duration: const Duration(milliseconds: 150),
@@ -211,25 +212,25 @@ class _TothySectionState extends ConsumerState<TothySection> {
         if (ownPhone(widget.pocket))
           SendInput(
             fieldKey: const Key('tothy-phone'),
-            label: 'ফোন',
-            hint: 'ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা',
+            label: tr('shell.007'),
+            hint: tr('entry.017'),
             controller: _form.phone,
             keyboard: TextInputType.phone,
             formatters: const [phoneDigitsFormatter],
           ),
-        SendInput(fieldKey: const Key('tothy-name'), label: 'নাম', hint: 'গ্রাহকের নাম', controller: _form.name, max: 80),
+        SendInput(fieldKey: const Key('tothy-name'), label: tr('shell.078'), hint: tr('entry.028'), controller: _form.name, max: 80),
         SendInput(
           fieldKey: const Key('tothy-address'),
-          label: 'ঠিকানা',
-          hint: 'গ্রাম, থানা, জেলা',
+          label: tr('entry.029'),
+          hint: tr('entry.030'),
           controller: _form.address,
           max: 200,
           need: false,
         ),
         SendInput(
           fieldKey: const Key('tothy-remarks'),
-          label: 'মন্তব্য',
-          hint: 'যেমন কী কারণে',
+          label: tr('entry.031'),
+          hint: tr('entry.032'),
           controller: _form.remarks,
           max: 300,
           need: false,
@@ -272,15 +273,15 @@ class _Photos extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Hx.s2,
         children: [
-          const FieldLabel('ছবি', need: false),
-          if (known > 0) Text('আগের ছবি আছে: ${formatNumber(known, digits)} টি', style: context.hx.caption),
+          FieldLabel(tr('entry.012'), need: false),
+          if (known > 0) Text(tr('entry.033', {'p': formatNumber(known, digits)}), style: context.hx.caption),
           if (photos.isNotEmpty)
             Wrap(spacing: Hx.s2, runSpacing: Hx.s2, children: [
               for (var i = 0; i < photos.length; i++) _Thumb(index: i, photo: photos[i], onCycle: onCycle, onRemove: onRemove),
             ]),
           Wrap(spacing: Hx.s2, runSpacing: Hx.s2, children: [
-            OutlinedButton.icon(onPressed: onCamera, icon: const Icon(Icons.photo_camera_outlined), label: const Text('ছবি তুলুন')),
-            OutlinedButton.icon(onPressed: onGallery, icon: const Icon(Icons.photo_library_outlined), label: const Text('গ্যালারি')),
+            OutlinedButton.icon(onPressed: onCamera, icon: const Icon(Icons.photo_camera_outlined), label: Text(tr('entry.034'))),
+            OutlinedButton.icon(onPressed: onGallery, icon: const Icon(Icons.photo_library_outlined), label: Text(tr('entry.035'))),
           ]),
           if (problem.isNotEmpty) Text(problem, style: context.hx.label.copyWith(color: context.hx.danger)),
         ],
@@ -322,7 +323,7 @@ class _Thumb extends StatelessWidget {
               right: 0,
               child: IconButton(
                 key: ValueKey('tothy-remove-$index'),
-                tooltip: 'ছবি বাদ দিন',
+                tooltip: tr('entry.036'),
                 visualDensity: VisualDensity.compact,
                 style: IconButton.styleFrom(backgroundColor: context.hx.scrim, foregroundColor: context.hx.onBrand),
                 iconSize: 16,

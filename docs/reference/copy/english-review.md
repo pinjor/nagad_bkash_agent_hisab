@@ -42,6 +42,80 @@ English goes live only after the owner and the CEO approve this sheet. To change
 | `core.033` | পরবর্তী | Next |
 | `core.034` | টাকার পরিমাণ | Amount |
 
+## entry
+
+| Key | বাংলা | English |
+|---|---|---|
+| `entry.001` | টাকা ঢুকেছে | Cash in |
+| `entry.002` | টাকা বের হয়েছে | Cash out |
+| `entry.003` | টাকার পরিমাণ দিন | Enter the amount |
+| `entry.004` | ব্যবহারযোগ্য ব্যালেন্সের বেশি যাবে না | Can't be more than the usable balance |
+| `entry.005` | ওষুধের নাম দিন | Enter the medicine name |
+| `entry.006` | পরিমাণ দিন | Enter the quantity |
+| `entry.007` | মোবাইলের নাম দিন | Enter the phone model |
+| `entry.008` | ওষুধের নাম | Medicine name |
+| `entry.009` | পরিমাণ | Quantity |
+| `entry.010` | মোবাইলের নাম | Phone model |
+| `entry.011` | গ্রাহকের ফোন | Customer's phone |
+| `entry.012` | ছবি | Photo |
+| `entry.013` | {p} টি · {p2} | {p} · {p2} |
+| `entry.014` | ব্যবহারযোগ্য ব্যালেন্স | Usable balance |
+| `entry.015` | হিসাব সেভ হয়েছে | Entry saved |
+| `entry.016` | ব্যবহারযোগ্য ব্যালেন্স: {p} | Usable balance: {p} |
+| `entry.017` | ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা | Phone number, 11 digits starting with 01 |
+| `entry.018` | যেমন নাপা | e.g. Napa |
+| `entry.019` | কতটা | How much |
+| `entry.020` | যেমন Symphony Z60 | e.g. Symphony Z60 |
+| `entry.021` | এনআইডি | NID |
+| `entry.022` | জন্ম সনদ | Birth certificate |
+| `entry.023` | অন্যান্য | Other |
+| `entry.024` | নাম লিখুন | Enter the name |
+| `entry.025` | ছবি ৬টির বেশি না | No more than 6 photos |
+| `entry.026` | ছবি অনেক বড় | The photo is too large |
+| `entry.027` | তথ্য যোগ করুন | Add details |
+| `entry.028` | গ্রাহকের নাম | Customer's name |
+| `entry.029` | ঠিকানা | Address |
+| `entry.030` | গ্রাম, থানা, জেলা | Village, thana, district |
+| `entry.031` | মন্তব্য | Remarks |
+| `entry.032` | যেমন কী কারণে | e.g. what it was for |
+| `entry.033` | আগের ছবি আছে: {p} টি | Photos on file: {p} |
+| `entry.034` | ছবি তুলুন | Take photo |
+| `entry.035` | গ্যালারি | Gallery |
+| `entry.036` | ছবি বাদ দিন | Remove photo |
+| `entry.037` | {p} · {p2} · {p3} | {p} · {p2} · {p3} |
+| `entry.039` | হিসাবের সারাংশ | Entry summary |
+
+## home
+
+| Key | বাংলা | English |
+|---|---|---|
+| `home.001` | এখনো ডাটা ব্যাকআপ নেওয়া হয়নি | No data backup taken yet |
+| `home.002` | ৭ দিনের বেশি ডাটা ব্যাকআপ নেওয়া হয়নি | No data backup for over 7 days |
+| `home.003` | ব্যাকআপ নিন | Back up now |
+| `home.004` | আমার পকেট | My pockets |
+| `home.005` | ব্যালেন্স দেখুন | Show balance |
+| `home.006` | ধার দিয়েছি | Lent |
+| `home.007` | ধার নিয়েছি | Borrowed |
+| `home.008` | ফিরিয়ে নেওয়া যায়নি। আবার চেষ্টা করুন। | Couldn't undo. Please try again. |
+| `home.009` | আজকের | Today |
+| `home.010` | ধার | Loans |
+| `home.011` | পকেট | Pocket |
+| `home.012` | আজ ঢুকেছে | Cash in today |
+| `home.013` | আজ বের হয়েছে | Cash out today |
+| `home.014` | আজ ধার দিয়েছি | Lent today |
+| `home.015` | আজ ধার নিয়েছি | Borrowed today |
+| `home.016` | নতুন খাতা, নতুন শুরু | A new ledger, a fresh start |
+| `home.017` | আপনার পকেটে এখন কত টাকা আছে? | How much money is in your pockets now? |
+| `home.018` | {p}টি সার্ভারে যায়নি | Not on the server yet: {p} |
+| `home.019` | অনলাইনে এলে ফোনের কপি মুছে যাবে | The phone's copy is cleared once you're online |
+| `home.020` | সেভ হয়েছে | Saved |
+| `home.021` | কম দেখুন | See less |
+| `home.022` | আরো দেখুন | See more |
+| `home.023` | আজকের খাতা | Today's ledger |
+| `home.025` | শুরুর হিসাব সেভ হয়েছে | Opening balance saved |
+| `home.026` | আজকের হিসাব সার্ভারে | Today's entries are on the server |
+| `home.027` | ফিরিয়ে নিন | Undo |
+
 ## nav
 
 | Key | বাংলা | English |
