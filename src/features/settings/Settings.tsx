@@ -7,12 +7,16 @@ import { db } from '../foundations/db';
 import { Keypad } from '../foundations/Keypad';
 import { hashPin } from '../foundations/security';
 import { normalizeDigits, number } from '../foundations/money';
-import { ApiError, api } from '../foundations/sync';
+import { ApiError, api, signOut } from '../foundations/sync';
 import { OpeningEdit } from './OpeningEdit';
 import { BackupRow } from './BackupRow';
 import { ResetRow } from './ResetRow';
 import { chooseTheme, type ThemeChoice } from '../foundations/theme';
+import { chooseLang } from '../foundations/lang';
+import { langOf, type Lang } from '@/i18n/text';
 
+// ভাষা (ADR-0026): each choice in its own language, so anyone can find the way back.
+const LANGS: [Lang, string][] = [['bn', 'বাংলা'], ['bn-en', 'বাংলা (ইংরেজি সংখ্যা)'], ['en', 'English']];
 const THEMES: [ThemeChoice, string][] = [['system', 'সিস্টেম'], ['light', 'লাইট'], ['dark', 'ডার্ক']];
 export function SettingsPage() {
   const { settings, role, shopName, userName, online, syncNow } = useHisab(); const [opening, setOpening] = useState(false); const [done, setDone] = useState(''); const [lastBackup, setLastBackup] = useState<string | null>(null); const [shop, setShop] = useState(''); const [editing, setEditing] = useState(false); const [error, setError] = useState('');
@@ -68,12 +72,12 @@ export function SettingsPage() {
       <article><Store /><div><h3>দোকানের নাম</h3>{editing ? <input className="text-input" aria-label="দোকানের নাম" value={shop} maxLength={60} onChange={e => setShop(e.target.value)} /> : <p>{shopName}</p>}</div>{role === 'admin' && <Button variant="outline" size="touch" onClick={async () => { if (!editing) { setShop(shopName); setEditing(true); return; } if (!shop.trim()) return; try { await api('/api/shop', { method: 'PATCH', body: JSON.stringify({ name: shop.trim() }) }); await update({ shop_name: shop.trim() }); await db.session.update('main', { shop_name: shop.trim() }); setEditing(false); setError(''); } catch { setError('নাম সেভ হয়নি'); } }}>{editing ? <Check /> : <Pencil />}</Button>}</article>
       {role === 'admin' && <article><Wallet /><div><h3>শুরুর হিসাব</h3><p>প্রতিটি পকেটে শুরুতে কত টাকা ছিল</p></div><Button variant="outline" size="touch" aria-label="শুরুর হিসাব এডিট" onClick={() => { setDone(''); setOpening(true); }}><Pencil />এডিট</Button></article>}
       {role === 'admin' && <BackupRow last={lastBackup} onSaved={setLastBackup} />}
-      <article><Languages /><div><h3>ভাষা</h3></div><div className="segmented"><Button variant={settings?.digits === 'bn' ? 'ledger' : 'ghost'} size="touch" onClick={() => update({ digits: 'bn' })}>বাংলা</Button><Button variant={settings?.digits === 'en' ? 'ledger' : 'ghost'} size="touch" onClick={() => update({ digits: 'en' })}>English</Button></div></article>
+      <article><Languages /><div><h3>ভাষা</h3></div><div className="segmented">{LANGS.map(([value, label]) => { const on = langOf(settings ?? {}) === value; return <Button key={value} variant={on ? 'ledger' : 'ghost'} size="touch" aria-pressed={on} onClick={() => void chooseLang(value)}>{label}</Button>; })}</div></article>
       <article><Moon /><div><h3>থিম</h3></div><div className="segmented">{THEMES.map(([value, label]) => { const on = (settings?.theme ?? 'light') === value; return <Button key={value} variant={on ? 'ledger' : 'ghost'} size="touch" aria-pressed={on} onClick={() => { chooseTheme(value); void update({ theme: value }); }}>{label}</Button>; })}</div></article>
     </div></section>
     {role === 'admin' && <section className="settings-group"><h2>কর্মচারী</h2><div className="settings-list"><article><UserPlus /><div><h3>সব কর্মচারী</h3>{staffCount != null && <p>{number(staffCount, settings?.digits)} জন</p>}</div><Button className="staff-see" variant="outline" size="touch" asChild><Link to="/employees">দেখুন</Link></Button></article></div></section>}
     {role === 'admin' && resetAllowed && <ResetRow onBackup={setLastBackup} />}
-    <section className="settings-group"><div className="settings-list"><article><LogOut /><div><h3>লগ আউট</h3></div><Button variant="outline" size="touch" onClick={async () => { try { await api('/api/logout', { method: 'POST' }); } catch { /* অফলাইনেও বের হবে */ } await db.session.delete('main'); }}>লগ আউট</Button></article></div></section>
+    <section className="settings-group"><div className="settings-list"><article><LogOut /><div><h3>লগ আউট</h3></div><Button variant="outline" size="touch" onClick={() => void signOut()}>লগ আউট</Button></article></div></section>
     </div>
   </div>{error && <p className="form-error" role="alert">{error}</p>}{done && <p className="line-done" role="status">{done}</p>}
   {opening && <OpeningEdit onClose={() => setOpening(false)} onSaved={() => { setOpening(false); setDone('বদলানো হয়েছে'); void syncNow(); }} />}

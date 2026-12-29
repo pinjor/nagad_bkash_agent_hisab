@@ -1,4 +1,6 @@
 import { db, type SessionRow } from './db';
+import { adoptLang, dropPendingLang, pushLang } from './lang';
+import { isLang } from '@/i18n/text';
 
 export class ApiError extends Error {
   status: number;
@@ -131,6 +133,7 @@ export async function syncPending() {
     const result = await api<SessionRow & { token: string }>('/api/register', { method: 'POST', body: JSON.stringify({ shop_id: session.shop_id, shop_name: session.shop_name, user_id: session.user_id, name: session.name, phone: session.phone ?? '', pin: session.pin }) });
     await db.session.put({ ...session, token: result.token, role: 'admin', pending: false, pin: undefined });
   }
+  await pushLang();
   const payload = await buildOutbox();
   const empty = !payload.transactions.length && !payload.people.length && !payload.loans.length && !payload.loan_events.length;
   // With only photos waiting, an empty sync still runs when the epoch is known, so photos from before a reset never upload.
@@ -161,9 +164,18 @@ export async function syncPending() {
 }
 
 /** Saves the role `/api/me` returns when it changed (ADR-0022), so menus follow a new role without logging out. Errors change nothing. */
+/** লগ আউট: sends a waiting ভাষা first (it belongs to this account), then ends the session, online or not. */
+export async function signOut() {
+  await pushLang();
+  try { await api('/api/logout', { method: 'POST' }); } catch { /* অফলাইনেও বের হবে */ }
+  await dropPendingLang();
+  await db.session.delete('main');
+}
+
 export async function refreshRole() {
   try {
-    const me = await api<{ role?: 'admin' | 'employee' }>('/api/me');
+    const me = await api<{ role?: 'admin' | 'employee'; lang?: unknown }>('/api/me');
+    if ('lang' in me) await adoptLang(isLang(me.lang) ? me.lang : null);
     const session = await db.session.get('main');
     if (session && (me.role === 'admin' || me.role === 'employee') && me.role !== session.role) await db.session.update('main', { role: me.role });
   } catch { /* keep the saved role */ }

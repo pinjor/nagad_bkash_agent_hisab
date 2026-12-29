@@ -6,6 +6,8 @@ import { registerOffline } from './pwa';
 import { countPending, syncPending, api, refreshRole, epochChanged, wipeLocal, type HomeBalances, type Today } from './sync';
 import { mergeLedger } from './ledger-view';
 import { applyTheme, prefersDark, resolveTheme, watchSystemTheme } from './theme';
+import { htmlLang } from './lang';
+import { langOf } from '@/i18n/text';
 
 interface AppState { settings?: Settings; ready: boolean; totals: Record<string, number>; hidden: boolean; setHidden: (value: boolean) => void; lock: () => void; storage: string; online: boolean; error: string; serverOk: boolean; speak: (text: string) => void; role: 'admin' | 'employee' | null; userName: string; pending: number; configured: boolean; today: Today; lendOpen: number; borrowOpen: number; lendCount: number; borrowCount: number; syncNow: () => Promise<void>; authed: boolean; shopName: string }
 const AppContext = createContext<AppState | null>(null);
@@ -64,6 +66,9 @@ export function HisabProvider({ children }: { children: ReactNode }) {
     if (themeChoice !== 'system') return;
     return watchSystemTheme((dark) => applyTheme(dark ? 'dark' : 'light'));
   }, [ready, themeChoice]);
+  // ভাষা (ADR-0026): the page's language for screen readers and the browser.
+  const pageLang = htmlLang(langOf(data?.settings ?? {}));
+  useEffect(() => { document.documentElement.lang = pageLang; }, [pageLang]);
   useEffect(() => {
     const session = data?.session;
     if (!ready || !session?.name) return;

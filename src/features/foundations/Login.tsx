@@ -6,6 +6,8 @@ import { db, newId } from './db';
 import { Keypad } from './Keypad';
 import { normalizeDigits } from './money';
 import { api, ApiError } from './sync';
+import { adoptLang, dropPendingLang } from './lang';
+import { isLang } from '@/i18n/text';
 
 function authError(cause: unknown) {
   if (!(cause instanceof ApiError)) return 'সেভ হয়নি। আবার চেষ্টা করুন।';
@@ -39,9 +41,12 @@ export function Login({ online }: { online: boolean }) {
     setBusy(true); setError('');
     try {
       if (!online) { setError('ঢুকতে ইন্টারনেট লাগবে'); return; }
-      const result = await api<{ token: string; role: 'admin' | 'employee'; user_id: string; shop_id: string; name: string; shop_name: string }>('/api/login', { method: 'POST', body: JSON.stringify({ phone: phoneDigits(phone), pin }) });
+      const result = await api<{ token: string; role: 'admin' | 'employee'; user_id: string; shop_id: string; name: string; shop_name: string; lang?: unknown }>('/api/login', { method: 'POST', body: JSON.stringify({ phone: phoneDigits(phone), pin }) });
       await db.settings.update('main', { shop_name: result.shop_name, shop_id: result.shop_id, ...(result.role === 'admin' ? { owner_name: result.name } : {}), updated_at: Date.now() });
       await db.session.put({ id: 'main', token: result.token, role: result.role, user_id: result.user_id, shop_id: result.shop_id, name: result.name, shop_name: result.shop_name, pending: false, device_id: newId() });
+      // ভাষা of this account (ADR-0026); a choice left pending by someone else is not theirs.
+      await dropPendingLang();
+      if ('lang' in result) await adoptLang(isLang(result.lang) ? result.lang : null);
       await go({ to: '/' });
     } catch (cause) {
       const gen = ++wrongGen.current;

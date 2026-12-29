@@ -2,10 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Link, useLocation } from '@tanstack/react-router';
 import { BookOpen, ChevronLeft, House, IdCard, Plus, Users, ChartNoAxesCombined, Settings, ShieldCheck, Download, Check, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { db } from './db';
 import { useHisab } from './Provider';
 import { number } from './money';
-import { api } from './sync';
+import { signOut } from './sync';
 export const mobileItems = [{ to: '/', label: 'হোম', icon: House }, { to: '/entry', label: 'নতুন হিসাব', icon: Plus }, { to: '/people', label: 'খাতা', icon: Users }, { to: '/reports', label: 'রিপোর্ট', icon: ChartNoAxesCombined }, { to: '/settings', label: 'সেটিংস', icon: Settings }] as const;
 // Desktop sidebar: তথ্য + sits right after নতুন হিসাব (ADR-0013); the phone bottom bar keeps its five items.
 export const sidebarItems = [mobileItems[0], mobileItems[1], { to: '/info', label: 'তথ্য +', icon: IdCard }, ...mobileItems.slice(2)] as const;
@@ -52,7 +51,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="main-shell"><header className="topbar">{back && <button type="button" className="header-back" aria-label="পেছনে" onClick={back}><ChevronLeft /></button>}<h1 className="shop-title"><span>{title}</span><small className={link ? (online ? 'link-wait' : 'link-offline') : ''}>{note}{link ? ` · ${link}` : ''}</small></h1>
       <div className="header-actions" onPointerDown={(event) => event.stopPropagation()}>
         <button type="button" className="name-chip" aria-expanded={menu} onClick={() => setMenu((open) => !open)}><span className="balance-face" aria-hidden>{(userName || 'ম').slice(0, 1)}</span><span>{userName || 'নাম'}</span></button>
-        {menu && <div className="signout-pop" role="menu"><button type="button" onClick={async () => { try { await api('/api/logout', { method: 'POST' }); } catch { /* অফলাইনেও বের হবে */ } await db.session.delete('main'); }}>লগ আউট</button></div>}
+        {menu && <div className="signout-pop" role="menu"><button type="button" onClick={() => void signOut()}>লগ আউট</button></div>}
       </div>
     </header>
     {install && <div className="app-notice"><Download /><span>ফোনে আমার হিসাব</span><Button variant="outline" size="touch" onClick={async () => { await install.prompt(); await install.userChoice; setInstall(null); }}><Download />ইনস্টল করুন</Button></div>}

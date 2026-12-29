@@ -1,12 +1,13 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { Digits, MoneyLeg, MoneyTransaction } from './money';
 import type { ThemeChoice } from './theme';
+import type { Lang } from '@/i18n/text';
 export interface CachedLoanEvent { id: string; type: string; amount_paisa: number; at: string; writer?: string }
 export interface CachedLoan { id: string; person_id: string; person_name: string; direction: 'lend' | 'borrow'; principal_paisa: number; remaining_paisa: number; pocket_id: string; opened_at: string; closed_at: string | null; status: string; writer?: string; events: CachedLoanEvent[] }
 export interface CachedPerson { id: string; name: string; phone: string; writer?: string }
 export interface LedgerCache { pockets: Record<string, number>; today: { sale_paisa: number; cash_out_paisa: number; lend_paisa: number; borrow_paisa: number; txn_count: number }; lend_open: number; borrow_open: number; lend_count: number; borrow_count: number; configured: boolean; people: CachedPerson[]; loans: CachedLoan[]; /** The shop's reset count when this was cached (ADR-0024). */ data_epoch?: number }
 export interface DoorPerson { id: string; name: string; role: 'admin' | 'employee' }
-export interface Settings { id: string; shop_name: string; shop_id?: string; owner_name: string; door_people?: DoorPerson[]; digits: Digits; pin_hash?: string; pin_salt?: string; configured: boolean; privacy_default: boolean; voice_on: boolean; updated_at: number; failed_attempts: number; blocked_until: number; cache?: LedgerCache; /** থিম, this phone only (ADR-0025); absent = লাইট. */ theme?: ThemeChoice }
+export interface Settings { id: string; shop_name: string; shop_id?: string; owner_name: string; door_people?: DoorPerson[]; digits: Digits; pin_hash?: string; pin_salt?: string; configured: boolean; privacy_default: boolean; voice_on: boolean; updated_at: number; failed_attempts: number; blocked_until: number; cache?: LedgerCache; /** থিম, this phone only (ADR-0025); absent = লাইট. */ theme?: ThemeChoice; /** ভাষা of the logged-in account (ADR-0026); absent = follow digits. */ lang?: Lang; /** A ভাষা choice not yet sent to the account. */ lang_pending?: boolean }
 export interface Pocket { id: string; code: string; name_bn: string; type: string; color: string; icon: string; active: boolean; sort: number; opening_balance_paisa: number }
 export interface Transaction extends MoneyTransaction { txn_type: string; amount_paisa: number; date: string; created_at: number; updated_at: number; device_id: string; synced: boolean; version: number; deleted: boolean; void_reason?: string; phone?: string; party?: string; writer?: string; loan_id?: string; loan_event_id?: string }
 export interface Leg extends MoneyLeg { id: string }
