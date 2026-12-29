@@ -5,7 +5,7 @@ export type ThemeChoice = 'system' | 'light' | 'dark';
 export type ThemeMode = 'light' | 'dark';
 
 export const THEME_KEY = 'hisab-theme';
-const META = { light: '#14532d', dark: '#0f1914' } as const;
+const META = { light: '#14532d', dark: '#0b110e' } as const;
 const QUERY = '(prefers-color-scheme: dark)';
 
 /** Light unless ডার্ক is chosen, or সিস্টেম on a phone that is dark. */
