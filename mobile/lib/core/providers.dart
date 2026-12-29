@@ -17,6 +17,9 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
+/// থিম read from the phone before the first frame (`main.dart`), so ডার্ক never starts light (ADR-0025).
+final bootThemeProvider = Provider<String>((ref) => 'light');
+
 final localStoreProvider = Provider<LocalStore>((ref) => LocalStore(ref.watch(databaseProvider)));
 
 final tokenStoreProvider = Provider<TokenStore>((ref) => SecureTokenStore());

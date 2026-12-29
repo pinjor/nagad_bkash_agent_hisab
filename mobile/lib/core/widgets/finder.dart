@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../dates.dart';
-import '../theme/hisab_colors.dart';
 import 'hisab_icon.dart';
+import '../theme/hisab_palette.dart';
 
 /// The web's `.finder-actions`: খুঁজুন (toggles a search field) and ফিল্টার (opens the
 /// filter sheet; highlighted while a filter is on).
@@ -40,7 +40,7 @@ class _FinderButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colour = on ? HisabColors.primary : HisabColors.foreground;
+    final colour = on ? context.hx.primary : context.hx.foreground;
     return Semantics(
       selected: on,
       button: true,
@@ -48,8 +48,8 @@ class _FinderButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 44),
           foregroundColor: colour,
-          backgroundColor: HisabColors.card,
-          side: BorderSide(color: on ? HisabColors.primary : HisabColors.border),
+          backgroundColor: context.hx.card,
+          side: BorderSide(color: on ? context.hx.primary : context.hx.border),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           // A button's textStyle replaces the theme font, so name it again.
           textStyle: const TextStyle(
@@ -79,7 +79,7 @@ class FilterSection extends StatelessWidget {
     children: [
       Text(
         label,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: HisabColors.mutedForeground),
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: context.hx.mutedForeground),
       ),
       const SizedBox(height: 6),
       child,
@@ -107,10 +107,10 @@ class ChoiceRow extends StatelessWidget {
           selected: id == value,
           button: true,
           child: Material(
-            color: id == value ? HisabColors.primary : HisabColors.background,
+            color: id == value ? context.hx.primary : context.hx.background,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
-              side: BorderSide(color: id == value ? HisabColors.primary : HisabColors.border),
+              side: BorderSide(color: id == value ? context.hx.primary : context.hx.border),
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(8),
@@ -130,7 +130,7 @@ class ChoiceRow extends StatelessWidget {
                           label,
                           style: TextStyle(
                             fontSize: 15,
-                            color: id == value ? HisabColors.primaryForeground : HisabColors.foreground,
+                            color: id == value ? context.hx.primaryForeground : context.hx.foreground,
                           ),
                         ),
                       ),
@@ -171,10 +171,10 @@ class DateBox extends StatelessWidget {
       Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
       const SizedBox(height: 4),
       Material(
-        color: HisabColors.background,
+        color: context.hx.background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: HisabColors.border),
+          side: BorderSide(color: context.hx.border),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
@@ -192,7 +192,7 @@ class DateBox extends StatelessWidget {
                     dateInputText(ymd),
                     style: TextStyle(
                       fontSize: 15,
-                      color: ymd.isEmpty ? HisabColors.mutedForeground : HisabColors.foreground,
+                      color: ymd.isEmpty ? context.hx.mutedForeground : context.hx.foreground,
                     ),
                   ),
                 ),
@@ -200,7 +200,7 @@ class DateBox extends StatelessWidget {
                   IconButton(
                     tooltip: 'তারিখ মুছুন',
                     onPressed: () => onChanged(''),
-                    icon: const HisabIcon('x', size: 16, color: HisabColors.mutedForeground),
+                    icon: HisabIcon('x', size: 16, color: context.hx.mutedForeground),
                   )
                 else
                   const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.calendar_today_outlined, size: 18)),

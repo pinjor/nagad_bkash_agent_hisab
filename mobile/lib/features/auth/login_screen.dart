@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/theme/hisab_colors.dart';
 import '../../core/widgets/keypad.dart';
 import 'session_actions.dart';
+import '../../core/theme/hisab_palette.dart';
 
 String _authError(Object cause) {
   if (cause is! ApiError) return 'সেভ হয়নি। আবার চেষ্টা করুন।';
@@ -145,10 +146,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
     final onPhone = _pad == _Pad.phone;
     final ready = _pin.length == 4 && phoneOk(_phone) && !_busy && !_wrong;
     BoxDecoration box(bool on, {bool wrong = false}) => BoxDecoration(
-          color: HisabColors.card,
+          color: context.hx.card,
           borderRadius: BorderRadius.circular(HisabColors.radius),
           border: Border.all(
-            color: wrong ? HisabColors.destructive : (on ? HisabColors.primary : HisabColors.border),
+            color: wrong ? context.hx.destructive : (on ? context.hx.primary : context.hx.border),
             width: on || wrong ? 2 : 1,
           ),
         );
@@ -156,12 +157,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
           padding: const EdgeInsets.only(bottom: 6),
           child: Text.rich(TextSpan(children: [
             TextSpan(text: label, style: const TextStyle(fontWeight: FontWeight.w600)),
-            const TextSpan(text: '*', style: TextStyle(color: HisabColors.destructive)),
+            TextSpan(text: '*', style: TextStyle(color: context.hx.destructive)),
           ])),
         );
 
     return Scaffold(
-      backgroundColor: HisabColors.background,
+      backgroundColor: context.hx.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -171,19 +172,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Center(
+                  Center(
                     child: CircleAvatar(
                       radius: 30,
-                      backgroundColor: HisabColors.accent,
-                      child: Icon(Icons.shopping_bag_outlined, color: HisabColors.primary, size: 30),
+                      backgroundColor: context.hx.accent,
+                      child: Icon(Icons.shopping_bag_outlined, color: context.hx.primary, size: 30),
                     ),
                   ),
                   const SizedBox(height: 12),
                   const Text('আমার হিসাব',
                       textAlign: TextAlign.center, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
-                  const Text('ফোন নম্বর লিখুন, তারপর পিন',
-                      textAlign: TextAlign.center, style: TextStyle(color: HisabColors.mutedForeground)),
+                  Text('ফোন নম্বর লিখুন, তারপর পিন',
+                      textAlign: TextAlign.center, style: TextStyle(color: context.hx.mutedForeground)),
                   const SizedBox(height: 18),
                   need('ফোন'),
                   InkWell(
@@ -194,7 +195,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: box(onPhone),
                       child: Row(children: [
-                        const Icon(Icons.smartphone, color: HisabColors.mutedForeground),
+                        Icon(Icons.smartphone, color: context.hx.mutedForeground),
                         const SizedBox(width: 10),
                         Flexible(
                           child: FittedBox(
@@ -203,7 +204,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                               _phone.isEmpty ? 'যেমন ০১৭১১০০০০০০' : _phone,
                               style: TextStyle(
                                 fontSize: 20,
-                                color: _phone.isEmpty ? HisabColors.mutedForeground : HisabColors.foreground,
+                                color: _phone.isEmpty ? context.hx.mutedForeground : context.hx.foreground,
                               ),
                             ),
                           ),
@@ -227,10 +228,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: box(!onPhone, wrong: _wrong),
                         child: Row(children: [
-                          const Icon(Icons.lock_outline, color: HisabColors.mutedForeground),
+                          Icon(Icons.lock_outline, color: context.hx.mutedForeground),
                           const SizedBox(width: 10),
                           if (_pin.isEmpty)
-                            const Text('৪ সংখ্যার পিন', style: TextStyle(fontSize: 18, color: HisabColors.mutedForeground))
+                            Text('৪ সংখ্যার পিন', style: TextStyle(fontSize: 18, color: context.hx.mutedForeground))
                           else
                             Semantics(
                               label: _wrong ? 'পিন মিলেনি' : '${formatNumber(_pin.length, Digits.bn)}টি সংখ্যা',
@@ -243,8 +244,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: i < _pin.length
-                                          ? (_wrong ? HisabColors.destructive : HisabColors.primary)
-                                          : HisabColors.border,
+                                          ? (_wrong ? context.hx.destructive : context.hx.primary)
+                                          : context.hx.border,
                                     ),
                                   ),
                               ]),
@@ -271,7 +272,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                       liveRegion: true,
                       child: Text(_error,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: HisabColors.destructive, fontWeight: FontWeight.w600)),
+                          style: TextStyle(color: context.hx.destructive, fontWeight: FontWeight.w600)),
                     ),
                   ],
                   const SizedBox(height: 14),

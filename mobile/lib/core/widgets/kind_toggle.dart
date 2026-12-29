@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../ui/tokens.dart';
+import '../theme/hisab_palette.dart';
 
 /// The entry kind switch (web `.send-kinds`), drawn as a segmented control: a sunk
 /// track with the chosen kind raised in white, its label green for money in and red
@@ -22,25 +22,25 @@ class KindToggle extends StatelessWidget {
       container: true,
       child: Container(
         padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: Hx.surfaceSunk, borderRadius: BorderRadius.circular(14)),
-        child: Row(children: [for (final item in items) Expanded(child: _segment(item))]),
+        decoration: BoxDecoration(color: context.hx.surfaceSunk, borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [for (final item in items) Expanded(child: _segment(context, item))]),
       ),
     );
   }
 
-  Widget _segment((String, String, bool) item) {
+  Widget _segment(BuildContext context, (String, String, bool) item) {
     final (id, label, isIn) = item;
     final on = id == value;
-    final tone = neutral ? Hx.brand : (isIn ? Hx.moneyIn : Hx.moneyOut);
+    final tone = neutral ? context.hx.brand : (isIn ? context.hx.moneyIn : context.hx.moneyOut);
     return Semantics(
       button: true,
       selected: on,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         decoration: BoxDecoration(
-          color: on ? Hx.surface : Colors.transparent,
+          color: on ? context.hx.surface : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
-          boxShadow: on ? const [BoxShadow(color: Color(0x1413201A), blurRadius: 6, offset: Offset(0, 2))] : null,
+          boxShadow: on ? [BoxShadow(color: context.hx.shadowFaint, blurRadius: 6, offset: const Offset(0, 2))] : null,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -63,7 +63,7 @@ class KindToggle extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                            color: on ? tone : Hx.inkMuted,
+                            color: on ? tone : context.hx.inkMuted,
                           )),
                     ]),
                   ),

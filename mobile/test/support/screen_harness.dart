@@ -11,6 +11,7 @@ import 'package:hisab360/core/api/models.dart';
 import 'package:hisab360/core/db/database.dart';
 import 'package:hisab360/core/db/local_store.dart';
 import 'package:hisab360/core/money.dart';
+import 'package:hisab360/core/providers.dart' show bootThemeProvider;
 import 'package:hisab360/features/shell/app_shell.dart';
 
 import 'app_harness.dart';
@@ -75,6 +76,7 @@ Future<Harness> pumpApp(
   LedgerCache? cache,
   bool configured = true,
   Digits digits = Digits.bn,
+  String theme = 'light',
   Size size = const Size(390, 844),
   List<Override> overrides = const [],
 }) async {
@@ -100,6 +102,7 @@ Future<Harness> pumpApp(
           cacheJson: Value(jsonEncode(c.toJson())),
           configured: Value(configured),
           digits: Value(digits == Digits.en ? 'en' : 'bn'),
+          theme: Value(theme),
           shopName: const Value('রহিম স্টোর'),
         ));
   });
@@ -123,7 +126,7 @@ Future<Harness> pumpApp(
   h.http.routes['GET /api/employees'] = const FakeReply(200, []);
 
   await t.pumpWidget(ProviderScope(
-    overrides: [...h.overrides, ...overrides],
+    overrides: [...h.overrides, bootThemeProvider.overrideWithValue(theme), ...overrides],
     child: HisabApp(router: buildRouter(initialLocation: location), gate: false),
   ));
   await settle(t);

@@ -64,6 +64,13 @@ void main() {
       'onStrong': (p.onStrong, 0xFFFFFFFF),
       'onInk': (p.onInk, 0xFFFFFFFF),
       'logoChip': (p.logoChip, 0x00000000),
+      'shadowSoft': (p.shadowSoft, 0x1A13201A),
+      'shadowFaint': (p.shadowFaint, 0x1413201A),
+      'shadowBrand': (p.shadowBrand, 0x33005638),
+      'mobileInk': (p.mobileInk, 0xFF3F4A5A),
+      'figureEmpty': (p.figureEmpty, 0xFFC3CCC7),
+      'toast': (p.toast, 0xFF13201A),
+      'toastMuted': (p.toastMuted, 0xFFC9D4CE),
     };
     for (final MapEntry(key: name, value: (got, hex)) in want.entries) {
       expect(got.toARGB32(), hex, reason: name);
@@ -92,6 +99,8 @@ void main() {
     'borrowed on surface': ((p) => p.borrowed, (p) => p.surface),
     'warn on warnSoft': ((p) => p.warn, (p) => p.warnSoft),
     'danger on surface': ((p) => p.danger, (p) => p.surface),
+    'onInk on toast': ((p) => p.onInk, (p) => p.toast),
+    'toastMuted on toast': ((p) => p.toastMuted, (p) => p.toast),
   };
   final large = <String, (Pick, Pick)>{
     for (final MapEntry(key: name, value: wallet) in <String, Pick>{
@@ -117,6 +126,8 @@ void main() {
     'borrowed on borrowedSoft': ((p) => p.borrowed, (p) => p.borrowedSoft),
     'brand on brandSoft': ((p) => p.brand, (p) => p.brandSoft),
     'inkSubtle on surface': ((p) => p.inkSubtle, (p) => p.surface),
+    'mobileInk on card': ((p) => p.mobileInk, (p) => p.card),
+    'onStrong on moneyIn': ((p) => p.onStrong, (p) => p.moneyIn),
   };
   for (final (label, palette) in [('light', HisabPalette.light), ('dark', HisabPalette.dark)]) {
     group('$label palette', () {

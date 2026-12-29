@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../money.dart';
-import '../theme/hisab_colors.dart';
 import 'taka_field.dart';
+import '../theme/hisab_palette.dart';
 
 /// A form surface: white, rounded, no border (redesign, ADR-0012).
 class SendCard extends StatelessWidget {
@@ -14,7 +14,7 @@ class SendCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(top: 12),
     padding: const EdgeInsets.all(16),
-    decoration: const BoxDecoration(color: HisabColors.card, borderRadius: BorderRadius.all(Radius.circular(16))),
+    decoration: BoxDecoration(color: context.hx.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: children),
   );
 }

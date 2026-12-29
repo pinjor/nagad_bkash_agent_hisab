@@ -5,7 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api/models.dart';
 import '../providers.dart';
-import '../theme/hisab_colors.dart';
+import '../theme/hisab_palette.dart';
 
 /// This build's number (pubspec `version: x.y.z+BUILD`).
 final buildNumberProvider = FutureProvider<int>(
@@ -72,13 +72,13 @@ class _VersionGateState extends ConsumerState<VersionGate> {
     switch (_gate) {
       case _Gate.block:
         return Material(
-          color: HisabColors.background,
+          color: context.hx.background,
           child: SafeArea(
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.system_update, size: 64, color: HisabColors.primary),
+                  Icon(Icons.system_update, size: 64, color: context.hx.primary),
                   const SizedBox(height: 16),
                   const Text('নতুন আপডেট আছে', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 20),
@@ -91,13 +91,13 @@ class _VersionGateState extends ConsumerState<VersionGate> {
       case _Gate.banner:
         return Column(children: [
           Material(
-            color: HisabColors.secondary,
+            color: context.hx.secondary,
             child: SafeArea(
               bottom: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
                 child: Row(children: [
-                  const Icon(Icons.refresh, color: HisabColors.primary),
+                  Icon(Icons.refresh, color: context.hx.primary),
                   const SizedBox(width: 8),
                   const Expanded(child: Text('নতুন আপডেট আছে', style: TextStyle(fontWeight: FontWeight.w600))),
                   button,

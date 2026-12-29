@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../hisab_controller.dart';
-import 'tokens.dart';
+import '../theme/hisab_palette.dart';
 
 /// Pull down to refresh: syncs (sends what is waiting, then fetches the server copy),
 /// then runs the screen's own reload [then]. Offline, the sync only recounts and the
@@ -15,7 +15,7 @@ class PullRefresh extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => RefreshIndicator(
-        color: Hx.brand,
+        color: context.hx.brand,
         onRefresh: () async {
           await ref.read(hisabControllerProvider.notifier).syncNow();
           final reload = then;

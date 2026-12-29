@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/hisab_colors.dart';
+import '../theme/hisab_palette.dart';
 
 /// The web's `.send-amount`: a muted label with a red `*`, then a big centred `৳`
 /// and the typed amount (grey `0` while empty), on a decimal keyboard. A tap anywhere
@@ -19,8 +19,6 @@ class TakaField extends StatefulWidget {
 }
 
 class _TakaFieldState extends State<TakaField> {
-  static const _empty = Color(0xFFC3CCC7);
-  static const _filled = Color(0xFF13201A);
   final _focus = FocusNode();
 
   @override
@@ -38,7 +36,7 @@ class _TakaFieldState extends State<TakaField> {
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: widget.controller,
           builder: (context, value, _) {
-            final colour = value.text.isEmpty ? _empty : _filled;
+            final colour = value.text.isEmpty ? context.hx.figureEmpty : context.hx.ink;
             final style = TextStyle(fontSize: 56, fontWeight: FontWeight.w700, height: 1, color: colour);
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -57,7 +55,7 @@ class _TakaFieldState extends State<TakaField> {
                           focusNode: _focus,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           style: style,
-                          cursorColor: HisabColors.primary,
+                          cursorColor: context.hx.primary,
                           decoration: InputDecoration(
                             isCollapsed: true,
                             filled: false,
@@ -65,7 +63,7 @@ class _TakaFieldState extends State<TakaField> {
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
                             hintText: '0',
-                            hintStyle: style.copyWith(color: _empty),
+                            hintStyle: style.copyWith(color: context.hx.figureEmpty),
                             semanticCounterText: '',
                           ),
                         ),
@@ -93,14 +91,14 @@ class FieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(fontSize: 15, fontWeight: weight, color: HisabColors.mutedForeground);
+    final style = TextStyle(fontSize: 15, fontWeight: weight, color: context.hx.mutedForeground);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Flexible(child: Text(text, style: style)),
         if (need)
           ExcludeSemantics(
-            child: Text('*', style: style.copyWith(color: HisabColors.destructive)),
+            child: Text('*', style: style.copyWith(color: context.hx.destructive)),
           ),
       ],
     );

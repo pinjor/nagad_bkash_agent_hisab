@@ -77,6 +77,7 @@ class _HisabAppState extends ConsumerState<HisabApp> {
         darkTheme: hisabTheme(Brightness.dark),
         // থিম (ADR-0025): only this field rebuilds the app, not every ledger change.
         themeMode: themeModeOf(ref.watch(hisabControllerProvider.select((s) => s.theme))),
+        themeAnimationDuration: Duration.zero,
         routerConfig: _router,
         builder: (context, child) {
           final app = SessionGate(onLoggedIn: () => _router.go('/'), child: child!);

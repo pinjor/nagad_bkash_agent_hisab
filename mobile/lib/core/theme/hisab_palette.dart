@@ -55,6 +55,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     required this.onStrong,
     required this.onInk,
     required this.logoChip,
+    required this.shadowSoft,
+    required this.shadowFaint,
+    required this.shadowBrand,
+    required this.mobileInk,
+    required this.figureEmpty,
+    required this.toast,
+    required this.toastMuted,
   });
 
   // The web's tokens (were HisabColors).
@@ -156,6 +163,21 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
   final Color onInk;
   /// Behind wallet logos: none in light, a light chip in dark (the web's --logo-chip).
   final Color logoChip;
+  // Widget colours that were fixed literals (Tasks 4-6).
+  /// Raised chips and selected pills.
+  final Color shadowSoft;
+  /// The raised segment in a toggle.
+  final Color shadowFaint;
+  /// Under the নতুন হিসাব button.
+  final Color shadowBrand;
+  /// The মোবাইল pocket (no wallet colour on the web).
+  final Color mobileInk;
+  /// An amount field before anything is typed.
+  final Color figureEmpty;
+  /// The saved popup: dark in both themes, with onInk text.
+  final Color toast;
+  /// Second line of the saved popup.
+  final Color toastMuted;
 
   static const light = HisabPalette(
     background: Color(0xFFF4F6F5),
@@ -206,6 +228,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     onStrong: Color(0xFFFFFFFF),
     onInk: Color(0xFFFFFFFF),
     logoChip: Color(0x00000000),
+    shadowSoft: Color(0x1A13201A),
+    shadowFaint: Color(0x1413201A),
+    shadowBrand: Color(0x33005638),
+    mobileInk: Color(0xFF3F4A5A),
+    figureEmpty: Color(0xFFC3CCC7),
+    toast: Color(0xFF13201A),
+    toastMuted: Color(0xFFC9D4CE),
   );
 
   static const dark = HisabPalette(
@@ -257,6 +286,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     onStrong: Color(0xFF071A13),
     onInk: Color(0xFFFFFFFF),
     logoChip: Color(0xFFEFF3F1),
+    shadowSoft: Color(0x66000000),
+    shadowFaint: Color(0x4D000000),
+    shadowBrand: Color(0x59000000),
+    mobileInk: Color(0xFFB5BFCB),
+    figureEmpty: Color(0xFF4F5754),
+    toast: Color(0xFF27302C),
+    toastMuted: Color(0xFFB6C1BA),
   );
 
   // The type scale (were Hx's text styles), in this palette's inks.
@@ -347,6 +383,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     Color? onStrong,
     Color? onInk,
     Color? logoChip,
+    Color? shadowSoft,
+    Color? shadowFaint,
+    Color? shadowBrand,
+    Color? mobileInk,
+    Color? figureEmpty,
+    Color? toast,
+    Color? toastMuted,
   }) =>
       HisabPalette(
         background: background ?? this.background,
@@ -397,6 +440,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
         onStrong: onStrong ?? this.onStrong,
         onInk: onInk ?? this.onInk,
         logoChip: logoChip ?? this.logoChip,
+        shadowSoft: shadowSoft ?? this.shadowSoft,
+        shadowFaint: shadowFaint ?? this.shadowFaint,
+        shadowBrand: shadowBrand ?? this.shadowBrand,
+        mobileInk: mobileInk ?? this.mobileInk,
+        figureEmpty: figureEmpty ?? this.figureEmpty,
+        toast: toast ?? this.toast,
+        toastMuted: toastMuted ?? this.toastMuted,
       );
 
   @override
@@ -452,6 +502,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
       onStrong: mix(onStrong, other.onStrong),
       onInk: mix(onInk, other.onInk),
       logoChip: mix(logoChip, other.logoChip),
+      shadowSoft: mix(shadowSoft, other.shadowSoft),
+      shadowFaint: mix(shadowFaint, other.shadowFaint),
+      shadowBrand: mix(shadowBrand, other.shadowBrand),
+      mobileInk: mix(mobileInk, other.mobileInk),
+      figureEmpty: mix(figureEmpty, other.figureEmpty),
+      toast: mix(toast, other.toast),
+      toastMuted: mix(toastMuted, other.toastMuted),
     );
   }
 
@@ -505,10 +562,17 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
       other.scrim == scrim &&
       other.onStrong == onStrong &&
       other.onInk == onInk &&
-      other.logoChip == logoChip;
+      other.logoChip == logoChip &&
+      other.shadowSoft == shadowSoft &&
+      other.shadowFaint == shadowFaint &&
+      other.shadowBrand == shadowBrand &&
+      other.mobileInk == mobileInk &&
+      other.figureEmpty == figureEmpty &&
+      other.toast == toast &&
+      other.toastMuted == toastMuted;
 
   @override
-  int get hashCode => Object.hashAll([background, foreground, card, primary, primaryForeground, secondary, mutedForeground, accent, destructive, destructiveForeground, border, cash, bkash, nagad, rocket, flexi, pharma, phone, owed, held, moneyGave, moneyTook, brand, brandStrong, brandSoft, onBrand, ink, inkMuted, inkSubtle, line, canvas, surface, surfaceSunk, moneyIn, moneyInSoft, moneyOut, moneyOutSoft, lent, lentSoft, borrowed, borrowedSoft, warn, warnSoft, danger, scrim, onStrong, onInk, logoChip]);
+  int get hashCode => Object.hashAll([background, foreground, card, primary, primaryForeground, secondary, mutedForeground, accent, destructive, destructiveForeground, border, cash, bkash, nagad, rocket, flexi, pharma, phone, owed, held, moneyGave, moneyTook, brand, brandStrong, brandSoft, onBrand, ink, inkMuted, inkSubtle, line, canvas, surface, surfaceSunk, moneyIn, moneyInSoft, moneyOut, moneyOutSoft, lent, lentSoft, borrowed, borrowedSoft, warn, warnSoft, danger, scrim, onStrong, onInk, logoChip, shadowSoft, shadowFaint, shadowBrand, mobileInk, figureEmpty, toast, toastMuted]);
 }
 
 /// `context.hx`: the palette of the theme around [this] (light when none is set, as in bare widget tests).

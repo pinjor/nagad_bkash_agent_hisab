@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../pockets.dart';
-import '../theme/hisab_theme.dart';
 import '../widgets/hisab_icon.dart';
 import '../widgets/pocket_mark.dart';
 import 'tokens.dart';
+import '../theme/hisab_palette.dart';
 
 /// A titled block on the canvas: a small heading (with an optional trailing action)
 /// above its content.
@@ -23,7 +23,7 @@ class HxSection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(Hx.s1, 0, Hx.s1, Hx.s2),
               child: Row(children: [
-                Expanded(child: Text(title!, style: Hx.label.copyWith(fontWeight: FontWeight.w600))),
+                Expanded(child: Text(title!, style: context.hx.label.copyWith(fontWeight: FontWeight.w600))),
                 ?trailing,
               ]),
             ),
@@ -41,7 +41,7 @@ class HxGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Hx.surface,
+        color: context.hx.surface,
         borderRadius: Hx.surfaceRadius,
         clipBehavior: Clip.antiAlias,
         child: Padding(
@@ -86,11 +86,11 @@ class HxRow extends StatelessWidget {
           if (leading != null) ...[leading!, const SizedBox(width: Hx.s3)],
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: titleStyle ?? Hx.bodyStrong),
+              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: titleStyle ?? context.hx.bodyStrong),
               if (subtitle != null && subtitle!.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: Hx.caption),
+                  child: Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.hx.caption),
                 ),
             ]),
           ),
@@ -106,7 +106,7 @@ class HxRow extends StatelessWidget {
           ],
           if (chevron) ...[
             const SizedBox(width: Hx.s1),
-            const HisabIcon('chevron-right', size: 18, color: Hx.inkSubtle),
+            HisabIcon('chevron-right', size: 18, color: context.hx.inkSubtle),
           ],
         ]),
       ),
@@ -126,7 +126,7 @@ class HxSegmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(color: Hx.surfaceSunk, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: context.hx.surfaceSunk, borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
           for (final (id, label, tone) in options)
             Expanded(
@@ -143,10 +143,10 @@ class HxSegmented<T> extends StatelessWidget {
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: Hx.s2),
                     decoration: BoxDecoration(
-                      color: id == value ? Hx.surface : Colors.transparent,
+                      color: id == value ? context.hx.surface : Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: id == value
-                          ? const [BoxShadow(color: Color(0x1A13201A), blurRadius: 6, offset: Offset(0, 1))]
+                          ? [BoxShadow(color: context.hx.shadowSoft, blurRadius: 6, offset: const Offset(0, 1))]
                           : null,
                     ),
                     child: FittedBox(
@@ -157,8 +157,8 @@ class HxSegmented<T> extends StatelessWidget {
                           fontSize: 15,
                           fontWeight: id == value ? FontWeight.w700 : FontWeight.w500,
                           color: id == value
-                              ? (tone == MoneyKind.neutral ? Hx.ink : moneyColor(tone))
-                              : Hx.inkMuted,
+                              ? (tone == MoneyKind.neutral ? context.hx.ink : context.hx.money(tone))
+                              : context.hx.inkMuted,
                         ),
                       ),
                     ),
@@ -180,11 +180,11 @@ class PocketAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = pocketById(pocketId);
-    final tone = p.color == 'mobile' ? const Color(0xFF3F4A5A) : pocketColor(p.color);
+    final tone = p.color == 'mobile' ? context.hx.mobileInk : context.hx.pocket(p.color);
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: Color.lerp(Colors.white, tone, .12), shape: BoxShape.circle),
+      decoration: BoxDecoration(color: Color.lerp(context.hx.surface, tone, .12), shape: BoxShape.circle),
       alignment: Alignment.center,
       child: PocketMark(pocketId: pocketId, size: size * .6, color: tone),
     );
@@ -204,11 +204,11 @@ class HxBadge extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: color == null ? moneySoft(tone) : Color.lerp(Colors.white, color, .12),
+          color: color == null ? context.hx.moneySoft(tone) : Color.lerp(context.hx.surface, color, .12),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
-        child: HisabIcon(icon, size: size * .5, color: color ?? (tone == MoneyKind.neutral ? Hx.brand : moneyColor(tone))),
+        child: HisabIcon(icon, size: size * .5, color: color ?? (tone == MoneyKind.neutral ? context.hx.brand : context.hx.money(tone))),
       );
 }
 
@@ -226,10 +226,10 @@ class HxEmpty extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           HxBadge(icon: icon, size: 56),
           const SizedBox(height: Hx.s3),
-          Text(title, textAlign: TextAlign.center, style: Hx.heading),
+          Text(title, textAlign: TextAlign.center, style: context.hx.heading),
           if (message != null) ...[
             const SizedBox(height: Hx.s1),
-            Text(message!, textAlign: TextAlign.center, style: Hx.label),
+            Text(message!, textAlign: TextAlign.center, style: context.hx.label),
           ],
           if (action != null) ...[const SizedBox(height: Hx.s4), action!],
         ]),
@@ -243,9 +243,9 @@ class HxActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Hx.surface,
-          border: Border(top: BorderSide(color: Hx.line)),
+        decoration: BoxDecoration(
+          color: context.hx.surface,
+          border: Border(top: BorderSide(color: context.hx.line)),
         ),
         child: Padding(padding: const EdgeInsets.fromLTRB(Hx.s4, Hx.s3, Hx.s4, Hx.s3), child: child),
       );
@@ -280,8 +280,8 @@ Future<bool> showConfirmSheet(
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Hx.surface,
-    barrierColor: Hx.scrim,
+    backgroundColor: context.hx.surface,
+    barrierColor: context.hx.scrim,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (context) => SingleChildScrollView(
       key: const Key('confirm-sheet'),
@@ -292,18 +292,18 @@ Future<bool> showConfirmSheet(
             width: 40,
             height: 4,
             margin: const EdgeInsets.only(bottom: Hx.s4),
-            decoration: BoxDecoration(color: Hx.line, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(color: context.hx.line, borderRadius: BorderRadius.circular(2)),
           ),
         ),
-        Text(title, textAlign: TextAlign.center, style: Hx.label),
+        Text(title, textAlign: TextAlign.center, style: context.hx.label),
         const SizedBox(height: Hx.s1),
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(amount, style: Hx.display.copyWith(color: tone == MoneyKind.neutral ? Hx.brand : moneyColor(tone))),
+          child: Text(amount, style: context.hx.display.copyWith(color: tone == MoneyKind.neutral ? context.hx.brand : context.hx.money(tone))),
         ),
         const SizedBox(height: Hx.s4),
         Container(
-          decoration: const BoxDecoration(color: Hx.canvas, borderRadius: Hx.surfaceRadius),
+          decoration: BoxDecoration(color: context.hx.canvas, borderRadius: Hx.surfaceRadius),
           padding: const EdgeInsets.symmetric(horizontal: Hx.s4, vertical: Hx.s1),
           child: Column(children: [
             for (var i = 0; i < lines.length; i++) ...[
@@ -311,7 +311,7 @@ Future<bool> showConfirmSheet(
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: Hx.s3),
                 child: Row(children: [
-                  Expanded(flex: 2, child: Text(lines[i].label, style: Hx.label)),
+                  Expanded(flex: 2, child: Text(lines[i].label, style: context.hx.label)),
                   const SizedBox(width: Hx.s3),
                   // Values line up on the right edge.
                   Expanded(
@@ -328,7 +328,7 @@ Future<bool> showConfirmSheet(
                               textAlign: TextAlign.right,
                               overflow: TextOverflow.ellipsis,
                               maxLines: 2,
-                              style: Hx.bodyStrong),
+                              style: context.hx.bodyStrong),
                         ),
                       ]),
                     ),
@@ -353,7 +353,7 @@ Future<bool> showConfirmSheet(
           onPressed: () {
             if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.of(context).pop(false);
           },
-          style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44), foregroundColor: Hx.inkMuted),
+          style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44), foregroundColor: context.hx.inkMuted),
           child: const Text('পেছনে'),
         ),
       ]),

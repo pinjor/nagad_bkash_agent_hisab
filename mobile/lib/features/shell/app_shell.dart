@@ -7,6 +7,7 @@ import '../../core/ui/tokens.dart';
 import '../../core/widgets/hisab_icon.dart';
 import 'notification_bell.dart';
 import 'page_chrome.dart';
+import '../../core/theme/hisab_palette.dart';
 
 typedef _NavItem = ({String to, String label, String icon});
 
@@ -40,7 +41,7 @@ class AppShell extends ConsumerWidget {
         if (!didPop) back?.call();
       },
       child: Scaffold(
-        backgroundColor: Hx.canvas,
+        backgroundColor: context.hx.canvas,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -60,8 +61,8 @@ class AppShell extends ConsumerWidget {
                               key: const Key('shell-title'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Hx.title.copyWith(height: 1.2)),
-                          Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: Hx.caption),
+                              style: context.hx.title.copyWith(height: 1.2)),
+                          Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.hx.caption),
                         ],
                       ),
                     ),
@@ -98,10 +99,10 @@ class _SyncChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = offline ? Hx.danger : Hx.warn;
+    final fg = offline ? context.hx.danger : context.hx.warn;
     return Material(
       key: const Key('sync-chip'),
-      color: offline ? Hx.moneyOutSoft : Hx.warnSoft,
+      color: offline ? context.hx.moneyOutSoft : context.hx.warnSoft,
       shape: const StadiumBorder(),
       child: InkWell(
         customBorder: const StadiumBorder(),
@@ -134,9 +135,9 @@ class _MainNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       key: const Key('main-nav'),
-      decoration: const BoxDecoration(
-        color: Hx.surface,
-        border: Border(top: BorderSide(color: Hx.line)),
+      decoration: BoxDecoration(
+        color: context.hx.surface,
+        border: Border(top: BorderSide(color: context.hx.line)),
       ),
       padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
       child: SafeArea(
@@ -161,7 +162,7 @@ class _NavCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colour = active ? Hx.brand : Hx.inkMuted;
+    final colour = active ? context.hx.brand : context.hx.inkMuted;
     return Semantics(
       button: true,
       selected: active,
@@ -178,7 +179,7 @@ class _NavCell extends StatelessWidget {
               width: 54,
               height: 30,
               decoration: BoxDecoration(
-                color: active ? Hx.brandSoft : Colors.transparent,
+                color: active ? context.hx.brandSoft : Colors.transparent,
                 borderRadius: BorderRadius.circular(15),
               ),
               alignment: Alignment.center,
@@ -215,15 +216,15 @@ class _NewEntryCell extends StatelessWidget {
               width: 50,
               height: 50,
               decoration: BoxDecoration(
-                color: active ? Hx.brandStrong : Hx.brand,
+                color: active ? context.hx.brandStrong : context.hx.brand,
                 shape: BoxShape.circle,
-                boxShadow: const [BoxShadow(color: Color(0x33005638), blurRadius: 12, offset: Offset(0, 4))],
+                boxShadow: [BoxShadow(color: context.hx.shadowBrand, blurRadius: 12, offset: const Offset(0, 4))],
               ),
               alignment: Alignment.center,
-              child: HisabIcon(item.icon, size: 28, color: Hx.onBrand),
+              child: HisabIcon(item.icon, size: 28, color: context.hx.onBrand),
             ),
             const SizedBox(height: 3),
-            _NavLabel(item.label, colour: active ? Hx.brand : Hx.ink, active: true),
+            _NavLabel(item.label, colour: active ? context.hx.brand : context.hx.ink, active: true),
           ]),
         ),
       ),

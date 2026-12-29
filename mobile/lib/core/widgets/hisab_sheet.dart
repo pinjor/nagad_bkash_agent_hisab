@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/hisab_colors.dart';
 import 'hisab_icon.dart';
+import '../theme/hisab_palette.dart';
 
 /// The web's `.wizard` modal, shown as a bottom sheet that scrolls with the keyboard.
 Future<T?> showHisabSheet<T>(BuildContext context, {required WidgetBuilder builder}) => showModalBottomSheet<T>(
@@ -10,7 +10,7 @@ Future<T?> showHisabSheet<T>(BuildContext context, {required WidgetBuilder build
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: HisabColors.card,
+      backgroundColor: context.hx.card,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (context) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -53,6 +53,6 @@ class FormError extends StatelessWidget {
       : Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Text(message,
-              style: const TextStyle(color: HisabColors.destructive, fontSize: 14, fontWeight: FontWeight.w600)),
+              style: TextStyle(color: context.hx.destructive, fontSize: 14, fontWeight: FontWeight.w600)),
         );
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/hisab_controller.dart';
-import '../../core/theme/hisab_colors.dart';
+import '../../core/hisab_controller.dart';
 import 'login_screen.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// Login when there is no session; the app otherwise (web Provider.tsx shows `Login`).
 class SessionGate extends ConsumerWidget {
@@ -15,9 +15,9 @@ class SessionGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(hisabControllerProvider);
     if (!s.ready) {
-      return const Material(
-        color: HisabColors.background,
-        child: Center(child: CircularProgressIndicator(color: HisabColors.primary)),
+      return Material(
+        color: context.hx.background,
+        child: Center(child: CircularProgressIndicator(color: context.hx.primary)),
       );
     }
     if (!s.authed) return LoginScreen(onLoggedIn: onLoggedIn);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../theme/hisab_palette.dart';
 
 /// The pocket's mark, as the web's PocketMark.tsx: real bKash / Nagad / Rocket logos,
 /// line icons for the rest (tinted with the current icon colour). Unknown ids get cash.
@@ -22,7 +23,7 @@ class PocketMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brand = _brands.containsKey(pocketId);
-    final tint = color ?? IconTheme.of(context).color ?? Colors.black;
+    final tint = color ?? IconTheme.of(context).color ?? context.hx.ink;
     return SizedBox.square(
       dimension: size,
       child: Center(

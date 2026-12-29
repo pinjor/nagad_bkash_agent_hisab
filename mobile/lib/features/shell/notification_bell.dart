@@ -4,35 +4,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/hisab_controller.dart';
 import '../../core/money.dart';
 import '../../core/ui/tokens.dart';
+import '../../core/theme/hisab_palette.dart';
 
 typedef _Alert = ({IconData icon, String title, String body, Color fg, Color bg});
 
 /// What the bell lists: the same sync state the web's header suffix shows (Shell.tsx `link`),
 /// spelled out. There are no push messages yet (ADR-0012).
-List<_Alert> _alerts(HisabState s) => [
+List<_Alert> _alerts(HisabState s, HisabPalette p) => [
       if (!s.online)
         (
           icon: Icons.cloud_off_rounded,
           title: 'আপনি অফলাইনে আছেন',
           body: 'নেট এলে হিসাব নিজেই সার্ভারে যাবে।',
-          fg: Hx.danger,
-          bg: Hx.moneyOutSoft,
+          fg: p.danger,
+          bg: p.moneyOutSoft,
         )
       else if (!s.serverOk)
         (
           icon: Icons.hourglass_bottom_rounded,
           title: 'সার্ভার ধীর',
           body: 'একটু পরে আবার চেষ্টা হবে।',
-          fg: Hx.warn,
-          bg: Hx.warnSoft,
+          fg: p.warn,
+          bg: p.warnSoft,
         ),
       if (s.pending > 0)
         (
           icon: Icons.sync_rounded,
           title: '${formatNumber(s.pending, s.digits)}টি হিসাব এখনো ফোনে',
           body: 'সার্ভারে যায়নি। ফোনে ঠিকঠাক রাখা আছে।',
-          fg: Hx.warn,
-          bg: Hx.warnSoft,
+          fg: p.warn,
+          bg: p.warnSoft,
         ),
     ];
 
@@ -43,14 +44,14 @@ class NotificationBell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(hisabControllerProvider);
-    final alert = _alerts(s).isNotEmpty;
+    final alert = _alerts(s, context.hx).isNotEmpty;
     return IconButton(
       key: const Key('bell'),
       tooltip: 'নোটিফিকেশন',
-      style: IconButton.styleFrom(backgroundColor: Hx.surface, fixedSize: const Size(42, 42)),
+      style: IconButton.styleFrom(backgroundColor: context.hx.surface, fixedSize: const Size(42, 42)),
       onPressed: () => _open(context, ref),
       icon: Stack(clipBehavior: Clip.none, children: [
-        const Icon(Icons.notifications_none_rounded, size: 24, color: Hx.ink),
+        Icon(Icons.notifications_none_rounded, size: 24, color: context.hx.ink),
         if (alert)
           Positioned(
             right: 1,
@@ -60,9 +61,9 @@ class NotificationBell extends ConsumerWidget {
               width: 9,
               height: 9,
               decoration: BoxDecoration(
-                color: Hx.danger,
+                color: context.hx.danger,
                 shape: BoxShape.circle,
-                border: Border.all(color: Hx.surface, width: 1.5),
+                border: Border.all(color: context.hx.surface, width: 1.5),
               ),
             ),
           ),
@@ -74,8 +75,8 @@ class NotificationBell extends ConsumerWidget {
         context: context,
         useRootNavigator: true,
         useSafeArea: true,
-        backgroundColor: Hx.surface,
-        barrierColor: Hx.scrim,
+        backgroundColor: context.hx.surface,
+        barrierColor: context.hx.scrim,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
         builder: (_) => const _BellSheet(),
       );
@@ -87,7 +88,7 @@ class _BellSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(hisabControllerProvider);
-    final alerts = _alerts(s);
+    final alerts = _alerts(s, context.hx);
     return SingleChildScrollView(
       key: const Key('bell-sheet'),
       padding: const EdgeInsets.fromLTRB(Hx.s5, Hx.s2, Hx.s5, Hx.s5),
@@ -97,18 +98,18 @@ class _BellSheet extends ConsumerWidget {
             width: 40,
             height: 4,
             margin: const EdgeInsets.only(bottom: Hx.s4),
-            decoration: BoxDecoration(color: Hx.line, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(color: context.hx.line, borderRadius: BorderRadius.circular(2)),
           ),
         ),
-        const Text('নোটিফিকেশন', style: Hx.heading),
+        Text('নোটিফিকেশন', style: context.hx.heading),
         const SizedBox(height: Hx.s4),
         if (alerts.isEmpty)
-          const _AlertRow((
+          _AlertRow((
             icon: Icons.cloud_done_rounded,
             title: 'সব হিসাব সার্ভারে আছে',
             body: 'নতুন কিছু নেই।',
-            fg: Hx.moneyIn,
-            bg: Hx.moneyInSoft,
+            fg: context.hx.moneyIn,
+            bg: context.hx.moneyInSoft,
           ))
         else
           for (final a in alerts) _AlertRow(a),
@@ -141,8 +142,8 @@ class _AlertRow extends StatelessWidget {
           const SizedBox(width: Hx.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(a.title, style: Hx.bodyStrong),
-              Text(a.body, style: Hx.caption),
+              Text(a.title, style: context.hx.bodyStrong),
+              Text(a.body, style: context.hx.caption),
             ]),
           ),
         ]),

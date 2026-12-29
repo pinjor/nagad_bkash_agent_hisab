@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/hisab_colors.dart';
+import '../theme/hisab_palette.dart';
 
 /// `.pin-dots`: four circles, the first [filled] of them filled.
 class PinDots extends StatelessWidget {
@@ -20,8 +20,8 @@ class PinDots extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: i < filled ? HisabColors.primary : Colors.transparent,
-              border: Border.all(color: HisabColors.primary, width: 2),
+              color: i < filled ? context.hx.primary : Colors.transparent,
+              border: Border.all(color: context.hx.primary, width: 2),
             ),
           ),
       ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../pockets.dart';
 import 'components.dart';
 import 'tokens.dart';
+import '../theme/hisab_palette.dart';
 
 /// Pick one pocket: a four-column grid of tiles (logo and name). The chosen tile gets
 /// a brand outline, a soft fill and a check.
@@ -37,14 +38,14 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
       borderRadius: Hx.controlRadius,
-      side: BorderSide(color: on ? Hx.brand : Hx.line, width: on ? 2 : 1),
+      side: BorderSide(color: on ? context.hx.brand : context.hx.line, width: on ? 2 : 1),
     );
     return Semantics(
       button: true,
       selected: on,
       child: Material(
         key: Key('pocket-tile-${pocket.id}'),
-        color: on ? Hx.brandSoft : Hx.surface,
+        color: on ? context.hx.brandSoft : context.hx.surface,
         shape: shape,
         child: InkWell(
           customBorder: shape,
@@ -62,19 +63,19 @@ class _Tile extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                        color: on ? Hx.brand : Hx.ink,
+                        color: on ? context.hx.brand : context.hx.ink,
                       )),
                 ),
               ]),
             ),
             if (on)
-              const Positioned(
+              Positioned(
                 top: 4,
                 right: 4,
                 child: CircleAvatar(
                   radius: 8,
-                  backgroundColor: Hx.brand,
-                  child: Icon(Icons.check_rounded, size: 12, color: Colors.white),
+                  backgroundColor: context.hx.brand,
+                  child: Icon(Icons.check_rounded, size: 12, color: context.hx.onBrand),
                 ),
               ),
           ]),

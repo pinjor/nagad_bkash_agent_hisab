@@ -127,7 +127,7 @@ class HisabController extends Notifier<HisabState> {
       _ticks?.cancel();
     });
     Future.microtask(_start);
-    return HisabState.initial;
+    return HisabState.initial.copyWith(theme: ref.read(bootThemeProvider));
   }
 
   Future<void> _start() async {

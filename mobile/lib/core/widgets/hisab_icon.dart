@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../theme/hisab_palette.dart';
 
 /// One of the web's lucide icons (exported by scripts/export-ui-icons.mjs), tinted
 /// like an [Icon]: [color], else the ambient [IconTheme] colour.
@@ -13,7 +14,7 @@ class HisabIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = color ?? IconTheme.of(context).color ?? const Color(0xFF000000);
+    final tint = color ?? IconTheme.of(context).color ?? context.hx.ink;
     return SvgPicture.asset(
       'assets/icons/$name.svg',
       width: size,

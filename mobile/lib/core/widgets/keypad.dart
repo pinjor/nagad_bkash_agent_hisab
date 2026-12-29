@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../money.dart';
 import '../theme/hisab_colors.dart';
+import '../theme/hisab_palette.dart';
 
 /// On-screen number pad, ported from the web's Keypad.tsx.
 /// Quick-add row (amounts only), keys 1–9, then C (clear), 0, ⌫ (delete one).
@@ -41,10 +42,10 @@ class Keypad extends StatelessWidget {
           button: true,
           excludeSemantics: label != null,
           child: Material(
-            color: HisabColors.card,
+            color: context.hx.card,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(HisabColors.radius),
-              side: const BorderSide(color: HisabColors.border),
+              side: BorderSide(color: context.hx.border),
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(HisabColors.radius),
@@ -53,7 +54,7 @@ class Keypad extends StatelessWidget {
                 height: 52,
                 child: Center(
                   child: DefaultTextStyle.merge(
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: HisabColors.foreground),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: context.hx.foreground),
                     child: child,
                   ),
                 ),
@@ -100,7 +101,7 @@ class Keypad extends StatelessWidget {
           key(const Text('C'), () => onChanged(''), label: 'সব মুছুন'),
           key(Text(formatNumber(0, digits)), () => _append('0')),
           key(
-            const Icon(Icons.backspace_outlined, color: HisabColors.foreground),
+            Icon(Icons.backspace_outlined, color: context.hx.foreground),
             () => onChanged(value.isEmpty ? '' : value.substring(0, value.length - 1)),
             label: 'একটি মুছুন',
           ),
