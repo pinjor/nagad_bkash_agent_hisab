@@ -18,6 +18,8 @@ class Keypad extends StatelessWidget {
     this.digits = Digits.bn,
     this.max,
     this.quick,
+    this.quickPerRow = 2,
+    this.keyHeight = 52,
   });
 
   final String value;
@@ -26,6 +28,12 @@ class Keypad extends StatelessWidget {
   final Digits digits;
   final int? max;
   final List<int>? quick;
+
+  /// How many quick amounts share a row.
+  final int quickPerRow;
+
+  /// The height of each key.
+  final double keyHeight;
 
   List<int> get _jumps => quick ?? (pin ? const [] : const [100, 500, 1000, 5000]);
   int get _limit => max ?? (pin ? 4 : 10);
@@ -52,7 +60,7 @@ class Keypad extends StatelessWidget {
               borderRadius: BorderRadius.circular(HisabColors.radius),
               onTap: onTap,
               child: SizedBox(
-                height: 52,
+                height: keyHeight,
                 child: Center(
                   child: DefaultTextStyle.merge(
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: context.hx.foreground),
@@ -78,9 +86,9 @@ class Keypad extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (jumps.isNotEmpty) ...[
-          for (var i = 0; i < jumps.length; i += 2) ...[
+          for (var i = 0; i < jumps.length; i += quickPerRow) ...[
             row([
-              for (final n in jumps.skip(i).take(2))
+              for (final n in jumps.skip(i).take(quickPerRow))
                 OutlinedButton.icon(
                   onPressed: () => _jump(n),
                   icon: const Icon(Icons.add, size: 18),

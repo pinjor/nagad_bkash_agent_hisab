@@ -272,6 +272,7 @@ const Map<String, Map<String, Object>> messages = {
   'khata.087': {'bn': 'শুরুর দিন', 'en': 'Start date'},
   'khata.088': {'bn': 'শেষ দিন', 'en': 'End date'},
   'nav.home': {'bn': 'হোম', 'en': 'Home'},
+  'opening.nextPocket': {'bn': 'পরবর্তী পকেট', 'en': 'Next pocket'},
   'people.entries': {'bn': '{count}টি এন্ট্রি', 'en': {'one': '{count} entry', 'other': '{count} entries'}},
   'pocket.BKASH': {'bn': 'বিকাশ', 'en': 'bKash'},
   'pocket.CASH': {'bn': 'হাতে নগদ', 'en': 'Cash'},

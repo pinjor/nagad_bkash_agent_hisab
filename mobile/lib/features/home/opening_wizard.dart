@@ -35,6 +35,12 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
 
   int get _total => _amounts.values.fold(0, (a, b) => a + b);
 
+  /// The pocket after the chosen one; null on the last.
+  String? get _next {
+    final at = seedPockets.indexWhere((p) => p.id == _pick);
+    return at >= 0 && at < seedPockets.length - 1 ? seedPockets[at + 1].id : null;
+  }
+
   static String _plain(int paisa) => paisa % 100 == 0 ? '${paisa ~/ 100}' : '${paisa / 100}';
 
   void _choose(String id) => setState(() {
@@ -101,66 +107,142 @@ class _OpeningWizardState extends ConsumerState<OpeningWizard> {
         else
           SheetHeader(title: tr('shell.053')),
         if (!_pinStep) ...[
-          // One row per pocket with its amount; the chosen one is the keypad's target.
-          Material(
-            color: context.hx.canvas,
-            borderRadius: Hx.surfaceRadius,
-            clipBehavior: Clip.antiAlias,
-            child: Column(children: [
+          _Figure(pocketId: _pick, paisa: _amounts[_pick] ?? 0, digits: digits),
+          const SizedBox(height: 10),
+          // Every pocket, four a row, with its amount; the chosen one is the keypad's target.
+          LayoutBuilder(builder: (context, box) {
+            final width = (box.maxWidth - 3 * 8) / 4;
+            return Wrap(spacing: 8, runSpacing: 8, children: [
               for (final p in seedPockets)
-                Material(
-                  key: Key('opening-${p.id}'),
-                  color: _pick == p.id ? context.hx.brandSoft : Colors.transparent,
-                  child: InkWell(
+                SizedBox(
+                  width: width,
+                  child: _PocketChip(
+                    key: Key('opening-${p.id}'),
+                    pocketId: p.id,
+                    name: pocketName(currentLang, p.id, p.nameBn),
+                    amount: taka(_amounts[p.id] ?? 0, digits),
+                    chosen: _pick == p.id,
                     onTap: () => _choose(p.id),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      child: Row(children: [
-                        PocketAvatar(pocketId: p.id, size: 34),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(pocketName(currentLang, p.id, p.nameBn),
-                              style: context.hx.bodyStrong.copyWith(color: _pick == p.id ? context.hx.brand : context.hx.ink)),
-                        ),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerRight,
-                            child: Text(taka(_amounts[p.id] ?? 0, digits), style: context.hx.bodyStrong),
-                          ),
-                        ),
-                        if (_pick == p.id) ...[
-                          const SizedBox(width: 8),
-                          Icon(Icons.edit_rounded, size: 18, color: context.hx.brand),
-                        ],
-                      ]),
-                    ),
                   ),
                 ),
-            ]),
-          ),
+            ]);
+          }),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(children: [
               Text(tr('shell.055'), style: TextStyle(fontSize: 16, color: context.hx.mutedForeground)),
               const Spacer(),
               Text(taka(_total, digits), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             ]),
           ),
-          Keypad(value: _draft, onChanged: _type, digits: digits, quick: const [500, 1000, 2000, 5000, 10000, 20000]),
+          Keypad(
+            value: _draft,
+            onChanged: _type,
+            digits: digits,
+            quick: const [500, 1000, 5000],
+            quickPerRow: 3,
+            keyHeight: 46,
+          ),
         ] else ...[
           Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: PinDots(filled: _pin.length)),
           Keypad(value: _pin, onChanged: (v) => setState(() => _pin = v), pin: true, digits: digits),
         ],
         FormError(_error),
         const SizedBox(height: 8),
-        FilledButton.icon(
-          onPressed: _pinStep ? (_busy ? null : _save) : _askPin,
-          icon: HisabIcon('check', color: context.hx.onBrand),
-          label: Text(tr('core.021')),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        ),
+        Row(spacing: 8, children: [
+          if (!_pinStep && _next != null)
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('opening-next'),
+                onPressed: () => _choose(_next!),
+                icon: HisabIcon('arrow-right', size: 18, color: context.hx.brand),
+                iconAlignment: IconAlignment.end,
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('opening.nextPocket'))),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              ),
+            ),
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: _pinStep ? (_busy ? null : _save) : _askPin,
+              icon: HisabIcon('check', color: context.hx.onBrand),
+              label: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('core.021'))),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            ),
+          ),
+        ]),
       ],
     );
   }
+}
+
+/// The chosen pocket, big: its mark and name, then its amount (৳ and the number apart, as নতুন হিসাব draws it).
+class _Figure extends StatelessWidget {
+  const _Figure({required this.pocketId, required this.paisa, required this.digits});
+  final String pocketId;
+  final int paisa;
+  final Digits digits;
+
+  @override
+  Widget build(BuildContext context) {
+    final seed = seedPockets.firstWhere((p) => p.id == pocketId);
+    final big = TextStyle(fontSize: 36, fontWeight: FontWeight.w700, height: 1.1, color: context.hx.ink);
+    return Container(
+      key: const Key('opening-figure'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(color: context.hx.brandSoft, borderRadius: Hx.surfaceRadius),
+      child: Column(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 8, children: [
+          PocketAvatar(pocketId: pocketId, size: 26),
+          Flexible(
+            child: Text(pocketName(currentLang, pocketId, seed.nameBn),
+                overflow: TextOverflow.ellipsis, style: context.hx.bodyStrong.copyWith(color: context.hx.brand)),
+          ),
+        ]),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
+            Text('৳', style: big),
+            Text(formatNumber(paisa / 100, digits), style: big),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// One pocket in the grid: mark, name and amount; outlined when it is the keypad's target.
+class _PocketChip extends StatelessWidget {
+  const _PocketChip({super.key, required this.pocketId, required this.name, required this.amount, required this.chosen, required this.onTap});
+  final String pocketId;
+  final String name;
+  final String amount;
+  final bool chosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: chosen ? context.hx.brandSoft : context.hx.canvas,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: chosen ? context.hx.brand : context.hx.border, width: chosen ? 1.5 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Column(mainAxisSize: MainAxisSize.min, spacing: 2, children: [
+              PocketAvatar(pocketId: pocketId, size: 24),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(name, maxLines: 1, style: TextStyle(fontSize: 12, color: chosen ? context.hx.brand : context.hx.ink)),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(amount, maxLines: 1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              ),
+            ]),
+          ),
+        ),
+      );
 }

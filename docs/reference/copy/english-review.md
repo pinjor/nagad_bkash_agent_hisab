@@ -302,6 +302,12 @@ English goes live only after the owner and the CEO approve this sheet. To change
 |---|---|---|
 | `nav.home` | হোম | Home |
 
+## opening
+
+| Key | বাংলা | English |
+|---|---|---|
+| `opening.nextPocket` | পরবর্তী পকেট | Next pocket |
+
 ## people
 
 | Key | বাংলা | English |

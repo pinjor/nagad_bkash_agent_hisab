@@ -2334,5 +2334,9 @@
   "backup.noteSum": {
     "bn": "হিসাব শিটে একটি পকেটের চালু সারির টাকা যোগ করলে সেই পকেটের ব্যালেন্স হয়",
     "en": "In the Entries sheet, adding a pocket's active rows gives that pocket's balance"
+  },
+  "opening.nextPocket": {
+    "bn": "পরবর্তী পকেট",
+    "en": "Next pocket"
   }
 }
