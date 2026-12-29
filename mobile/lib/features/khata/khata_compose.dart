@@ -1,3 +1,5 @@
+import '../../core/l10n/formats.dart';
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -74,18 +76,18 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
     if (problem.isNotEmpty || _confirming) return;
     _confirming = true;
     final name = widget.people.where((p) => p.id == widget.personId).firstOrNull?.name ?? '';
-    final way = _direction == 'lend' ? 'ধার দিয়েছি' : 'ধার নিয়েছি';
+    final way = _direction == 'lend' ? tr('home.006') : tr('home.007');
     final ok = await showConfirmSheet(
       context,
       title: way,
       amount: '৳${formatNumber((tryPaisa(_amount.text) ?? 0) / 100, digits)}',
       tone: _direction == 'lend' ? MoneyKind.lent : MoneyKind.borrowed,
       lines: [
-        ConfirmLine('ধরন', way),
-        ConfirmLine('পকেট', pocketById(_pocket).nameBn, pocketId: _pocket),
-        ConfirmLine('কার কাছে', name.isEmpty ? 'নাম নেই' : name),
-        ConfirmLine('ফেরত', _due.isEmpty ? 'দিন ঠিক নেই' : _due),
-        ConfirmLine('ব্যবহারযোগ্য ব্যালেন্স', taka(balance, digits)),
+        ConfirmLine(tr('core.031'), way),
+        ConfirmLine(tr('home.011'), pocketName(currentLang, _pocket, pocketById(_pocket).nameBn), pocketId: _pocket),
+        ConfirmLine(tr('khata.001'), name.isEmpty ? tr('khata.002') : name),
+        ConfirmLine(tr('khata.003'), _due.isEmpty ? tr('khata.004') : _due),
+        ConfirmLine(tr('entry.014'), taka(balance, digits)),
       ],
       confirmKey: const Key('khata-save'),
     );
@@ -130,7 +132,7 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
       setState(() => _due = nextDhakaDay());
       await widget.onSaved('${loanWay(direction)} · ${taka(principal, digits)}');
     } catch (_) {
-      if (mounted) setState(() => _error = 'সেভ হয়নি');
+      if (mounted) setState(() => _error = tr('khata.005'));
     } finally {
       _busy = false;
     }
@@ -145,7 +147,7 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         KindToggle(
-          items: const [('lend', 'ধার দিয়েছি', false), ('borrow', 'ধার নিয়েছি', true)],
+          items: [('lend', tr('home.006'), false), ('borrow', tr('home.007'), true)],
           value: _direction,
           onChanged: _way,
         ),
@@ -157,7 +159,7 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
         ),
         SendCard(
           children: [
-            const FieldLabel('কার কাছে'),
+            FieldLabel(tr('khata.001')),
             PersonPicker(
               people: widget.people,
               value: widget.personId,
@@ -178,7 +180,7 @@ class _KhataComposeState extends ConsumerState<KhataCompose> {
               },
             ),
             Text(
-              'ব্যবহারযোগ্য ব্যালেন্স: ${taka(balance, digits)}',
+              tr('entry.016', {'p': taka(balance, digits)}),
               textAlign: TextAlign.center,
               style: context.hx.label,
             ),

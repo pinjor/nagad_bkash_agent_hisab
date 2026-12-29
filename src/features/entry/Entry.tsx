@@ -9,11 +9,10 @@ import { usePageBack } from '../foundations/Shell';
 import { TothySection } from './TothySection';
 import { emptyTothy, kindLabel as photoKind, ownPhone, tothyError, tothyPhone } from './tothy';
 
-import { currentLang, tx } from '@/i18n/current';
-import { pocketName } from '@/i18n/formats';
+import { tx } from '@/i18n/current';
+import { pocketLabel } from '../foundations/pocket-label';
 const kinds = [{ id: 'CASH_IN', get label() { return tx('entry.001'); } }, { id: 'CASH_OUT', get label() { return tx('entry.002'); } }] as const;
 const kindLabel: Record<'CASH_IN' | 'CASH_OUT', string> = { get CASH_IN() { return tx('entry.001'); }, get CASH_OUT() { return tx('entry.002'); } };
-const pocketLabel = (id: string) => { const pocket = seedPockets.find((p) => p.id === id); return pocket ? pocketName(currentLang(), pocket.id, pocket.name_bn) : tx('home.011'); };
 
 export function Entry({ infoOpen = false }: { infoOpen?: boolean }) {
   const { settings, syncNow, totals, hidden, online } = useHisab();

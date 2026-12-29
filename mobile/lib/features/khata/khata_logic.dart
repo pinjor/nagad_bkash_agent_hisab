@@ -1,5 +1,6 @@
 // খাতা rules, ported from the web's People.tsx (groups, filters, brief, status).
-import '../../core/dates.dart';
+import '../../core/l10n/formats.dart';
+import '../../core/l10n/text.dart';
 import '../../core/ledger/ledger_view.dart';
 import '../../core/money.dart';
 import '../../core/pockets.dart';
@@ -48,18 +49,18 @@ class KhataFilter {
 /// The writer's name, or `কে লিখেছে জানা নেই`.
 String wrote(String? name) {
   final clean = (name ?? '').trim();
-  return clean.isEmpty ? 'কে লিখেছে জানা নেই' : clean;
+  return clean.isEmpty ? tr('khata.043') : clean;
 }
 
 String loanStatusText(LoanView loan) => loan.pending
-    ? 'ফোনে আছে, পরে যাবে'
+    ? tr('khata.044')
     : loan.status == 'closed'
-    ? 'শোধ হয়ে গেছে'
+    ? tr('khata.037')
     : loan.status == 'partial'
-    ? 'কিছু ফিরেছে'
-    : 'এখনো খোলা';
+    ? tr('khata.036')
+    : tr('khata.035');
 
-String loanWay(String direction) => direction == 'lend' ? 'আমি দিয়েছি' : 'আমি নিয়েছি';
+String loanWay(String direction) => direction == 'lend' ? tr('khata.032') : tr('khata.033');
 
 /// Pockets a loan can use: never PHARMA or MOBILE, and no FLEXI for a borrow.
 List<Pocket> loanPockets(String direction) => seedPockets
@@ -83,16 +84,16 @@ List<KhataGroup> khataGroups(KhataData data) {
 
 /// The list line under a name: what is still owed each way.
 String khataBrief(KhataGroup group, Digits digits) {
-  if (group.loans.isEmpty) return 'এখনো ধার নেই';
+  if (group.loans.isEmpty) return tr('khata.045');
   int left(String direction) =>
       group.loans.where((l) => l.direction == direction).fold(0, (sum, l) => sum + l.remainingPaisa);
   final lend = left('lend');
   final borrow = left('borrow');
   final bits = [
-    if (lend != 0) 'দিয়েছি বাকি ${taka(lend, digits)}',
-    if (borrow != 0) 'নিয়েছি বাকি ${taka(borrow, digits)}',
+    if (lend != 0) tr('khata.046', {'p': taka(lend, digits)}),
+    if (borrow != 0) tr('khata.047', {'p': taka(borrow, digits)}),
   ];
-  return bits.isEmpty ? 'শোধ হয়ে গেছে' : bits.join(' · ');
+  return bits.isEmpty ? tr('khata.037') : bits.join(' · ');
 }
 
 /// The groups and loans the list shows for [filter] (People.tsx `listed`).
@@ -127,9 +128,9 @@ List<Object?> _loanText(KhataGroup group, LoanView loan, Digits digits) => [
   loanStatusText(loan),
   taka(loan.remainingPaisa, digits),
   taka(loan.principalPaisa, digits),
-  bnStamp(loan.openedAt),
-  loan.dueAt != null ? bnStamp(loan.dueAt!) : 'ফেরতের দিন ঠিক নেই',
-  for (final e in loan.events) '${taka(e.amountPaisa, digits)} ${bnStamp(e.at)} ${wrote(e.writer)}',
+  formatDate(currentLang, loan.openedAt, DateStyle.stamp),
+  loan.dueAt != null ? formatDate(currentLang, loan.dueAt!, DateStyle.stamp) : tr('khata.048'),
+  for (final e in loan.events) '${taka(e.amountPaisa, digits)} ${formatDate(currentLang, e.at, DateStyle.stamp)} ${wrote(e.writer)}',
 ];
 
 /// পরবর্তী on the loan form (People.tsx `reviewLoan`), in the web's order; '' = ok.
@@ -140,10 +141,10 @@ String loanReviewProblem({
   required int balance,
 }) {
   final principal = tryPaisa(amount);
-  if (principal == null) return 'সঠিক টাকা লিখুন';
-  if (personId.isEmpty) return 'আগে নাম বেছে নিন';
-  if (principal == 0) return 'টাকার পরিমাণ দিন';
-  if (direction == 'lend' && principal > balance) return 'ব্যবহারযোগ্য ব্যালেন্সের বেশি যাবে না';
+  if (principal == null) return tr('core.008');
+  if (personId.isEmpty) return tr('khata.049');
+  if (principal == 0) return tr('entry.003');
+  if (direction == 'lend' && principal > balance) return tr('entry.004');
   return '';
 }
 
@@ -156,9 +157,9 @@ String loanSaveProblem({
   required int balance,
 }) {
   final principal = tryPaisa(amount);
-  if (principal == null) return 'সঠিক টাকা লিখুন';
-  if (personId.isEmpty || principal == 0) return 'আগে নাম বেছে নিন, তারপর টাকার পরিমাণ দিন';
-  if (direction == 'lend' && principal > balance) return 'ব্যবহারযোগ্য ব্যালেন্সের বেশি যাবে না';
-  if (!loanPockets(direction).any((p) => p.id == pocket)) return 'এই পকেট এখানে যায় না';
+  if (principal == null) return tr('core.008');
+  if (personId.isEmpty || principal == 0) return tr('khata.050');
+  if (direction == 'lend' && principal > balance) return tr('entry.004');
+  if (!loanPockets(direction).any((p) => p.id == pocket)) return tr('khata.051');
   return '';
 }

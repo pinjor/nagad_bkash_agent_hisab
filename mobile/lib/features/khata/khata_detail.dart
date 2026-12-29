@@ -1,7 +1,8 @@
+import '../../core/l10n/formats.dart';
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/dates.dart';
 import '../../core/ledger/ledger_view.dart';
 import '../../core/money.dart';
 import '../../core/pockets.dart';
@@ -79,7 +80,7 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
       setState(() => _error = '');
       await widget.onRepaid('${_backLabel(loan.direction)} · ${taka(paisa, widget.digits)}');
     } catch (_) {
-      if (mounted) setState(() => _error = 'ফেরত সেভ হয়নি');
+      if (mounted) setState(() => _error = tr('khata.006'));
     } finally {
       _busy.remove(loan.id);
     }
@@ -97,8 +98,8 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(g.name, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, height: 1.25)),
-            Text(g.phone.isEmpty ? 'ফোন নেই' : g.phone, style: muted),
-            Text('খাতায় যোগ করেছেন ${wrote(g.writer)}', style: muted),
+            Text(g.phone.isEmpty ? tr('khata.007') : g.phone, style: muted),
+            Text(tr('khata.008', {'p': wrote(g.writer)}), style: muted),
           ],
         ),
         personTools(),
@@ -108,7 +109,7 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
-              'এই নামে এখনো ধার নেই।',
+              tr('khata.009'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 16, color: context.hx.mutedForeground),
             ),
@@ -152,7 +153,7 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
             spacing: 2,
             children: [
               Text(
-                'এখন বাকি',
+                tr('khata.010'),
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.hx.mutedForeground),
               ),
               FittedBox(
@@ -171,37 +172,37 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
           ),
           Column(
             children: [
-              KhataFact('মোট ছিল', taka(loan.principalPaisa, d)),
+              KhataFact(tr('khata.011'), taka(loan.principalPaisa, d)),
               KhataFact(
-                'পকেট',
-                pocketById(loan.pocketId).nameBn,
+                tr('home.011'),
+                pocketName(currentLang, loan.pocketId, pocketById(loan.pocketId).nameBn),
                 leading: PocketMark(pocketId: loan.pocketId, size: 20),
               ),
-              KhataFact('কবে খোলা', bnStamp(loan.openedAt)),
-              KhataFact('কবে ফেরত আশা', loan.dueAt != null ? bnStamp(loan.dueAt!) : 'দিন ঠিক নেই'),
-              KhataFact('কে লিখেছে', wrote(loan.writer)),
+              KhataFact(tr('khata.012'), formatDate(currentLang, loan.openedAt, DateStyle.stamp)),
+              KhataFact(tr('khata.013'), loan.dueAt != null ? formatDate(currentLang, loan.dueAt!, DateStyle.stamp) : tr('khata.004')),
+              KhataFact(tr('khata.014'), wrote(loan.writer)),
             ],
           ),
           if (changeable(loan)) loanTools(loan),
-          const Text('যা হয়েছে', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(tr('khata.015'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           Column(
             children: [
               for (final e in loan.events)
                 KhataFact(
-                  e.type == 'open' ? (lend ? 'শুরুতে দিয়েছি' : 'শুরুতে নিয়েছি') : _backLabel(loan.direction),
+                  e.type == 'open' ? (lend ? tr('khata.016') : tr('khata.017')) : _backLabel(loan.direction),
                   taka(e.amountPaisa, d),
-                  note: '${bnStamp(e.at)} · ${wrote(e.writer)}',
+                  note: '${formatDate(currentLang, e.at, DateStyle.stamp)} · ${wrote(e.writer)}',
                   trailing: changeable(loan) && e.type == 'repayment' ? repaymentTool(e.id) : null,
                 ),
             ],
           ),
           if (widget.isAdmin && loan.status != 'closed' && !loan.pending) ...[
-            const FieldLabel('কত টাকা ফিরে এল'),
+            FieldLabel(tr('khata.018')),
             TextField(
               key: Key('repay-${loan.id}'),
               controller: _field(loan.id),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(hintText: 'যেমন ১০০'),
+              decoration: InputDecoration(hintText: tr('khata.019')),
             ),
             OutlinedButton(
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -215,4 +216,4 @@ class _KhataDetailState extends ConsumerState<KhataDetail> with KhataOwnerAction
   }
 }
 
-String _backLabel(String direction) => direction == 'lend' ? 'ফেরত পেয়েছি' : 'ফেরত দিয়েছি';
+String _backLabel(String direction) => direction == 'lend' ? tr('khata.020') : tr('khata.021');

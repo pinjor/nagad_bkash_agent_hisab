@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,7 +38,7 @@ class _NewPersonSheetState extends ConsumerState<NewPersonSheet> {
     final who = _name.text.trim();
     if (who.isEmpty || _busy) return; // an empty name does nothing (web)
     if (_phone.text.trim().isNotEmpty && !phoneOk(_phone.text)) {
-      setState(() => _error = 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে');
+      setState(() => _error = tr('core.015'));
       return;
     }
     _busy = true;
@@ -45,7 +46,7 @@ class _NewPersonSheetState extends ConsumerState<NewPersonSheet> {
       final id = await ref.read(localStoreProvider).queuePerson(who, phoneDigits(_phone.text));
       if (mounted) Navigator.of(context).pop<NewPerson>((id: id, name: who));
     } catch (_) {
-      if (mounted) setState(() => _error = 'সেভ হয়নি');
+      if (mounted) setState(() => _error = tr('khata.005'));
     } finally {
       _busy = false;
     }
@@ -57,20 +58,20 @@ class _NewPersonSheetState extends ConsumerState<NewPersonSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        const SheetHeader(title: 'নতুন মানুষ'),
+        SheetHeader(title: tr('khata.073')),
         Text(
-          'যার সঙ্গে ধার রাখবেন, তার নাম দিন। ফোন না থাকলে খালি রাখুন।',
+          tr('khata.074'),
           style: TextStyle(fontSize: 15, color: context.hx.mutedForeground),
         ),
-        const FieldLabel('নাম'),
+        FieldLabel(tr('shell.078')),
         TextField(
           key: const Key('person-name'),
           controller: _name,
           inputFormatters: [LengthLimitingTextInputFormatter(60)],
-          decoration: const InputDecoration(hintText: 'যেমন করিম'),
+          decoration: InputDecoration(hintText: tr('khata.075')),
         ),
         Text(
-          'ফোন, না থাকলে খালি রাখুন',
+          tr('khata.076'),
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.hx.mutedForeground),
         ),
         TextField(
@@ -78,10 +79,10 @@ class _NewPersonSheetState extends ConsumerState<NewPersonSheet> {
           controller: _phone,
           keyboardType: TextInputType.phone,
           inputFormatters: const [phoneDigitsFormatter],
-          decoration: const InputDecoration(hintText: 'যেমন ০১৭১১০০০০০০'),
+          decoration: InputDecoration(hintText: tr('shell.008')),
         ),
         FormError(_error),
-        FilledButton(onPressed: _add, child: const Text('খাতায় যোগ করুন')),
+        FilledButton(onPressed: _add, child: Text(tr('khata.077'))),
       ],
     );
   }

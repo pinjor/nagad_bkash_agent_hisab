@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,12 +27,12 @@ Future<bool> confirmOwner(BuildContext context, {required String title, required
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('থাক')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(tr('shell.043'))),
           TextButton(
             key: const Key('owner-confirm'),
             style: TextButton.styleFrom(foregroundColor: context.hx.destructive),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('মুছুন'),
+            child: Text(tr('shell.042')),
           ),
         ],
       ),
@@ -65,7 +66,7 @@ class OwnerTools extends StatelessWidget {
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             onPressed: onEdit,
             icon: const Icon(Icons.edit_outlined, size: 18),
-            label: const Text('এডিট'),
+            label: Text(tr('khata.052')),
           ),
         ),
       ),
@@ -77,7 +78,7 @@ class OwnerTools extends StatelessWidget {
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: context.hx.destructive),
             onPressed: onVoid,
             icon: const Icon(Icons.delete_outline, size: 18),
-            label: const Text('মুছুন'),
+            label: Text(tr('shell.042')),
           ),
         ),
       ),
@@ -103,7 +104,7 @@ mixin _OwnerSheet<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     key: Key(key),
     onPressed: busy ? null : save,
     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-    child: const Text('সেভ করুন'),
+    child: Text(tr('core.021')),
   );
 
   Future<void> save();
@@ -133,7 +134,7 @@ class _PersonEditSheetState extends ConsumerState<PersonEditSheet> with _OwnerSh
   Future<void> save() async {
     final name = _name.text.trim();
     final phone = phoneDigits(_phone.text);
-    final why = name.isEmpty ? 'নাম দিন' : (phone.isNotEmpty && !phoneOk(phone) ? 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে' : '');
+    final why = name.isEmpty ? tr('core.016') : (phone.isNotEmpty && !phoneOk(phone) ? tr('core.015') : '');
     if (why.isNotEmpty) return setState(() => error = why);
     await run(() => ref.read(hisabApiProvider).editPerson(widget.group.id, name: name, phone: phone));
   }
@@ -144,15 +145,15 @@ class _PersonEditSheetState extends ConsumerState<PersonEditSheet> with _OwnerSh
     mainAxisSize: MainAxisSize.min,
     spacing: 12,
     children: [
-      const SheetHeader(title: 'মানুষ এডিট'),
-      StaffField(label: 'নাম', child: TextField(key: const Key('person-edit-name'), controller: _name, maxLength: 80, decoration: const InputDecoration(counterText: ''))),
-      StaffField(label: 'ফোন', child: TextField(
+      SheetHeader(title: tr('khata.053')),
+      StaffField(label: tr('shell.078'), child: TextField(key: const Key('person-edit-name'), controller: _name, maxLength: 80, decoration: const InputDecoration(counterText: ''))),
+      StaffField(label: tr('shell.007'), child: TextField(
         key: const Key('person-edit-phone'),
         controller: _phone,
         keyboardType: TextInputType.phone,
         maxLength: 11,
         inputFormatters: const [phoneDigitsFormatter],
-        decoration: const InputDecoration(hintText: 'ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা', counterText: ''),
+        decoration: InputDecoration(hintText: tr('entry.017'), counterText: ''),
       )),
       saveButton('person-edit-save'),
       FormError(error),
@@ -187,10 +188,10 @@ class _LoanEditSheetState extends ConsumerState<LoanEditSheet> with _OwnerSheet 
   Future<void> save() async {
     final paisa = tryPaisa(_amount.text.trim().isEmpty ? '0' : _amount.text.trim());
     final why = paisa == null
-        ? 'সঠিক টাকা লিখুন'
+        ? tr('core.008')
         : paisa == 0
-            ? 'টাকার পরিমাণ দিন'
-            : (paisa < _paid ? 'ফেরত হয়েছে $_repaid, এর কম করা যাবে না' : '');
+            ? tr('entry.003')
+            : (paisa < _paid ? tr('core.020', {'repaid': _repaid}) : '');
     if (why.isNotEmpty) return setState(() => error = why);
     await run(
       () => ref.read(hisabApiProvider).editLoan(widget.loan.id, principalPaisa: paisa!, pocketId: _pocket, dueAt: _due.isEmpty ? null : dueStamp(_due)),
@@ -209,11 +210,11 @@ class _LoanEditSheetState extends ConsumerState<LoanEditSheet> with _OwnerSheet 
     mainAxisSize: MainAxisSize.min,
     spacing: 12,
     children: [
-      const SheetHeader(title: 'ধার এডিট'),
-      Text(widget.loan.direction == 'lend' ? 'ধার দিয়েছি' : 'ধার নিয়েছি', style: const TextStyle(fontWeight: FontWeight.w600)),
+      SheetHeader(title: tr('khata.055')),
+      Text(widget.loan.direction == 'lend' ? tr('home.006') : tr('home.007'), style: const TextStyle(fontWeight: FontWeight.w600)),
       PocketPicker(value: _pocket, pockets: loanPockets(widget.loan.direction), onChanged: (id) => setState(() => _pocket = id)),
       TakaField(controller: _amount, fieldKey: const Key('loan-edit-amount')),
-      if (_paid > 0) Text('ফেরত হয়েছে $_repaid', style: TextStyle(color: context.hx.mutedForeground)),
+      if (_paid > 0) Text(tr('khata.056', {'repaid': _repaid}), style: TextStyle(color: context.hx.mutedForeground)),
       DueDateRow(text: dateInputText(_due), hasValue: _due.isNotEmpty, onPick: _pickDue, onClear: () => setState(() => _due = '')),
       saveButton('loan-edit-save'),
       FormError(error),

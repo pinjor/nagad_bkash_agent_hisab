@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,7 +26,7 @@ mixin KhataOwnerActions on ConsumerState<KhataDetail> {
   Future<void> _edit(Widget sheet) async {
     showOutcome();
     final saved = await showHisabSheet<bool>(context, builder: (_) => sheet);
-    if (saved == true && mounted) await _done('বদলানো হয়েছে');
+    if (saved == true && mounted) await _done(tr('khata.057'));
   }
 
   Future<void> _ask({required String title, required String body, required Future<void> Function() send, VoidCallback? after}) async {
@@ -34,7 +35,7 @@ mixin KhataOwnerActions on ConsumerState<KhataDetail> {
     final why = await ownerRun(ref, send);
     if (!mounted) return;
     if (why.isNotEmpty) return showOutcome(error: why);
-    await _done('বাতিল হয়েছে');
+    await _done(tr('khata.058'));
     after?.call();
   }
 
@@ -45,8 +46,8 @@ mixin KhataOwnerActions on ConsumerState<KhataDetail> {
     final g = widget.group;
     final repaid = g.loans.fold<int>(0, (sum, loan) => sum + _repayments(loan));
     return _ask(
-      title: '${g.name} কে মুছবেন?',
-      body: '${formatNumber(g.loans.length, _digits)}টি ধার আর ${formatNumber(repaid, _digits)}টি ফেরত বাতিল হবে। টাকা পকেটে ফিরে যাবে।',
+      title: tr('khata.059', {'name': g.name}),
+      body: tr('khata.060', {'p': formatNumber(g.loans.length, _digits), 'p2': formatNumber(repaid, _digits)}),
       send: () => ref.read(hisabApiProvider).deletePerson(g.id),
       after: widget.onGone,
     );
@@ -55,29 +56,29 @@ mixin KhataOwnerActions on ConsumerState<KhataDetail> {
   Future<void> voidLoan(LoanView loan) {
     final n = _repayments(loan);
     return _ask(
-      title: 'এই ধার বাতিল করবেন?',
-      body: n > 0 ? 'এর ${formatNumber(n, _digits)}টি ফেরতও বাতিল হবে। টাকা পকেটে ফিরে যাবে।' : 'টাকা পকেটে ফিরে যাবে।',
+      title: tr('khata.061'),
+      body: n > 0 ? tr('khata.062', {'p': formatNumber(n, _digits)}) : tr('khata.063'),
       send: () => ref.read(hisabApiProvider).voidLoan(loan.id),
     );
   }
 
   Future<void> voidRepayment(String eventId) => _ask(
-    title: 'এই ফেরত বাতিল করবেন?',
-    body: 'বাকি আবার বাড়বে।',
+    title: tr('khata.064'),
+    body: tr('khata.065'),
     send: () => ref.read(hisabApiProvider).voidRepayment(eventId),
   );
 
   /// The person's tools: none for staff or a person still waiting to sync.
   Widget personTools() => !widget.isAdmin || widget.group.pending
       ? const SizedBox.shrink()
-      : OwnerTools(prefix: 'person', editLabel: 'মানুষ এডিট', voidLabel: 'মানুষ মুছুন', onEdit: editPerson, onVoid: deletePerson);
+      : OwnerTools(prefix: 'person', editLabel: tr('khata.053'), voidLabel: tr('khata.066'), onEdit: editPerson, onVoid: deletePerson);
 
   bool changeable(LoanView loan) => widget.isAdmin && !loan.pending;
 
   Widget loanTools(LoanView loan) => OwnerTools(
     prefix: 'loan',
-    editLabel: 'ধার এডিট',
-    voidLabel: 'ধার মুছুন',
+    editLabel: tr('khata.055'),
+    voidLabel: tr('khata.067'),
     onEdit: () => editLoan(loan),
     onVoid: () => voidLoan(loan),
     keySuffix: loan.id,
@@ -85,7 +86,7 @@ mixin KhataOwnerActions on ConsumerState<KhataDetail> {
 
   Widget repaymentTool(String eventId) => IconButton(
     key: Key('repay-void-$eventId'),
-    tooltip: 'ফেরত মুছুন',
+    tooltip: tr('khata.068'),
     onPressed: () => voidRepayment(eventId),
     icon: const Icon(Icons.delete_outline, size: 20),
   );

@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/finder.dart';
@@ -30,15 +31,15 @@ class _KhataFilterSheetState extends State<KhataFilterSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        const SheetHeader(title: 'ফিল্টার'),
+        SheetHeader(title: tr('core.026')),
         FilterSection(
-          'সময়',
+          tr('khata.025'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
               ChoiceRow(
-                items: const [('all', 'সব'), ('today', 'আজ'), ('7', '৭ দিন'), ('30', '৩০ দিন')],
+                items: [('all', tr('khata.026')), ('today', tr('khata.027')), ('7', tr('khata.028')), ('30', tr('khata.029'))],
                 value: spanSet ? null : _f.when,
                 onChanged: (id) => _set(_f.copyWith(when: id, from: '', to: '')),
               ),
@@ -47,7 +48,7 @@ class _KhataFilterSheetState extends State<KhataFilterSheet> {
                   Expanded(
                     child: DateBox(
                       key: const Key('filter-from'),
-                      label: 'শুরু',
+                      label: tr('khata.030'),
                       ymd: _f.from,
                       onChanged: (v) => _set(_f.copyWith(from: v)),
                     ),
@@ -56,7 +57,7 @@ class _KhataFilterSheetState extends State<KhataFilterSheet> {
                   Expanded(
                     child: DateBox(
                       key: const Key('filter-to'),
-                      label: 'শেষ',
+                      label: tr('khata.031'),
                       ymd: _f.to,
                       onChanged: (v) => _set(_f.copyWith(to: v)),
                     ),
@@ -67,26 +68,26 @@ class _KhataFilterSheetState extends State<KhataFilterSheet> {
           ),
         ),
         FilterSection(
-          'ধরন',
+          tr('core.031'),
           child: ChoiceRow(
-            items: const [('', 'সব'), ('lend', 'আমি দিয়েছি'), ('borrow', 'আমি নিয়েছি')],
+            items: [('', tr('khata.026')), ('lend', tr('khata.032')), ('borrow', tr('khata.033'))],
             value: _f.way,
             onChanged: (id) => _set(_f.copyWith(way: id)),
           ),
         ),
         FilterSection(
-          'অবস্থা',
+          tr('khata.034'),
           child: ChoiceRow(
-            items: const [('', 'সব'), ('open', 'এখনো খোলা'), ('partial', 'কিছু ফিরেছে'), ('closed', 'শোধ হয়ে গেছে')],
+            items: [('', tr('khata.026')), ('open', tr('khata.035')), ('partial', tr('khata.036')), ('closed', tr('khata.037'))],
             value: _f.state,
             onChanged: (id) => _set(_f.copyWith(state: id)),
           ),
         ),
-        FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('দেখুন')),
+        FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(tr('khata.038'))),
         if (_f.on)
           OutlinedButton(
             onPressed: () => _set(_f.copyWith(way: '', state: '', when: 'all', from: '', to: '')),
-            child: const Text('সব মুছুন'),
+            child: Text(tr('core.029')),
           ),
       ],
     );

@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/money.dart';
@@ -53,20 +54,20 @@ class KhataList extends StatelessWidget {
             key: const Key('khata-search'),
             controller: query,
             autofocus: true,
-            decoration: const InputDecoration(hintText: 'নাম, ফোন, টাকা'),
+            decoration: InputDecoration(hintText: tr('khata.039')),
           ),
         if (!anyone)
           HxEmpty(
             icon: 'users',
-            title: 'খাতা',
-            message: 'এখনো কেউ নেই। নতুন লিখি খুলে নতুন নাম যোগ করুন।',
+            title: tr('shell.012'),
+            message: tr('khata.040'),
             action: FilledButton.icon(
               onPressed: onWrite,
               icon: HisabIcon('plus', size: 18, color: context.hx.onBrand),
-              label: const Text('নতুন লিখি'),
+              label: Text(tr('khata.041')),
             ),
           ),
-        if (anyone && listed.isEmpty) const HxEmpty(icon: 'search', title: 'কিছু মেলেনি।'),
+        if (anyone && listed.isEmpty) HxEmpty(icon: 'search', title: tr('khata.042')),
         if (listed.isNotEmpty)
           HxGroup(children: [
             for (final g in listed) _PersonRow(group: g, digits: digits, onTap: () => onOpen(g.id)),
@@ -85,7 +86,7 @@ class _PersonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final phone = group.phone.isEmpty ? 'ফোন নেই' : group.phone;
+    final phone = group.phone.isEmpty ? tr('khata.007') : group.phone;
     final initial = group.name.isEmpty ? '?' : String.fromCharCodes(group.name.runes.take(1));
     return HxRow(
       leading: CircleAvatar(

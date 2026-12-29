@@ -8,6 +8,8 @@ import { editLoan, editPerson } from '../foundations/owner-edit';
 import { Sheet, useOwnerSave } from '../foundations/OwnerSheet';
 import { dhakaDay, dueStamp, loanPocket, type Loan, type PersonGroup } from './khata-shared';
 
+import { currentLang, tx } from '@/i18n/current';
+import { pocketName } from '@/i18n/formats';
 /** মানুষ এডিট (ADR-0018): name and phone (empty or BR-30). */
 export function PersonEdit({ person, onSaved, onClose }: { person: PersonGroup; onSaved: () => void; onClose: () => void }) {
   const [name, setName] = useState(person.name);
@@ -17,15 +19,15 @@ export function PersonEdit({ person, onSaved, onClose }: { person: PersonGroup; 
   async function submit() {
     setError('');
     const clean = name.trim();
-    if (!clean) { setError('নাম দিন'); return; }
-    if (phone && !phoneOk(phone)) { setError('ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে'); return; }
+    if (!clean) { setError(tx('core.016')); return; }
+    if (phone && !phoneOk(phone)) { setError(tx('core.015')); return; }
     const why = await save(() => editPerson(person.id, { name: clean, phone }));
     if (why) setError(why); else onSaved();
   }
-  return <Sheet title="মানুষ এডিট" onClose={onClose}>
-    <label><span>নাম</span><input className="text-input" aria-label="নাম" maxLength={80} value={name} onChange={(event) => setName(event.target.value)} /></label>
-    <label><span>ফোন</span><input className="text-input" aria-label="ফোন" placeholder="ফোন নম্বর, ০১ দিয়ে ১১ সংখ্যা" inputMode="tel" maxLength={11} value={phone} onChange={(event) => setPhone(phoneDigits(event.target.value))} /></label>
-    <Button variant="ledger" size="touch" disabled={busy} onClick={submit}>সেভ করুন</Button>
+  return <Sheet title={tx('khata.053')} onClose={onClose}>
+    <label><span>{tx('shell.078')}</span><input className="text-input" aria-label={tx('shell.078')} maxLength={80} value={name} onChange={(event) => setName(event.target.value)} /></label>
+    <label><span>{tx('shell.007')}</span><input className="text-input" aria-label={tx('shell.007')} placeholder={tx('entry.017')} inputMode="tel" maxLength={11} value={phone} onChange={(event) => setPhone(phoneDigits(event.target.value))} /></label>
+    <Button variant="ledger" size="touch" disabled={busy} onClick={submit}>{tx('core.021')}</Button>
     {error && <p className="form-error" role="alert">{error}</p>}
   </Sheet>;
 }
@@ -43,21 +45,21 @@ export function LoanEdit({ loan, onSaved, onClose }: { loan: Loan; onSaved: () =
   async function submit() {
     setError('');
     const amount = (() => { try { return toPaisa(value || '0'); } catch { return null; } })();
-    if (amount == null) { setError('সঠিক টাকা লিখুন'); return; }
-    if (!amount) { setError('টাকার পরিমাণ দিন'); return; }
-    if (amount < paid) { setError(`ফেরত হয়েছে ${repaid}, এর কম করা যাবে না`); return; }
+    if (amount == null) { setError(tx('core.008')); return; }
+    if (!amount) { setError(tx('entry.003')); return; }
+    if (amount < paid) { setError(tx('core.020', { repaid })); return; }
     const why = await save(() => editLoan(loan.id, { principal_paisa: amount, pocket_id: pocket, due_at: dueStamp(due) }), repaid);
     if (why) setError(why); else onSaved();
   }
-  return <Sheet title="ধার এডিট" onClose={onClose}>
-    <p className="field-hint">{loan.direction === 'lend' ? 'ধার দিয়েছি' : 'ধার নিয়েছি'}</p>
-    <div className="pocket-circles entry-pockets" role="group" aria-label="কোন পকেট থেকে">
-      {seedPockets.filter((one) => loanPocket(one.id, loan.direction)).map((one) => <button type="button" key={one.id} className={`pocket-circle ${one.color}${pocket === one.id ? ' on' : ''}`} aria-pressed={pocket === one.id} onClick={() => setPocket(one.id)}><span className="pocket-bubble"><PocketMark id={one.id} /></span><span className="pocket-name">{one.name_bn}</span></button>)}
+  return <Sheet title={tx('khata.055')} onClose={onClose}>
+    <p className="field-hint">{loan.direction === 'lend' ? tx('home.006') : tx('home.007')}</p>
+    <div className="pocket-circles entry-pockets" role="group" aria-label={tx('khata.078')}>
+      {seedPockets.filter((one) => loanPocket(one.id, loan.direction)).map((one) => <button type="button" key={one.id} className={`pocket-circle ${one.color}${pocket === one.id ? ' on' : ''}`} aria-pressed={pocket === one.id} onClick={() => setPocket(one.id)}><span className="pocket-bubble"><PocketMark id={one.id} /></span><span className="pocket-name">{pocketName(currentLang(), one.id, one.name_bn)}</span></button>)}
     </div>
-    <label><span>টাকার পরিমাণ</span><input className="text-input" aria-label="টাকার পরিমাণ" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} /></label>
-    {paid > 0 && <p className="field-hint">ফেরত হয়েছে {repaid}</p>}
-    <label><span>কবে ফেরত আশা</span><input className="text-input" type="date" aria-label="কবে ফেরত আশা" value={due} onChange={(event) => setDue(event.target.value)} /></label>
-    <Button variant="ledger" size="touch" disabled={busy} onClick={submit}>সেভ করুন</Button>
+    <label><span>{tx('core.034')}</span><input className="text-input" aria-label={tx('core.034')} inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} /></label>
+    {paid > 0 && <p className="field-hint">{tx('khata.056', { repaid })}</p>}
+    <label><span>{tx('khata.013')}</span><input className="text-input" type="date" aria-label={tx('khata.013')} value={due} onChange={(event) => setDue(event.target.value)} /></label>
+    <Button variant="ledger" size="touch" disabled={busy} onClick={submit}>{tx('core.021')}</Button>
     {error && <p className="form-error" role="alert">{error}</p>}
   </Sheet>;
 }

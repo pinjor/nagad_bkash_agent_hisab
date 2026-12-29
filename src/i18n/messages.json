@@ -862,5 +862,345 @@
   "home.027": {
     "bn": "ফিরিয়ে নিন",
     "en": "Undo"
+  },
+  "khata.001": {
+    "bn": "কার কাছে",
+    "en": "With whom"
+  },
+  "khata.002": {
+    "bn": "নাম নেই",
+    "en": "No name"
+  },
+  "khata.003": {
+    "bn": "ফেরত",
+    "en": "Repayment"
+  },
+  "khata.004": {
+    "bn": "দিন ঠিক নেই",
+    "en": "No date set"
+  },
+  "khata.005": {
+    "bn": "সেভ হয়নি",
+    "en": "Not saved"
+  },
+  "khata.006": {
+    "bn": "ফেরত সেভ হয়নি",
+    "en": "Repayment not saved"
+  },
+  "khata.007": {
+    "bn": "ফোন নেই",
+    "en": "No phone"
+  },
+  "khata.008": {
+    "bn": "খাতায় যোগ করেছেন {p}",
+    "en": "Added to the ledger by {p}"
+  },
+  "khata.009": {
+    "bn": "এই নামে এখনো ধার নেই।",
+    "en": "No loans under this name yet."
+  },
+  "khata.010": {
+    "bn": "এখন বাকি",
+    "en": "Still due"
+  },
+  "khata.011": {
+    "bn": "মোট ছিল",
+    "en": "Total was"
+  },
+  "khata.012": {
+    "bn": "কবে খোলা",
+    "en": "Opened"
+  },
+  "khata.013": {
+    "bn": "কবে ফেরত আশা",
+    "en": "Expected back"
+  },
+  "khata.014": {
+    "bn": "কে লিখেছে",
+    "en": "Written by"
+  },
+  "khata.015": {
+    "bn": "যা হয়েছে",
+    "en": "History"
+  },
+  "khata.016": {
+    "bn": "শুরুতে দিয়েছি",
+    "en": "Lent at the start"
+  },
+  "khata.017": {
+    "bn": "শুরুতে নিয়েছি",
+    "en": "Borrowed at the start"
+  },
+  "khata.018": {
+    "bn": "কত টাকা ফিরে এল",
+    "en": "How much came back"
+  },
+  "khata.019": {
+    "bn": "যেমন ১০০",
+    "en": "e.g. 100"
+  },
+  "khata.020": {
+    "bn": "ফেরত পেয়েছি",
+    "en": "Repayment received"
+  },
+  "khata.021": {
+    "bn": "ফেরত দিয়েছি",
+    "en": "Repayment made"
+  },
+  "khata.022": {
+    "bn": "নাম বেছে নিন",
+    "en": "Choose a name"
+  },
+  "khata.023": {
+    "bn": "নতুন নাম",
+    "en": "New name"
+  },
+  "khata.024": {
+    "bn": "কবে ফেরত আশা করেন",
+    "en": "When do you expect it back?"
+  },
+  "khata.025": {
+    "bn": "সময়",
+    "en": "Time"
+  },
+  "khata.026": {
+    "bn": "সব",
+    "en": "All"
+  },
+  "khata.027": {
+    "bn": "আজ",
+    "en": "Today"
+  },
+  "khata.028": {
+    "bn": "৭ দিন",
+    "en": "7 days"
+  },
+  "khata.029": {
+    "bn": "৩০ দিন",
+    "en": "30 days"
+  },
+  "khata.030": {
+    "bn": "শুরু",
+    "en": "From"
+  },
+  "khata.031": {
+    "bn": "শেষ",
+    "en": "To"
+  },
+  "khata.032": {
+    "bn": "আমি দিয়েছি",
+    "en": "I lent"
+  },
+  "khata.033": {
+    "bn": "আমি নিয়েছি",
+    "en": "I borrowed"
+  },
+  "khata.034": {
+    "bn": "অবস্থা",
+    "en": "Status"
+  },
+  "khata.035": {
+    "bn": "এখনো খোলা",
+    "en": "Open"
+  },
+  "khata.036": {
+    "bn": "কিছু ফিরেছে",
+    "en": "Partly repaid"
+  },
+  "khata.037": {
+    "bn": "শোধ হয়ে গেছে",
+    "en": "Repaid"
+  },
+  "khata.038": {
+    "bn": "দেখুন",
+    "en": "Show"
+  },
+  "khata.039": {
+    "bn": "নাম, ফোন, টাকা",
+    "en": "Name, phone, amount"
+  },
+  "khata.040": {
+    "bn": "এখনো কেউ নেই। নতুন লিখি খুলে নতুন নাম যোগ করুন।",
+    "en": "No one yet. Open New loan to add a name."
+  },
+  "khata.041": {
+    "bn": "নতুন লিখি",
+    "en": "New loan"
+  },
+  "khata.042": {
+    "bn": "কিছু মেলেনি।",
+    "en": "Nothing matched."
+  },
+  "khata.043": {
+    "bn": "কে লিখেছে জানা নেই",
+    "en": "Writer unknown"
+  },
+  "khata.044": {
+    "bn": "ফোনে আছে, পরে যাবে",
+    "en": "On this phone, sent later"
+  },
+  "khata.045": {
+    "bn": "এখনো ধার নেই",
+    "en": "No loans yet"
+  },
+  "khata.046": {
+    "bn": "দিয়েছি বাকি {p}",
+    "en": "Owed to you: {p}"
+  },
+  "khata.047": {
+    "bn": "নিয়েছি বাকি {p}",
+    "en": "You owe: {p}"
+  },
+  "khata.048": {
+    "bn": "ফেরতের দিন ঠিক নেই",
+    "en": "No return date set"
+  },
+  "khata.049": {
+    "bn": "আগে নাম বেছে নিন",
+    "en": "Choose a name first"
+  },
+  "khata.050": {
+    "bn": "আগে নাম বেছে নিন, তারপর টাকার পরিমাণ দিন",
+    "en": "Choose a name first, then enter the amount"
+  },
+  "khata.051": {
+    "bn": "এই পকেট এখানে যায় না",
+    "en": "This pocket can't be used here"
+  },
+  "khata.052": {
+    "bn": "এডিট",
+    "en": "Edit"
+  },
+  "khata.053": {
+    "bn": "মানুষ এডিট",
+    "en": "Edit person"
+  },
+  "khata.055": {
+    "bn": "ধার এডিট",
+    "en": "Edit loan"
+  },
+  "khata.056": {
+    "bn": "ফেরত হয়েছে {repaid}",
+    "en": "Repaid so far: {repaid}"
+  },
+  "khata.057": {
+    "bn": "বদলানো হয়েছে",
+    "en": "Changed"
+  },
+  "khata.058": {
+    "bn": "বাতিল হয়েছে",
+    "en": "Voided"
+  },
+  "khata.059": {
+    "bn": "{name} কে মুছবেন?",
+    "en": "Delete {name}?"
+  },
+  "khata.060": {
+    "bn": "{p}টি ধার আর {p2}টি ফেরত বাতিল হবে। টাকা পকেটে ফিরে যাবে।",
+    "en": "Loans: {p}, repayments: {p2} will be voided. The money goes back to the pockets."
+  },
+  "khata.061": {
+    "bn": "এই ধার বাতিল করবেন?",
+    "en": "Void this loan?"
+  },
+  "khata.062": {
+    "bn": "এর {p}টি ফেরতও বাতিল হবে। টাকা পকেটে ফিরে যাবে।",
+    "en": "Its repayments ({p}) will be voided too. The money goes back to the pocket."
+  },
+  "khata.063": {
+    "bn": "টাকা পকেটে ফিরে যাবে।",
+    "en": "The money goes back to the pocket."
+  },
+  "khata.064": {
+    "bn": "এই ফেরত বাতিল করবেন?",
+    "en": "Void this repayment?"
+  },
+  "khata.065": {
+    "bn": "বাকি আবার বাড়বে।",
+    "en": "The amount due goes up again."
+  },
+  "khata.066": {
+    "bn": "মানুষ মুছুন",
+    "en": "Delete person"
+  },
+  "khata.067": {
+    "bn": "ধার মুছুন",
+    "en": "Delete loan"
+  },
+  "khata.068": {
+    "bn": "ফেরত মুছুন",
+    "en": "Delete repayment"
+  },
+  "khata.069": {
+    "bn": "খাতায় যোগ হয়েছে",
+    "en": "Added to the ledger"
+  },
+  "khata.070": {
+    "bn": "ধার সেভ হয়েছে",
+    "en": "Loan saved"
+  },
+  "khata.071": {
+    "bn": "ফেরত সেভ হয়েছে",
+    "en": "Repayment saved"
+  },
+  "khata.072": {
+    "bn": "খাতা দেখি",
+    "en": "View ledger"
+  },
+  "khata.073": {
+    "bn": "নতুন মানুষ",
+    "en": "New person"
+  },
+  "khata.074": {
+    "bn": "যার সঙ্গে ধার রাখবেন, তার নাম দিন। ফোন না থাকলে খালি রাখুন।",
+    "en": "Enter the name of the person you keep loans with. Leave the phone empty if they have none."
+  },
+  "khata.075": {
+    "bn": "যেমন করিম",
+    "en": "e.g. Karim"
+  },
+  "khata.076": {
+    "bn": "ফোন, না থাকলে খালি রাখুন",
+    "en": "Phone (leave empty if none)"
+  },
+  "khata.077": {
+    "bn": "খাতায় যোগ করুন",
+    "en": "Add to ledger"
+  },
+  "khata.078": {
+    "bn": "কোন পকেট থেকে",
+    "en": "From which pocket"
+  },
+  "khata.080": {
+    "bn": "{p} · {p2}",
+    "en": "{p} · {p2}"
+  },
+  "khata.081": {
+    "bn": "খাতা দেখা বা নতুন লেখা",
+    "en": "View the ledger or write a new loan"
+  },
+  "khata.082": {
+    "bn": "ধারের ধরন",
+    "en": "Loan type"
+  },
+  "khata.084": {
+    "bn": "ধারের সারাংশ",
+    "en": "Loan summary"
+  },
+  "khata.085": {
+    "bn": "বন্ধ",
+    "en": "Close"
+  },
+  "khata.086": {
+    "bn": "খাতা খুঁজুন",
+    "en": "Search the ledger"
+  },
+  "khata.087": {
+    "bn": "শুরুর দিন",
+    "en": "Start date"
+  },
+  "khata.088": {
+    "bn": "শেষ দিন",
+    "en": "End date"
   }
 }

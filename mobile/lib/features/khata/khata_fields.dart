@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/hisab_icon.dart';
@@ -37,7 +38,7 @@ class PersonPicker extends StatelessWidget {
                 key: const Key('khata-person'),
                 isExpanded: true,
                 value: known ? value : null,
-                hint: Text('নাম বেছে নিন', style: _picked(context)),
+                hint: Text(tr('khata.022'), style: _picked(context)),
                 icon: HisabIcon('chevron-down', size: 18, color: context.hx.mutedForeground),
                 style: _picked(context),
                 items: [
@@ -60,7 +61,7 @@ class PersonPicker extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           onPressed: onAdd,
-          child: const Text('নতুন নাম', style: TextStyle(fontSize: 16)),
+          child: Text(tr('khata.023'), style: const TextStyle(fontSize: 16)),
         ),
       ],
     );
@@ -100,7 +101,7 @@ class DueDateRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Expanded(child: Text('কবে ফেরত আশা করেন', style: bold)),
+          Expanded(child: Text(tr('khata.024'), style: bold)),
           InkWell(
             onTap: onPick,
             borderRadius: BorderRadius.circular(8),
@@ -121,7 +122,7 @@ class DueDateRow extends StatelessWidget {
           ),
           if (hasValue)
             IconButton(
-              tooltip: 'তারিখ মুছুন',
+              tooltip: tr('core.027'),
               onPressed: onClear,
               icon: HisabIcon('x', size: 18, color: context.hx.mutedForeground),
             ),

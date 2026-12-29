@@ -116,6 +116,96 @@ English goes live only after the owner and the CEO approve this sheet. To change
 | `home.026` | আজকের হিসাব সার্ভারে | Today's entries are on the server |
 | `home.027` | ফিরিয়ে নিন | Undo |
 
+## khata
+
+| Key | বাংলা | English |
+|---|---|---|
+| `khata.001` | কার কাছে | With whom |
+| `khata.002` | নাম নেই | No name |
+| `khata.003` | ফেরত | Repayment |
+| `khata.004` | দিন ঠিক নেই | No date set |
+| `khata.005` | সেভ হয়নি | Not saved |
+| `khata.006` | ফেরত সেভ হয়নি | Repayment not saved |
+| `khata.007` | ফোন নেই | No phone |
+| `khata.008` | খাতায় যোগ করেছেন {p} | Added to the ledger by {p} |
+| `khata.009` | এই নামে এখনো ধার নেই। | No loans under this name yet. |
+| `khata.010` | এখন বাকি | Still due |
+| `khata.011` | মোট ছিল | Total was |
+| `khata.012` | কবে খোলা | Opened |
+| `khata.013` | কবে ফেরত আশা | Expected back |
+| `khata.014` | কে লিখেছে | Written by |
+| `khata.015` | যা হয়েছে | History |
+| `khata.016` | শুরুতে দিয়েছি | Lent at the start |
+| `khata.017` | শুরুতে নিয়েছি | Borrowed at the start |
+| `khata.018` | কত টাকা ফিরে এল | How much came back |
+| `khata.019` | যেমন ১০০ | e.g. 100 |
+| `khata.020` | ফেরত পেয়েছি | Repayment received |
+| `khata.021` | ফেরত দিয়েছি | Repayment made |
+| `khata.022` | নাম বেছে নিন | Choose a name |
+| `khata.023` | নতুন নাম | New name |
+| `khata.024` | কবে ফেরত আশা করেন | When do you expect it back? |
+| `khata.025` | সময় | Time |
+| `khata.026` | সব | All |
+| `khata.027` | আজ | Today |
+| `khata.028` | ৭ দিন | 7 days |
+| `khata.029` | ৩০ দিন | 30 days |
+| `khata.030` | শুরু | From |
+| `khata.031` | শেষ | To |
+| `khata.032` | আমি দিয়েছি | I lent |
+| `khata.033` | আমি নিয়েছি | I borrowed |
+| `khata.034` | অবস্থা | Status |
+| `khata.035` | এখনো খোলা | Open |
+| `khata.036` | কিছু ফিরেছে | Partly repaid |
+| `khata.037` | শোধ হয়ে গেছে | Repaid |
+| `khata.038` | দেখুন | Show |
+| `khata.039` | নাম, ফোন, টাকা | Name, phone, amount |
+| `khata.040` | এখনো কেউ নেই। নতুন লিখি খুলে নতুন নাম যোগ করুন। | No one yet. Open New loan to add a name. |
+| `khata.041` | নতুন লিখি | New loan |
+| `khata.042` | কিছু মেলেনি। | Nothing matched. |
+| `khata.043` | কে লিখেছে জানা নেই | Writer unknown |
+| `khata.044` | ফোনে আছে, পরে যাবে | On this phone, sent later |
+| `khata.045` | এখনো ধার নেই | No loans yet |
+| `khata.046` | দিয়েছি বাকি {p} | Owed to you: {p} |
+| `khata.047` | নিয়েছি বাকি {p} | You owe: {p} |
+| `khata.048` | ফেরতের দিন ঠিক নেই | No return date set |
+| `khata.049` | আগে নাম বেছে নিন | Choose a name first |
+| `khata.050` | আগে নাম বেছে নিন, তারপর টাকার পরিমাণ দিন | Choose a name first, then enter the amount |
+| `khata.051` | এই পকেট এখানে যায় না | This pocket can't be used here |
+| `khata.052` | এডিট | Edit |
+| `khata.053` | মানুষ এডিট | Edit person |
+| `khata.055` | ধার এডিট | Edit loan |
+| `khata.056` | ফেরত হয়েছে {repaid} | Repaid so far: {repaid} |
+| `khata.057` | বদলানো হয়েছে | Changed |
+| `khata.058` | বাতিল হয়েছে | Voided |
+| `khata.059` | {name} কে মুছবেন? | Delete {name}? |
+| `khata.060` | {p}টি ধার আর {p2}টি ফেরত বাতিল হবে। টাকা পকেটে ফিরে যাবে। | Loans: {p}, repayments: {p2} will be voided. The money goes back to the pockets. |
+| `khata.061` | এই ধার বাতিল করবেন? | Void this loan? |
+| `khata.062` | এর {p}টি ফেরতও বাতিল হবে। টাকা পকেটে ফিরে যাবে। | Its repayments ({p}) will be voided too. The money goes back to the pocket. |
+| `khata.063` | টাকা পকেটে ফিরে যাবে। | The money goes back to the pocket. |
+| `khata.064` | এই ফেরত বাতিল করবেন? | Void this repayment? |
+| `khata.065` | বাকি আবার বাড়বে। | The amount due goes up again. |
+| `khata.066` | মানুষ মুছুন | Delete person |
+| `khata.067` | ধার মুছুন | Delete loan |
+| `khata.068` | ফেরত মুছুন | Delete repayment |
+| `khata.069` | খাতায় যোগ হয়েছে | Added to the ledger |
+| `khata.070` | ধার সেভ হয়েছে | Loan saved |
+| `khata.071` | ফেরত সেভ হয়েছে | Repayment saved |
+| `khata.072` | খাতা দেখি | View ledger |
+| `khata.073` | নতুন মানুষ | New person |
+| `khata.074` | যার সঙ্গে ধার রাখবেন, তার নাম দিন। ফোন না থাকলে খালি রাখুন। | Enter the name of the person you keep loans with. Leave the phone empty if they have none. |
+| `khata.075` | যেমন করিম | e.g. Karim |
+| `khata.076` | ফোন, না থাকলে খালি রাখুন | Phone (leave empty if none) |
+| `khata.077` | খাতায় যোগ করুন | Add to ledger |
+| `khata.078` | কোন পকেট থেকে | From which pocket |
+| `khata.080` | {p} · {p2} | {p} · {p2} |
+| `khata.081` | খাতা দেখা বা নতুন লেখা | View the ledger or write a new loan |
+| `khata.082` | ধারের ধরন | Loan type |
+| `khata.084` | ধারের সারাংশ | Loan summary |
+| `khata.085` | বন্ধ | Close |
+| `khata.086` | খাতা খুঁজুন | Search the ledger |
+| `khata.087` | শুরুর দিন | Start date |
+| `khata.088` | শেষ দিন | End date |
+
 ## nav
 
 | Key | বাংলা | English |

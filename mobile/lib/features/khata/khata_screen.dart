@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -85,7 +86,7 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
     final made = await showHisabSheet<NewPerson>(context, builder: (_) => const NewPersonSheet());
     if (made == null || !mounted) return;
     setState(() => personId = made.id);
-    await _afterSave('খাতায় যোগ হয়েছে', made.name);
+    await _afterSave(tr('khata.069'), made.name);
   }
 
   @override
@@ -107,7 +108,7 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
           onAddPerson: _addPerson,
           onSaved: (detail) async {
             setState(() => pane = 'list');
-            await _afterSave('ধার সেভ হয়েছে', detail);
+            await _afterSave(tr('khata.070'), detail);
           },
         ),
       ),
@@ -124,17 +125,17 @@ class KhataScreenState extends ConsumerState<KhataScreen> {
               group: open,
               isAdmin: s.isAdmin,
               digits: s.digits,
-              onRepaid: (detail) => _afterSave('ফেরত সেভ হয়েছে', detail),
+              onRepaid: (detail) => _afterSave(tr('khata.071'), detail),
               onChanged: _afterOwner,
               onGone: () {
                 setState(() => openId = '');
-                unawaited(showSavedPopup(context, title: 'বাতিল হয়েছে', detail: open.name));
+                unawaited(showSavedPopup(context, title: tr('khata.058'), detail: open.name));
               },
             ),
           )
         else ...[
           KindToggle(
-            items: const [('list', 'খাতা দেখি', true), ('write', 'নতুন লিখি', true)],
+            items: [('list', tr('khata.072'), true), ('write', tr('khata.041'), true)],
             value: pane,
             onChanged: (id) => setState(() => pane = id),
             neutral: true,
