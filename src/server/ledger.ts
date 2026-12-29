@@ -4,6 +4,7 @@ import { lockShop, type Tx } from "./edits";
 import { POCKETS } from "./policy";
 import { resetAllowed } from "./reset";
 import { roleOf, staffTarget } from "./staff";
+import { isLang } from "../i18n/text";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const pocketSeed = [
@@ -76,17 +77,17 @@ export async function login(input: { user_id?: string; name?: string; phone?: st
   if (!picked || !checkPin(pin, picked.pin_hash, picked.pin_salt)) throw new Error("bad_login");
   await sql`update users set pin_note = ${pin} where id = ${picked.id}`;
   const token = await createSession(picked.id, picked.shop_id);
-  return { token, role: picked.role, user_id: picked.id, shop_id: picked.shop_id, name: picked.name, shop_name: picked.shop_name };
+  return { token, role: picked.role, user_id: picked.id, shop_id: picked.shop_id, name: picked.name, shop_name: picked.shop_name, lang: picked.lang ?? null };
 }
 
-type LoginRow = { id: string; shop_id: string; name: string; role: "admin" | "employee"; pin_hash: string; pin_salt: string; shop_name: string };
+type LoginRow = { id: string; shop_id: string; name: string; role: "admin" | "employee"; pin_hash: string; pin_salt: string; shop_name: string; lang: string | null };
 
 async function findLoginUser(sql: Awaited<ReturnType<typeof db>>, input: { user_id?: string; phone?: string; shop_id?: string }) {
   if (input.user_id) {
     let userId = "";
     try { userId = uuid(input.user_id); } catch { throw new Error("bad_login"); }
     const rows = await sql<LoginRow[]>`
-      select u.id, u.shop_id, u.name, u.role, u.pin_hash, u.pin_salt, s.name as shop_name
+      select u.id, u.shop_id, u.name, u.role, u.pin_hash, u.pin_salt, u.lang, s.name as shop_name
       from users u join shops s on s.id = u.shop_id
       where u.active and u.id = ${userId}
     `;
@@ -99,7 +100,7 @@ async function findLoginUser(sql: Awaited<ReturnType<typeof db>>, input: { user_
     try { shopId = uuid(input.shop_id); } catch { throw new Error("bad_login"); }
   }
   const rows = await sql<LoginRow[]>`
-    select u.id, u.shop_id, u.name, u.role, u.pin_hash, u.pin_salt, s.name as shop_name
+    select u.id, u.shop_id, u.name, u.role, u.pin_hash, u.pin_salt, u.lang, s.name as shop_name
     from users u join shops s on s.id = u.shop_id
     where u.active and u.phone = ${phone}
       ${shopId ? sql`and u.shop_id = ${shopId}` : sql``}
@@ -194,10 +195,18 @@ export async function checkOwnPin(actor: SessionUser, pin: string) {
 
 export async function ownProfile(actor: SessionUser) {
   const sql = await db();
-  const rows = await sql<{ pin_note: string }[]>`select pin_note from users where id = ${actor.id} and active`;
+  const rows = await sql<{ pin_note: string; lang: string | null }[]>`select pin_note, lang from users where id = ${actor.id} and active`;
   const shop = actor.role === "admin" ? await sql<{ at: Date | null }[]>`select last_export_at as at from shops where id = ${actor.shop_id}` : [];
   const last = shop[0]?.at;
-  return { ...actor, pin: actor.role === "admin" || actor.role === "employee" ? rows[0]?.pin_note ?? "" : "", last_export_at: last ? new Date(last).toISOString() : null, reset_allowed: resetAllowed(actor) };
+  return { ...actor, pin: actor.role === "admin" || actor.role === "employee" ? rows[0]?.pin_note ?? "" : "", last_export_at: last ? new Date(last).toISOString() : null, reset_allowed: resetAllowed(actor), lang: rows[0]?.lang ?? null };
+}
+
+/** ভাষা, saved on the caller's own account, any role (ADR-0026). */
+export async function setOwnLang(actor: SessionUser, lang: unknown) {
+  if (!isLang(lang)) throw new Error("bad_lang");
+  const sql = await db();
+  await sql`update users set lang = ${lang} where id = ${actor.id} and shop_id = ${actor.shop_id} and active`;
+  return { lang };
 }
 
 export async function renameShop(actor: SessionUser, name: string) {

@@ -34,15 +34,16 @@ One backend serves both clients. Every route lives in `src/server/api.ts` and is
 | `GET /api/setup` | public | — | — | List shops (unused; SR-04) |
 | `GET /api/app/version` | public | — | ✓ | Android min/latest build + store URL |
 | `POST /api/register` | public | dead path | — | Create shop + admin (KI-08, SR-05) |
-| `POST /api/login` | public | ✓ | ✓ | Phone + PIN → token |
+| `POST /api/login` | public | ✓ | ✓ | Phone + PIN → token; `lang` (ADR-0026) |
 | `POST /api/logout` | public | ✓ | ✓ | Clear cookie (session row stays; SR-03) |
-| `GET /api/me` | any | ✓ | ✓ | Own profile incl. stored PIN; `last_export_at` for the owner (ADR-0020); `reset_allowed` (ADR-0024) |
+| `GET /api/me` | any | ✓ | ✓ | Own profile incl. stored PIN; `last_export_at` for the owner (ADR-0020); `reset_allowed` (ADR-0024); `lang` (ADR-0026) |
 | `GET /api/export` | admin | ✓ | ✓ | The backup file, all shop data as .xlsx (ADR-0020); `from`/`to` for a period (ADR-0023) |
 | `POST /api/pin/check` | any | ✓ | ✓ | Verify own PIN (opening wizard) |
 | `POST /api/reset` | owner | ✓ | ✓ | Testing only: erase the shop's data, keep staff and the shop name; needs `HISAB_ALLOW_RESET=1` (ADR-0024) |
 | `POST /api/pin` | any | ✓ | ✓ | Change own PIN |
 | `POST /api/me/phone` | admin | ✓ | ✓ | Change own phone |
 | `POST /api/me/name` | admin | ✓ | ✓ | Change own name |
+| `POST /api/me/lang` | any | ✓ | ✓ | Save own ভাষা: `bn`, `bn-en` or `en` (ADR-0026) |
 | `PATCH /api/shop` | admin | ✓ | ✓ | Rename shop |
 | `GET /api/balances` | any | ✓ | ✓ | Pocket balances, open loans, configured, `data_epoch` (ADR-0024) |
 | `GET /api/today` | any | ✓ | ✓ | Today's totals (Asia/Dhaka) |
@@ -95,7 +96,7 @@ curl -s $H/api/setup
 
 ```sh
 curl -s -X POST $H/api/login -H 'content-type: application/json' -d '{"phone":"01711111111","pin":"1234"}'
-# {"token":"<64 hex>","role":"admin","user_id":"…","shop_id":"…","name":"লিটন","shop_name":"Liton Enterprise"}
+# {"token":"<64 hex>","role":"admin","user_id":"…","shop_id":"…","name":"লিটন","shop_name":"Liton Enterprise","lang":null}
 # wrong PIN → 401 {"error":"bad_login"}
 
 curl -s -X POST $H/api/logout -H "authorization: Bearer $T"
@@ -110,7 +111,7 @@ curl -s -X POST $H/api/register -H 'content-type: application/json' \
 
 ```sh
 curl -s $H/api/me -H "authorization: Bearer $T"
-# {"id":"…","shop_id":"…","name":"লিটন","phone":"01711111111","role":"admin","shop_name":"Liton Enterprise","pin":"1234"}
+# {"id":"…","shop_id":"…","name":"লিটন","phone":"01711111111","role":"admin","shop_name":"Liton Enterprise","pin":"1234","lang":null}
 
 curl -s -X POST $H/api/pin/check -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"pin":"1234"}'
 # {"ok":true} or 400 {"error":"bad_pin"}
@@ -123,6 +124,9 @@ curl -s -X POST $H/api/me/phone -H "authorization: Bearer $T" -H 'content-type: 
 
 curl -s -X POST $H/api/me/name -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"name":"লিটন"}'
 # {"name":"লিটন"}
+
+curl -s -X POST $H/api/me/lang -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"lang":"en"}'
+# {"lang":"en"} · 400 bad_lang · any role, own account only (ADR-0026)
 
 curl -s -X PATCH $H/api/shop -H "authorization: Bearer $T" -H 'content-type: application/json' -d '{"name":"Liton Enterprise"}'
 # {"shop_name":"Liton Enterprise"}

@@ -9,7 +9,7 @@ import { editInfo, editOpening, openingOf } from "./info-opening-edits";
 import { exportFile, exportRange } from "./export";
 import { resetShop } from "./reset";
 import { applySync } from "./sync-apply";
-import { addEmployee, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnName, setOwnPhone, shopReady, today } from "./ledger";
+import { addEmployee, balances, changeOwnPin, checkOwnPin, dayHistory, listEmployees, loans, login, ownProfile, people, recentEntries, registerShop, renameShop, repayLoan, report, setEmployeePhone, setEmployeePin, setOwnLang, setOwnName, setOwnPhone, shopReady, today } from "./ledger";
 
 function json(data: unknown, status = 200, headers?: HeadersInit) {
   const head = new Headers(headers);
@@ -63,6 +63,7 @@ export async function handleApi(request: Request) {
     if (request.method === "POST" && path === "/api/pin") return json(await changeOwnPin(user, await readJson(request)));
     if (request.method === "POST" && path === "/api/me/phone") return json(await setOwnPhone(user, String((await readJson(request)).phone ?? "")));
     if (request.method === "POST" && path === "/api/me/name") return json(await setOwnName(user, String((await readJson(request)).name ?? "")));
+    if (request.method === "POST" && path === "/api/me/lang") return json(await setOwnLang(user, (await readJson(request)).lang));
     if (request.method === "POST" && path === "/api/employees") return json(await addEmployee(user, await readJson(request)));
     const staffPin = path.match(/^\/api\/employees\/([^/]+)\/pin$/);
     if (request.method === "POST" && staffPin) return json(await setEmployeePin(user, staffPin[1], String((await readJson(request)).pin ?? "")));

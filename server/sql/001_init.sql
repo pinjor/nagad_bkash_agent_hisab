@@ -18,6 +18,8 @@ create table if not exists users (
 );
 
 alter table users add column if not exists pin_note text not null default '';
+-- ভাষা on the account (ADR-0026): null until the person chooses; the client then uses the phone's digits.
+alter table users add column if not exists lang text check (lang in ('bn', 'bn-en', 'en'));
 
 create table if not exists sessions (
   token text primary key,
