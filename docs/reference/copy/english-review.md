@@ -290,6 +290,103 @@ English goes live only after the owner and the CEO approve this sheet. To change
 | `reports.062` | কে বদলেছে জানা নেই | Changed by unknown |
 | `reports.063` | কিছু বদলায়নি | nothing changed |
 
+## settings
+
+| Key | বাংলা | English |
+|---|---|---|
+| `settings.001` | সব সময় | All time |
+| `settings.002` | ১ মাস | 1 month |
+| `settings.003` | তারিখ বাছুন | Pick dates |
+| `settings.004` | ডাটা ব্যাকআপ | Data backup |
+| `settings.005` | তৈরি হচ্ছে… | Preparing… |
+| `settings.006` | ডাউনলোড করুন | Download |
+| `settings.007` | শুরুর হিসাব আনা যায়নি | Couldn't load the opening balance |
+| `settings.008` | শুরুর হিসাব এডিট | Edit opening balance |
+| `settings.009` | প্রতিটি পকেটে শুরুতে কত টাকা ছিল | How much each pocket held at the start |
+| `settings.010` | আগের পিন দিন | Enter your current PIN |
+| `settings.011` | নতুন পিন দিন | Enter a new PIN |
+| `settings.012` | আবার পিন দিন | Enter the PIN again |
+| `settings.013` | পিন মেলেনি | PINs don't match |
+| `settings.014` | আগের পিন মিলেনি | Current PIN is wrong |
+| `settings.015` | পিন সেভ হয়নি। আবার চেষ্টা করুন। | PIN not saved. Please try again. |
+| `settings.016` | এই নাম আছে | This name is taken |
+| `settings.017` | নাম সেভ হয়নি | Name not saved |
+| `settings.018` | এই ফোন আছে | This phone is taken |
+| `settings.019` | ফোন সেভ হয়নি | Phone not saved |
+| `settings.020` | ফোন সেভ | Save phone |
+| `settings.021` | ফোন বদলান | Change phone |
+| `settings.022` | পিন লুকান | Hide PIN |
+| `settings.023` | পিন দেখুন | Show PIN |
+| `settings.024` | রিসেট | Reset |
+| `settings.025` | নাম সেভ | Save name |
+| `settings.026` | নাম বদলান | Change name |
+| `settings.027` | সব ডাটা মুছে ফেলা হয়েছে | All data has been deleted |
+| `settings.028` | সব হিসাব, খাতা, তথ্য, ছবি আর শুরুর হিসাব মুছে যাবে। কর্মচারী আর দোকানের নাম থাকবে। এটা আর ফেরত আনা যাবে না। | All entries, ledgers, info, photos and the opening balance will be deleted. Staff and the shop name stay. This can't be undone. |
+| `settings.029` | সব ডাটা মুছুন | Delete all data |
+| `settings.030` | রিসেট লিখুন | Type রিসেট |
+| `settings.031` | রিসেট করতে ইন্টারনেট লাগবে | Reset needs the internet |
+| `settings.032` | রিসেট হয়নি | Reset failed |
+| `settings.033` | আগে ব্যাকআপ নিন | Take a backup first |
+| `settings.034` | নিশ্চিত করতে লিখুন: রিসেট | To confirm, type: রিসেট |
+| `settings.035` | সব মুছে ফেলুন | Delete everything |
+| `settings.036` | নতুন হিসাব কীভাবে লিখব? | How do I write a new entry? |
+| `settings.037` | নিচের সবুজ + বোতাম চাপুন। টাকা ঢুকেছে বা বের হয়েছে বেছে নিন, টাকার পরিমাণ লিখুন, পকেট বেছে নিন। তারপর পরবর্তী চাপুন, মিলিয়ে দেখে সেভ করুন। ভুল থাকলে পেছনে চেপে ঠিক করুন। | Tap the green + button below. Choose cash in or cash out, enter the amount and pick a pocket. Then tap Next, check it and save. If something is wrong, tap Back to fix it. |
+| `settings.039` | ইন্টারনেট না থাকলে কী হবে? | What if there is no internet? |
+| `settings.040` | হিসাব ফোনে জমা থাকে, কিছু হারায় না। ওপরে "ফোনে" লেখা দেখাবে। ইন্টারনেট এলে নিজে থেকেই সার্ভারে যাবে। ওই লেখাটি চাপলে এখনই পাঠানোর চেষ্টা করে। | Entries are kept on the phone, so nothing is lost. "On phone" shows at the top. When the internet is back they go to the server by themselves. Tap that label to try sending now. |
+| `settings.042` | ধার কীভাবে লিখব? | How do I write a loan? |
+| `settings.043` | খাতা খুলে নতুন লিখি চাপুন। ধার দিয়েছি বা ধার নিয়েছি বেছে নিন, নাম বেছে নিন বা নতুন নাম যোগ করুন, পরিমাণ আর ফেরতের দিন লিখে সেভ করুন। | Open the Ledger and tap New loan. Choose Lent or Borrowed, pick a name or add a new one, enter the amount and the due date, and save. |
+| `settings.045` | ধার ফেরত কীভাবে লিখব? | How do I write a repayment? |
+| `settings.046` | খাতায় মানুষটির নাম খুলুন। মালিক সেখান থেকে ফেরত লিখতে পারেন। | Open the person's name in the Ledger. The owner can write the repayment from there. |
+| `settings.047` | হোমে টাকার অঙ্ক দেখা যাচ্ছে না কেন? | Why can't I see the amounts on Home? |
+| `settings.048` | পাশের মানুষ যেন না দেখে, তাই অঙ্ক লুকানো থাকে। সবুজ কার্ডে চাপলে দেখাবে, আবার চাপলে লুকাবে। | Amounts are hidden so people nearby can't see them. Tap the green card to show them, tap again to hide. |
+| `settings.049` | পিন ভুলে গেলে কী করব? | What if I forget my PIN? |
+| `settings.050` | কর্মচারী হলে মালিককে বলুন। মালিক কর্মচারী পাতা থেকে আপনার পিন দেখতে ও বদলাতে পারেন। পিন জানা থাকলে প্রোফাইল সেটিংস থেকে নিজেই রিসেট করতে পারেন। | If you are staff, ask the owner. The owner can see and change your PIN on the Staff page. If you know your PIN, you can reset it yourself in Profile settings. |
+| `settings.052` | ইংরেজি সংখ্যা চাই | I want English digits |
+| `settings.053` | সেটিংসের সংখ্যা অংশে English বেছে নিন। টাকার অঙ্ক ইংরেজি সংখ্যায় দেখাবে। | In Settings, under Language, choose বাংলা (ইংরেজি সংখ্যা) or English. Amounts will show in English digits. |
+| `settings.054` | প্রায়ই যা জানতে চান | Common questions |
+| `settings.055` | আর কিছু জানতে দোকানের মালিকের সাথে কথা বলুন। | For anything else, talk to the shop owner. |
+| `settings.056` | এটা কী | What this is |
+| `settings.057` | আমার হিসাব ও HISAB360 একটি দোকানের নিজের হিসাবের খাতা। এটি টাকা পাঠায় না, আর বিকাশ, নগদ, রকেট বা কোনো ব্যাংকের সাথে যুক্ত নয়। | Amar Hisab and HISAB360 are a shop's own account book. They don't send money and aren't connected to bKash, Nagad, Rocket or any bank. |
+| `settings.058` | আমরা যা রাখি | What we keep |
+| `settings.059` | মালিক ও কর্মচারীর নাম, ফোন আর পিন। দোকান যা লেখে: টাকার পরিমাণ, হিসাবের ধরন, পকেট, সময়, কে লিখেছে। আর খাতার মানুষের নাম ও ফোন। | Owner and staff names, phones and PINs. What the shop writes: amounts, entry types, pockets, times and who wrote them. And the names and phones of people in the Ledger. |
+| `settings.060` | যা রাখি না | What we don't keep |
+| `settings.061` | অবস্থান, কন্টাক্ট, ছবি বা বিজ্ঞাপনের কোনো তথ্য নেওয়া হয় না। অ্যাপে কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই। | No location, contacts, photos or advertising data is collected. The app has no ads or tracking. |
+| `settings.062` | তথ্য কোথায় থাকে | Where data is kept |
+| `settings.063` | দোকানের নিজের সার্ভারে (HTTPS দিয়ে), আর অফলাইনে চালানোর জন্য এই ফোনে। লগ আউট করলে ফোন থেকে লগইন মুছে যায়। | On the shop's own server (over HTTPS), and on this phone so it works offline. Logging out removes the login from the phone. |
+| `settings.064` | শেয়ার | Sharing |
+| `settings.065` | আমরা কারো সাথে তথ্য শেয়ার বা বিক্রি করি না। শুধু দোকানের মালিক ও কর্মচারীরা দেখতে পান। | We don't share or sell data with anyone. Only the shop owner and staff can see it. |
+| `settings.066` | তথ্য মুছতে | Deleting data |
+| `settings.067` | দোকানের মালিকের সাথে যোগাযোগ করুন। অ্যাপ মুছে ফেললে এই ফোনের কপিও মুছে যায়। | Contact the shop owner. Uninstalling the app also deletes the copy on this phone. |
+| `settings.068` | গোপনীয়তা নীতি | Privacy policy |
+| `settings.069` | পুরো নীতি | Full policy |
+| `settings.070` | HISAB360 · সংস্করণ {version} | HISAB360 · version {version} |
+| `settings.071` | বাংলা | বাংলা |
+| `settings.072` | বাংলা (ইংরেজি সংখ্যা) | বাংলা (ইংরেজি সংখ্যা) |
+| `settings.073` | সিস্টেম | System |
+| `settings.074` | লাইট | Light |
+| `settings.075` | ডার্ক | Dark |
+| `settings.076` | লগ আউট করবেন? | Log out? |
+| `settings.077` | আবার ঢুকতে ফোন নম্বর আর পিন লাগবে। | You'll need your phone number and PIN to log in again. |
+| `settings.078` | প্রোফাইল সেটিংস | Profile settings |
+| `settings.079` | সাহায্য কেন্দ্র | Help centre |
+| `settings.080` | আইন ও গোপনীয়তা | Legal and privacy |
+| `settings.081` | ব্যক্তিগত | Personal |
+| `settings.082` | নাম, ফোন আর পিন | Name, phone and PIN |
+| `settings.083` | শীঘ্রই আসছে | Coming soon |
+| `settings.084` | ভাষা | Language |
+| `settings.085` | থিম | Theme |
+| `settings.086` | দোকান | Shop |
+| `settings.087` | দোকানের নাম | Shop name |
+| `settings.088` | সব কর্মচারী | All staff |
+| `settings.089` | {p} জন | {p} |
+| `settings.090` | রিসেট (শুধু পরীক্ষার জন্য) | Reset (testing only) |
+| `settings.091` | সহায়তা | Support |
+| `settings.092` | অ্যাপ সংস্করণ | App version |
+| `settings.093` | অ্যাডমিন | Admin |
+| `settings.094` | আপনার নাম | Your name |
+| `settings.095` | আপনার ফোন | Your phone |
+| `settings.097` | পিন বদলান | Change PIN |
+
 ## shell
 
 | Key | বাংলা | English |
@@ -397,6 +494,62 @@ English goes live only after the owner and the CEO approve this sheet. To change
 | `shell.101` | সেটিংস — আমার হিসাব | Settings — Amar Hisab |
 | `shell.102` | দোকানের নাম, পিন, বাংলা সংখ্যা, গোপনীয়তা ও ফোনের স্টোরেজ। | Shop name, PIN, language, privacy and phone storage. |
 | `shell.103` | আপনার হিসাব আপনার মতো সাজান। | Set up your accounts your way. |
+
+## staff
+
+| Key | বাংলা | English |
+|---|---|---|
+| `staff.001` | ৪ সংখ্যার পিন দিন | Enter a 4-digit PIN |
+| `staff.002` | কর্মচারী যোগ করতে ইন্টারনেট লাগবে | Adding staff needs the internet |
+| `staff.003` | যোগ হয়নি | Not added |
+| `staff.004` | নতুন কর্মচারী | New staff |
+| `staff.005` | যেমন রহিম | e.g. Rahim |
+| `staff.006` | যোগ করুন | Add |
+| `staff.007` | যেমন ২২২২ | e.g. 2222 |
+| `staff.008` | কর্মচারী এডিট | Edit staff |
+| `staff.009` | নতুন পিন | New PIN |
+| `staff.010` | পিন খালি রাখলে আগের পিনই থাকবে | Leave the PIN empty to keep the old one |
+| `staff.011` | তালিকা আসেনি | List didn't load |
+| `staff.012` | শুধু মালিক দেখতে পারেন। | Only the owner can see this. |
+| `staff.013` | সবাই | Everyone |
+| `staff.014` | এখনো কোনো কর্মচারী নেই। | No staff yet. |
+| `staff.015` | বন্ধ আছে | Turned off |
+| `staff.016` | {p} জন · লগইন করতে পারবে না | {p} · can't log in |
+| `staff.017` | ভূমিকা | Role |
+| `staff.018` | {name} কে বন্ধ করবেন? | Turn off {name}? |
+| `staff.019` | বন্ধ করলে আর লগইন করতে পারবে না। আগের হিসাব থেকে যাবে। | Once turned off, they can't log in. Their past entries stay. |
+| `staff.020` | চালু করতে ইন্টারনেট লাগবে | Turning on needs the internet |
+| `staff.021` | বন্ধ করতে ইন্টারনেট লাগবে | Turning off needs the internet |
+| `staff.022` | চালু হয়নি | Not turned on |
+| `staff.023` | বন্ধ হয়নি | Not turned off |
+| `staff.024` |  · শেষ কাজ {p} |  · last active {p} |
+| `staff.025` | {p} · যোগ {p2}{last} | {p} · added {p2}{last} |
+| `staff.026` | ঢুকিয়েছে | Cash in |
+| `staff.027` | বের করেছে | Cash out |
+| `staff.028` | ফ্লেক্সি | Flexi |
+| `staff.029` | ধার দিয়েছে | Lent |
+| `staff.030` | {p}টি | {p} |
+| `staff.031` | ধার নিয়েছে | Borrowed |
+| `staff.032` | মানুষ | People |
+| `staff.033` | মোট হিসাব | Total entries |
+| `staff.034` | এখনো সেভ নেই | Not saved yet |
+| `staff.035` | আবার চালু করুন | Turn on again |
+| `staff.036` | কাজ | Activity |
+| `staff.037` | এখনো কোনো কাজ নেই | No activity yet |
+| `staff.038` | লগইন করতে পারবে না। আগের হিসাব থেকে গেছে। | Can't log in. Their past entries stay. |
+| `staff.039` | টাকা ঢুকিয়েছে | Cash in |
+| `staff.040` | টাকা বের করেছে | Cash out |
+| `staff.041` | ফ্লেক্সি করেছে | Flexi |
+| `staff.042` | ফেরত পেয়েছে | Got repayment |
+| `staff.043` | ফেরত দিয়েছে | Repaid |
+| `staff.044` | শুরুর হিসাব দিয়েছে | Set the opening balance |
+| `staff.045` | নতুন মানুষ {detail} · {time} | New person {detail} · {time} |
+| `staff.046` | {p} {money} · {time} | {p} {money} · {time} |
+| `staff.047` | {p} · যোগ {p2} | {p} · added {p2} |
+| `staff.051` | কর্মচারীর নাম | Staff name |
+| `staff.052` | কর্মচারীর ফোন | Staff phone |
+| `staff.053` | কর্মচারীর পিন | Staff PIN |
+| `staff.055` | কর্মচারীর নতুন পিন | Staff's new PIN |
 
 ## stored
 

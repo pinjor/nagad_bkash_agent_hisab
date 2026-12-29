@@ -1,7 +1,8 @@
+import '../../core/l10n/text.dart';
+import '../../core/l10n/formats.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/models.dart';
-import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/taka_field.dart' show FieldLabel;
@@ -146,7 +147,7 @@ class FieldCloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: 'বন্ধ করুন',
+    tooltip: tr('core.028'),
     onPressed: onTap,
     icon: HisabIcon('x', size: 18, color: context.hx.mutedForeground),
   );
@@ -188,16 +189,16 @@ class StaffListCard extends StatelessWidget {
                       Flexible(child: Text(m.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
                       if (m.isAdmin) const AdminTag(),
                     ]),
-                    Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}', style: staffHint(context)),
+                    Text(tr('staff.047', {'p': m.phone.isEmpty ? tr('khata.007') : m.phone, 'p2': formatDate(currentLang, m.createdAt, DateStyle.stamp)}), style: staffHint(context)),
                   ]),
                 ),
                 HisabIcon('chevron-right', size: 18, color: context.hx.mutedForeground),
               ]),
               StatTiles(tiles: [
-                ('', 'হিসাব', '${formatNumber(m.txnCount, digits)}টি'),
-                ('', 'ঢুকিয়েছে', taka(m.cashInPaisa, digits)),
-                ('', 'বের করেছে', taka(m.cashOutPaisa, digits)),
-                ('', 'ধার', '${formatNumber(m.lendCount + m.borrowCount, digits)}টি'),
+                ('', tr('reports.029'), tr('staff.030', {'p': formatNumber(m.txnCount, digits)})),
+                ('', tr('staff.026'), taka(m.cashInPaisa, digits)),
+                ('', tr('staff.027'), taka(m.cashOutPaisa, digits)),
+                ('', tr('home.010'), tr('staff.030', {'p': formatNumber(m.lendCount + m.borrowCount, digits)})),
               ]),
             ],
           ),

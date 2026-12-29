@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,13 +43,13 @@ class _AddStaffSheetState extends ConsumerState<AddStaffSheet> {
     final phone = phoneDigits(_phone.text);
     final pin = _pin.text;
     final problem = name.isEmpty
-        ? 'নাম দিন'
+        ? tr('core.016')
         : !staffPhoneOk(phone)
-            ? 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে'
+            ? tr('core.015')
             : pin.length != 4
-                ? '৪ সংখ্যার পিন দিন'
+                ? tr('staff.001')
                 : !ref.read(hisabControllerProvider).online
-                    ? 'কর্মচারী যোগ করতে ইন্টারনেট লাগবে'
+                    ? tr('staff.002')
                     : '';
     if (problem.isNotEmpty) {
       setState(() => _error = problem);
@@ -61,7 +62,7 @@ class _AddStaffSheetState extends ConsumerState<AddStaffSheet> {
     } catch (cause) {
       final code = cause is ApiError ? cause.code : '';
       if (mounted) {
-        setState(() => _error = code == 'name_taken' ? 'এই নাম আছে' : code == 'phone_taken' ? 'এই ফোন আছে' : 'যোগ হয়নি');
+        setState(() => _error = code == 'name_taken' ? tr('settings.016') : code == 'phone_taken' ? tr('settings.018') : tr('staff.003'));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -74,26 +75,26 @@ class _AddStaffSheetState extends ConsumerState<AddStaffSheet> {
     mainAxisSize: MainAxisSize.min,
     spacing: 12,
     children: [
-      const SheetHeader(title: 'নতুন কর্মচারী'),
-      StaffField(label: 'নাম', child: TextField(
+      SheetHeader(title: tr('staff.004')),
+      StaffField(label: tr('shell.078'), child: TextField(
         key: const Key('staff-name'),
         controller: _name,
         maxLength: 60,
-        decoration: const InputDecoration(hintText: 'যেমন রহিম', counterText: ''),
+        decoration: InputDecoration(hintText: tr('staff.005'), counterText: ''),
       )),
-      StaffField(label: 'ফোন', child: TextField(
+      StaffField(label: tr('shell.007'), child: TextField(
         key: const Key('staff-phone'),
         controller: _phone,
         keyboardType: TextInputType.phone,
         inputFormatters: const [phoneDigitsFormatter],
-        decoration: const InputDecoration(hintText: 'যেমন ০১৭১১০০০০০০'),
+        decoration: InputDecoration(hintText: tr('shell.008')),
       )),
-      StaffField(label: '৪ সংখ্যার পিন', child: PinInput(fieldKey: const Key('staff-pin'), controller: _pin)),
+      StaffField(label: tr('shell.009'), child: PinInput(fieldKey: const Key('staff-pin'), controller: _pin)),
       if (widget.owner) RolePick(value: _role, onChanged: (r) => setState(() => _role = r)),
       FilledButton(
         onPressed: _add,
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        child: const Text('যোগ করুন'),
+        child: Text(tr('staff.006')),
       ),
       FormError(_error),
     ],
@@ -130,6 +131,6 @@ class PinInput extends StatelessWidget {
         return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
       }),
     ],
-    decoration: const InputDecoration(hintText: 'যেমন ২২২২'),
+    decoration: InputDecoration(hintText: tr('staff.007')),
   );
 }

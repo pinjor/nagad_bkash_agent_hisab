@@ -1,8 +1,9 @@
+import '../../core/l10n/text.dart';
+import '../../core/l10n/formats.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/models.dart';
-import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/hisab_icon.dart';
@@ -46,15 +47,15 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${m.name} কে বন্ধ করবেন?'),
-        content: const Text('বন্ধ করলে আর লগইন করতে পারবে না। আগের হিসাব থেকে যাবে।'),
+        title: Text(tr('staff.018', {'name': m.name})),
+        content: Text(tr('staff.019')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('থাক')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(tr('shell.043'))),
           TextButton(
             key: const Key('staff-off-confirm'),
             style: TextButton.styleFrom(foregroundColor: context.hx.destructive),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('বন্ধ করুন'),
+            child: Text(tr('core.028')),
           ),
         ],
       ),
@@ -65,7 +66,7 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
   Future<void> _setActive(bool active) async {
     if (_busy) return;
     if (!_online) {
-      setState(() => _error = active ? 'চালু করতে ইন্টারনেট লাগবে' : 'বন্ধ করতে ইন্টারনেট লাগবে');
+      setState(() => _error = active ? tr('staff.020') : tr('staff.021'));
       return;
     }
     setState(() { _busy = true; _saved = false; _error = ''; });
@@ -73,7 +74,7 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
       await ref.read(hisabApiProvider).setEmployeeActive(widget.member.id, active);
       widget.onSaved(widget.member.copyWith(active: active));
     } catch (_) {
-      if (mounted) setState(() => _error = active ? 'চালু হয়নি' : 'বন্ধ হয়নি');
+      if (mounted) setState(() => _error = active ? tr('staff.022') : tr('staff.023'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -83,36 +84,36 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
   Widget build(BuildContext context) {
     final m = widget.member;
     final d = widget.digits;
-    final last = m.lastAt == null ? '' : ' · শেষ কাজ ${bnStamp(m.lastAt!)}';
+    final last = m.lastAt == null ? '' : tr('staff.024', {'p': formatDate(currentLang, m.lastAt!, DateStyle.stamp)});
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
         if (m.isAdmin) const Align(alignment: Alignment.centerLeft, child: AdminTag()),
-        Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}$last', style: staffHint(context)),
+        Text(tr('staff.025', {'p': m.phone.isEmpty ? tr('khata.007') : m.phone, 'p2': formatDate(currentLang, m.createdAt, DateStyle.stamp), 'last': last}), style: staffHint(context)),
         if (!m.active) const _OffBanner(),
-        StaffCard(title: 'হিসাব', child: StatTiles(tiles: [
-          ('in', 'ঢুকিয়েছে', taka(m.cashInPaisa, d)),
-          ('out', 'বের করেছে', taka(m.cashOutPaisa, d)),
-          ('flexi', 'ফ্লেক্সি', taka(m.flexiPaisa, d)),
-          ('loan', 'ধার দিয়েছে', '${formatNumber(m.lendCount, d)}টি'),
-          ('loan', 'ধার নিয়েছে', '${formatNumber(m.borrowCount, d)}টি'),
-          ('in', 'মানুষ', '${formatNumber(m.personCount, d)} জন'),
-          ('in', 'মোট হিসাব', '${formatNumber(m.txnCount, d)}টি'),
+        StaffCard(title: tr('reports.029'), child: StatTiles(tiles: [
+          ('in', tr('staff.026'), taka(m.cashInPaisa, d)),
+          ('out', tr('staff.027'), taka(m.cashOutPaisa, d)),
+          ('flexi', tr('staff.028'), taka(m.flexiPaisa, d)),
+          ('loan', tr('staff.029'), tr('staff.030', {'p': formatNumber(m.lendCount, d)})),
+          ('loan', tr('staff.031'), tr('staff.030', {'p': formatNumber(m.borrowCount, d)})),
+          ('in', tr('staff.032'), tr('settings.089', {'p': formatNumber(m.personCount, d)})),
+          ('in', tr('staff.033'), tr('staff.030', {'p': formatNumber(m.txnCount, d)})),
         ])),
         StaffCard(child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            EditRow(icon: 'user', label: 'নাম', value: Text(m.name, style: staffValue)),
-            EditRow(icon: 'smartphone', label: 'ফোন', value: Text(m.phone.isEmpty ? 'ফোন নেই' : m.phone, style: staffValue)),
+            EditRow(icon: 'user', label: tr('shell.078'), value: Text(m.name, style: staffValue)),
+            EditRow(icon: 'smartphone', label: tr('shell.007'), value: Text(m.phone.isEmpty ? tr('khata.007') : m.phone, style: staffValue)),
             EditRow(
               icon: 'eye',
-              label: 'পিন',
-              value: Text(_seePin ? (m.pin.isEmpty ? 'এখনো সেভ নেই' : m.pin) : '••••', style: staffValue),
+              label: tr('core.032'),
+              value: Text(_seePin ? (m.pin.isEmpty ? tr('staff.034') : m.pin) : '••••', style: staffValue),
               actions: [
                 SquareButton(
-                  tip: _seePin ? 'পিন লুকান' : 'পিন দেখুন',
+                  tip: _seePin ? tr('settings.022') : tr('settings.023'),
                   onTap: () => setState(() => _seePin = !_seePin),
                   child: HisabIcon(_seePin ? 'eye-off' : 'eye', size: 18, color: context.hx.foreground),
                 ),
@@ -124,9 +125,9 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
                 onPressed: _edit,
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                 icon: HisabIcon('pencil', size: 18, color: context.hx.foreground),
-                label: const Text('এডিট'),
+                label: Text(tr('khata.052')),
               ),
-            if (_saved) const Text('সেভ হয়েছে'),
+            if (_saved) Text(tr('home.020')),
           ],
         )),
         if (!m.canManage)
@@ -140,19 +141,19 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
               foregroundColor: context.hx.destructive,
               side: BorderSide(color: context.hx.destructive),
             ),
-            child: const Text('বন্ধ করুন'),
+            child: Text(tr('core.028')),
           )
         else
           FilledButton(
             key: const Key('staff-on'),
             onPressed: _busy ? null : () => _setActive(true),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            child: const Text('আবার চালু করুন'),
+            child: Text(tr('staff.035')),
           ),
         FormError(_error),
-        const Text('কাজ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        Text(tr('staff.036'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         if (m.activity.isEmpty)
-          const Text('এখনো কোনো কাজ নেই')
+          Text(tr('staff.037'))
         else
           for (final row in m.activity) Text(activityLine(row, d), style: const TextStyle(fontSize: 15, height: 1.4)),
       ],
@@ -175,8 +176,8 @@ class _OffBanner extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,
       children: [
-        Text('বন্ধ আছে', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.hx.destructive)),
-        Text('লগইন করতে পারবে না। আগের হিসাব থেকে গেছে।', style: staffHint(context)),
+        Text(tr('staff.015'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.hx.destructive)),
+        Text(tr('staff.038'), style: staffHint(context)),
       ],
     ),
   );

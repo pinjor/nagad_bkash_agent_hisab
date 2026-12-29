@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_error.dart';
+import '../../core/l10n/stored.dart';
 import '../../core/money.dart' show dhakaToday;
 import '../../core/providers.dart';
 import '../../core/widgets/hisab_sheet.dart';
@@ -14,9 +16,8 @@ import 'backup_tile.dart' show takeBackup;
 import 'settings_parts.dart';
 import '../../core/theme/hisab_palette.dart';
 
-const resetWord = 'রিসেট';
-const resetDone = 'সব ডাটা মুছে ফেলা হয়েছে';
-const resetWarning = 'সব হিসাব, খাতা, তথ্য, ছবি আর শুরুর হিসাব মুছে যাবে। কর্মচারী আর দোকানের নাম থাকবে। এটা আর ফেরত আনা যাবে না।';
+String get resetDone => tr('settings.027');
+String get resetWarning => tr('settings.028');
 
 /// সেটিংস → রিসেট (শুধু পরীক্ষার জন্য) → সব ডাটা মুছুন (ADR-0024, BR-42), as the web's ResetRow.
 /// Testing only: shown to the owner while the server allows it.
@@ -45,7 +46,7 @@ class _ResetTileState extends ConsumerState<ResetTile> {
   Widget build(BuildContext context) => SettingTile(
         key: const Key('open-reset'),
         icon: Icons.delete_forever_outlined,
-        title: 'সব ডাটা মুছুন',
+        title: tr('settings.029'),
         danger: true,
         onTap: _open,
         below: _done.isEmpty ? null : Text(_done, style: context.hx.label),
@@ -84,8 +85,8 @@ class _ResetSheetState extends ConsumerState<ResetSheet> {
 
   Future<void> _submit() async {
     if (_busy) return;
-    if (_word.text.trim() != resetWord) return setState(() => _error = 'রিসেট লিখুন');
-    if (!ref.read(hisabControllerProvider).online) return setState(() => _error = 'রিসেট করতে ইন্টারনেট লাগবে');
+    if (_word.text.trim() != resetWord) return setState(() => _error = tr('settings.030'));
+    if (!ref.read(hisabControllerProvider).online) return setState(() => _error = tr('settings.031'));
     setState(() { _busy = true; _note = ''; _error = ''; });
     try {
       await ref.read(hisabApiProvider).resetShop(pin: pinDigits(_pin.text), confirm: resetWord);
@@ -95,11 +96,11 @@ class _ResetSheetState extends ConsumerState<ResetSheet> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = e.code == 'bad_pin' ? 'পিন মিলেনি' : e.code == 'bad_confirm' ? 'রিসেট লিখুন' : 'রিসেট হয়নি';
+          _error = e.code == 'bad_pin' ? tr('shell.002') : e.code == 'bad_confirm' ? tr('settings.030') : tr('settings.032');
         });
       }
     } catch (_) {
-      if (mounted) setState(() { _busy = false; _error = 'রিসেট হয়নি'; });
+      if (mounted) setState(() { _busy = false; _error = tr('settings.032'); });
     }
   }
 
@@ -109,17 +110,17 @@ class _ResetSheetState extends ConsumerState<ResetSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          const SheetHeader(title: 'সব ডাটা মুছুন'),
+          SheetHeader(title: tr('settings.029')),
           Text(resetWarning, style: context.hx.label),
           OutlinedButton(
             key: const Key('reset-backup'),
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             onPressed: _busy ? null : _backup,
-            child: const Text('আগে ব্যাকআপ নিন'),
+            child: Text(tr('settings.033')),
           ),
-          StaffField(label: 'নিশ্চিত করতে লিখুন: রিসেট', child: TextField(key: const Key('reset-word'), controller: _word, autocorrect: false)),
+          StaffField(label: tr('settings.034'), child: TextField(key: const Key('reset-word'), controller: _word, autocorrect: false)),
           StaffField(
-            label: 'পিন',
+            label: tr('core.032'),
             child: TextField(
               key: const Key('reset-pin'),
               controller: _pin,
@@ -143,7 +144,7 @@ class _ResetSheetState extends ConsumerState<ResetSheet> {
               foregroundColor: context.hx.destructiveForeground,
             ),
             onPressed: _busy ? null : _submit,
-            child: const Text('সব মুছে ফেলুন'),
+            child: Text(tr('settings.035')),
           ),
         ],
       );

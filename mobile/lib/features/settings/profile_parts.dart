@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/hisab_icon.dart';
@@ -38,7 +39,7 @@ class ProfileHead extends StatelessWidget {
           child: editing
               ? InlineField(fieldKey: const Key('profile-name'), controller: field)
               : Text(
-                  name.isEmpty ? 'নাম নেই' : name,
+                  name.isEmpty ? tr('khata.002') : name,
                   style: TextStyle(color: context.hx.onInk, fontSize: 26, fontWeight: FontWeight.w700, height: 1.15),
                 ),
         ),
@@ -46,7 +47,7 @@ class ProfileHead extends StatelessWidget {
           const SizedBox(width: 8),
           MiniIconButton(
             icon: editing ? 'check' : 'pencil',
-            tip: editing ? 'নাম সেভ' : 'নাম বদলান',
+            tip: editing ? tr('settings.025') : tr('settings.026'),
             onTap: onEdit!,
             light: true,
           ),

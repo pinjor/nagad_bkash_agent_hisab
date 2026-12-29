@@ -13,3 +13,6 @@ const storedShopDefault = 'আমার দোকান';
 
 /// The reason written on an entry that is undone right after saving.
 const storedUndone = 'ফিরিয়ে নিন';
+
+/// The word `/api/reset` expects as its confirm (ADR-0024). It is an API value, typed as is in every language.
+const resetWord = 'রিসেট';

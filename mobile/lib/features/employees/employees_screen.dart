@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -45,7 +46,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
       final rows = await ref.read(hisabApiProvider).employees(all: true);
       if (mounted && ticket == _loads) setState(() => staff = rows);
     } catch (_) {
-      if (mounted && ticket == _loads) setState(() => error = 'তালিকা আসেনি');
+      if (mounted && ticket == _loads) setState(() => error = tr('staff.011'));
     }
     // Only the owner picks ভূমিকা (ADR-0022).
     try {
@@ -78,7 +79,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     if (s.role != 'admin') {
       return Padding(
         padding: const EdgeInsets.all(20),
-        child: Text('শুধু মালিক দেখতে পারেন।', style: TextStyle(fontSize: 16, color: context.hx.mutedForeground)),
+        child: Text(tr('staff.012'), style: TextStyle(fontSize: 16, color: context.hx.mutedForeground)),
       );
     }
     final open = staff.where((m) => m.id == openId).firstOrNull;
@@ -101,14 +102,14 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
               spacing: 12,
               children: [
                 if (error.isNotEmpty) FormError(error),
-                const Text('সবাই', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                Text('${formatNumber(on.length, s.digits)} জন', style: staffHint(context)),
-                if (on.isEmpty) const Text('এখনো কোনো কর্মচারী নেই।'),
+                Text(tr('staff.013'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                Text(tr('settings.089', {'p': formatNumber(on.length, s.digits)}), style: staffHint(context)),
+                if (on.isEmpty) Text(tr('staff.014')),
                 for (final m in on) StaffListCard(member: m, digits: s.digits, onTap: () => _openMember(m)),
                 if (off.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  const Text('বন্ধ আছে', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                  Text('${formatNumber(off.length, s.digits)} জন · লগইন করতে পারবে না', style: staffHint(context)),
+                  Text(tr('staff.015'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  Text(tr('staff.016', {'p': formatNumber(off.length, s.digits)}), style: staffHint(context)),
                   for (final m in off)
                     Opacity(
                       opacity: 0.6,
@@ -131,7 +132,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
             foregroundColor: context.hx.onBrand,
             onPressed: _add,
             icon: HisabIcon('user-plus', size: 20, color: context.hx.onBrand),
-            label: const Text('নতুন কর্মচারী', style: TextStyle(fontWeight: FontWeight.w700)),
+            label: Text(tr('staff.004'), style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ),
     ]);

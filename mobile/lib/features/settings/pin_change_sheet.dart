@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,7 +20,7 @@ class PinChangeSheet extends ConsumerStatefulWidget {
 }
 
 class _PinChangeSheetState extends ConsumerState<PinChangeSheet> {
-  static const _titles = ['আগের পিন দিন', 'নতুন পিন দিন', 'আবার পিন দিন'];
+  static List<String> get _titles => [tr('settings.010'), tr('settings.011'), tr('settings.012')];
   int _step = 0;
   String _pin = '', _old = '', _first = '', _error = '';
   bool _busy = false;
@@ -41,7 +42,7 @@ class _PinChangeSheetState extends ConsumerState<PinChangeSheet> {
     }
     if (_first != _pin) {
       setState(() {
-        _error = 'পিন মেলেনি';
+        _error = tr('settings.013');
         _pin = '';
       });
       return;
@@ -55,7 +56,7 @@ class _PinChangeSheetState extends ConsumerState<PinChangeSheet> {
       if (!mounted) return;
       final wrong = cause is ApiError && cause.code == 'bad_pin';
       setState(() {
-        _error = wrong ? 'আগের পিন মিলেনি' : 'পিন সেভ হয়নি। আবার চেষ্টা করুন।';
+        _error = wrong ? tr('settings.014') : tr('settings.015');
         _step = 0;
         _pin = _old = _first = '';
       });
@@ -79,7 +80,7 @@ class _PinChangeSheetState extends ConsumerState<PinChangeSheet> {
         FilledButton.icon(
           onPressed: _pin.length == 4 ? _save : null,
           icon: HisabIcon('check', color: context.hx.onBrand),
-          label: const Text('ঠিক আছে'),
+          label: Text(tr('shell.071')),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         ),
       ],

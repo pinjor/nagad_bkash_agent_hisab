@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,13 +53,13 @@ class _EditStaffSheetState extends ConsumerState<EditStaffSheet> {
     final phone = phoneDigits(_phone.text);
     final pin = _pin.text;
     final problem = name.isEmpty
-        ? 'নাম দিন'
+        ? tr('core.016')
         : !staffPhoneOk(phone)
-            ? 'ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে'
+            ? tr('core.015')
             : pin.isNotEmpty && pin.length != 4
-                ? '৪ সংখ্যার পিন দিন'
+                ? tr('staff.001')
                 : !ref.read(hisabControllerProvider).online
-                    ? 'বদলাতে ইন্টারনেট লাগবে'
+                    ? tr('core.009')
                     : '';
     if (problem.isNotEmpty) {
       setState(() => _error = problem);
@@ -76,7 +77,7 @@ class _EditStaffSheetState extends ConsumerState<EditStaffSheet> {
     } catch (cause) {
       final code = cause is ApiError ? cause.code : '';
       if (mounted) {
-        setState(() => _error = code == 'name_taken' ? 'এই নাম আছে' : code == 'phone_taken' ? 'এই ফোন আছে' : 'সেভ হয়নি');
+        setState(() => _error = code == 'name_taken' ? tr('settings.016') : code == 'phone_taken' ? tr('settings.018') : tr('khata.005'));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -89,28 +90,28 @@ class _EditStaffSheetState extends ConsumerState<EditStaffSheet> {
     mainAxisSize: MainAxisSize.min,
     spacing: 12,
     children: [
-      const SheetHeader(title: 'কর্মচারী এডিট'),
-      StaffField(label: 'নাম', child: TextField(
+      SheetHeader(title: tr('staff.008')),
+      StaffField(label: tr('shell.078'), child: TextField(
         key: const Key('staff-edit-name'),
         controller: _name,
         maxLength: 60,
-        decoration: const InputDecoration(hintText: 'যেমন রহিম', counterText: ''),
+        decoration: InputDecoration(hintText: tr('staff.005'), counterText: ''),
       )),
-      StaffField(label: 'ফোন', child: TextField(
+      StaffField(label: tr('shell.007'), child: TextField(
         key: const Key('staff-edit-phone'),
         controller: _phone,
         keyboardType: TextInputType.phone,
         inputFormatters: const [phoneDigitsFormatter],
-        decoration: const InputDecoration(hintText: 'যেমন ০১৭১১০০০০০০'),
+        decoration: InputDecoration(hintText: tr('shell.008')),
       )),
-      StaffField(label: 'নতুন পিন', child: PinInput(fieldKey: const Key('staff-edit-pin'), controller: _pin)),
-      Text('পিন খালি রাখলে আগের পিনই থাকবে', style: staffHint(context)),
+      StaffField(label: tr('staff.009'), child: PinInput(fieldKey: const Key('staff-edit-pin'), controller: _pin)),
+      Text(tr('staff.010'), style: staffHint(context)),
       if (widget.member.canSetRole) RolePick(value: _role, onChanged: (r) => setState(() => _role = r)),
       FilledButton(
         key: const Key('staff-edit-save'),
         onPressed: _save,
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        child: const Text('সেভ করুন'),
+        child: Text(tr('core.021')),
       ),
       FormError(_error),
     ],

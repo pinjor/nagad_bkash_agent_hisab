@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/kind_toggle.dart';
@@ -12,9 +13,9 @@ class RolePick extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StaffField(
-    label: 'ভূমিকা',
+    label: tr('staff.017'),
     child: KindToggle(
-      items: const [('employee', 'কর্মচারী', true), ('admin', 'অ্যাডমিন', true)],
+      items: [('employee', tr('shell.027'), true), ('admin', tr('settings.093'), true)],
       value: value,
       onChanged: onChanged,
       neutral: true,
@@ -30,6 +31,6 @@ class AdminTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(color: context.hx.brandSoft, borderRadius: BorderRadius.circular(999)),
-    child: Text('অ্যাডমিন', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: context.hx.primary)),
+    child: Text(tr('settings.093'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: context.hx.primary)),
   );
 }

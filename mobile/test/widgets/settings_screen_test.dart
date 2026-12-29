@@ -199,7 +199,7 @@ void main() {
   testWidgets('English digits switch home amounts and stay after restart', (t) async {
     final h = await _open(t);
     expect(find.text('০ জন'), findsNothing);
-    await tapOn(t, find.text('English'));
+    await tapOn(t, find.text('বাংলা (ইংরেজি সংখ্যা)'));
     await settle(t);
     expect(find.text('2 জন'), findsOneWidget);
     expect((await t.runAsync(LocalStore(h.db).settings))!.digits, 'en');

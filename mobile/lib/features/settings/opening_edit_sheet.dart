@@ -1,3 +1,5 @@
+import '../../core/l10n/text.dart';
+import '../../core/l10n/formats.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -54,7 +56,7 @@ class _OpeningEditSheetState extends ConsumerState<OpeningEditSheet> {
       }
       setState(() => _was = opening.pockets);
     } catch (_) {
-      if (mounted) setState(() => _error = 'শুরুর হিসাব আনা যায়নি');
+      if (mounted) setState(() => _error = tr('settings.007'));
     }
   }
 
@@ -65,7 +67,7 @@ class _OpeningEditSheetState extends ConsumerState<OpeningEditSheet> {
     for (final p in seedPockets) {
       final text = _fields[p.id]!.text.trim();
       final paisa = tryPaisa(text.isEmpty ? '0' : text);
-      if (paisa == null) return setState(() => _error = 'সঠিক টাকা লিখুন');
+      if (paisa == null) return setState(() => _error = tr('core.008'));
       if (paisa != (was[p.id] ?? 0)) changed[p.id] = paisa;
     }
     if (changed.isEmpty) return Navigator.of(context).pop(false);
@@ -82,14 +84,14 @@ class _OpeningEditSheetState extends ConsumerState<OpeningEditSheet> {
     mainAxisSize: MainAxisSize.min,
     spacing: 12,
     children: [
-      const SheetHeader(title: 'শুরুর হিসাব এডিট'),
-      if (_missing) Text('শুরুর হিসাব এখনো দেওয়া হয়নি', style: context.hx.label),
+      SheetHeader(title: tr('settings.008')),
+      if (_missing) Text(tr('core.019'), style: context.hx.label),
       if (_was != null) ...[
-        Text('প্রতিটি পকেটে শুরুতে কত টাকা ছিল', style: context.hx.label),
+        Text(tr('settings.009'), style: context.hx.label),
         for (final p in seedPockets)
           Row(spacing: 10, children: [
             PocketMark(pocketId: p.id, size: 24),
-            Expanded(child: Text(p.nameBn, style: context.hx.bodyStrong)),
+            Expanded(child: Text(pocketName(currentLang, p.id, p.nameBn), style: context.hx.bodyStrong)),
             SizedBox(
               width: 140,
               child: TextField(
@@ -105,7 +107,7 @@ class _OpeningEditSheetState extends ConsumerState<OpeningEditSheet> {
           key: const Key('opening-save'),
           onPressed: _busy ? null : _save,
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          child: const Text('সেভ করুন'),
+          child: Text(tr('core.021')),
         ),
       ],
       FormError(_error),

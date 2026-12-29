@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,7 +26,7 @@ Future<({String note, String error})> takeBackup(WidgetRef ref, BackupRange? ran
   }
 }
 
-const _choices = [('all', 'সব সময়'), ('7', '৭ দিন'), ('30', '১ মাস'), ('pick', 'তারিখ বাছুন')];
+List<(String, String)> get _choices => [('all', tr('settings.001')), ('7', tr('khata.028')), ('30', tr('settings.002')), ('pick', tr('settings.003'))];
 
 /// সেটিংস → ডাটা ব্যাকআপ (admins, ADR-0020), as the web's BackupRow: when it was last taken, the
 /// period (ADR-0023), and ডাউনলোড করুন, which syncs first and hands the server's .xlsx to the share sheet.
@@ -63,7 +64,7 @@ class _BackupTileState extends ConsumerState<BackupTile> {
   @override
   Widget build(BuildContext context) => SettingTile(
     icon: Icons.backup_outlined,
-    title: 'ডাটা ব্যাকআপ',
+    title: tr('settings.004'),
     subtitle: backupNote(widget.last),
     below: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
       Wrap(spacing: 8, runSpacing: 8, children: [
@@ -77,15 +78,15 @@ class _BackupTileState extends ConsumerState<BackupTile> {
       ]),
       if (_choice == 'pick')
         Row(spacing: 8, children: [
-          Expanded(child: DateBox(label: 'শুরু', ymd: _from, onChanged: (v) => setState(() => _from = v))),
-          Expanded(child: DateBox(label: 'শেষ', ymd: _to, onChanged: (v) => setState(() => _to = v))),
+          Expanded(child: DateBox(label: tr('khata.030'), ymd: _from, onChanged: (v) => setState(() => _from = v))),
+          Expanded(child: DateBox(label: tr('khata.031'), ymd: _to, onChanged: (v) => setState(() => _to = v))),
         ]),
       OutlinedButton.icon(
         key: const Key('backup-download'),
         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         onPressed: _busy ? null : _download,
         icon: const Icon(Icons.download_rounded, size: 20),
-        label: Text(_busy ? 'তৈরি হচ্ছে…' : 'ডাউনলোড করুন'),
+        label: Text(_busy ? tr('settings.005') : tr('settings.006')),
       ),
       if (_error.isNotEmpty) FormError(_error),
       if (_note.isNotEmpty) Text(_note, style: context.hx.label),

@@ -148,7 +148,7 @@ class LangSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KindToggle(
-    items: const [('bn', 'বাংলা', true), ('bn-en', 'বাংলা (ইংরেজি সংখ্যা)', true), ('en', 'English', true)],
+    items: [('bn', tr('settings.071'), true), ('bn-en', tr('settings.072'), true), ('en', 'English', true)],
     value: value.code,
     onChanged: (code) => onChanged(langFromCode(code) ?? Lang.bn),
     neutral: true,
@@ -163,7 +163,7 @@ class ThemeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KindToggle(
-    items: const [('system', 'সিস্টেম', true), ('light', 'লাইট', true), ('dark', 'ডার্ক', true)],
+    items: [('system', tr('settings.073'), true), ('light', tr('settings.074'), true), ('dark', tr('settings.075'), true)],
     value: value,
     onChanged: onChanged,
     neutral: true,

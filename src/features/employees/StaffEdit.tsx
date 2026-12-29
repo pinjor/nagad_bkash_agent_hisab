@@ -5,6 +5,7 @@ import { api, ApiError } from '../foundations/sync';
 import { RolePick } from './RolePick';
 import { phoneDigits, phoneOk, pinDigits, type StaffMember, type StaffRole } from './staff-shared';
 
+import { tx } from '@/i18n/current';
 /** কর্মচারী এডিট (ADR-0014): name, phone, an optional new PIN and, for the owner, ভূমিকা (ADR-0022).
  *  Only changed fields are sent, in that order, stopping at the first refusal; each saved one reaches onSaved. */
 export function StaffEdit({ member, online, onSaved, onClose }: {
@@ -19,10 +20,10 @@ export function StaffEdit({ member, online, onSaved, onClose }: {
   async function save() {
     if (busy) return;
     const nextName = name.trim();
-    if (!nextName) { setError('নাম দিন'); return; }
-    if (!phoneOk(phone)) { setError('ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে'); return; }
-    if (pin && pin.length !== 4) { setError('৪ সংখ্যার পিন দিন'); return; }
-    if (!online) { setError('বদলাতে ইন্টারনেট লাগবে'); return; }
+    if (!nextName) { setError(tx('core.016')); return; }
+    if (!phoneOk(phone)) { setError(tx('core.015')); return; }
+    if (pin && pin.length !== 4) { setError(tx('staff.001')); return; }
+    if (!online) { setError(tx('core.009')); return; }
     setBusy(true);
     let now = member;
     const keep = (next: StaffMember) => { now = next; onSaved(next); };
@@ -35,19 +36,19 @@ export function StaffEdit({ member, online, onSaved, onClose }: {
       onClose(true);
     } catch (cause) {
       const code = cause instanceof ApiError ? cause.message : '';
-      setError(code === 'name_taken' ? 'এই নাম আছে' : code === 'phone_taken' ? 'এই ফোন আছে' : 'সেভ হয়নি');
+      setError(code === 'name_taken' ? tx('settings.016') : code === 'phone_taken' ? tx('settings.018') : tx('khata.005'));
     } finally { setBusy(false); }
   }
   return <div className="modal-shade" onClick={() => onClose(false)}>
-    <section className="wizard" role="dialog" aria-modal="true" aria-label="কর্মচারী এডিট" onClick={(event) => event.stopPropagation()}>
-      <div className="wizard-header"><h2>কর্মচারী এডিট</h2><Button variant="ghost" size="touch" aria-label="বন্ধ করুন" onClick={() => onClose(false)}><X /></Button></div>
+    <section className="wizard" role="dialog" aria-modal="true" aria-label={tx('staff.008')} onClick={(event) => event.stopPropagation()}>
+      <div className="wizard-header"><h2>{tx('staff.008')}</h2><Button variant="ghost" size="touch" aria-label={tx('core.028')} onClick={() => onClose(false)}><X /></Button></div>
       <div className="wizard-content staff-fields">
-        <label><span>নাম</span><input className="text-input" aria-label="কর্মচারীর নাম" placeholder="যেমন রহিম" value={name} maxLength={60} onChange={(event) => setName(event.target.value)} /></label>
-        <label><span>ফোন</span><input className="text-input" aria-label="কর্মচারীর ফোন" placeholder="যেমন ০১৭১১০০০০০০" inputMode="tel" maxLength={11} value={phone} onChange={(event) => setPhone(phoneDigits(event.target.value))} /></label>
-        <label><span>নতুন পিন</span><input className="text-input" aria-label="কর্মচারীর নতুন পিন" placeholder="যেমন ২২২২" inputMode="numeric" maxLength={4} value={pin} onChange={(event) => setPin(pinDigits(event.target.value))} /></label>
-        <p className="field-hint">পিন খালি রাখলে আগের পিনই থাকবে</p>
+        <label><span>{tx('shell.078')}</span><input className="text-input" aria-label={tx('staff.051')} placeholder={tx('staff.005')} value={name} maxLength={60} onChange={(event) => setName(event.target.value)} /></label>
+        <label><span>{tx('shell.007')}</span><input className="text-input" aria-label={tx('staff.052')} placeholder={tx('shell.008')} inputMode="tel" maxLength={11} value={phone} onChange={(event) => setPhone(phoneDigits(event.target.value))} /></label>
+        <label><span>{tx('staff.009')}</span><input className="text-input" aria-label={tx('staff.055')} placeholder={tx('staff.007')} inputMode="numeric" maxLength={4} value={pin} onChange={(event) => setPin(pinDigits(event.target.value))} /></label>
+        <p className="field-hint">{tx('staff.010')}</p>
         {member.can_set_role && <RolePick value={role} onChange={setRole} />}
-        <Button variant="ledger" size="touch" disabled={busy} onClick={save}>সেভ করুন</Button>
+        <Button variant="ledger" size="touch" disabled={busy} onClick={save}>{tx('core.021')}</Button>
         {error && <p className="form-error" role="alert">{error}</p>}
       </div>
     </section>

@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -16,38 +17,34 @@ final appVersionProvider = FutureProvider<String>((ref) async {
 });
 
 /// The questions on the সাহায্য কেন্দ্র page: how the app works today.
-const helpTopics = [
+List<(String, String)> get helpTopics => [
   (
-    'নতুন হিসাব কীভাবে লিখব?',
-    'নিচের সবুজ + বোতাম চাপুন। টাকা ঢুকেছে বা বের হয়েছে বেছে নিন, টাকার পরিমাণ লিখুন, পকেট বেছে নিন। '
-        'তারপর পরবর্তী চাপুন, মিলিয়ে দেখে সেভ করুন। ভুল থাকলে পেছনে চেপে ঠিক করুন।'
+    tr('settings.036'),
+    tr('settings.037')
   ),
   (
-    'ইন্টারনেট না থাকলে কী হবে?',
-    'হিসাব ফোনে জমা থাকে, কিছু হারায় না। ওপরে "ফোনে" লেখা দেখাবে। ইন্টারনেট এলে নিজে থেকেই সার্ভারে যাবে। '
-        'ওই লেখাটি চাপলে এখনই পাঠানোর চেষ্টা করে।'
+    tr('settings.039'),
+    tr('settings.040')
   ),
   (
-    'ধার কীভাবে লিখব?',
-    'খাতা খুলে নতুন লিখি চাপুন। ধার দিয়েছি বা ধার নিয়েছি বেছে নিন, নাম বেছে নিন বা নতুন নাম যোগ করুন, '
-        'পরিমাণ আর ফেরতের দিন লিখে সেভ করুন।'
+    tr('settings.042'),
+    tr('settings.043')
   ),
   (
-    'ধার ফেরত কীভাবে লিখব?',
-    'খাতায় মানুষটির নাম খুলুন। মালিক সেখান থেকে ফেরত লিখতে পারেন।'
+    tr('settings.045'),
+    tr('settings.046')
   ),
   (
-    'হোমে টাকার অঙ্ক দেখা যাচ্ছে না কেন?',
-    'পাশের মানুষ যেন না দেখে, তাই অঙ্ক লুকানো থাকে। সবুজ কার্ডে চাপলে দেখাবে, আবার চাপলে লুকাবে।'
+    tr('settings.047'),
+    tr('settings.048')
   ),
   (
-    'পিন ভুলে গেলে কী করব?',
-    'কর্মচারী হলে মালিককে বলুন। মালিক কর্মচারী পাতা থেকে আপনার পিন দেখতে ও বদলাতে পারেন। '
-        'পিন জানা থাকলে প্রোফাইল সেটিংস থেকে নিজেই রিসেট করতে পারেন।'
+    tr('settings.049'),
+    tr('settings.050')
   ),
   (
-    'ইংরেজি সংখ্যা চাই',
-    'সেটিংসের সংখ্যা অংশে English বেছে নিন। টাকার অঙ্ক ইংরেজি সংখ্যায় দেখাবে।'
+    tr('settings.052'),
+    tr('settings.053')
   ),
 ];
 
@@ -60,7 +57,7 @@ class HelpPage extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
     children: [
-      Text('প্রায়ই যা জানতে চান', style: context.hx.heading),
+      Text(tr('settings.054'), style: context.hx.heading),
       Material(
         color: context.hx.surface,
         borderRadius: Hx.surfaceRadius,
@@ -84,19 +81,19 @@ class HelpPage extends StatelessWidget {
           ],
         ]),
       ),
-      Text('আর কিছু জানতে দোকানের মালিকের সাথে কথা বলুন।', style: context.hx.caption, textAlign: TextAlign.center),
+      Text(tr('settings.055'), style: context.hx.caption, textAlign: TextAlign.center),
     ],
   );
 }
 
 /// The Bangla summary of the privacy policy (docs/mobile/privacy-policy.md).
-const privacyPoints = [
-  ('এটা কী', 'আমার হিসাব ও HISAB360 একটি দোকানের নিজের হিসাবের খাতা। এটি টাকা পাঠায় না, আর বিকাশ, নগদ, রকেট বা কোনো ব্যাংকের সাথে যুক্ত নয়।'),
-  ('আমরা যা রাখি', 'মালিক ও কর্মচারীর নাম, ফোন আর পিন। দোকান যা লেখে: টাকার পরিমাণ, হিসাবের ধরন, পকেট, সময়, কে লিখেছে। আর খাতার মানুষের নাম ও ফোন।'),
-  ('যা রাখি না', 'অবস্থান, কন্টাক্ট, ছবি বা বিজ্ঞাপনের কোনো তথ্য নেওয়া হয় না। অ্যাপে কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই।'),
-  ('তথ্য কোথায় থাকে', 'দোকানের নিজের সার্ভারে (HTTPS দিয়ে), আর অফলাইনে চালানোর জন্য এই ফোনে। লগ আউট করলে ফোন থেকে লগইন মুছে যায়।'),
-  ('শেয়ার', 'আমরা কারো সাথে তথ্য শেয়ার বা বিক্রি করি না। শুধু দোকানের মালিক ও কর্মচারীরা দেখতে পান।'),
-  ('তথ্য মুছতে', 'দোকানের মালিকের সাথে যোগাযোগ করুন। অ্যাপ মুছে ফেললে এই ফোনের কপিও মুছে যায়।'),
+List<(String, String)> get privacyPoints => [
+  (tr('settings.056'), tr('settings.057')),
+  (tr('settings.058'), tr('settings.059')),
+  (tr('settings.060'), tr('settings.061')),
+  (tr('settings.062'), tr('settings.063')),
+  (tr('settings.064'), tr('settings.065')),
+  (tr('settings.066'), tr('settings.067')),
 ];
 
 /// আইন ও গোপনীয়তা: the privacy summary, where the full policy lives, and the version.
@@ -110,7 +107,7 @@ class LegalPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        Text('গোপনীয়তা নীতি', style: context.hx.heading),
+        Text(tr('settings.068'), style: context.hx.heading),
         Material(
           color: context.hx.surface,
           borderRadius: Hx.surfaceRadius,
@@ -125,7 +122,7 @@ class LegalPage extends ConsumerWidget {
             ]),
           ),
         ),
-        Text('পুরো নীতি', style: context.hx.heading),
+        Text(tr('settings.069'), style: context.hx.heading),
         Material(
           color: context.hx.surface,
           borderRadius: Hx.surfaceRadius,
@@ -135,7 +132,7 @@ class LegalPage extends ConsumerWidget {
           ),
         ),
         if (version.isNotEmpty)
-          Text('HISAB360 · সংস্করণ $version', style: context.hx.caption, textAlign: TextAlign.center),
+          Text(tr('settings.070', {'version': version}), style: context.hx.caption, textAlign: TextAlign.center),
       ],
     );
   }

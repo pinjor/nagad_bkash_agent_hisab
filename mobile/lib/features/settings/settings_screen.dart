@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/l10n/text.dart';
+import '../../core/l10n/formats.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/saved_popup.dart';
@@ -108,7 +109,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         });
       }
     } catch (_) {
-      _setError('নাম সেভ হয়নি');
+      _setError(tr('settings.017'));
     }
   }
 
@@ -127,7 +128,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       await ref.read(hisabControllerProvider.notifier).setLang(value);
     } catch (_) {
-      _setError('সেভ হয়নি। আবার চেষ্টা করুন।');
+      _setError(tr('shell.001'));
     }
   }
 
@@ -136,7 +137,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       await ref.read(hisabControllerProvider.notifier).setTheme(value);
     } catch (_) {
-      _setError('সেভ হয়নি। আবার চেষ্টা করুন।');
+      _setError(tr('shell.001'));
     }
   }
 
@@ -144,7 +145,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _editOpening() async {
     final saved = await showHisabSheet<bool>(context, builder: (_) => const OpeningEditSheet());
     if (saved != true || !mounted) return;
-    unawaited(showSavedPopup(context, title: 'বদলানো হয়েছে', detail: 'শুরুর হিসাব'));
+    unawaited(showSavedPopup(context, title: tr('khata.057'), detail: tr('shell.053')));
     await ref.read(hisabControllerProvider.notifier).syncNow();
   }
 
@@ -152,15 +153,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('লগ আউট করবেন?'),
-        content: const Text('আবার ঢুকতে ফোন নম্বর আর পিন লাগবে।'),
+        title: Text(tr('settings.076')),
+        content: Text(tr('settings.077')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('থাক')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('shell.043'))),
           FilledButton(
             key: const Key('logout-confirm'),
             style: FilledButton.styleFrom(backgroundColor: context.hx.danger, minimumSize: const Size(0, 44)),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('লগ আউট'),
+            child: Text(tr('shell.079')),
           ),
         ],
       ),
@@ -186,7 +187,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         : Padding(padding: const EdgeInsets.only(top: 12), child: FormError(_error));
 
     if (_page.isNotEmpty) {
-      const titles = {'profile': 'প্রোফাইল সেটিংস', 'help': 'সাহায্য কেন্দ্র', 'legal': 'আইন ও গোপনীয়তা'};
+      final titles = {'profile': tr('settings.078'), 'help': tr('settings.079'), 'legal': tr('settings.080')};
       return PullRefresh(then: _load, child: ListView(
         physics: pullPhysics,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -223,38 +224,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 22,
           children: [
-            _ProfileHeader(name: s.userName, phone: _phone, admin: admin, owner: _owner),
-            SettingsGroup(title: 'ব্যক্তিগত', children: [
+            _ProfileHeader(name: storedText(currentLang, s.userName), phone: _phone, admin: admin, owner: _owner),
+            SettingsGroup(title: tr('settings.081'), children: [
               SettingTile(
                 key: const Key('open-profile'),
                 icon: Icons.person_outline_rounded,
-                title: 'প্রোফাইল সেটিংস',
-                subtitle: 'নাম, ফোন আর পিন',
+                title: tr('settings.078'),
+                subtitle: tr('settings.082'),
                 onTap: () => _open('profile'),
               ),
               SettingTile(
                 icon: Icons.notifications_none_rounded,
-                title: 'নোটিফিকেশন',
-                trailing: TilePill('শীঘ্রই আসছে', tone: context.hx.inkMuted, fill: context.hx.surfaceSunk),
+                title: tr('shell.022'),
+                trailing: TilePill(tr('settings.083'), tone: context.hx.inkMuted, fill: context.hx.surfaceSunk),
               ),
               SettingTile(
                 icon: Icons.translate_rounded,
-                title: 'ভাষা',
+                title: tr('settings.084'),
                 below: LangSwitch(value: s.lang, onChanged: _lang),
               ),
               SettingTile(
                 icon: Icons.dark_mode_outlined,
-                title: 'থিম',
+                title: tr('settings.085'),
                 below: ThemeSwitch(value: s.theme, onChanged: _theme),
               ),
             ]),
-            SettingsGroup(title: 'দোকান', children: [
+            SettingsGroup(title: tr('settings.086'), children: [
               SettingTile(
                 icon: Icons.storefront_outlined,
-                title: 'দোকানের নাম',
+                title: tr('settings.087'),
                 body: _editingShop
                     ? TextField(key: const Key('shop-name'), controller: _shop, maxLength: 60, autofocus: true)
-                    : Text(s.shopName, style: settingsSub(context)),
+                    : Text(storedText(currentLang, s.shopName), style: settingsSub(context)),
                 trailing: admin
                     ? EditButton(key: const Key('shop-edit'), editing: _editingShop, onTap: () => _shopTap(s.shopName))
                     : null,
@@ -263,8 +264,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SettingTile(
                   key: const Key('open-employees'),
                   icon: Icons.groups_outlined,
-                  title: 'সব কর্মচারী',
-                  subtitle: _staff == null ? null : '${formatNumber(_staff!, s.digits)} জন',
+                  title: tr('settings.088'),
+                  subtitle: _staff == null ? null : tr('settings.089', {'p': formatNumber(_staff!, s.digits)}),
                   onTap: () => context.go('/employees'),
                 ),
               if (admin) BackupTile(last: _lastBackup, onSaved: (at) => setState(() => _lastBackup = at)),
@@ -272,31 +273,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SettingTile(
                   key: const Key('open-opening'),
                   icon: Icons.account_balance_wallet_outlined,
-                  title: 'শুরুর হিসাব',
-                  subtitle: 'প্রতিটি পকেটে শুরুতে কত টাকা ছিল',
+                  title: tr('shell.053'),
+                  subtitle: tr('settings.009'),
                   onTap: _editOpening,
                 ),
             ]),
             if (admin && _resetAllowed)
-              SettingsGroup(title: 'রিসেট (শুধু পরীক্ষার জন্য)', children: [
+              SettingsGroup(title: tr('settings.090'), children: [
                 ResetTile(onBackup: (at) => setState(() => _lastBackup = at)),
               ]),
-            SettingsGroup(title: 'সহায়তা', children: [
+            SettingsGroup(title: tr('settings.091'), children: [
               SettingTile(
                 key: const Key('open-help'),
                 icon: Icons.help_outline_rounded,
-                title: 'সাহায্য কেন্দ্র',
+                title: tr('settings.079'),
                 onTap: () => _open('help'),
               ),
               SettingTile(
                 key: const Key('open-legal'),
                 icon: Icons.shield_outlined,
-                title: 'আইন ও গোপনীয়তা',
+                title: tr('settings.080'),
                 onTap: () => _open('legal'),
               ),
               SettingTile(
                 icon: Icons.info_outline_rounded,
-                title: 'অ্যাপ সংস্করণ',
+                title: tr('settings.092'),
                 trailing: version.isEmpty ? null : Text(version, style: settingsSub(context)),
               ),
             ]),
@@ -304,7 +305,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               SettingTile(
                 key: const Key('logout'),
                 icon: Icons.logout_rounded,
-                title: 'লগ আউট',
+                title: tr('shell.079'),
                 danger: true,
                 onTap: _confirmLogout,
               ),
@@ -326,7 +327,7 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final face = name.isEmpty ? 'ম' : String.fromCharCodes(name.runes.take(1));
+    final face = String.fromCharCodes((name.isEmpty ? tr('stored.ownerDefault') : name).runes.take(1));
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(spacing: 6, children: [
@@ -336,9 +337,9 @@ class _ProfileHeader extends StatelessWidget {
           child: Text(face, style: TextStyle(color: context.hx.onBrand, fontSize: 34, fontWeight: FontWeight.w700)),
         ),
         const SizedBox(height: 4),
-        Text(name.isEmpty ? 'নাম' : name, style: context.hx.title, textAlign: TextAlign.center),
-        Text(phone.isEmpty ? 'ফোন নেই' : phone, style: context.hx.label),
-        TilePill(!admin ? 'কর্মচারী' : owner == false ? 'অ্যাডমিন' : 'মালিক'),
+        Text(name.isEmpty ? tr('shell.078') : name, style: context.hx.title, textAlign: TextAlign.center),
+        Text(phone.isEmpty ? tr('khata.007') : phone, style: context.hx.label),
+        TilePill(!admin ? tr('shell.027') : owner == false ? tr('settings.093') : tr('stored.ownerDefault')),
       ]),
     );
   }

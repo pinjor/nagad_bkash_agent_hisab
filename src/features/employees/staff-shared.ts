@@ -1,5 +1,7 @@
 import { normalizeDigits, taka } from '../foundations/money';
 
+import { currentLang, tx } from '@/i18n/current';
+import { formatDate } from '@/i18n/formats';
 export interface StaffActivity { at: string; kind: string; detail: string; amount_paisa: number; phone?: string }
 export interface StaffMember {
   id: string; name: string; phone?: string; pin?: string; created_at: string; txn_count: number;
@@ -27,13 +29,13 @@ export function phoneDigits(value: string) {
   return normalizeDigits(value).replace(/\D/g, '').slice(0, 11);
 }
 export function when(value: string) {
-  return new Date(value).toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  return formatDate(currentLang(), value, 'stamp');
 }
 export function activityLine(row: StaffActivity, digits: 'bn' | 'en' | undefined) {
   const money = taka(row.amount_paisa, digits);
   const time = when(row.at);
-  if (row.kind === 'person') return `নতুন মানুষ ${row.detail} · ${time}`;
-  if (row.kind === 'loan') return `${row.detail === 'lend' ? 'ধার দিয়েছে' : 'ধার নিয়েছে'} ${money} · ${time}`;
-  const names: Record<string, string> = { CASH_IN: 'টাকা ঢুকিয়েছে', CASH_OUT: 'টাকা বের করেছে', FLEXI: 'ফ্লেক্সি করেছে', LEND: 'ধার দিয়েছে', BORROW: 'ধার নিয়েছে', REPAY_IN: 'ফেরত পেয়েছে', REPAY_OUT: 'ফেরত দিয়েছে', OPENING: 'শুরুর হিসাব দিয়েছে' };
+  if (row.kind === 'person') return tx('staff.045', { detail: row.detail, time });
+  if (row.kind === 'loan') return tx('staff.046', { p: row.detail === 'lend' ? tx('staff.029') : tx('staff.031'), money, time });
+  const names: Record<string, string> = { CASH_IN: tx('staff.039'), CASH_OUT: tx('staff.040'), FLEXI: tx('staff.041'), LEND: tx('staff.029'), BORROW: tx('staff.031'), REPAY_IN: tx('staff.042'), REPAY_OUT: tx('staff.043'), OPENING: tx('staff.044') };
   return `${names[row.detail] ?? row.detail} ${money}${row.phone ? ` · ${row.phone}` : ''} · ${time}`;
 }

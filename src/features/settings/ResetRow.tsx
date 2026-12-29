@@ -6,18 +6,20 @@ import { normalizeDigits } from '../foundations/money';
 import { Sheet } from '../foundations/OwnerSheet';
 import { useHisab } from '../foundations/Provider';
 import { ApiError, api, wipeLocal } from '../foundations/sync';
+import { RESET_WORD } from '@/i18n/stored';
 
-const WORD = 'রিসেট';
-const DONE = 'সব ডাটা মুছে ফেলা হয়েছে';
+import { tx } from '@/i18n/current';
+const WORD = RESET_WORD;
+const DONE = () => tx('settings.027');
 
 /** সেটিংস → রিসেট (শুধু পরীক্ষার জন্য) (ADR-0024, BR-42). Testing only: the owner, while the server allows it. */
 export function ResetRow({ onBackup }: { onBackup: (at: string) => void }) {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState('');
-  return <section className="settings-group"><h2>রিসেট (শুধু পরীক্ষার জন্য)</h2><div className="settings-list">
-    <article><Trash2 /><div><h3>সব ডাটা মুছুন</h3>{done && <p className="line-done" role="status">{done}</p>}</div>
-      <Button variant="outline" size="touch" onClick={() => { setDone(''); setOpen(true); }}>সব ডাটা মুছুন</Button></article>
-  </div>{open && <ResetSheet onClose={() => setOpen(false)} onBackup={onBackup} onDone={() => { setOpen(false); setDone(DONE); }} />}</section>;
+  return <section className="settings-group"><h2>{tx('settings.090')}</h2><div className="settings-list">
+    <article><Trash2 /><div><h3>{tx('settings.029')}</h3>{done && <p className="line-done" role="status">{done}</p>}</div>
+      <Button variant="outline" size="touch" onClick={() => { setDone(''); setOpen(true); }}>{tx('settings.029')}</Button></article>
+  </div>{open && <ResetSheet onClose={() => setOpen(false)} onBackup={onBackup} onDone={() => { setOpen(false); setDone(DONE()); }} />}</section>;
 }
 
 function ResetSheet({ onClose, onDone, onBackup }: { onClose: () => void; onDone: () => void; onBackup: (at: string) => void }) {
@@ -36,8 +38,8 @@ function ResetSheet({ onClose, onDone, onBackup }: { onClose: () => void; onDone
   }
   async function submit() {
     if (busy) return;
-    if (word.trim() !== WORD) { setError('রিসেট লিখুন'); return; }
-    if (!online) { setError('রিসেট করতে ইন্টারনেট লাগবে'); return; }
+    if (word.trim() !== WORD) { setError(tx('settings.030')); return; }
+    if (!online) { setError(tx('settings.031')); return; }
     setBusy(true); setNote(''); setError('');
     try {
       await api('/api/reset', { method: 'POST', body: JSON.stringify({ pin: normalizeDigits(pin), confirm: WORD }) });
@@ -46,16 +48,16 @@ function ResetSheet({ onClose, onDone, onBackup }: { onClose: () => void; onDone
       void syncNow();
     } catch (cause) {
       const code = cause instanceof ApiError ? cause.message : '';
-      setError(code === 'bad_pin' ? 'পিন মিলেনি' : code === 'bad_confirm' ? 'রিসেট লিখুন' : 'রিসেট হয়নি');
+      setError(code === 'bad_pin' ? tx('shell.002') : code === 'bad_confirm' ? tx('settings.030') : tx('settings.032'));
     } finally { setBusy(false); }
   }
-  return <Sheet title="সব ডাটা মুছুন" onClose={onClose}>
-    <p className="field-hint">সব হিসাব, খাতা, তথ্য, ছবি আর শুরুর হিসাব মুছে যাবে। কর্মচারী আর দোকানের নাম থাকবে। এটা আর ফেরত আনা যাবে না।</p>
-    <Button variant="outline" size="touch" disabled={busy} onClick={backup}>আগে ব্যাকআপ নিন</Button>
-    <label><span>নিশ্চিত করতে লিখুন: রিসেট</span><input className="text-input" aria-label="নিশ্চিত করতে লিখুন: রিসেট" autoComplete="off" value={word} onChange={(event) => setWord(event.target.value)} /></label>
-    <label><span>পিন</span><input className="text-input" aria-label="পিন" type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={pin} onChange={(event) => setPin(event.target.value)} /></label>
+  return <Sheet title={tx('settings.029')} onClose={onClose}>
+    <p className="field-hint">{tx('settings.028')}</p>
+    <Button variant="outline" size="touch" disabled={busy} onClick={backup}>{tx('settings.033')}</Button>
+    <label><span>{tx('settings.034')}</span><input className="text-input" aria-label={tx('settings.034')} autoComplete="off" value={word} onChange={(event) => setWord(event.target.value)} /></label>
+    <label><span>{tx('core.032')}</span><input className="text-input" aria-label={tx('core.032')} type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={pin} onChange={(event) => setPin(event.target.value)} /></label>
     {note && <p className="line-done" role="status">{note}</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
-    <Button variant="destructive" size="touch" disabled={busy} onClick={submit}>সব মুছে ফেলুন</Button>
+    <Button variant="destructive" size="touch" disabled={busy} onClick={submit}>{tx('settings.035')}</Button>
   </Sheet>;
 }

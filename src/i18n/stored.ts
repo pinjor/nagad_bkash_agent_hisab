@@ -7,3 +7,6 @@ export const STORED = {
   shopDefault: 'আমার দোকান',
   ownerDefault: 'মালিক',
 } as const;
+
+/** The word /api/reset expects as its confirm (ADR-0024). It is an API value, typed as is in every language. */
+export const RESET_WORD = 'রিসেট';

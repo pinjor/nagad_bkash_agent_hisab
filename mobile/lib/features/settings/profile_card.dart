@@ -1,3 +1,4 @@
+import '../../core/l10n/text.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +62,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
       if (mounted) setState(() => _naming = false);
       widget.onError('');
     } catch (cause) {
-      widget.onError(cause is ApiError && cause.code == 'name_taken' ? 'এই নাম আছে' : 'নাম সেভ হয়নি');
+      widget.onError(cause is ApiError && cause.code == 'name_taken' ? tr('settings.016') : tr('settings.017'));
     }
   }
 
@@ -73,7 +74,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
     }
     final draft = _phone.text;
     if (!RegExp(r'^01\d{9}$').hasMatch(draft)) {
-      widget.onError('ফোন নম্বর ১১ সংখ্যা, ০১ দিয়ে');
+      widget.onError(tr('core.015'));
       return;
     }
     try {
@@ -82,7 +83,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
       if (mounted) setState(() => _phoneEdit = false);
       widget.onError('');
     } catch (cause) {
-      widget.onError(cause is ApiError && cause.code == 'phone_taken' ? 'এই ফোন আছে' : 'ফোন সেভ হয়নি');
+      widget.onError(cause is ApiError && cause.code == 'phone_taken' ? tr('settings.018') : tr('settings.019'));
     }
   }
 
@@ -114,9 +115,9 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                     child: ProfileTile(
                       colour: context.hx.brandSoft,
                       icon: 'phone',
-                      label: 'ফোন',
+                      label: tr('shell.007'),
                       action: widget.isAdmin
-                          ? MiniIconButton(icon: _phoneEdit ? 'check' : 'pencil', tip: _phoneEdit ? 'ফোন সেভ' : 'ফোন বদলান', onTap: _phoneTap)
+                          ? MiniIconButton(icon: _phoneEdit ? 'check' : 'pencil', tip: _phoneEdit ? tr('settings.020') : tr('settings.021'), onTap: _phoneTap)
                           : null,
                       children: [
                         if (widget.isAdmin && _phoneEdit)
@@ -125,7 +126,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(widget.phone.isEmpty ? 'ফোন নেই' : widget.phone, style: profileValue(context)),
+                            child: Text(widget.phone.isEmpty ? tr('khata.007') : widget.phone, style: profileValue(context)),
                           ),
                       ],
                     ),
@@ -134,7 +135,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                     child: ProfileTile(
                       colour: context.hx.surfaceSunk,
                       icon: 'lock',
-                      label: 'পিন',
+                      label: tr('core.032'),
                       children: [
                         Row(
                           children: [
@@ -145,7 +146,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                               ),
                             ),
                             IconButton(
-                              tooltip: _showPin ? 'পিন লুকান' : 'পিন দেখুন',
+                              tooltip: _showPin ? tr('settings.022') : tr('settings.023'),
                               onPressed: () => setState(() => _showPin = !_showPin),
                               icon: HisabIcon(_showPin ? 'eye-off' : 'eye', size: 18, color: context.hx.profileInk),
                             ),
@@ -162,7 +163,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                               textStyle: profileFont.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                             ),
                             onPressed: widget.onReset,
-                            child: const Text('রিসেট'),
+                            child: Text(tr('settings.024')),
                           ),
                         ),
                       ],
