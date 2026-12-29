@@ -140,6 +140,21 @@ class EditButton extends StatelessWidget {
 }
 
 /// বাংলা / English, as a segmented control.
+/// থিম (ADR-0025): সিস্টেম follows the phone; লাইট is the default. Saved on this phone only.
+class ThemeSwitch extends StatelessWidget {
+  const ThemeSwitch({super.key, required this.value, required this.onChanged});
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => KindToggle(
+    items: const [('system', 'সিস্টেম', true), ('light', 'লাইট', true), ('dark', 'ডার্ক', true)],
+    value: value,
+    onChanged: onChanged,
+    neutral: true,
+  );
+}
+
 class DigitsSwitch extends StatelessWidget {
   const DigitsSwitch({super.key, required this.value, required this.onChanged});
   final Digits value;

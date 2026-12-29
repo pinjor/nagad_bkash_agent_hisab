@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -81,7 +82,12 @@ class _HisabAppState extends ConsumerState<HisabApp> {
         routerConfig: _router,
         builder: (context, child) {
           final app = SessionGate(onLoggedIn: () => _router.go('/'), child: child!);
-          return widget.gate ? VersionGate(child: app) : app;
+          // Status-bar icons stay readable on either canvas (ADR-0025).
+          final dark = Theme.of(context).brightness == Brightness.dark;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+            child: widget.gate ? VersionGate(child: app) : app,
+          );
         },
       );
 }

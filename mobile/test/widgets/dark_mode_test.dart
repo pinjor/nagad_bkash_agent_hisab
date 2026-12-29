@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisab360/app.dart';
@@ -7,7 +10,12 @@ import 'package:hisab360/core/money.dart' show dhakaToday;
 import 'package:hisab360/core/providers.dart';
 import 'package:hisab360/core/theme/hisab_palette.dart';
 import 'package:hisab360/core/theme/hisab_theme.dart';
+import 'package:hisab360/core/db/local_store.dart';
+import 'package:hisab360/core/widgets/finder.dart' show DateBox;
+import 'package:hisab360/core/widgets/hisab_sheet.dart';
 import 'package:hisab360/features/auth/login_screen.dart';
+import 'package:hisab360/features/settings/settings_parts.dart' show ThemeSwitch;
+import 'package:hisab360/features/shell/app_shell.dart';
 import 'package:hisab360/features/reports/report_stats.dart';
 import 'package:hisab360/features/settings/profile_parts.dart';
 
@@ -128,6 +136,75 @@ void main() {
     await settle(t);
     final avatar = t.widget<CircleAvatar>(find.byType(CircleAvatar).first);
     expect(avatar.backgroundColor, dark.brandSoft);
+  });
+
+  group('থিম setting (ADR-0025)', () {
+    Color canvas(WidgetTester t) => t.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor!;
+
+    testWidgets('সেটিংস shows থিম with সিস্টেম, লাইট, ডার্ক; লাইট is chosen', (t) async {
+      await pumpApp(t, location: '/settings');
+      expect(find.text('থিম'), findsOneWidget);
+      for (final label in ['সিস্টেম', 'লাইট', 'ডার্ক']) {
+        expect(find.descendant(of: find.byType(ThemeSwitch), matching: find.text(label)), findsOneWidget, reason: label);
+      }
+      expect(t.widget<ThemeSwitch>(find.byType(ThemeSwitch)).value, 'light');
+    });
+
+    testWidgets('tapping ডার্ক recolours at once and saves it on the phone', (t) async {
+      final h = await pumpApp(t, location: '/settings');
+      await tapOn(t, find.text('ডার্ক'));
+      await t.pump();
+      expect(canvas(t), dark.canvas);
+      await settle(t);
+      final saved = await t.runAsync(() => LocalStore(h.db).settings());
+      expect(saved!.theme, 'dark', reason: 'read again on the next start (main.dart)');
+      expect(t.widget<ThemeSwitch>(find.byType(ThemeSwitch)).value, 'dark');
+    });
+
+    testWidgets('switching with a sheet open recolours the sheet', (t) async {
+      await pumpApp(t);
+      final context = t.element(find.byType(AppShell));
+      unawaited(showHisabSheet<void>(context, builder: (c) => Container(key: const Key('probe'), height: 40, color: c.hx.card)));
+      await t.pumpAndSettle();
+      expect(t.widget<Container>(find.byKey(const Key('probe'))).color, HisabPalette.light.card);
+      unawaited(ProviderScope.containerOf(context).read(hisabControllerProvider.notifier).setTheme('dark'));
+      await t.pump();
+      expect(t.widget<Container>(find.byKey(const Key('probe'))).color, dark.card);
+      await settle(t);
+    });
+
+    testWidgets('সিস্টেম follows the phone when it turns dark', (t) async {
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpApp(t, theme: 'system');
+      expect(canvas(t), HisabPalette.light.canvas);
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      await t.pump();
+      expect(canvas(t), dark.canvas);
+    });
+
+    testWidgets('status-bar icons turn light on the dark canvas', (t) async {
+      await pumpApp(t, theme: 'dark');
+      final region = t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first);
+      expect(region.value.statusBarIconBrightness, Brightness.light);
+    });
+
+    testWidgets('dialogs and pickers open dark', (t) async {
+      await pumpApp(t, location: '/settings', theme: 'dark');
+      await tapOn(t, find.byKey(const Key('logout')));
+      await t.pumpAndSettle();
+      expect(Theme.of(t.element(find.byType(AlertDialog))).colorScheme.brightness, Brightness.dark);
+
+      await t.pumpWidget(MaterialApp(
+        theme: hisabTheme(),
+        darkTheme: hisabTheme(Brightness.dark),
+        themeMode: ThemeMode.dark,
+        home: Scaffold(body: DateBox(label: 'কবে থেকে', ymd: '2026-12-29', onChanged: (_) {})),
+      ));
+      await t.tap(find.descendant(of: find.byType(DateBox), matching: find.byType(InkWell)).first);
+      await t.pumpAndSettle();
+      expect(Theme.of(t.element(find.byType(DatePickerDialog))).colorScheme.brightness, Brightness.dark);
+    });
   });
 
   testWidgets('লাইট stays the light palette', (t) async {

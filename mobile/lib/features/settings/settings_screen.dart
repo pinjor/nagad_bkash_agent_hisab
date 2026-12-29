@@ -129,6 +129,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  /// থিম (ADR-0025): recolours at once; the choice is kept on this phone.
+  Future<void> _theme(String value) async {
+    try {
+      await ref.read(hisabControllerProvider.notifier).setTheme(value);
+    } catch (_) {
+      _setError('সেভ হয়নি। আবার চেষ্টা করুন।');
+    }
+  }
+
   /// শুরুর হিসাব এডিট (ADR-0019): the server has it once saved; sync to refresh the pockets.
   Future<void> _editOpening() async {
     final saved = await showHisabSheet<bool>(context, builder: (_) => const OpeningEditSheet());
@@ -230,6 +239,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 icon: Icons.translate_rounded,
                 title: 'ভাষা',
                 below: DigitsSwitch(value: s.digits, onChanged: _digits),
+              ),
+              SettingTile(
+                icon: Icons.dark_mode_outlined,
+                title: 'থিম',
+                below: ThemeSwitch(value: s.theme, onChanged: _theme),
               ),
             ]),
             SettingsGroup(title: 'দোকান', children: [
