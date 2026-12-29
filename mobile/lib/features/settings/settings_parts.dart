@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../core/money.dart';
-import '../../core/theme/hisab_colors.dart';
+import '../../core/money.dart';
 import '../../core/ui/tokens.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/kind_toggle.dart';
+import '../../core/theme/hisab_palette.dart';
 
-const settingsSub = Hx.label;
+/// The small grey line under a settings row title.
+TextStyle settingsSub(BuildContext context) => context.hx.label;
 
 /// A settings section: an optional heading over one white surface of rows.
 class SettingsGroup extends StatelessWidget {
@@ -22,10 +23,10 @@ class SettingsGroup extends StatelessWidget {
       if (title != null)
         Padding(
           padding: const EdgeInsets.only(left: 4),
-          child: Text(title!, style: Hx.label.copyWith(fontWeight: FontWeight.w600, fontSize: 15)),
+          child: Text(title!, style: context.hx.label.copyWith(fontWeight: FontWeight.w600, fontSize: 15)),
         ),
       Material(
-        color: Hx.surface,
+        color: context.hx.surface,
         borderRadius: Hx.surfaceRadius,
         clipBehavior: Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -63,7 +64,7 @@ class SettingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = danger ? Hx.danger : Hx.ink;
+    final tone = danger ? context.hx.danger : context.hx.ink;
     final content = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Column(
@@ -75,9 +76,9 @@ class SettingTile extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: danger ? Hx.moneyOutSoft : Hx.surfaceSunk, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: danger ? context.hx.moneyOutSoft : context.hx.surfaceSunk, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: Icon(icon, size: 21, color: danger ? Hx.danger : Hx.inkMuted),
+                child: Icon(icon, size: 21, color: danger ? context.hx.danger : context.hx.inkMuted),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -85,8 +86,8 @@ class SettingTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
-                    Text(title, style: Hx.bodyStrong.copyWith(color: tone, fontWeight: FontWeight.w500, fontSize: 16.5)),
-                    if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!, style: Hx.caption),
+                    Text(title, style: context.hx.bodyStrong.copyWith(color: tone, fontWeight: FontWeight.w500, fontSize: 16.5)),
+                    if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!, style: context.hx.caption),
                     ?body,
                   ],
                 ),
@@ -94,7 +95,7 @@ class SettingTile extends StatelessWidget {
               if (trailing != null) ...[const SizedBox(width: 8), trailing!],
               if (onTap != null) ...[
                 const SizedBox(width: 4),
-                Icon(Icons.chevron_right_rounded, size: 24, color: danger ? Hx.danger : Hx.inkSubtle),
+                Icon(Icons.chevron_right_rounded, size: 24, color: danger ? context.hx.danger : context.hx.inkSubtle),
               ],
             ],
           ),
@@ -108,15 +109,17 @@ class SettingTile extends StatelessWidget {
 
 /// A small pill on a row (শীঘ্রই আসছে, a version number).
 class TilePill extends StatelessWidget {
-  const TilePill(this.text, {super.key, this.tone = Hx.brand, this.fill = Hx.brandSoft});
+  const TilePill(this.text, {super.key, this.tone, this.fill});
   final String text;
-  final Color tone, fill;
+
+  /// Default: brand text on the brand tint.
+  final Color? tone, fill;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(999)),
-    child: Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tone)),
+    decoration: BoxDecoration(color: fill ?? context.hx.brandSoft, borderRadius: BorderRadius.circular(999)),
+    child: Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tone ?? context.hx.brand)),
   );
 }
 
@@ -129,10 +132,10 @@ class EditButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton.outlined(
     onPressed: onTap,
     style: IconButton.styleFrom(
-      side: const BorderSide(color: HisabColors.border),
+      side: BorderSide(color: context.hx.border),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
-    icon: HisabIcon(editing ? 'check' : 'pencil', size: 18, color: HisabColors.foreground),
+    icon: HisabIcon(editing ? 'check' : 'pencil', size: 18, color: context.hx.foreground),
   );
 }
 

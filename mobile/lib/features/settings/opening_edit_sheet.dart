@@ -8,9 +8,9 @@ import '../../core/owner_edit.dart';
 import '../../core/owner_run.dart';
 import '../../core/pockets.dart';
 import '../../core/providers.dart';
-import '../../core/ui/tokens.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/pocket_mark.dart';
+import '../../core/theme/hisab_palette.dart';
 
 String _typed(int paisa) => paisa % 100 == 0 ? '${paisa ~/ 100}' : (paisa / 100).toStringAsFixed(2);
 
@@ -83,13 +83,13 @@ class _OpeningEditSheetState extends ConsumerState<OpeningEditSheet> {
     spacing: 12,
     children: [
       const SheetHeader(title: 'শুরুর হিসাব এডিট'),
-      if (_missing) const Text('শুরুর হিসাব এখনো দেওয়া হয়নি', style: Hx.label),
+      if (_missing) Text('শুরুর হিসাব এখনো দেওয়া হয়নি', style: context.hx.label),
       if (_was != null) ...[
-        const Text('প্রতিটি পকেটে শুরুতে কত টাকা ছিল', style: Hx.label),
+        Text('প্রতিটি পকেটে শুরুতে কত টাকা ছিল', style: context.hx.label),
         for (final p in seedPockets)
           Row(spacing: 10, children: [
             PocketMark(pocketId: p.id, size: 24),
-            Expanded(child: Text(p.nameBn, style: Hx.bodyStrong)),
+            Expanded(child: Text(p.nameBn, style: context.hx.bodyStrong)),
             SizedBox(
               width: 140,
               child: TextField(

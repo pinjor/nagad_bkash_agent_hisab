@@ -9,11 +9,11 @@ import '../../core/money.dart';
 import '../../core/owner_edit.dart';
 import '../../core/pockets.dart';
 import '../../core/providers.dart';
-import '../../core/theme/hisab_colors.dart';
 import '../../core/ui/components.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import 'entry_edit_sheet.dart';
 import 'report_cards.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// Entries the owner may change from রিপোর্ট; loans are changed in খাতা.
 const editableTypes = {'CASH_IN', 'CASH_OUT', 'FLEXI'};
@@ -96,7 +96,7 @@ class _LineDetailSheetState extends ConsumerState<LineDetailSheet> {
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('থাক')),
           TextButton(
             key: const Key('line-void-confirm'),
-            style: TextButton.styleFrom(foregroundColor: HisabColors.destructive),
+            style: TextButton.styleFrom(foregroundColor: context.hx.destructive),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('মুছুন'),
           ),
@@ -130,7 +130,7 @@ class _LineDetailSheetState extends ConsumerState<LineDetailSheet> {
   Widget build(BuildContext context) {
     final digits = ref.watch(hisabControllerProvider).digits;
     final active = !_line.isVoid;
-    const done = TextStyle(fontWeight: FontWeight.w700, color: HisabColors.mutedForeground);
+    final done = TextStyle(fontWeight: FontWeight.w700, color: context.hx.mutedForeground);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -138,7 +138,7 @@ class _LineDetailSheetState extends ConsumerState<LineDetailSheet> {
       children: [
         const SheetHeader(title: 'হিসাবের বিস্তারিত'),
         HxGroup(children: [HisabRow(line: _line, digits: digits)]),
-        if (!active) const Text('বাতিল হয়েছে', textAlign: TextAlign.center, style: done),
+        if (!active) Text('বাতিল হয়েছে', textAlign: TextAlign.center, style: done),
         if (active && _note.isNotEmpty) Text(_note, textAlign: TextAlign.center, style: done),
         if (active && loanTypes.contains(_line.txnType)) const Text('খাতা থেকে বদলান', textAlign: TextAlign.center),
         if (active && editableTypes.contains(_line.txnType))
@@ -155,7 +155,7 @@ class _LineDetailSheetState extends ConsumerState<LineDetailSheet> {
               onPressed: _busy ? null : _void,
               icon: const Icon(Icons.delete_outline),
               label: const Text('মুছুন'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52), foregroundColor: HisabColors.destructive),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52), foregroundColor: context.hx.destructive),
             )),
           ]),
         FormError(_error),

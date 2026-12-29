@@ -5,13 +5,13 @@ import '../../core/api/models.dart';
 import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/theme/hisab_colors.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import 'edit_staff_sheet.dart';
 import 'role_pick.dart';
 import 'staff_logic.dart';
 import 'staff_parts.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// One staff member (web Employees.tsx `open`): hint, 7 stats, name/phone/PIN with
 /// এডিট, বন্ধ করুন / আবার চালু করুন (ADR-0014), and the `কাজ` timeline.
@@ -52,7 +52,7 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('থাক')),
           TextButton(
             key: const Key('staff-off-confirm'),
-            style: TextButton.styleFrom(foregroundColor: HisabColors.destructive),
+            style: TextButton.styleFrom(foregroundColor: context.hx.destructive),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('বন্ধ করুন'),
           ),
@@ -89,7 +89,7 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
       spacing: 14,
       children: [
         if (m.isAdmin) const Align(alignment: Alignment.centerLeft, child: AdminTag()),
-        Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}$last', style: staffHint),
+        Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}$last', style: staffHint(context)),
         if (!m.active) const _OffBanner(),
         StaffCard(title: 'হিসাব', child: StatTiles(tiles: [
           ('in', 'ঢুকিয়েছে', taka(m.cashInPaisa, d)),
@@ -114,7 +114,7 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
                 SquareButton(
                   tip: _seePin ? 'পিন লুকান' : 'পিন দেখুন',
                   onTap: () => setState(() => _seePin = !_seePin),
-                  child: HisabIcon(_seePin ? 'eye-off' : 'eye', size: 18, color: HisabColors.foreground),
+                  child: HisabIcon(_seePin ? 'eye-off' : 'eye', size: 18, color: context.hx.foreground),
                 ),
               ],
             ),
@@ -123,7 +123,7 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
                 key: const Key('staff-edit'),
                 onPressed: _edit,
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                icon: const HisabIcon('pencil', size: 18, color: HisabColors.foreground),
+                icon: HisabIcon('pencil', size: 18, color: context.hx.foreground),
                 label: const Text('এডিট'),
               ),
             if (_saved) const Text('সেভ হয়েছে'),
@@ -137,8 +137,8 @@ class _StaffDetailState extends ConsumerState<StaffDetail> {
             onPressed: _busy ? null : _switchOff,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              foregroundColor: HisabColors.destructive,
-              side: const BorderSide(color: HisabColors.destructive),
+              foregroundColor: context.hx.destructive,
+              side: BorderSide(color: context.hx.destructive),
             ),
             child: const Text('বন্ধ করুন'),
           )
@@ -168,15 +168,15 @@ class _OffBanner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: HisabColors.destructive.withValues(alpha: 0.08),
+      color: context.hx.destructive.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(12),
     ),
-    child: const Column(
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,
       children: [
-        Text('বন্ধ আছে', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: HisabColors.destructive)),
-        Text('লগইন করতে পারবে না। আগের হিসাব থেকে গেছে।', style: staffHint),
+        Text('বন্ধ আছে', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.hx.destructive)),
+        Text('লগইন করতে পারবে না। আগের হিসাব থেকে গেছে।', style: staffHint(context)),
       ],
     ),
   );

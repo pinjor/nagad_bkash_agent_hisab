@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hisab360/core/theme/hisab_palette.dart';
 import 'package:hisab360/app.dart';
 import 'package:hisab360/core/hisab_controller.dart';
 import 'package:hisab360/core/ledger/ledger_view.dart';
 import 'package:hisab360/core/money.dart';
-import 'package:hisab360/core/ui/tokens.dart';
 import 'package:hisab360/core/widgets/hisab_icon.dart';
 import 'package:hisab360/features/shell/app_shell.dart';
 import 'package:hisab360/features/shell/page_chrome.dart';
@@ -68,10 +68,10 @@ void main() {
         .widgetList<HisabIcon>(find.descendant(of: find.byKey(const Key('main-nav')), matching: find.byType(HisabIcon)))
         .map((i) => i.name);
     expect(icons, ['house', 'users', 'plus', 'chart-no-axes-combined', 'settings']);
-    expect(navLabel(t, 'খাতা').style!.color, Hx.brand);
+    expect(navLabel(t, 'খাতা').style!.color, HisabPalette.light.brand);
     expect(navLabel(t, 'খাতা').style!.fontWeight, FontWeight.w700);
-    expect(navFill(t, '/people'), Hx.brandSoft);
-    expect(navLabel(t, 'হোম').style!.color, Hx.inkMuted);
+    expect(navFill(t, '/people'), HisabPalette.light.brandSoft);
+    expect(navLabel(t, 'হোম').style!.color, HisabPalette.light.inkMuted);
     expect(navLabel(t, 'হোম').style!.fontWeight, isNot(FontWeight.w700));
     expect(navFill(t, '/'), Colors.transparent);
     final plus = t.widget<Container>(find.byKey(const Key('nav-pill-/entry')));
@@ -83,7 +83,7 @@ void main() {
     for (final to in ['/', '/people', '/reports', '/settings']) {
       expect(navFill(t, to), Colors.transparent, reason: to);
     }
-    expect(navLabel(t, 'সেটিংস').style!.color, Hx.inkMuted);
+    expect(navLabel(t, 'সেটিংস').style!.color, HisabPalette.light.inkMuted);
   });
 
   testWidgets('top bar ends with a bell, not an avatar menu; no dot when all is synced', (t) async {

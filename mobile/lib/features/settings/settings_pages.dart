@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/ui/tokens.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// The installed version, e.g. `0.1.0 (1)`; '' when the platform can't say.
 final appVersionProvider = FutureProvider<String>((ref) async {
@@ -59,9 +60,9 @@ class HelpPage extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
     children: [
-      const Text('প্রায়ই যা জানতে চান', style: Hx.heading),
+      Text('প্রায়ই যা জানতে চান', style: context.hx.heading),
       Material(
-        color: Hx.surface,
+        color: context.hx.surface,
         borderRadius: Hx.surfaceRadius,
         clipBehavior: Clip.antiAlias,
         child: Column(children: [
@@ -74,16 +75,16 @@ class HelpPage extends StatelessWidget {
                 tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                 expandedAlignment: Alignment.centerLeft,
-                iconColor: Hx.brand,
-                collapsedIconColor: Hx.inkSubtle,
-                title: Text(helpTopics[i].$1, style: Hx.bodyStrong.copyWith(fontWeight: FontWeight.w500)),
-                children: [Text(helpTopics[i].$2, style: Hx.body.copyWith(color: Hx.inkMuted, fontSize: 15))],
+                iconColor: context.hx.brand,
+                collapsedIconColor: context.hx.inkSubtle,
+                title: Text(helpTopics[i].$1, style: context.hx.bodyStrong.copyWith(fontWeight: FontWeight.w500)),
+                children: [Text(helpTopics[i].$2, style: context.hx.body.copyWith(color: context.hx.inkMuted, fontSize: 15))],
               ),
             ),
           ],
         ]),
       ),
-      const Text('আর কিছু জানতে দোকানের মালিকের সাথে কথা বলুন।', style: Hx.caption, textAlign: TextAlign.center),
+      Text('আর কিছু জানতে দোকানের মালিকের সাথে কথা বলুন।', style: context.hx.caption, textAlign: TextAlign.center),
     ],
   );
 }
@@ -109,32 +110,32 @@ class LegalPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        const Text('গোপনীয়তা নীতি', style: Hx.heading),
+        Text('গোপনীয়তা নীতি', style: context.hx.heading),
         Material(
-          color: Hx.surface,
+          color: context.hx.surface,
           borderRadius: Hx.surfaceRadius,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 14, children: [
               for (final (head, text) in privacyPoints)
                 Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
-                  Text(head, style: Hx.bodyStrong),
-                  Text(text, style: Hx.body.copyWith(color: Hx.inkMuted, fontSize: 15)),
+                  Text(head, style: context.hx.bodyStrong),
+                  Text(text, style: context.hx.body.copyWith(color: context.hx.inkMuted, fontSize: 15)),
                 ]),
             ]),
           ),
         ),
-        const Text('পুরো নীতি', style: Hx.heading),
-        const Material(
-          color: Hx.surface,
+        Text('পুরো নীতি', style: context.hx.heading),
+        Material(
+          color: context.hx.surface,
           borderRadius: Hx.surfaceRadius,
           child: Padding(
-            padding: EdgeInsets.all(16),
-            child: SelectableText('hisab.apptriangle.com/privacy.html', style: TextStyle(fontSize: 15, color: Hx.brand)),
+            padding: const EdgeInsets.all(16),
+            child: SelectableText('hisab.apptriangle.com/privacy.html', style: TextStyle(fontSize: 15, color: context.hx.brand)),
           ),
         ),
         if (version.isNotEmpty)
-          Text('HISAB360 · সংস্করণ $version', style: Hx.caption, textAlign: TextAlign.center),
+          Text('HISAB360 · সংস্করণ $version', style: context.hx.caption, textAlign: TextAlign.center),
       ],
     );
   }

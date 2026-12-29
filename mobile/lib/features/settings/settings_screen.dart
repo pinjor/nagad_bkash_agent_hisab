@@ -10,7 +10,6 @@ import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/saved_popup.dart';
-import '../../core/ui/tokens.dart';
 import '../auth/session_actions.dart';
 import '../shell/page_chrome.dart';
 import 'backup_tile.dart';
@@ -21,6 +20,7 @@ import 'profile_card.dart';
 import 'settings_pages.dart';
 import 'settings_parts.dart';
 import '../../core/ui/pull_refresh.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// সেটিংস (web Settings.tsx).
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -147,7 +147,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('থাক')),
           FilledButton(
             key: const Key('logout-confirm'),
-            style: FilledButton.styleFrom(backgroundColor: Hx.danger, minimumSize: const Size(0, 44)),
+            style: FilledButton.styleFrom(backgroundColor: context.hx.danger, minimumSize: const Size(0, 44)),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('লগ আউট'),
           ),
@@ -221,10 +221,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 subtitle: 'নাম, ফোন আর পিন',
                 onTap: () => _open('profile'),
               ),
-              const SettingTile(
+              SettingTile(
                 icon: Icons.notifications_none_rounded,
                 title: 'নোটিফিকেশন',
-                trailing: TilePill('শীঘ্রই আসছে', tone: Hx.inkMuted, fill: Hx.surfaceSunk),
+                trailing: TilePill('শীঘ্রই আসছে', tone: context.hx.inkMuted, fill: context.hx.surfaceSunk),
               ),
               SettingTile(
                 icon: Icons.translate_rounded,
@@ -238,7 +238,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: 'দোকানের নাম',
                 body: _editingShop
                     ? TextField(key: const Key('shop-name'), controller: _shop, maxLength: 60, autofocus: true)
-                    : Text(s.shopName, style: settingsSub),
+                    : Text(s.shopName, style: settingsSub(context)),
                 trailing: admin
                     ? EditButton(key: const Key('shop-edit'), editing: _editingShop, onTap: () => _shopTap(s.shopName))
                     : null,
@@ -281,7 +281,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               SettingTile(
                 icon: Icons.info_outline_rounded,
                 title: 'অ্যাপ সংস্করণ',
-                trailing: version.isEmpty ? null : Text(version, style: settingsSub),
+                trailing: version.isEmpty ? null : Text(version, style: settingsSub(context)),
               ),
             ]),
             SettingsGroup(children: [
@@ -316,12 +316,12 @@ class _ProfileHeader extends StatelessWidget {
       child: Column(spacing: 6, children: [
         CircleAvatar(
           radius: 42,
-          backgroundColor: Hx.brand,
-          child: Text(face, style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w700)),
+          backgroundColor: context.hx.brand,
+          child: Text(face, style: TextStyle(color: context.hx.onBrand, fontSize: 34, fontWeight: FontWeight.w700)),
         ),
         const SizedBox(height: 4),
-        Text(name.isEmpty ? 'নাম' : name, style: Hx.title, textAlign: TextAlign.center),
-        Text(phone.isEmpty ? 'ফোন নেই' : phone, style: Hx.label),
+        Text(name.isEmpty ? 'নাম' : name, style: context.hx.title, textAlign: TextAlign.center),
+        Text(phone.isEmpty ? 'ফোন নেই' : phone, style: context.hx.label),
         TilePill(!admin ? 'কর্মচারী' : owner == false ? 'অ্যাডমিন' : 'মালিক'),
       ]),
     );

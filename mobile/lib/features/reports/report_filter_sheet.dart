@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/pockets.dart';
-import '../../core/theme/hisab_colors.dart';
 import '../../core/widgets/finder.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/pocket_mark.dart';
 import 'report_logic.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// ফিল্টার for the reports (Reports.tsx filter dialog). Every choice applies at once
 /// through [onChanged]; দেখুন only closes.
@@ -34,9 +34,9 @@ class _ReportFilterSheetState extends State<ReportFilterSheet> {
       spacing: 14,
       children: [
         const SheetHeader(title: 'ফিল্টার'),
-        const Text(
+        Text(
           'সময়, ধরন, আর পকেট বেছে নিন। তারপর দেখুন চাপুন।',
-          style: TextStyle(fontSize: 15, color: HisabColors.mutedForeground),
+          style: TextStyle(fontSize: 15, color: context.hx.mutedForeground),
         ),
         FilterSection(
           'সময়',

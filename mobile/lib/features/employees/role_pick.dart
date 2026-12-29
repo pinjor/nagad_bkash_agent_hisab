@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/hisab_colors.dart';
 import '../../core/widgets/kind_toggle.dart';
 import 'add_staff_sheet.dart' show StaffField;
+import '../../core/theme/hisab_palette.dart';
 
 /// ভূমিকা: কর্মচারী or অ্যাডমিন (ADR-0022, web RolePick.tsx). Shown to the owner only.
 class RolePick extends StatelessWidget {
@@ -29,7 +29,7 @@ class AdminTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-    decoration: BoxDecoration(color: const Color(0xFFE5F0EA), borderRadius: BorderRadius.circular(999)),
-    child: const Text('অ্যাডমিন', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: HisabColors.primary)),
+    decoration: BoxDecoration(color: context.hx.brandSoft, borderRadius: BorderRadius.circular(999)),
+    child: Text('অ্যাডমিন', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: context.hx.primary)),
   );
 }

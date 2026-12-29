@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisab360/app.dart';
 import 'package:hisab360/core/api/models.dart';
+import 'package:hisab360/core/money.dart' show dhakaToday;
 import 'package:hisab360/core/providers.dart';
 import 'package:hisab360/core/theme/hisab_palette.dart';
 import 'package:hisab360/core/theme/hisab_theme.dart';
 import 'package:hisab360/features/auth/login_screen.dart';
+import 'package:hisab360/features/reports/report_stats.dart';
+import 'package:hisab360/features/settings/profile_parts.dart';
 
 import '../support/app_harness.dart';
+import '../support/fake_http.dart';
 import '../support/screen_harness.dart';
 import 'login_screen_test.dart' show OnlineOnly;
 
@@ -83,6 +87,47 @@ void main() {
     await tapOn(t, find.text('করিম'));
     await t.pumpAndSettle();
     expect(textColour(t, find.text('আমি দিয়েছি').first), dark.owed);
+  });
+
+  testWidgets('ডার্ক: সেটিংস profile card, head and tiles use the dark palette', (t) async {
+    await pumpApp(t, location: '/settings', theme: 'dark');
+    await tapOn(t, find.byKey(const Key('open-profile')));
+    await t.pumpAndSettle();
+    final head = t.widget<Container>(find.descendant(of: find.byType(ProfileHead), matching: find.byType(Container)).first);
+    expect((head.decoration! as BoxDecoration).color, dark.bannerFill);
+    final tile = t.widget<Container>(find.descendant(of: find.byType(ProfileTile), matching: find.byType(Container)).first);
+    expect((tile.decoration! as BoxDecoration).color, dark.brandSoft);
+    expect(textColour(t, find.descendant(of: find.byType(ProfileTile).first, matching: find.text('ফোন'))), dark.profileInk);
+  });
+
+  testWidgets('ডার্ক: রিপোর্ট stat labels use the dark ink', (t) async {
+    final h = await pumpApp(t, theme: 'dark');
+    final now = DateTime.now().toUtc().toIso8601String();
+    h.http.routes['GET /api/reports/days'] = FakeReply(200, {
+      'days': [
+        {'date': dhakaToday(), 'lines': [
+          {'id': 's1', 'txn_type': 'CASH_IN', 'amount_paisa': 250000, 'created_at': now, 'actor': 'মালিক',
+           'pocket_id': 'CASH', 'phone': '', 'party': ''},
+        ]},
+      ],
+    });
+    routerOf(t).go('/reports');
+    await settle(t);
+    final label = find.descendant(of: find.byType(StatLine).first, matching: find.byType(RichText)).first;
+    expect(t.widget<RichText>(label).text.style?.color, dark.foreground, reason: 'the label inherits the dark body text colour');
+  });
+
+  testWidgets('ডার্ক: কর্মচারী cards use the dark palette', (t) async {
+    final h = await pumpApp(t, theme: 'dark');
+    h.http.routes['GET /api/employees'] = const FakeReply(200, [
+      {'id': 'e1', 'name': 'রহিম', 'phone': '01722222222', 'pin': '2222', 'created_at': '2026-12-01T04:00:00.000Z',
+       'txn_count': 1, 'cash_in_paisa': 0, 'cash_out_paisa': 0, 'flexi_paisa': 0, 'lend_count': 0, 'borrow_count': 0,
+       'person_count': 0, 'last_at': null, 'activity': []},
+    ]);
+    routerOf(t).go('/employees');
+    await settle(t);
+    final avatar = t.widget<CircleAvatar>(find.byType(CircleAvatar).first);
+    expect(avatar.backgroundColor, dark.brandSoft);
   });
 
   testWidgets('লাইট stays the light palette', (t) async {

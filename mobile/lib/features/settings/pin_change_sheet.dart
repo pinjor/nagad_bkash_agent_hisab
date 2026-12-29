@@ -7,6 +7,7 @@ import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../../core/widgets/keypad.dart';
 import '../../core/widgets/pin_dots.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// পিন বদলান (web Settings.tsx `savePin`): old PIN, new PIN, the new PIN again.
 /// Pops the new PIN when the server saved it.
@@ -77,7 +78,7 @@ class _PinChangeSheetState extends ConsumerState<PinChangeSheet> {
         const SizedBox(height: 8),
         FilledButton.icon(
           onPressed: _pin.length == 4 ? _save : null,
-          icon: const HisabIcon('check', color: Colors.white),
+          icon: HisabIcon('check', color: context.hx.onBrand),
           label: const Text('ঠিক আছে'),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         ),

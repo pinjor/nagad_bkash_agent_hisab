@@ -1,19 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'hisab_colors.dart';
 import 'hisab_palette.dart';
-
-/// Pocket colour key (from `Pocket.color`) → colour. `mobile` has no CSS colour
-/// on the web, so it uses the text colour there too.
-Color pocketColor(String key) => switch (key) {
-      'cash' => HisabColors.cash,
-      'bkash' => HisabColors.bkash,
-      'nagad' => HisabColors.nagad,
-      'rocket' => HisabColors.rocket,
-      'flexi' => HisabColors.flexi,
-      'pharma' => HisabColors.pharma,
-      _ => HisabColors.foreground,
-    };
 
 /// থিম choice saved on the phone (`settings.theme`, ADR-0025) → [ThemeMode]. Unknown values are light.
 ThemeMode themeModeOf(String choice) => switch (choice) {
@@ -107,9 +94,3 @@ ThemeData hisabTheme([Brightness brightness = Brightness.light]) {
     ),
   );
 }
-
-/// `.money-gave` (src/styles.css): money that came to the shop or that people owe it.
-const moneyGave = Color(0xFF006100);
-
-/// `.money-took`: money that left the shop or that the shop owes.
-const moneyTook = Color(0xFFC21725);

@@ -104,7 +104,7 @@ class _EditStaffSheetState extends ConsumerState<EditStaffSheet> {
         decoration: const InputDecoration(hintText: 'যেমন ০১৭১১০০০০০০'),
       )),
       StaffField(label: 'নতুন পিন', child: PinInput(fieldKey: const Key('staff-edit-pin'), controller: _pin)),
-      const Text('পিন খালি রাখলে আগের পিনই থাকবে', style: staffHint),
+      Text('পিন খালি রাখলে আগের পিনই থাকবে', style: staffHint(context)),
       if (widget.member.canSetRole) RolePick(value: _role, onChanged: (r) => setState(() => _role = r)),
       FilledButton(
         key: const Key('staff-edit-save'),

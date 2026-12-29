@@ -5,10 +5,10 @@ import '../../core/backup.dart';
 import '../../core/dates.dart' show daysBefore;
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/ui/tokens.dart';
 import '../../core/widgets/finder.dart' show DateBox;
 import '../../core/widgets/hisab_sheet.dart';
 import 'settings_parts.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// One backup download (web `downloadBackup`): syncs first, then hands the server's .xlsx to the share sheet.
 /// [range] null is the all-time file. Shared by ডাটা ব্যাকআপ and the reset sheet's আগে ব্যাকআপ নিন.
@@ -88,7 +88,7 @@ class _BackupTileState extends ConsumerState<BackupTile> {
         label: Text(_busy ? 'তৈরি হচ্ছে…' : 'ডাউনলোড করুন'),
       ),
       if (_error.isNotEmpty) FormError(_error),
-      if (_note.isNotEmpty) Text(_note, style: Hx.label),
+      if (_note.isNotEmpty) Text(_note, style: context.hx.label),
     ]),
   );
 }

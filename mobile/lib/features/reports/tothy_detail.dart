@@ -13,6 +13,7 @@ import '../entry/photo_source.dart';
 import '../entry/tothy_logic.dart';
 import 'info_edit_sheet.dart';
 import 'tothy_list.dart' show InfoBadge, infoKindLabel, infoStamp;
+import '../../core/theme/hisab_palette.dart';
 
 /// Owner photo bytes fetched this session, by photo id (spec: kept in memory only).
 final photoBytesCacheProvider = Provider<Map<String, Uint8List>>((ref) => {});
@@ -96,7 +97,7 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
           Padding(
             padding: const EdgeInsets.all(Hx.s3),
             child: Row(children: [
-              Expanded(child: Text(photoKindLabel(p.kind), style: Hx.bodyStrong)),
+              Expanded(child: Text(photoKindLabel(p.kind), style: context.hx.bodyStrong)),
               OutlinedButton.icon(
                 onPressed: () => _delete(dialog, p),
                 icon: const Icon(Icons.delete_outline),
@@ -118,7 +119,7 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('থাক')),
           FilledButton(
             key: const Key('photo-delete-confirm'),
-            style: FilledButton.styleFrom(backgroundColor: Hx.danger, minimumSize: const Size(0, 44)),
+            style: FilledButton.styleFrom(backgroundColor: context.hx.danger, minimumSize: const Size(0, 44)),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('মুছুন'),
           ),
@@ -179,7 +180,7 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
           ),
         ),
       Material(
-        color: Hx.surface,
+        color: context.hx.surface,
         borderRadius: Hx.surfaceRadius,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Hx.s4, vertical: Hx.s2),
@@ -193,11 +194,11 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
           ]),
         ),
       ),
-      const Text('ছবি', style: Hx.heading),
+      Text('ছবি', style: context.hx.heading),
       if (!owner)
-        Text('ছবি ${formatNumber(_count, digits)} টি · শুধু মালিক দেখতে পারেন', style: Hx.label)
+        Text('ছবি ${formatNumber(_count, digits)} টি · শুধু মালিক দেখতে পারেন', style: context.hx.label)
       else if (_photos.isEmpty)
-        Text(r.pending ? 'সার্ভারে গেলে ছবি দেখা যাবে' : 'কোনো ছবি নেই', style: Hx.label)
+        Text(r.pending ? 'সার্ভারে গেলে ছবি দেখা যাবে' : 'কোনো ছবি নেই', style: context.hx.label)
       else
         Wrap(spacing: Hx.s2, runSpacing: Hx.s2, children: [
           for (final p in _photos) _Tile(photo: p, bytes: _bytes[p.id], onTap: () => _view(p)),
@@ -210,7 +211,7 @@ class _TothyDetailState extends ConsumerState<TothyDetail> {
           label: const Text('ছবি যোগ করুন'),
         ),
       ),
-      if (_note.isNotEmpty) Text(_note, style: Hx.label),
+      if (_note.isNotEmpty) Text(_note, style: context.hx.label),
     ]);
   }
 }
@@ -223,9 +224,9 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: Hx.s2),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: Hx.label),
+          Text(label, style: context.hx.label),
           const SizedBox(width: Hx.s3),
-          Expanded(child: Text(value, textAlign: TextAlign.end, style: Hx.bodyStrong)),
+          Expanded(child: Text(value, textAlign: TextAlign.end, style: context.hx.bodyStrong)),
         ]),
       );
 }
@@ -254,7 +255,7 @@ class _Tile extends StatelessWidget {
                 ? Container(
                     width: _size,
                     height: _size,
-                    color: Hx.surfaceSunk,
+                    color: context.hx.surfaceSunk,
                     alignment: Alignment.center,
                     child: const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
                   )
@@ -264,10 +265,10 @@ class _Tile extends StatelessWidget {
                     height: _size,
                     fit: BoxFit.cover,
                     semanticLabel: photoKindLabel(photo.kind),
-                    errorBuilder: (_, _, _) => Container(width: _size, height: _size, color: Hx.surfaceSunk),
+                    errorBuilder: (_, _, _) => Container(width: _size, height: _size, color: context.hx.surfaceSunk),
                   ),
           ),
-          Text(photoKindLabel(photo.kind), style: Hx.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(photoKindLabel(photo.kind), style: context.hx.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
         ]),
       ),
     );

@@ -15,6 +15,7 @@ import '../shell/page_chrome.dart';
 import 'report_parts.dart';
 import 'tothy_cache.dart';
 import 'tothy_detail.dart';
+import '../../core/theme/hisab_palette.dart';
 
 // রিপোর্ট → তথ্য (BR-36), ported from the web's tothy-list.ts and TothyList.tsx.
 
@@ -190,7 +191,7 @@ class _TothyPaneState extends ConsumerState<TothyPane> {
             unawaited(_fetch());
           },
         ),
-        if (_error.isNotEmpty) Text(_error, style: const TextStyle(color: Hx.danger, fontWeight: FontWeight.w600)),
+        if (_error.isNotEmpty) Text(_error, style: TextStyle(color: context.hx.danger, fontWeight: FontWeight.w600)),
         if (!s.online) const ReportHint('অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।'),
         if (rows.isEmpty)
           const HxEmpty(icon: 'user', title: 'এখনো কোনো তথ্য নেই')
@@ -209,8 +210,8 @@ class _TothyPaneState extends ConsumerState<TothyPane> {
         child: FloatingActionButton.extended(
           key: const Key('tothy-fab'),
           heroTag: 'tothy-fab',
-          backgroundColor: Hx.brand,
-          foregroundColor: Hx.onBrand,
+          backgroundColor: context.hx.brand,
+          foregroundColor: context.hx.onBrand,
           onPressed: () => context.go('/entry?info=1'),
           icon: const Icon(Icons.badge_outlined),
           label: const Text('তথ্য +', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -240,11 +241,11 @@ class _InfoRow extends StatelessWidget {
           const SizedBox(width: Hx.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
-              Text(r.name, style: Hx.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
-              Text('${r.phone} · ${infoKindLabel[r.txnType] ?? r.txnType} · ${infoStamp(r.createdAt)}', style: Hx.caption),
+              Text(r.name, style: context.hx.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
+              Text('${r.phone} · ${infoKindLabel[r.txnType] ?? r.txnType} · ${infoStamp(r.createdAt)}', style: context.hx.caption),
               if (r.photoCount > 0 || badges.isNotEmpty)
                 Wrap(spacing: Hx.s2, runSpacing: Hx.s1, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  if (r.photoCount > 0) Text('ছবি ${formatNumber(r.photoCount, digits)} টি', style: Hx.caption),
+                  if (r.photoCount > 0) Text('ছবি ${formatNumber(r.photoCount, digits)} টি', style: context.hx.caption),
                   for (final b in badges) InfoBadge(b),
                 ]),
             ]),
@@ -254,7 +255,7 @@ class _InfoRow extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               taka(r.amountPaisa, digits),
-              style: Hx.bodyStrong.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: out ? Hx.moneyOut : Hx.moneyIn),
+              style: context.hx.bodyStrong.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: out ? context.hx.moneyOut : context.hx.moneyIn),
             ),
           ),
         ]),
@@ -273,8 +274,8 @@ class InfoBadge extends StatelessWidget {
     final voided = text == 'বাতিল';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-      decoration: BoxDecoration(color: voided ? Hx.moneyOutSoft : Hx.warnSoft, borderRadius: BorderRadius.circular(999)),
-      child: Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: voided ? Hx.danger : Hx.warn)),
+      decoration: BoxDecoration(color: voided ? context.hx.moneyOutSoft : context.hx.warnSoft, borderRadius: BorderRadius.circular(999)),
+      child: Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: voided ? context.hx.danger : context.hx.warn)),
     );
   }
 }

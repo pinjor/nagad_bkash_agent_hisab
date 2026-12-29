@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/send_card.dart' show phoneDigitsFormatter;
+import '../../core/theme/hisab_palette.dart';
 
-const profilePaper = Color(0xFFFFFFFF);
-const profileInk = Color(0xFF005638);
 const profileFont = TextStyle(fontFamily: 'NotoSansBengali', fontFamilyFallback: ['HindSiliguri']);
-const profileValue = TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF14231C));
+/// Profile card values (phone, PIN).
+TextStyle profileValue(BuildContext context) =>
+    TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.hx.profileStrong);
 
 /// `.profile-head`: the green band with the avatar, the name and its edit button.
 class ProfileHead extends StatelessWidget {
@@ -20,17 +21,17 @@ class ProfileHead extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: 120),
     padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
-    decoration: const BoxDecoration(
-      color: Color(0xFF005638), // solid brand; no gradients (ADR-0012)
+    decoration: BoxDecoration(
+      color: context.hx.bannerFill, // solid brand; no gradients (ADR-0012); a deep green in dark
     ),
     child: Row(
       children: [
         Container(
           width: 64,
           height: 64,
-          decoration: const BoxDecoration(color: Color(0xFFC6EAD8), shape: BoxShape.circle),
+          decoration: BoxDecoration(color: context.hx.profileMarkBg, shape: BoxShape.circle),
           alignment: Alignment.center,
-          child: const HisabIcon('user', size: 32, color: Color(0xFF0F5A3C)),
+          child: HisabIcon('user', size: 32, color: context.hx.profileMarkInk),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -38,7 +39,7 @@ class ProfileHead extends StatelessWidget {
               ? InlineField(fieldKey: const Key('profile-name'), controller: field)
               : Text(
                   name.isEmpty ? 'নাম নেই' : name,
-                  style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w700, height: 1.15),
+                  style: TextStyle(color: context.hx.onInk, fontSize: 26, fontWeight: FontWeight.w700, height: 1.15),
                 ),
         ),
         if (onEdit != null) ...[
@@ -76,16 +77,16 @@ class ProfileTile extends StatelessWidget {
             Container(
               width: 34,
               height: 34,
-              decoration: BoxDecoration(color: const Color(0xFFB5E2C8), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: context.hx.profileIcoBg, borderRadius: BorderRadius.circular(10)),
               alignment: Alignment.center,
-              child: HisabIcon(icon, size: 18, color: profileInk),
+              child: HisabIcon(icon, size: 18, color: context.hx.profileInk),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: profileInk)),
+                child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.hx.profileInk)),
               ),
             ),
             if (action != null) ...[const SizedBox(width: 4), action!],
@@ -112,13 +113,13 @@ class MiniIconButton extends StatelessWidget {
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       fixedSize: const Size(36, 36),
       padding: EdgeInsets.zero,
-      backgroundColor: light ? Colors.transparent : const Color(0xB3F1F9F3),
+      backgroundColor: light ? Colors.transparent : context.hx.profileEditBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(light ? 12 : 10),
-        side: BorderSide(color: light ? Colors.white : const Color(0x47577A68), width: light ? 1.5 : 1),
+        side: BorderSide(color: light ? context.hx.onInk : context.hx.profileEditLine, width: light ? 1.5 : 1),
       ),
     ),
-    icon: HisabIcon(icon, size: 16, color: light ? Colors.white : profileInk),
+    icon: HisabIcon(icon, size: 16, color: light ? context.hx.onInk : context.hx.profileInk),
   );
 }
 
@@ -141,7 +142,7 @@ class InlineField extends StatelessWidget {
       counterText: '',
       isDense: true,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: context.hx.card,
       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),

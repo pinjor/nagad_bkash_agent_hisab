@@ -84,7 +84,6 @@ flutter test -t live --run-skipped test/live   # needs the local Docker backend
 
 | File | Command (repo root) |
 |---|---|
-| `lib/core/theme/hisab_colors.dart` (from `src/styles.css`) | `node scripts/export-mobile-colors.mjs` |
 | `assets/pockets/*.svg` (the pocket marks) | `node scripts/export-pocket-svgs.mjs` |
 | `assets/icons/*.svg` (the lucide icons) | `node scripts/export-ui-icons.mjs` |
 | `lib/core/db/database.g.dart` | `cd mobile && dart run build_runner build -d` |

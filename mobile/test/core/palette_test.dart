@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisab360/core/theme/hisab_palette.dart';
@@ -75,13 +77,20 @@ void main() {
       'bannerMuted': (p.bannerMuted, 0xFFCFE3D8),
       'bannerVeil': (p.bannerVeil, 0x26FFFFFF),
       'reminder': (p.reminder, 0xFFFFF4DB),
+      'profileInk': (p.profileInk, 0xFF005638),
+      'profileStrong': (p.profileStrong, 0xFF14231C),
+      'profileMarkBg': (p.profileMarkBg, 0xFFC6EAD8),
+      'profileMarkInk': (p.profileMarkInk, 0xFF0F5A3C),
+      'profileIcoBg': (p.profileIcoBg, 0xFFB5E2C8),
+      'profileEditBg': (p.profileEditBg, 0xB3F1F9F3),
+      'profileEditLine': (p.profileEditLine, 0x47577A68),
     };
     for (final MapEntry(key: name, value: (got, hex)) in want.entries) {
       expect(got.toARGB32(), hex, reason: name);
     }
-    expect(p.display, Hx.display);
-    expect(p.label, Hx.label);
-    expect(p.caption.color, Hx.inkMuted);
+    expect(p.display, const TextStyle(fontSize: 34, fontWeight: FontWeight.w700, height: 1.15, color: Color(0xFF13201A)));
+    expect(p.label, const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.35, color: Color(0xFF55655D)));
+    expect(p.caption.color, const Color(0xFF55655D));
   });
 
   // The same pairs as the web's theme-contrast.test.ts.
@@ -108,6 +117,10 @@ void main() {
     'onInk on bannerFill': ((p) => p.onInk, (p) => p.bannerFill),
     'bannerMuted on bannerFill': ((p) => p.bannerMuted, (p) => p.bannerFill),
     'foreground on reminder': ((p) => p.foreground, (p) => p.reminder),
+    'profileInk on brandSoft': ((p) => p.profileInk, (p) => p.brandSoft),
+    'profileStrong on brandSoft': ((p) => p.profileStrong, (p) => p.brandSoft),
+    'profileStrong on surfaceSunk': ((p) => p.profileStrong, (p) => p.surfaceSunk),
+    'primaryForeground on profileInk': ((p) => p.primaryForeground, (p) => p.profileInk),
   };
   final large = <String, (Pick, Pick)>{
     for (final MapEntry(key: name, value: wallet) in <String, Pick>{
@@ -134,6 +147,8 @@ void main() {
     'brand on brandSoft': ((p) => p.brand, (p) => p.brandSoft),
     'inkSubtle on surface': ((p) => p.inkSubtle, (p) => p.surface),
     'mobileInk on card': ((p) => p.mobileInk, (p) => p.card),
+    'profileInk on profileIcoBg': ((p) => p.profileInk, (p) => p.profileIcoBg),
+    'profileMarkInk on profileMarkBg': ((p) => p.profileMarkInk, (p) => p.profileMarkBg),
     'onStrong on moneyIn': ((p) => p.onStrong, (p) => p.moneyIn),
   };
   for (final (label, palette) in [('light', HisabPalette.light), ('dark', HisabPalette.dark)]) {
@@ -163,14 +178,30 @@ void main() {
     expect(d.money(MoneyKind.lent), d.lent);
     expect(d.money(MoneyKind.neutral), d.ink);
     expect(d.moneySoft(MoneyKind.moneyOut), d.moneyOutSoft);
-    expect(HisabPalette.light.pocket('cash'), pocketColor('cash'));
-    expect(HisabPalette.light.money(MoneyKind.borrowed), moneyColor(MoneyKind.borrowed));
+    expect(HisabPalette.light.pocket('cash').toARGB32(), 0xFF097F23);
+    expect(HisabPalette.light.money(MoneyKind.borrowed).toARGB32(), 0xFF1F5FB8);
   });
 
   test('lerp goes from one palette to the other', () {
     final mid = HisabPalette.light.lerp(HisabPalette.dark, 1);
     expect(mid.background, HisabPalette.dark.background);
     expect(HisabPalette.light.lerp(HisabPalette.dark, 0).card, HisabPalette.light.card);
+  });
+
+  test('no file in lib/ outside core/theme/ names a fixed colour (ADR-0025)', () {
+    final fixed = RegExp(r'HisabColors\.(?!radius\b)\w+|Hx\.(brand|brandStrong|brandSoft|onBrand|ink|inkMuted|inkSubtle|line|canvas|'
+        r'surface|surfaceSunk|moneyIn|moneyInSoft|moneyOut|moneyOutSoft|lent|lentSoft|borrowed|borrowedSoft|warn|warnSoft|danger|'
+        r'scrim|display|title|heading|body|bodyStrong|label|caption)\b|Color\(0x|Colors\.(white|black)\b');
+    final hits = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      final path = f.path.replaceAll(r'\', '/');
+      if (!path.endsWith('.dart') || path.contains('lib/core/theme/')) continue;
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        if (fixed.hasMatch(lines[i])) hits.add('$path:${i + 1}: ${lines[i].trim()}');
+      }
+    }
+    expect(hits, isEmpty);
   });
 
   test('themeModeOf: সিস্টেম, ডার্ক, and light for anything else', () {

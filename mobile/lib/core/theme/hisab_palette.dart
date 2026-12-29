@@ -66,6 +66,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     required this.bannerMuted,
     required this.bannerVeil,
     required this.reminder,
+    required this.profileInk,
+    required this.profileStrong,
+    required this.profileMarkBg,
+    required this.profileMarkInk,
+    required this.profileIcoBg,
+    required this.profileEditBg,
+    required this.profileEditLine,
   });
 
   // The web's tokens (were HisabColors).
@@ -190,6 +197,20 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
   final Color bannerVeil;
   /// The backup reminder card on হোম.
   final Color reminder;
+  /// সেটিংস profile card: labels, icons and the রিসেট button.
+  final Color profileInk;
+  /// Profile card values (phone, PIN).
+  final Color profileStrong;
+  /// The avatar circle on the profile head (stays light on the dark green head).
+  final Color profileMarkBg;
+  /// The avatar icon.
+  final Color profileMarkInk;
+  /// Behind a profile tile icon.
+  final Color profileIcoBg;
+  /// A tile edit button.
+  final Color profileEditBg;
+  /// A tile edit button border.
+  final Color profileEditLine;
 
   static const light = HisabPalette(
     background: Color(0xFFF4F6F5),
@@ -251,6 +272,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     bannerMuted: Color(0xFFCFE3D8),
     bannerVeil: Color(0x26FFFFFF),
     reminder: Color(0xFFFFF4DB),
+    profileInk: Color(0xFF005638),
+    profileStrong: Color(0xFF14231C),
+    profileMarkBg: Color(0xFFC6EAD8),
+    profileMarkInk: Color(0xFF0F5A3C),
+    profileIcoBg: Color(0xFFB5E2C8),
+    profileEditBg: Color(0xB3F1F9F3),
+    profileEditLine: Color(0x47577A68),
   );
 
   static const dark = HisabPalette(
@@ -313,6 +341,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     bannerMuted: Color(0xFFB9D6C4),
     bannerVeil: Color(0x26FFFFFF),
     reminder: Color(0xFF3E2D10),
+    profileInk: Color(0xFF9BD3B6),
+    profileStrong: Color(0xFFE9F1EC),
+    profileMarkBg: Color(0xFFC6EAD8),
+    profileMarkInk: Color(0xFF0F5A3C),
+    profileIcoBg: Color(0xFF234C36),
+    profileEditBg: Color(0xB2273129),
+    profileEditLine: Color(0x47A8C6B5),
   );
 
   // The type scale (were Hx's text styles), in this palette's inks.
@@ -414,6 +449,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
     Color? bannerMuted,
     Color? bannerVeil,
     Color? reminder,
+    Color? profileInk,
+    Color? profileStrong,
+    Color? profileMarkBg,
+    Color? profileMarkInk,
+    Color? profileIcoBg,
+    Color? profileEditBg,
+    Color? profileEditLine,
   }) =>
       HisabPalette(
         background: background ?? this.background,
@@ -475,6 +517,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
         bannerMuted: bannerMuted ?? this.bannerMuted,
         bannerVeil: bannerVeil ?? this.bannerVeil,
         reminder: reminder ?? this.reminder,
+        profileInk: profileInk ?? this.profileInk,
+        profileStrong: profileStrong ?? this.profileStrong,
+        profileMarkBg: profileMarkBg ?? this.profileMarkBg,
+        profileMarkInk: profileMarkInk ?? this.profileMarkInk,
+        profileIcoBg: profileIcoBg ?? this.profileIcoBg,
+        profileEditBg: profileEditBg ?? this.profileEditBg,
+        profileEditLine: profileEditLine ?? this.profileEditLine,
       );
 
   @override
@@ -541,6 +590,13 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
       bannerMuted: mix(bannerMuted, other.bannerMuted),
       bannerVeil: mix(bannerVeil, other.bannerVeil),
       reminder: mix(reminder, other.reminder),
+      profileInk: mix(profileInk, other.profileInk),
+      profileStrong: mix(profileStrong, other.profileStrong),
+      profileMarkBg: mix(profileMarkBg, other.profileMarkBg),
+      profileMarkInk: mix(profileMarkInk, other.profileMarkInk),
+      profileIcoBg: mix(profileIcoBg, other.profileIcoBg),
+      profileEditBg: mix(profileEditBg, other.profileEditBg),
+      profileEditLine: mix(profileEditLine, other.profileEditLine),
     );
   }
 
@@ -605,10 +661,17 @@ class HisabPalette extends ThemeExtension<HisabPalette> {
       other.bannerFill == bannerFill &&
       other.bannerMuted == bannerMuted &&
       other.bannerVeil == bannerVeil &&
-      other.reminder == reminder;
+      other.reminder == reminder &&
+      other.profileInk == profileInk &&
+      other.profileStrong == profileStrong &&
+      other.profileMarkBg == profileMarkBg &&
+      other.profileMarkInk == profileMarkInk &&
+      other.profileIcoBg == profileIcoBg &&
+      other.profileEditBg == profileEditBg &&
+      other.profileEditLine == profileEditLine;
 
   @override
-  int get hashCode => Object.hashAll([background, foreground, card, primary, primaryForeground, secondary, mutedForeground, accent, destructive, destructiveForeground, border, cash, bkash, nagad, rocket, flexi, pharma, phone, owed, held, moneyGave, moneyTook, brand, brandStrong, brandSoft, onBrand, ink, inkMuted, inkSubtle, line, canvas, surface, surfaceSunk, moneyIn, moneyInSoft, moneyOut, moneyOutSoft, lent, lentSoft, borrowed, borrowedSoft, warn, warnSoft, danger, scrim, onStrong, onInk, logoChip, shadowSoft, shadowFaint, shadowBrand, mobileInk, figureEmpty, toast, toastMuted, bannerFill, bannerMuted, bannerVeil, reminder]);
+  int get hashCode => Object.hashAll([background, foreground, card, primary, primaryForeground, secondary, mutedForeground, accent, destructive, destructiveForeground, border, cash, bkash, nagad, rocket, flexi, pharma, phone, owed, held, moneyGave, moneyTook, brand, brandStrong, brandSoft, onBrand, ink, inkMuted, inkSubtle, line, canvas, surface, surfaceSunk, moneyIn, moneyInSoft, moneyOut, moneyOutSoft, lent, lentSoft, borrowed, borrowedSoft, warn, warnSoft, danger, scrim, onStrong, onInk, logoChip, shadowSoft, shadowFaint, shadowBrand, mobileInk, figureEmpty, toast, toastMuted, bannerFill, bannerMuted, bannerVeil, reminder, profileInk, profileStrong, profileMarkBg, profileMarkInk, profileIcoBg, profileEditBg, profileEditLine]);
 }
 
 /// `context.hx`: the palette of the theme around [this] (light when none is set, as in bare widget tests).

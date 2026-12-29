@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
-
-import '../../core/theme/hisab_colors.dart';
-import '../../core/theme/hisab_theme.dart';
+
 import '../../core/widgets/tone_dot.dart';
 import 'report_logic.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// The colour of a stat amount (`.money-gave` / `.money-took`).
-Color? moneyColour(MoneyTone tone) => switch (tone) {
-  MoneyTone.gave => moneyGave,
-  MoneyTone.took => moneyTook,
+Color? moneyColour(MoneyTone tone, HisabPalette p) => switch (tone) {
+  MoneyTone.gave => p.moneyGave,
+  MoneyTone.took => p.moneyTook,
   MoneyTone.none => null,
 };
 
 const _label = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
-TextStyle _amount(StatRow r) => TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: moneyColour(r.money));
+TextStyle _amount(StatRow r, HisabPalette p) => TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: moneyColour(r.money, p));
 
 /// A stat amount on one line: it shrinks to fit rather than break inside the number.
 class _Amount extends StatelessWidget {
@@ -24,7 +23,7 @@ class _Amount extends StatelessWidget {
   Widget build(BuildContext context) => FittedBox(
     fit: BoxFit.scaleDown,
     alignment: Alignment.centerLeft,
-    child: Text(row.amount, maxLines: 1, style: _amount(row)),
+    child: Text(row.amount, maxLines: 1, style: _amount(row, context.hx)),
   );
 }
 
@@ -68,12 +67,12 @@ class StatChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = StadiumBorder(side: BorderSide(color: on ? HisabColors.primary : HisabColors.border, width: on ? 2 : 1));
+    final shape = StadiumBorder(side: BorderSide(color: on ? context.hx.primary : context.hx.border, width: on ? 2 : 1));
     return Semantics(
       button: true,
       selected: on,
       child: Material(
-        color: on ? const Color(0xFFE5F0EA) : HisabColors.card,
+        color: on ? context.hx.brandSoft : context.hx.card,
         shape: shape,
         child: InkWell(
           customBorder: shape,
@@ -84,7 +83,7 @@ class StatChip extends StatelessWidget {
               ToneDot(row.tone),
               Flexible(child: Text(row.label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
               Flexible(
-                child: FittedBox(fit: BoxFit.scaleDown, child: Text(row.amount, style: _amount(row).copyWith(fontSize: 14))),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(row.amount, style: _amount(row, context.hx).copyWith(fontSize: 14))),
               ),
             ]),
           ),

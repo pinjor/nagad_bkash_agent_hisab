@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../../core/api/models.dart';
 import '../../core/dates.dart';
 import '../../core/money.dart';
-import '../../core/theme/hisab_colors.dart';
 import '../../core/widgets/hisab_icon.dart';
 import '../../core/widgets/taka_field.dart' show FieldLabel;
 import '../../core/widgets/tone_dot.dart';
 import 'role_pick.dart' show AdminTag;
+import '../../core/theme/hisab_palette.dart';
 
-const staffHint = TextStyle(fontSize: 15, color: HisabColors.mutedForeground);
+/// Secondary lines on staff cards.
+TextStyle staffHint(BuildContext context) => TextStyle(fontSize: 15, color: context.hx.mutedForeground);
 const staffValue = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
 const _font = TextStyle(fontFamily: 'NotoSansBengali', fontFamilyFallback: ['HindSiliguri']);
 
@@ -23,7 +24,7 @@ class StaffCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: HisabColors.card,
+      color: context.hx.card,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Column(
@@ -65,7 +66,7 @@ class StatTiles extends StatelessWidget {
                       Flexible(
                         child: Text(
                           label,
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: HisabColors.mutedForeground),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.hx.mutedForeground),
                         ),
                       ),
                     ],
@@ -94,7 +95,7 @@ class EditRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      HisabIcon(icon, size: 22, color: HisabColors.primary),
+      HisabIcon(icon, size: 22, color: context.hx.primary),
       const SizedBox(width: 10),
       Expanded(
         child: Column(
@@ -122,8 +123,8 @@ class SquareButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(40, 40),
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        foregroundColor: HisabColors.foreground,
-        side: const BorderSide(color: HisabColors.border),
+        foregroundColor: context.hx.foreground,
+        side: BorderSide(color: context.hx.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         textStyle: _font.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
@@ -147,7 +148,7 @@ class FieldCloseButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     tooltip: 'বন্ধ করুন',
     onPressed: onTap,
-    icon: const HisabIcon('x', size: 18, color: HisabColors.mutedForeground),
+    icon: HisabIcon('x', size: 18, color: context.hx.mutedForeground),
   );
 }
 
@@ -162,7 +163,7 @@ class StaffListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = member;
     return Material(
-      color: HisabColors.card,
+      color: context.hx.card,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -176,9 +177,9 @@ class StaffListCard extends StatelessWidget {
               Row(children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: const Color(0xFFE5F0EA),
+                  backgroundColor: context.hx.brandSoft,
                   child: Text(m.name.isEmpty ? '?' : String.fromCharCodes(m.name.runes.take(1)),
-                      style: const TextStyle(color: HisabColors.primary, fontWeight: FontWeight.w700, fontSize: 16)),
+                      style: TextStyle(color: context.hx.primary, fontWeight: FontWeight.w700, fontSize: 16)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -187,10 +188,10 @@ class StaffListCard extends StatelessWidget {
                       Flexible(child: Text(m.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
                       if (m.isAdmin) const AdminTag(),
                     ]),
-                    Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}', style: staffHint),
+                    Text('${m.phone.isEmpty ? 'ফোন নেই' : m.phone} · যোগ ${bnStamp(m.createdAt)}', style: staffHint(context)),
                   ]),
                 ),
-                const HisabIcon('chevron-right', size: 18, color: HisabColors.mutedForeground),
+                HisabIcon('chevron-right', size: 18, color: context.hx.mutedForeground),
               ]),
               StatTiles(tiles: [
                 ('', 'হিসাব', '${formatNumber(m.txnCount, digits)}টি'),

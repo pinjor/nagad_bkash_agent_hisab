@@ -7,6 +7,7 @@ import '../../core/db/database.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/hisab_icon.dart';
 import 'profile_parts.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// `.profile-card` (web Settings.tsx): name (owner edits), phone (owner edits), PIN
 /// with the eye and রিসেট. Errors go to [onError], shown under the page as the web does.
@@ -90,7 +91,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: profilePaper,
+        color: context.hx.card,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -111,7 +112,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                 children: [
                   Expanded(
                     child: ProfileTile(
-                      colour: const Color(0xFFE5F0EA),
+                      colour: context.hx.brandSoft,
                       icon: 'phone',
                       label: 'ফোন',
                       action: widget.isAdmin
@@ -124,14 +125,14 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(widget.phone.isEmpty ? 'ফোন নেই' : widget.phone, style: profileValue),
+                            child: Text(widget.phone.isEmpty ? 'ফোন নেই' : widget.phone, style: profileValue(context)),
                           ),
                       ],
                     ),
                   ),
                   Expanded(
                     child: ProfileTile(
-                      colour: const Color(0xFFEDF1EF),
+                      colour: context.hx.surfaceSunk,
                       icon: 'lock',
                       label: 'পিন',
                       children: [
@@ -140,13 +141,13 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                             Flexible(
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(_showPin && widget.pin.isNotEmpty ? widget.pin : '••••', style: profileValue),
+                                child: Text(_showPin && widget.pin.isNotEmpty ? widget.pin : '••••', style: profileValue(context)),
                               ),
                             ),
                             IconButton(
                               tooltip: _showPin ? 'পিন লুকান' : 'পিন দেখুন',
                               onPressed: () => setState(() => _showPin = !_showPin),
-                              icon: HisabIcon(_showPin ? 'eye-off' : 'eye', size: 18, color: profileInk),
+                              icon: HisabIcon(_showPin ? 'eye-off' : 'eye', size: 18, color: context.hx.profileInk),
                             ),
                           ],
                         ),
@@ -156,7 +157,7 @@ class _ProfileCardState extends ConsumerState<ProfileCard> {
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(0, 34),
                               padding: const EdgeInsets.symmetric(horizontal: 14),
-                              backgroundColor: profileInk,
+                              backgroundColor: context.hx.profileInk,
                               shape: const StadiumBorder(),
                               textStyle: profileFont.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                             ),

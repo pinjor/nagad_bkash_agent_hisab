@@ -7,13 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_error.dart';
 import '../../core/money.dart' show dhakaToday;
 import '../../core/providers.dart';
-import '../../core/theme/hisab_colors.dart';
-import '../../core/ui/tokens.dart';
 import '../../core/widgets/hisab_sheet.dart';
 import '../employees/add_staff_sheet.dart' show StaffField;
 import '../employees/staff_logic.dart' show pinDigits;
 import 'backup_tile.dart' show takeBackup;
 import 'settings_parts.dart';
+import '../../core/theme/hisab_palette.dart';
 
 const resetWord = 'রিসেট';
 const resetDone = 'সব ডাটা মুছে ফেলা হয়েছে';
@@ -49,7 +48,7 @@ class _ResetTileState extends ConsumerState<ResetTile> {
         title: 'সব ডাটা মুছুন',
         danger: true,
         onTap: _open,
-        below: _done.isEmpty ? null : Text(_done, style: Hx.label),
+        below: _done.isEmpty ? null : Text(_done, style: context.hx.label),
       );
 }
 
@@ -111,7 +110,7 @@ class _ResetSheetState extends ConsumerState<ResetSheet> {
         spacing: 12,
         children: [
           const SheetHeader(title: 'সব ডাটা মুছুন'),
-          const Text(resetWarning, style: Hx.label),
+          Text(resetWarning, style: context.hx.label),
           OutlinedButton(
             key: const Key('reset-backup'),
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -134,14 +133,14 @@ class _ResetSheetState extends ConsumerState<ResetSheet> {
               ],
             ),
           ),
-          if (_note.isNotEmpty) Text(_note, style: Hx.label),
+          if (_note.isNotEmpty) Text(_note, style: context.hx.label),
           FormError(_error),
           FilledButton(
             key: const Key('reset-go'),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
-              backgroundColor: HisabColors.destructive,
-              foregroundColor: HisabColors.destructiveForeground,
+              backgroundColor: context.hx.destructive,
+              foregroundColor: context.hx.destructiveForeground,
             ),
             onPressed: _busy ? null : _submit,
             child: const Text('সব মুছে ফেলুন'),

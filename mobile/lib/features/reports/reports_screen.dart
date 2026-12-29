@@ -18,6 +18,7 @@ import 'report_logic.dart';
 import 'line_detail_sheet.dart';
 import 'report_parts.dart';
 import 'tothy_list.dart';
+import '../../core/theme/hisab_palette.dart';
 
 /// রিপোর্ট (web Reports.tsx). [initial] comes from `/reports?pocket=&kind=&range=`; a
 /// pocket or kind there opens the focused view.
@@ -179,7 +180,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           autofocus: true,
           decoration: const InputDecoration(hintText: 'দিন, নাম, পকেট, টাকা'),
         ),
-      if (error.isNotEmpty) Text(error, style: const TextStyle(color: Hx.danger, fontWeight: FontWeight.w600)),
+      if (error.isNotEmpty) Text(error, style: TextStyle(color: context.hx.danger, fontWeight: FontWeight.w600)),
       if (!s.online) const ReportHint('অফলাইন। ফোনে যা আছে সেটাই দেখাচ্ছে।'),
       if (chosen != null)
         PageChrome(
