@@ -1,0 +1,5 @@
+{
+  "_about": "Every text a person reads, in Bangla (bn) and English (en), for the web and HISAB360 (ADR-0026). Placeholders look like {name}; an English text that depends on {count} has one/other forms. After editing, run `npm run messages`; `npm run docs:check` fails if the app's copy is out of date.",
+  "nav.home": { "bn": "হোম", "en": "Home" },
+  "people.entries": { "bn": "{count}টি এন্ট্রি", "en": { "one": "{count} entry", "other": "{count} entries" } }
+}

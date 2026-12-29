@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+// @ts-expect-error plain ESM script without types
+import { banglaIn, checkList } from "../../scripts/check-messages.mjs";
+
+describe("the message-list check (ADR-0026)", () => {
+  it("passes a good list", () => {
+    expect(checkList({ _about: "x", "a.b": { bn: "হোম {name}", en: "Home {name}" }, "a.c": { bn: "{count}টি", en: { one: "{count} item", other: "{count} items" } } })).toEqual([]);
+  });
+  it("reports a key without English", () => {
+    expect(checkList({ "a.b": { bn: "হোম" } }).join()).toContain("a.b");
+  });
+  it("reports different placeholders", () => {
+    expect(checkList({ "a.b": { bn: "{name}", en: "{nam}" } }).join()).toContain("a.b");
+  });
+  it("reports a plural without other", () => {
+    expect(checkList({ "a.b": { bn: "{count}", en: { one: "{count} x" } } }).join()).toContain("a.b");
+  });
+  it("finds Bangla in string literals, not in comments", () => {
+    expect(banglaIn("const a = 'হোম';\n// হোম in a comment\n/// হোম doc\n * হোম block")).toEqual([1]);
+    expect(banglaIn('x = "ঠিক আছে"; y = `নাম ${a}`')).toEqual([1]);
+    expect(banglaIn("const a = 'home';")).toEqual([]);
+  });
+});

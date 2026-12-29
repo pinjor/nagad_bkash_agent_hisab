@@ -15,7 +15,8 @@
     "docker:up": "docker compose up --build -d",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f web",
-    "docs:check": "node scripts/check-api-docs.mjs"
+    "docs:check": "node scripts/check-api-docs.mjs && node scripts/check-messages.mjs",
+    "messages": "node scripts/gen-messages.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"

@@ -743,5 +743,16 @@
     { "fails": 6, "out": 1920000 },
     { "fails": 7, "out": 3600000 },
     { "fails": 20, "out": 3600000 }
+  ],
+  "text": [
+    {"lang": "bn", "key": "nav.home", "out": "হোম"},
+    {"lang": "bn-en", "key": "nav.home", "out": "হোম"},
+    {"lang": "en", "key": "nav.home", "out": "Home"},
+    {"lang": "bn", "key": "people.entries", "params": {"count": 3}, "out": "৩টি এন্ট্রি"},
+    {"lang": "bn-en", "key": "people.entries", "params": {"count": 3}, "out": "3টি এন্ট্রি"},
+    {"lang": "en", "key": "people.entries", "params": {"count": 1}, "out": "1 entry"},
+    {"lang": "en", "key": "people.entries", "params": {"count": 0}, "out": "0 entries"},
+    {"lang": "en", "key": "people.entries", "params": {"count": 1200}, "out": "1,200 entries"},
+    {"lang": "en", "key": "no.such.key", "out": "no.such.key"}
   ]
 }
