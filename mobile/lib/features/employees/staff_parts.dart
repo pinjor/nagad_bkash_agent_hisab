@@ -153,7 +153,8 @@ class FieldCloseButton extends StatelessWidget {
   );
 }
 
-/// `.staff-card`: the name, `phone · যোগ <stamp>`, and four stats.
+/// A staff card: the name, `phone · যোগ <stamp>`, and the four numbers in one compact block, each value
+/// before its label; `এখনো কোনো কাজ নেই` when there is nothing yet (2026-12-29 design).
 class StaffListCard extends StatelessWidget {
   const StaffListCard({super.key, required this.member, required this.digits, required this.onTap});
   final StaffMember member;
@@ -179,7 +180,7 @@ class StaffListCard extends StatelessWidget {
                 CircleAvatar(
                   radius: 20,
                   backgroundColor: context.hx.brandSoft,
-                  child: Text(m.name.isEmpty ? '?' : String.fromCharCodes(m.name.runes.take(1)),
+                  child: Text(m.name.isEmpty ? '?' : String.fromCharCodes(m.name.runes.take(1)).toUpperCase(),
                       style: TextStyle(color: context.hx.primary, fontWeight: FontWeight.w700, fontSize: 16)),
                 ),
                 const SizedBox(width: 12),
@@ -194,12 +195,21 @@ class StaffListCard extends StatelessWidget {
                 ),
                 HisabIcon('chevron-right', size: 18, color: context.hx.mutedForeground),
               ]),
-              StatTiles(tiles: [
-                ('', tr('reports.029'), tr('staff.030', {'p': formatNumber(m.txnCount, digits)})),
-                ('', tr('staff.026'), taka(m.cashInPaisa, digits)),
-                ('', tr('staff.027'), taka(m.cashOutPaisa, digits)),
-                ('', tr('home.010'), tr('staff.030', {'p': formatNumber(m.lendCount + m.borrowCount, digits)})),
-              ]),
+              if (m.txnCount == 0 && m.lendCount + m.borrowCount == 0 && m.cashInPaisa == 0 && m.cashOutPaisa == 0)
+                Text(tr('staff.037'), style: staffHint(context))
+              else
+                Wrap(spacing: 14, runSpacing: 4, children: [
+                  for (final (value, label) in [
+                    (tr('staff.030', {'p': formatNumber(m.txnCount, digits)}), tr('reports.029')),
+                    (taka(m.cashInPaisa, digits), tr('staff.026')),
+                    (taka(m.cashOutPaisa, digits), tr('staff.027')),
+                    (tr('staff.030', {'p': formatNumber(m.lendCount + m.borrowCount, digits)}), tr('home.010')),
+                  ])
+                    Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
+                      Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                      Text(label, style: staffHint(context)),
+                    ]),
+                ]),
             ],
           ),
         ),

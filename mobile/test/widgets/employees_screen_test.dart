@@ -319,6 +319,8 @@ void main() {
     final h = await _open(t, staff: [_rahim, {..._karim, 'active': false}]);
     expect(h.http.requests.where((r) => r.path == '/api/employees').last.queryParameters['all'], '1');
     expect(find.text('বন্ধ আছে'), findsOneWidget);
+    await tapOn(t, find.text('বন্ধ আছে')); // folded until tapped (2026-12-29)
+    await t.pumpAndSettle();
     await _openDetail(t, 'করিম');
     expect(find.byKey(const Key('staff-edit')), findsNothing);
     expect(find.byKey(const Key('staff-off')), findsNothing);
@@ -380,6 +382,9 @@ void main() {
     await t.tap(find.byTooltip('বন্ধ করুন'));
     await t.pumpAndSettle();
     await tapOn(t, headerBack);
+    await tapOn(t, find.text('বন্ধ আছে')); // folded until tapped (2026-12-29)
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
     await _openDetail(t, 'করিম');
     expect(t.takeException(), isNull);
   });

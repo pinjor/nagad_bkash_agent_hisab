@@ -29,6 +29,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   List<StaffMember> staff = const [];
   String openId = '', error = '';
   bool _owner = false;
+  bool _showOff = false;
   int _loads = 0;
 
   @override
@@ -102,21 +103,36 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
               spacing: 12,
               children: [
                 if (error.isNotEmpty) FormError(error),
-                Text(tr('staff.013'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                Text(tr('settings.089', {'p': formatNumber(on.length, s.digits)}), style: staffHint(context)),
+                Row(crossAxisAlignment: CrossAxisAlignment.center, spacing: 8, children: [
+                  Text(tr('staff.013'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  Text(tr('settings.089', {'p': formatNumber(on.length, s.digits)}), style: staffHint(context)),
+                ]),
                 if (on.isEmpty) Text(tr('staff.014')),
-                for (final m in on) StaffListCard(member: m, digits: s.digits, onTap: () => _openMember(m)),
+                for (final m in on) StaffListCard(key: Key('staff-card-${m.id}'), member: m, digits: s.digits, onTap: () => _openMember(m)),
                 if (off.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(tr('staff.015'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                  Text(tr('staff.016', {'p': formatNumber(off.length, s.digits)}), style: staffHint(context)),
-                  for (final m in off)
-                    Opacity(
-                      opacity: 0.6,
-                      child: StaffListCard(member: m, digits: s.digits, onTap: () => _openMember(m)),
+                  // বন্ধ আছে stays folded until tapped: switched-off staff are rarely needed.
+                  InkWell(
+                    key: const Key('staff-off-fold'),
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => setState(() => _showOff = !_showOff),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(spacing: 8, children: [
+                        Text(tr('staff.015'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                        Expanded(child: Text(tr('staff.016', {'p': formatNumber(off.length, s.digits)}), style: staffHint(context))),
+                        HisabIcon(_showOff ? 'chevron-down' : 'chevron-right', size: 18, color: context.hx.mutedForeground),
+                      ]),
                     ),
+                  ),
+                  if (_showOff)
+                    for (final m in off)
+                      Opacity(
+                        opacity: 0.6,
+                        child: StaffListCard(key: Key('staff-card-${m.id}'), member: m, digits: s.digits, onTap: () => _openMember(m)),
+                      ),
                 ],
-                const SizedBox(height: 64), // room above the button
+                const SizedBox(height: 96), // room above the button, so it never covers a card
               ],
             ),
         ],
